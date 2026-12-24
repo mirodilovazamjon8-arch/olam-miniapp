@@ -833,7 +833,7 @@ function drawArrow(from, to, ok) {
 }
 function clearArrow() { if (G) G.arrow.innerHTML = ''; }
 
-// ------------------------------------------------------------------ obuna tekshiruvi (Telegram ichida, @onesuperapp)
+// ------------------------------------------------------------------ obuna tekshiruvi (Telegram ichida, @OneApp_News)
 async function subCheck() {
   if (!tg?.initData) return;
   if (sessionStorage.getItem('one-sub-ok') === '1' || localStorage.getItem('one-sub-ok') === '1') return;
@@ -841,7 +841,7 @@ async function subCheck() {
     const r = await fetch('/api/bot?sub=1', { headers: { 'x-init-data': tg.initData }, cache: 'no-store' });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.ok && j.member === false) {
-      showFull('Kanalga obuna bo‘ling', 'One o‘yinlaridan foydalanish uchun @onesuperapp kanaliga obuna bo‘ling, so‘ng qaytib keling.', 'Obuna bo‘lish', () => {
+      showFull('Kanalga obuna bo‘ling', 'One o‘yinlaridan foydalanish uchun @OneApp_News kanaliga obuna bo‘ling, so‘ng qaytib keling.', 'Obuna bo‘lish', () => {
         try { tg.openTelegramLink('https://t.me/onesuperapp'); } catch { open('https://t.me/onesuperapp'); }
         const f = $('.full button'); f.textContent = 'Obuna bo‘ldim — tekshirish'; f.onclick = () => { $('.full')?.remove(); subCheck(); };
       });

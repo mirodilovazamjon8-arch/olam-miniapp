@@ -121,7 +121,7 @@ export function setupShop(app) {
       h += `<div class="card gift ${got ? 'claimed' : ''}"><span class="gift-ic">🎁</span><b>Kunlik bepul sovg‘a</b><small>Har kuni 30–120 One Coin</small>
         <button class="btn-primary" data-act="gift" data-sfx ${got ? 'disabled' : ''}>${got ? 'Ertaga yana keling ✓' : 'Sovg‘ani ochish'}</button></div>
         <div class="card"><div class="card-h"><b>🎟️ Promo-kod</b></div><label class="field"><input id="promoInput" maxlength="16" placeholder="Kodni kiriting" autocomplete="off"></label>
-        <button class="btn-sec" data-act="promo" data-sfx>Faollashtirish</button><small class="muted">Kodlar @onesuperapp kanalida e’lon qilinadi.</small></div>`;
+        <button class="btn-sec" data-act="promo" data-sfx>Faollashtirish</button><small class="muted">Kodlar @OneApp_News kanalida e’lon qilinadi.</small></div>`;
     }
     body.innerHTML = h;
     const inp = document.getElementById('promoInput'); if (inp) inp.addEventListener('keydown', e => e.stopPropagation());

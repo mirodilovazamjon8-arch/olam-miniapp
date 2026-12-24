@@ -1,0 +1,13 @@
+/* One — iOS avtomatik zoomni oldini olish:
+   fokushlanganda shrift <16px bo'lsa, iOS Safari ekranni avtomatik kattalashtiradi.
+   Barcha kiritish maydonlari kamida 16px — zoom ishga tushmaydi. */
+input, textarea, select, [contenteditable="true"] {
+  font-size: 16px !important;
+}
+/* Ikki marta bosib zoom qilishni ham o'chirish + tez javob */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+a, button, input, textarea, select, [role="button"], label, div[onclick] {
+  touch-action: manipulation;
+}

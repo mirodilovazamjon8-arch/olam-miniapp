@@ -114,7 +114,7 @@ const FAQ = [
   [
     [
       'Nega @OneApp_News kanaliga obuna bo‘lish kerak?',
-      'Зачем подписываться на @onesuperapp?',
+      'Зачем подписываться на @OneApp_News?',
       'Why do I need to join @onesuperapp?'
     ],
     [
