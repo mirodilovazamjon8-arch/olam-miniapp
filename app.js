@@ -324,7 +324,7 @@
     } else {
       const user = tg?.initDataUnsafe?.user;
       if (state.tab === 'home') {
-        title = user ? `Assalomu alaykum, ${esc(user.first_name)}!` : 'Assalomu alaykum!';
+        title = '💎 Olam';
         sub = 'O‘yinlar, retseptlar va foydali xizmatlar';
       } else if (state.tab === 'recipes') {
         title = 'Retseptlar';
@@ -349,20 +349,54 @@
   function setView(html) { document.getElementById('view').innerHTML = html; }
 
   /* ---------- Home ---------- */
+  function getUserName() {
+    if (state.name) return state.name;
+    try {
+      const saved = localStorage.getItem('olam_name');
+      if (saved) { state.name = saved; return saved; }
+    } catch (_) {}
+    const u = tg?.initDataUnsafe?.user;
+    return u?.first_name || 'Mehmon';
+  }
+
+  function editName() {
+    const box = document.querySelector('.w-name');
+    if (!box) return;
+    const input = document.createElement('input');
+    input.className = 'w-input';
+    input.value = getUserName();
+    input.maxLength = 24;
+    box.replaceWith(input);
+    input.focus();
+    input.select();
+    const save = () => {
+      const v = input.value.trim();
+      if (v) {
+        state.name = v;
+        try { localStorage.setItem('olam_name', v); } catch (_) {}
+      }
+      render();
+    };
+    input.addEventListener('blur', save);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
+  }
+
   function renderHome() {
     const bestMath = state.scores.math || 0;
     const bestGuess = state.scores.guess || 0;
     const bestMem = state.scores.memory || 0;
     const done = state.todos.filter(t => t.done).length;
-    const day = Math.floor(Date.now() / 86400000) % LOCAL_RECIPES.length;
-    const daily = LOCAL_RECIPES[day];
-    const user = tg?.initDataUnsafe?.user;
+    const nRecipes = LOCAL_RECIPES.length;
+    const name = getUserName();
 
     setView(`
-      <div class="card hero">
-        <span class="pill">${isTelegram ? '⚡ Telegram Web App' : '🌐 Brauzer rejimi'}</span>
-        <h2>${user ? esc(user.first_name) + ', xush kelibsiz!' : 'Olamga xush kelibsiz!'}</h2>
-        <p>Bir ilovada o‘ynang, yangi taomlar o‘rganing va kundalik ishlarni tez bajaring.</p>
+      <div class="welcome">
+        <div class="w-emoji">👋</div>
+        <div class="w-body">
+          <div class="w-label">Olam‘ga xush kelibsiz</div>
+          <div class="w-name">Salom, ${esc(name)}!</div>
+        </div>
+        <button class="w-edit" data-action="edit-name">✏️ O‘zgartirish</button>
       </div>
 
       <div class="stats">
@@ -371,33 +405,52 @@
         <div class="stat"><div class="num">${done}/${state.todos.length}</div><div class="lbl">Bajarilgan ish</div></div>
       </div>
 
-      <div class="section-title">Tezkor ochish</div>
-      <div class="grid-2">
-        <button class="card quick tappable" data-action="open-game" data-id="memory"><span class="emoji">🃏</span><span><span class="qt">Xotira</span><br><span class="qs">6 juftni toping</span></span></button>
-        <button class="card quick tappable" data-action="open-game" data-id="math"><span class="emoji">⚡</span><span><span class="qt">Tez hisob</span><br><span class="qs">60 soniya</span></span></button>
-        <button class="card quick tappable" data-action="open-tool" data-id="calc"><span class="emoji">🧮</span><span><span class="qt">Kalkulyator</span><br><span class="qs">Hisoblang</span></span></button>
-        <button class="card quick tappable" data-action="tab" data-tab="recipes"><span class="emoji">🍽️</span><span><span class="qt">Retseptlar</span><br><span class="qs">O‘zbekcha taomlar</span></span></button>
-      </div>
-
-      <div class="section-title">Kun retsepti <span class="link" data-action="tab" data-tab="recipes">Barchasi →</span></div>
-      <div class="card recipe-card tappable" data-action="open-recipe" data-id="${daily.id}">
-        <div class="recipe-thumb" style="background:${daily.color}">${daily.emoji}</div>
-        <div class="recipe-info">
-          <div class="rt">${esc(daily.title)}</div>
-          <div class="rm">⏱ ${daily.time} daq · ${esc(daily.level)}</div>
-          <div class="rm" style="margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(daily.desc)}</div>
+      <div class="feature tappable" data-action="tab" data-tab="recipes">
+        <img src="assets/feature-recipes.jpg" alt="Retseptlar">
+        <div class="f-top"><span class="f-pill"><i></i>Retseptlar</span><span class="f-count">${nRecipes}/${nRecipes}</span></div>
+        <div class="f-content">
+          <h2>${nRecipes} ta retsept</h2>
+          <p>O‘zbek va jahon taomlari — tavsif va bosqichlar bilan</p>
+          <span class="btn f-btn">Ochish →</span>
         </div>
-        <span class="chevron">›</span>
       </div>
 
-      <div class="section-title">O‘yinlar <span class="link" data-action="tab" data-tab="games">Ko‘rish →</span></div>
-      <div class="card-list">
-        ${GAMES.map(g => `
-          <div class="card list-card tappable" data-action="open-game" data-id="${g.id}">
-            <div class="emoji" style="background:${g.color}">${g.emoji}</div>
-            <div class="body"><div class="title">${esc(g.title)}</div><div class="desc">${esc(g.desc)}</div></div>
-            <span class="chevron">›</span>
+      <div class="section-head">
+        <div class="sh-label">O‘zingizga yoqqanini tanlang</div>
+        <div class="sh-title">Bo‘limlar</div>
+      </div>
+      <div class="grid-2">
+        <div class="photo-card tappable" data-action="tab" data-tab="games">
+          <img src="assets/card-games.jpg" alt="O‘yinlar" loading="lazy">
+          <span class="pc-pill">3 ta</span>
+          <div class="pc-title">O‘yinlar</div>
+        </div>
+        <div class="photo-card tappable" data-action="tab" data-tab="tools">
+          <img src="assets/card-tools.jpg" alt="Foydali bo‘limlar" loading="lazy">
+          <span class="pc-pill">4 ta</span>
+          <div class="pc-title">Foydali bo‘limlar</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div class="sh-label">Nimani o‘ynaymiz?</div>
+        <div class="sh-title">O‘yinlar</div>
+      </div>
+      <div class="grid-2">
+        ${GAMES.map((g, i) => `
+          <div class="game-card tappable ${i === 0 ? 'wide' : ''}" data-action="open-game" data-id="${g.id}">
+            <span class="num-badge">${i + 1}</span>
+            <span class="gc-emoji">${g.emoji}</span>
+            <div class="gc-text">
+              <div class="gc-title">${esc(g.title)}</div>
+              <div class="gc-desc">${esc(g.desc)}</div>
+            </div>
           </div>`).join('')}
+      </div>
+
+      <div class="site-footer">
+        <span>© 2026 Olam</span>
+        <span class="link" data-action="tab" data-tab="games">O‘yin boshlansin ✨</span>
       </div>
     `);
   }
@@ -948,6 +1001,7 @@
       case 'tab': switchTab(el.dataset.tab); break;
       case 'back': goBack(); break;
       case 'open-game': openGame(id); break;
+      case 'edit-name': editName(); break;
       case 'open-recipe': navigate('recipes', { kind: 'recipe', id }); break;
       case 'open-tool':
         if (id === 'currency') refreshRates();
