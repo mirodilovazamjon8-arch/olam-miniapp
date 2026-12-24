@@ -1,4 +1,4 @@
-// Olam HOME — tayyor shablonlar. Har biri haqiqiy, tahrirlanadigan loyiha modelini yaratadi.
+// One HOME — tayyor shablonlar. Har biri haqiqiy, tahrirlanadigan loyiha modelini yaratadi.
 // Shablon ochilganda asl nusxa o'zgarmaydi: har safar yangi nusxa (yangi id) quriladi.
 import { newProject, emptyFloor, addRoom, rectPoly, addOpening, uid, resolveItem, snapItemToWall, ROOM_TYPES } from './model.js?v=h3';
 import { byKind } from './catalog.js?v=h3';

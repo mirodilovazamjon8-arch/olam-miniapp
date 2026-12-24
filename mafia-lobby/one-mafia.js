@@ -1,4 +1,4 @@
-// Olam MAFIA — bosh sahifa, menyular va sahifalar. O'yin xonasi lobby.js da (window.OneMafiaGame).
+// One MAFIA — bosh sahifa, menyular va sahifalar. O'yin xonasi lobby.js da (window.OneMafiaGame).
 const tg = window.Telegram?.WebApp;
 const API = location.hostname === 'olam-miniapp.vercel.app' ? 'https://6vnc258d2lfe-production-t30kq1q4.us-central1.suga.run' : '';
 const $ = (s, r = document) => r.querySelector(s);
@@ -72,7 +72,7 @@ function shell() {
   const el = document.createElement('div'); el.id = 'om-home';
   el.innerHTML = `<header class="om-top">
       <button class="om-me" data-go="profile" aria-label="Profil"><img id="om-ava" alt=""><span><b id="om-name"></b><small id="om-level">1-daraja</small></span></button>
-      <div class="om-logo"><img src="/assets/one-icon.png" alt=""><span>Olam <em>MAFIA</em></span></div>
+      <div class="om-logo"><img src="/assets/one-icon.png" alt=""><span>One <em>MAFIA</em></span></div>
       <button class="om-coin" data-go="market" aria-label="Coin balansi"><i>◎</i><b id="om-bal">—</b></button>
       <button class="om-gear" data-go="settings" aria-label="Sozlamalar">⚙</button></header>
     <main id="om-page"></main>
@@ -153,7 +153,7 @@ const PAGES = {
     const items = me?.catalog || {};
     const body = cat === 'buff' ? Object.entries(items).map(([k, v]) => `<article class="om-item r-${v.rarity}"><i>${v.icon}</i><div><b>${safe(v.name)}</b><span class="om-rar">${RARITY[v.rarity]}</span><p>${safe(v.text)}</p><small>Sizda: ${me?.inventory?.[k] || 0} ta</small></div><button class="om-btn" data-buy="${k}">◎ ${v.price}</button></article>`).join('') || '<div class="om-skel"></div>'
       : `<div class="om-card om-center"><p class="om-big">🧵</p><b>Kosmetika do‘koni tayyorlanmoqda</b><p class="om-muted">Kiyim, kostyum va effektlar avatar muharriri bilan birga keyingi bosqichda qo‘shiladi. Coin’laringiz saqlanadi.</p></div>`;
-    return `${title('🛍 Market', me?.verified ? `Balans: ◎ ${me.balance}` : 'Xarid uchun Olam’ni Telegram orqali oching')}
+    return `${title('🛍 Market', me?.verified ? `Balans: ◎ ${me.balance}` : 'Xarid uchun One’ni Telegram orqali oching')}
       <div class="om-tabs scroll">${cats.map(([k, t]) => `<button data-mcat="${k}" class="${cat === k ? 'on' : ''}">${t}</button>`).join('')}</div><div class="om-list">${body}</div>
       ${me?.history?.length ? `<h3 class="om-h">Tranzaksiyalar</h3><div class="om-card om-hist">${me.history.map(h => `<p><span>${safe(reason(h.reason))}</span><small>${safe(String(h.created_at).slice(0, 16))}</small><b class="${h.delta > 0 ? 'plus' : 'minus'}">${h.delta > 0 ? '+' : ''}${h.delta}</b></p>`).join('')}</div>` : ''}`;
   },
@@ -170,7 +170,7 @@ const PAGES = {
     <h3 class="om-h">Personaj</h3><div class="om-tabs"><button data-gender="erkak" class="${g === 'erkak' ? 'on' : ''}">👨 Erkak</button><button data-gender="ayol" class="${g === 'ayol' ? 'on' : ''}">👩 Ayol</button></div>
     <div class="om-avatars">${people.map(([id, t]) => `<button data-ava="${id}-${g}" class="${myAvatar() === `${id}-${g}` ? 'on' : ''}"><img src="${avatarUrl(`${id}-${g}`)}" alt="" loading="lazy"><span>${t}</span></button>`).join('')}</div>
     <h3 class="om-h">Inventar</h3><div class="om-chips">${me?.inventory && Object.keys(me.inventory).length ? Object.entries(me.inventory).map(([k, q]) => `<span class="om-chip">${k === 'shield' ? '🛡 Himoya' : k === 'document' ? '📄 Hujjat' : '🎭 Faol rol'} ×${q}</span>`).join('') : '<span class="om-muted">Hozircha bo‘sh</span>'}</div>
-    <p class="om-muted">Ismni Olam bosh sahifasidagi tugma orqali o‘zgartirasiz. Kiyim muharriri keyingi bosqichda.</p>`;
+    <p class="om-muted">Ismni One bosh sahifasidagi tugma orqali o‘zgartirasiz. Kiyim muharriri keyingi bosqichda.</p>`;
   },
   settings() {
     const s = settings();
@@ -180,7 +180,7 @@ const PAGES = {
       <p class="om-label">✨ Animatsiyalar</p>${seg('om-motion', [['full', 'To‘liq'], ['low', 'Kam']], s.motion)}
       <p class="om-label">🖥 Grafika</p>${seg('om-gfx', [['high', 'Yuqori (3D)'], ['low', 'Past (tez)']], s.gfx)}</div>
     <a class="om-btn ghost wide" href="https://t.me/onesuperapp" target="_blank" rel="noopener">💬 Mafia guruhimiz ↗</a>
-    <a class="om-btn ghost wide" href="/" target="_top">← Olam bosh sahifa</a>`;
+    <a class="om-btn ghost wide" href="/" target="_top">← One bosh sahifa</a>`;
   },
   rules() {
     return `${title('📜 Qoidalar', 'Rollar va o‘yin bosqichlari')}
@@ -258,7 +258,7 @@ async function onClick(e) {
   }
   if (d.buy) {
     const item = me?.catalog?.[d.buy]; if (!item) return;
-    if (!me?.verified) return toast('Xarid uchun Olam’ni Telegram ichida oching.', true);
+    if (!me?.verified) return toast('Xarid uchun One’ni Telegram ichida oching.', true);
     if (!confirm(`${item.name} — ◎ ${item.price}. Sotib olasizmi?`)) return;
     const key = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
     t.disabled = true;

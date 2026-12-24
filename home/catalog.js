@@ -1,4 +1,4 @@
-// Olam HOME — mebel va dekor katalogi. O'lchamlar cm. wall: devorga osiladigan, elev: poldan balandlik.
+// One HOME — mebel va dekor katalogi. O'lchamlar cm. wall: devorga osiladigan, elev: poldan balandlik.
 export const CATS = [
   { id: 'living', name: 'Mehmonxona', icon: '🛋️' }, { id: 'bedroom', name: 'Yotoqxona', icon: '🛏️' },
   { id: 'kitchen', name: 'Oshxona', icon: '🍳' }, { id: 'bath', name: 'Hammom', icon: '🛁' },

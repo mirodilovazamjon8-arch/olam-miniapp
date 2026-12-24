@@ -1,5 +1,5 @@
-// Olam — majburiy obuna (@onesuperapp). Telegram ichida server orqali tekshiriladi.
-const CHANNEL = 'https://t.me/onesuperapp';
+// One — majburiy obuna (@OneApp_News). Telegram ichida server orqali tekshiriladi.
+const CHANNEL = 'https://t.me/OneApp_News';
 const OK_KEY = 'one-sub-ok', WEB_KEY = 'one-sub-web', NAME_KEY = 'olam-display-name';
 const tg = () => window.Telegram?.WebApp;
 const clean = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 64);
@@ -33,9 +33,9 @@ function overlay() {
   const o = document.createElement('div');
   o.className = 'name-overlay sub-overlay';
   o.innerHTML = `<section class="name-dialog sub-dialog" role="dialog" aria-modal="true" aria-labelledby="sub-title">
-    <div class="name-dialog-icon">📢</div><span class="name-kicker">Olam’GA XUSH KELIBSIZ</span>
+    <div class="name-dialog-icon">📢</div><span class="name-kicker">One’GA XUSH KELIBSIZ</span>
     <h1 id="sub-title">Kanalimizga obuna bo‘ling</h1>
-    <p class="name-explain">Olam’dan foydalanish uchun @onesuperapp kanaliga obuna bo‘ling, so‘ng «Tekshirish» tugmasini bosing.</p>
+    <p class="name-explain">One’dan foydalanish uchun @OneApp_News kanaliga obuna bo‘ling, so‘ng «Tekshirish» tugmasini bosing.</p>
     <p class="sub-msg" role="status" aria-live="polite"></p>
     <div class="name-actions sub-actions">
       <button type="button" class="name-continue sub-join">📢 Kanalga obuna bo‘lish</button>

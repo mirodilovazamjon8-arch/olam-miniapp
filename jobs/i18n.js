@@ -1,4 +1,4 @@
-// Olam JOBS — tarjima arxitekturasi. Kalit = o‘zbekcha (lotin) matn. Hozir faqat o‘zbek tili faol.
+// One JOBS — tarjima arxitekturasi. Kalit = o‘zbekcha (lotin) matn. Hozir faqat o‘zbek tili faol.
 // Rus/ingliz tilini qo‘shish: quyidagi RU/EN obyektlariga 'o‘zbekcha matn': 'tarjima' juftlarini kiriting —
 // t() avtomatik ishlatadi, topilmagan matn o‘zbekcha ko‘rinadi.
 const RU = {};

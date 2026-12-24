@@ -1,4 +1,4 @@
-// Olam TIL — Turk tili, A1 (Boshlang‘ich). Har qator: turkcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
+// One TIL — Turk tili, A1 (Boshlang‘ich). Har qator: turkcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
 export default [
 { t: 'Alifbo va talaffuz', d: 'Turk alifbosi va o‘zbekchadan farqli harflar', items: `
 anne|ona|Annem evde.|Onam uyda.|👩|Turk alifbosi lotin yozuvida, 29 harf.

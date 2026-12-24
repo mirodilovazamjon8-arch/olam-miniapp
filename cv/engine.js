@@ -1,4 +1,4 @@
-// Olam CV — joylashtirish dvigateli.
+// One CV — joylashtirish dvigateli.
 // Bitta model → sahifalar ro‘yxati (chizish buyruqlari). Shu buyruqlardan ham Preview (SVG), ham PDF (jsPDF, tanlanadigan matn) chiziladi,
 // shuning uchun Preview va PDF bir xil ko‘rinadi. Sahifa bo‘linishi faqat qatorlar orasida bo‘ladi — matn hech qachon kesilmaydi.
 

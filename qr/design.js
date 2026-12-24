@@ -1,4 +1,4 @@
-// Olam QR — dizayn: shablonlar, QRCodeStyling sozlamalari, kontrast va skanerlanishni tekshirish.
+// One QR — dizayn: shablonlar, QRCodeStyling sozlamalari, kontrast va skanerlanishni tekshirish.
 
 export const DOTS = [['square', 'Kvadrat'], ['dots', 'Nuqta'], ['rounded', 'Yumaloq'], ['extra-rounded', 'Silliq'], ['classy', 'Klassik'], ['classy-rounded', 'Nafis']];
 export const CORNERS = [['square', 'Kvadrat'], ['extra-rounded', 'Yumaloq'], ['dot', 'Doira']];
@@ -10,7 +10,7 @@ const base = { fg: '#0e0b14', fg2: '', eye: '', bg: '#ffffff', dot: 'square', cs
 // premium:true bo‘lgan shablonlar kelajakda Premium uchun (hozir hammasi bepul).
 export const TEMPLATES = [
   { id: 'classic', name: 'Klassik', d: { fg: '#000000' } },
-  { id: 'one', name: 'Olam', d: { fg: '#7c3aed', eye: '#0e0b14', dot: 'rounded', cs: 'extra-rounded', cd: 'dot', logo: 'one' } },
+  { id: 'one', name: 'One', d: { fg: '#7c3aed', eye: '#0e0b14', dot: 'rounded', cs: 'extra-rounded', cd: 'dot', logo: 'one' } },
   { id: 'dots', name: 'Nuqtali', d: { fg: '#0e0b14', dot: 'dots', cs: 'extra-rounded', cd: 'dot' } },
   { id: 'smooth', name: 'Silliq', d: { fg: '#1f1b2e', dot: 'extra-rounded', cs: 'extra-rounded', cd: 'square' } },
   { id: 'grad', name: 'Gradient', d: { fg: '#7c3aed', fg2: '#14051f', dot: 'rounded', cs: 'extra-rounded', cd: 'dot' } },

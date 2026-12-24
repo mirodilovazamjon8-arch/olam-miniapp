@@ -1,4 +1,4 @@
-// Olam HALAL — interfeys matnlari: [o‘zbekcha, русский, English, العربية]
+// One HALAL — interfeys matnlari: [o‘zbekcha, русский, English, العربية]
 export const DICT = {
   nav_home: ['Bosh sahifa', 'Главная', 'Home', 'الرئيسية'],
   nav_scan: ['Skaner', 'Сканер', 'Scanner', 'الماسح'],
@@ -28,10 +28,10 @@ export const DICT = {
     'لا يوجد اتصال بالإنترنت.'
   ],
   err_auth: [
-    'Hisobni tasdiqlab bo‘lmadi. Olam ilovasini Telegram’da qayta oching.',
-    'Не удалось подтвердить аккаунт. Откройте Olam в Telegram заново.',
-    'Could not verify your account. Reopen Olam in Telegram.',
-    'تعذر التحقق من الحساب. أعد فتح Olam في تيليجرام.'
+    'Hisobni tasdiqlab bo‘lmadi. One ilovasini Telegram’da qayta oching.',
+    'Не удалось подтвердить аккаунт. Откройте One в Telegram заново.',
+    'Could not verify your account. Reopen One in Telegram.',
+    'تعذر التحقق من الحساب. أعد فتح One في تيليجرام.'
   ],
   err_rate: [
     'Juda ko‘p so‘rov. Birozdan keyin urinib ko‘ring.',
@@ -60,13 +60,13 @@ export const DICT = {
     'لا يوجد اتصال — السجل المحفوظ على الجهاز.'
   ],
   gate_txt: [
-    'Olam HALAL Telegram orqali ochiladi: skan tarixingiz hisobingizga xavfsiz bog‘lanadi.',
-    'Olam HALAL открывается через Telegram: история сканирования надёжно привязана к аккаунту.',
-    'Olam HALAL opens inside Telegram so your scan history is securely tied to your account.',
-    'يُفتح Olam HALAL عبر تيليجرام لربط سجل المسح بحسابك بأمان.'
+    'One HALAL Telegram orqali ochiladi: skan tarixingiz hisobingizga xavfsiz bog‘lanadi.',
+    'One HALAL открывается через Telegram: история сканирования надёжно привязана к аккаунту.',
+    'One HALAL opens inside Telegram so your scan history is securely tied to your account.',
+    'يُفتح One HALAL عبر تيليجرام لربط سجل المسح بحسابك بأمان.'
   ],
   open_tg: ['Telegram’da ochish', 'Открыть в Telegram', 'Open in Telegram', 'افتح في تيليجرام'],
-  home_site: ['Olam bosh sahifasi', 'Главная Olam', 'Olam home', 'صفحة Olam الرئيسية'],
+  home_site: ['One bosh sahifasi', 'Главная One', 'One home', 'صفحة One الرئيسية'],
   hello: [
     'Assalomu alaykum, {name}',
     'Ассаламу алейкум, {name}',
@@ -264,10 +264,10 @@ export const DICT = {
     'اكتب المكونات بنفسك'
   ],
   nf_sources: [
-    'Tekshirilgan bazalar: Open Food Facts, Open Beauty Facts, Open Products Facts va Olam HALAL.',
-    'Проверены: Open Food Facts, Open Beauty Facts, Open Products Facts и Olam HALAL.',
-    'Checked: Open Food Facts, Open Beauty Facts, Open Products Facts and Olam HALAL.',
-    'تم الفحص في: Open Food Facts وOpen Beauty Facts وOpen Products Facts وOlam HALAL.'
+    'Tekshirilgan bazalar: Open Food Facts, Open Beauty Facts, Open Products Facts va One HALAL.',
+    'Проверены: Open Food Facts, Open Beauty Facts, Open Products Facts и One HALAL.',
+    'Checked: Open Food Facts, Open Beauty Facts, Open Products Facts and One HALAL.',
+    'تم الفحص في: Open Food Facts وOpen Beauty Facts وOpen Products Facts وOne HALAL.'
   ],
   nf_short: ['Topilmadi', 'Не найден', 'Not found', 'غير موجود'],
   no_name: ['Nomsiz mahsulot', 'Без названия', 'Unnamed product', 'منتج بلا اسم'],
@@ -695,10 +695,10 @@ export const DICT = {
     'جرّب اسمًا آخر أو أدخل المكونات.'
   ],
   search_src: [
-    'Qidiruv: Open Food Facts va Olam HALAL bazasi.',
-    'Поиск: Open Food Facts и база Olam HALAL.',
-    'Search: Open Food Facts and the Olam HALAL database.',
-    'البحث: Open Food Facts وقاعدة Olam HALAL.'
+    'Qidiruv: Open Food Facts va One HALAL bazasi.',
+    'Поиск: Open Food Facts и база One HALAL.',
+    'Search: Open Food Facts and the One HALAL database.',
+    'البحث: Open Food Facts وقاعدة One HALAL.'
   ],
   document: ['Hujjat', 'Документ', 'Document', 'الوثيقة'],
   brand_check: ['Brendni tekshirish', 'Проверить бренд', 'Check a brand', 'افحص علامة'],
@@ -728,10 +728,10 @@ export const DICT = {
     'العلامة غير معروفة — غير موثّق'
   ],
   not_auto: [
-    'Bu chaqiriq mahsulotlarga avtomatik qo‘llanmaydi: Olam HALAL faqat mamlakat bo‘yicha belgi qo‘ymaydi.',
-    'Этот призыв не применяется автоматически: Olam HALAL не отмечает товары только по стране.',
-    'This call is not applied automatically: Olam HALAL never flags products by country alone.',
-    'لا يُطبق هذا النداء تلقائيًا: لا يصنّف Olam HALAL المنتجات حسب البلد فقط.'
+    'Bu chaqiriq mahsulotlarga avtomatik qo‘llanmaydi: One HALAL faqat mamlakat bo‘yicha belgi qo‘ymaydi.',
+    'Этот призыв не применяется автоматически: One HALAL не отмечает товары только по стране.',
+    'This call is not applied automatically: One HALAL never flags products by country alone.',
+    'لا يُطبق هذا النداء تلقائيًا: لا يصنّف One HALAL المنتجات حسب البلد فقط.'
   ],
   relations: [
     'Hujjatlashtirilgan aloqalar',
@@ -808,10 +808,10 @@ export const DICT = {
   deleted: ['O‘chirildi', 'Удалено', 'Deleted', 'تم الحذف'],
   db_checked: ['baza tekshirilgan', 'база проверена', 'database checked', 'تاريخ فحص القاعدة'],
   sources_intro: [
-    'Har bir qaror o‘z tashkiloti nomi bilan alohida ko‘rsatiladi. Bitta tashkilot fikri hammaning ijmo’i sifatida berilmaydi. Olam HALAL fatvo chiqarmaydi.',
-    'Каждое решение показано отдельно с названием организации. Мнение одной организации не выдаётся за общее согласие. Olam HALAL не выносит фетв.',
-    'Each ruling is shown separately under its institution. One institution’s view is never presented as consensus. Olam HALAL issues no fatwas.',
-    'يُعرض كل قرار منفصلًا باسم جهته. لا يُقدَّم رأي جهة واحدة على أنه إجماع. لا يصدر Olam HALAL فتاوى.'
+    'Har bir qaror o‘z tashkiloti nomi bilan alohida ko‘rsatiladi. Bitta tashkilot fikri hammaning ijmo’i sifatida berilmaydi. One HALAL fatvo chiqarmaydi.',
+    'Каждое решение показано отдельно с названием организации. Мнение одной организации не выдаётся за общее согласие. One HALAL не выносит фетв.',
+    'Each ruling is shown separately under its institution. One institution’s view is never presented as consensus. One HALAL issues no fatwas.',
+    'يُعرض كل قرار منفصلًا باسم جهته. لا يُقدَّم رأي جهة واحدة على أنه إجماع. لا يصدر One HALAL فتاوى.'
   ],
   data_sources: ['Ma’lumot manbalari', 'Источники данных', 'Data sources', 'مصادر البيانات'],
   src_api: ['Rasmiy API', 'Официальный API', 'Official API', 'واجهة رسمية'],
@@ -876,7 +876,7 @@ export const DICT = {
     'أدخل الاسم أو المكونات أو صورة على الأقل.'
   ],
   add_ok: ['Saqlandi. Rahmat!', 'Сохранено. Спасибо!', 'Saved. Thank you!', 'تم الحفظ. شكرًا!'],
-  about_h1: ['Olam HALAL nima?', 'Что такое Olam HALAL?', 'What is Olam HALAL?', 'ما هو Olam HALAL؟'],
+  about_h1: ['One HALAL nima?', 'Что такое One HALAL?', 'What is One HALAL?', 'ما هو One HALAL؟'],
   about_p1: [
     'Oziq-ovqat, ichimlik, shirinlik, kosmetika, dori va vitamin, kiyim, maishiy kimyo va gigiyena mahsulotlarini skanerlab, ikki mustaqil tekshiruv beradi: halollik va boykot. Mahsulot ma’lumotlari Open Food Facts, Open Beauty Facts va Open Products Facts ochiq bazalaridan (ODbL) olinadi.',
     'Сканирует еду, напитки, сладости, косметику, лекарства и витамины, одежду, бытовую химию и гигиену и даёт две независимые проверки: халяль и бойкот. Данные о продуктах — из открытых баз Open Food Facts, Open Beauty Facts и Open Products Facts (ODbL).',

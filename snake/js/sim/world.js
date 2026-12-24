@@ -1,4 +1,4 @@
-// Olam SNAKE — avtoritativ simulyatsiya. DOM/Three.js ishlatmaydi:
+// One SNAKE — avtoritativ simulyatsiya. DOM/Three.js ishlatmaydi:
 // xuddi shu fayl keyinchalik multiplayer serverda (Node / Cloudflare Durable Object) ishlaydi.
 import { mulberry32 } from './rng.js';
 

@@ -1,4 +1,4 @@
-// Olam QR — 11 ta QR turi: forma maydonlari, QR matniga aylantirish (encode) va skanerlangan matnni aniqlash (detect).
+// One QR — 11 ta QR turi: forma maydonlari, QR matniga aylantirish (encode) va skanerlangan matnni aniqlash (detect).
 
 const I = {
   link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/>',

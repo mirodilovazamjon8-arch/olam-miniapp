@@ -15,7 +15,7 @@
 .platform-home .one-grid .platform-tile:not(.mars-section) p{font-size:11px;line-height:1.3;margin:0}
 .platform-home .one-grid .platform-tile:not(.mars-section) .section-number{display:none}
 .platform-home .one-grid .platform-tile:not(.mars-section) .platform-tag{font-size:9px;top:12px;left:12px}
-/* Olam belgisi: faqat toza icon, ramkasiz */
+/* One belgisi: faqat toza icon, ramkasiz */
 .platform-home .one-grid .section-brand.one-badge{background:#1b0e0acc;border:1px solid #ffffff22;padding:4px 10px 4px 4px;gap:6px;border-radius:12px;backdrop-filter:blur(6px)}
 .platform-home .one-grid .section-brand.one-badge img{width:24px!important;height:24px!important;border-radius:7px!important}
 .platform-home .one-grid .platform-tile:not(.mars-section) .section-brand.one-badge{top:10px;right:10px;padding:0;border:0;background:none;backdrop-filter:none}
@@ -63,12 +63,12 @@
 .sub-msg{min-height:20px;margin:12px 0 0;font-weight:700;color:#ffcb86!important}
 .sub-loading .sub-actions,.sub-loading .name-explain{visibility:hidden}
 
-/* Olam SNAKE kartasi */
+/* One SNAKE kartasi */
 .premium-section-grid .snake-section{--category-art:url("./assets/desert/snake.webp");border-color:#a66bff99!important;box-shadow:0 10px 30px #0006,0 0 22px #8b4dff40!important}
 .premium-section-grid .snake-section .section-visual{display:none}
 .premium-section-grid .snake-section .platform-tag{background:#7c3aed;color:#fff}
 .premium-section-grid .platform-tile.snake-section{background-image:linear-gradient(0deg,#0b0614f2 0%,#120a22a8 28%,#1a0d3000 65%),var(--category-art)}
-/* Olam BOWLING kartasi */
+/* One BOWLING kartasi */
 .premium-section-grid .bowling-section{--category-art:url("./assets/desert/bowling.webp");border-color:#f5c54299!important;box-shadow:0 10px 30px #0006,0 0 22px #a855f740!important}
 .premium-section-grid .bowling-section .section-visual{display:none}
 .premium-section-grid .bowling-section .platform-tag{background:#f5c542;color:#1b0f00}
@@ -97,7 +97,7 @@
 .platform-home .one-grid .platform-tile.one-games-wide{grid-column:1/-1;aspect-ratio:16/7!important;--category-art:url("./assets/desert/mafia-banner-sharp.webp")}
 .platform-home .one-grid .platform-tile.one-games-wide h3{font-size:26px}
 
-/* Olam HOME plitkasi */
+/* One HOME plitkasi */
 .platform-home .one-grid .platform-tile.one-home-wide{grid-column:1/-1;aspect-ratio:16/7!important;--category-art:url("./assets/desert/home.webp")}
 .platform-home .one-grid .platform-tile.one-home-wide h3{font-size:26px}
 .premium-section-grid .home-section .section-visual{display:none}
@@ -161,7 +161,7 @@
 .tl-card .tl-num{position:absolute;top:12px;right:14px;font-size:12px;font-weight:800;color:#ffffffa0}
 .tl-card .tl-go{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#ffffff1f;border:1px solid #ffffff33;font-size:18px;margin-left:10px}
 @media(min-width:760px){.tl-card{aspect-ratio:16/10}.tl-card strong{font-size:21px}}
-/* v29: Olam CV — toq sonli oxirgi karta keng */
+/* v29: One CV — toq sonli oxirgi karta keng */
 @media(min-width:760px){.tl-grid .tl-card:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:16/6}}
 /* v30: Yangi yil — ikki burchakda archa shoxi va o‘yinchoq (z-index:-1: logo va taymer ustida qoladi, topbar foni ustida ko‘rinadi) */
 .xmas-corner{position:absolute;top:-6px;width:clamp(82px,22vw,128px);aspect-ratio:355/360;background:url("./assets/xmas-corner.webp?v=1") 0 0/100% 100% no-repeat;pointer-events:none;z-index:-1;filter:drop-shadow(0 4px 6px #0008);transform-origin:12% 4%;animation:xc-swing 5s ease-in-out infinite}

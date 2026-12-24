@@ -1,4 +1,4 @@
-// Olam SNAKE — kirish nuqtasi: o‘yin oqimi + sikl. Sahifalar: ui/pages-*.js, marshrut: ui/router.js
+// One SNAKE — kirish nuqtasi: o‘yin oqimi + sikl. Sahifalar: ui/pages-*.js, marshrut: ui/router.js
 // Qatlamlar: sim/ (mantiq) · net/ (xona: local yoki ws) · render/ (Three.js) · input/ · ui/ · meta/ · storage
 import { SKINS, MODES, TOURNAMENTS, BOOSTERS, coinsFor, xpFor, levelTitle } from './config.js';
 import { scoreOf } from './sim/world.js';
@@ -228,7 +228,7 @@ function resumeGame() {
 function endSilently() {
   if (state.playing && !state.dead) {
     const me = state.room.me();
-    if (me) { const r = finishMatch({ score: scoreOf(me), kills: me.kills, len: me.len }); if (r.coins) toast(`+${r.coins} Olam Coin · +${r.xp} XP`); }
+    if (me) { const r = finishMatch({ score: scoreOf(me), kills: me.kills, len: me.len }); if (r.coins) toast(`+${r.coins} One Coin · +${r.xp} XP`); }
   }
   state.playing = false;
 }
@@ -419,7 +419,7 @@ async function boot() {
       go('home', { replace: true });
       $('loader').classList.add('hide');
       setTimeout(() => $('loader').classList.remove('show', 'hide'), 500);
-      for (const s of settleTours()) toast(`🏁 ${s.t.name}: ${s.rank}-o‘rin${s.prize ? ` · +${s.prize} Olam Coin` : ''}`, 3500);
+      for (const s of settleTours()) toast(`🏁 ${s.t.name}: ${s.rank}-o‘rin${s.prize ? ` · +${s.prize} One Coin` : ''}`, 3500);
       if (app.incoming) go('friends');
     }, 250);
   } catch (err) {

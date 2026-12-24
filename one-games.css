@@ -1,4 +1,4 @@
-/* Olam — O‘yinlar */
+/* One — O‘yinlar */
 .recipes-hero.games-hero{background:linear-gradient(90deg,#17130ff2 0%,#251609c4 45%,#1c100730 100%),url("./assets/desert/games.webp") 70% center/cover}
 .gm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 @media(min-width:760px){.gm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -306,7 +306,7 @@
   $('#opt-outline').addEventListener('change', reprocessAllNow);
 
   $('#create').addEventListener('click', async () => {
-    if (!initData) { setStatus('Telegram ichida oching: @onesuperapp → Olam.', 'err'); return; }
+    if (!initData) { setStatus('Telegram ichida oching: @onesuperapp → One.', 'err'); return; }
     busy = true; updateButton(); haptic('medium');
     setStatus('Paket yaratilmoqda… Bu 10–30 soniya olishi mumkin.');
     try {

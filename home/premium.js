@@ -1,4 +1,4 @@
-// Olam HOME — Premium: yuklab olish (PNG, PDF, HD render, JSON).
+// One HOME — Premium: yuklab olish (PNG, PDF, HD render, JSON).
 // Tariflar: oylik (30 kun), yillik (365 kun), bir martalik eksport (bitta loyiha uchun).
 // To'lov kartaga (qo'lda tasdiqlash): buyurtma -> karta raqami -> "To'ladim" -> admin tasdiqlaydi -> bot faollashtirish tugmasini yuboradi.
 import { sheet, esc, copyText, tg } from './ui.js?v=h3';
@@ -58,7 +58,7 @@ export function ensurePremium(what, toast, project) {
   openPremium(what, toast, project); return false;
 }
 export function openPremium(what = '', toast = () => { }, project = null) {
-  const s = sheet('Olam HOME Premium', '', { cls: 'prem' });
+  const s = sheet('One HOME Premium', '', { cls: 'prem' });
   const step1 = async () => {
     s.body.innerHTML = `<div class="prem-hero"><div class="crown">♛</div><div><b>${what ? esc(what) + ' — Premium imkoniyat' : 'Loyihalaringizni yuklab oling'}</b><small>Loyihalash, 3D, yurish va render — bepul. Fayllarni yuklab olish — Premium.</small></div></div>
       <ul class="prem-list"><li>2D reja — PNG (yuqori sifat)</li><li>3D rasm va HD render — PNG/JPG</li><li>PDF hujjat (reja + xonalar ro‘yxati)</li><li>JSON — tahrirlanadigan loyiha fayli</li></ul>
@@ -78,7 +78,7 @@ export function openPremium(what = '', toast = () => { }, project = null) {
   };
   const order = async plan => {
     const initData = tg()?.initData;
-    if (!initData) { s.body.innerHTML = `<p>To‘lov faqat Telegram ichida ishlaydi.</p><p class="note">@onesuperapp botini oching → Olam HOME → Premium.</p><div class="mact"><a class="btn pri" href="https://t.me/onesuperapp" target="_blank" rel="noopener">@onesuperapp ni ochish</a></div>`; return; }
+    if (!initData) { s.body.innerHTML = `<p>To‘lov faqat Telegram ichida ishlaydi.</p><p class="note">@onesuperapp botini oching → One HOME → Premium.</p><div class="mact"><a class="btn pri" href="https://t.me/onesuperapp" target="_blank" rel="noopener">@onesuperapp ni ochish</a></div>`; return; }
     s.body.innerHTML = '<p class="note">Buyurtma yaratilmoqda…</p>';
     try {
       const j = await api({ action: 'create', initData, plan: plan.id, ...(plan.one ? { pid: project.id, pname: project.name } : {}) });

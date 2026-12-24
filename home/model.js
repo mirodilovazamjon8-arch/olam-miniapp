@@ -1,4 +1,4 @@
-// Olam HOME — yagona loyiha modeli. Barcha o'lchovlar santimetrda (cm). 2D: x o'ngga, y pastga.
+// One HOME — yagona loyiha modeli. Barcha o'lchovlar santimetrda (cm). 2D: x o'ngga, y pastga.
 // 3D shu modeldan quriladi (view3d.js). Loyiha strukturali JSON sifatida saqlanadi.
 export const VERSION = 1;
 export const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);

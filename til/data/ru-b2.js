@@ -1,4 +1,4 @@
-// Olam TIL — Rus tili, B2 (Yuqori o‘rta). Har qator: ruscha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
+// One TIL — Rus tili, B2 (Yuqori o‘rta). Har qator: ruscha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
 export default [
 { t: 'Alifbo va talaffuz', d: 'Murakkab urg‘ular, so‘zlashuv va uslublar', items: `
 звонит|jiringlaydi, qo‘ng‘iroq qiladi|Телефон звонит весь день.|Telefon kun bo‘yi jiringlaydi.|📞|To‘g‘ri urg‘u: звонИт (звОнит — xato).

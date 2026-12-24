@@ -1,4 +1,4 @@
-// Olam HALAL — universal mahsulot skaneri (Telegram Mini App). Halollik va boykot — ikki MUSTAQIL tekshiruv.
+// One HALAL — universal mahsulot skaneri (Telegram Mini App). Halollik va boykot — ikki MUSTAQIL tekshiruv.
 import {
   tg,
   inTelegram,
@@ -66,7 +66,7 @@ const boy = s => BOY[s] || BOY.no_data;
 const pill = (m, small) =>
   `<span class="pill ${m[0]}${small ? ' sm' : ''}">${icon(m[2], small ? 12 : 14, 2.6)}${t(m[1])}</span>`;
 const logo = (sub = 'HALAL') =>
-  `<div class="logo"><img src="../assets/one-icon.png" alt="" width="34" height="34"><span>Olam <b>${sub}</b></span></div>`;
+  `<div class="logo"><img src="../assets/one-icon.png" alt="" width="34" height="34"><span>One <b>${sub}</b></span></div>`;
 const spinner = () => `<div class="loading"><span class="spin"></span></div>`;
 const PTYPES = ['food', 'cosmetic', 'medicine', 'hygiene', 'household', 'clothing', 'other'];
 
@@ -1055,7 +1055,7 @@ async function pageProfile(arg, q, alive) {
   if (!alive()) return;
   const m = S.me,
     st = m.stats;
-  const nm = m.profile?.name || tgName() || 'Olam';
+  const nm = m.profile?.name || tgName() || 'One';
   app.innerHTML = shell(
     t('nav_profile'),
     `
@@ -1073,7 +1073,7 @@ async function pageProfile(arg, q, alive) {
     </div>
     <div class="card"><h4>${icon('shield', 18)} ${t('privacy')}</h4><p class="small muted">${t('privacy_txt')}</p><button class="btn danger ghost wide mt" id="delme">${icon('trash', 16)}${t('delete_data')}</button></div>
     <p class="disc">${icon('info', 14)}${t('disclaimer')}</p>
-    <p class="muted center small">Olam HALAL · ${t('db_checked')} ${fmtDate(m.seed.checked)}</p>`
+    <p class="muted center small">One HALAL · ${t('db_checked')} ${fmtDate(m.seed.checked)}</p>`
   );
   bind();
   app.querySelectorAll('[data-lang]').forEach(b =>
@@ -1257,7 +1257,7 @@ function pageAbout() {
 async function boot() {
   if (!navigator.onLine) document.body.classList.add('offline');
   if (!inTelegram()) {
-    app.innerHTML = `<div class="gate">${logo()}<h1>Olam HALAL</h1><p>${t('gate_txt')}</p><a class="btn pri" href="https://t.me/onesuperapp">${t('open_tg')}</a><a class="btn ghost" href="../">${t('home_site')}</a></div>`;
+    app.innerHTML = `<div class="gate">${logo()}<h1>One HALAL</h1><p>${t('gate_txt')}</p><a class="btn pri" href="https://t.me/onesuperapp">${t('open_tg')}</a><a class="btn ghost" href="../">${t('home_site')}</a></div>`;
     return;
   }
   app.innerHTML = `<div class="gate">${logo()}<span class="spin"></span></div>`;

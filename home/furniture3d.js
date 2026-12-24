@@ -1,4 +1,4 @@
-// Olam HOME — mebelning protsedurali 3D modellari (tashqi fayl yo'q). Birlik: metr. Orqa tomoni -Z.
+// One HOME — mebelning protsedurali 3D modellari (tashqi fayl yo'q). Birlik: metr. Orqa tomoni -Z.
 import * as THREE from '../pet/three.module.min.js';
 
 const matCache = new Map();

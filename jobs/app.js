@@ -1,4 +1,4 @@
-// Olam JOBS — ilova qobig‘i, marshrutlash, ro‘yxatdan o‘tish, ish qidiruvchi sahifalari, profil.
+// One JOBS — ilova qobig‘i, marshrutlash, ro‘yxatdan o‘tish, ish qidiruvchi sahifalari, profil.
 import {
   S,
   REF,
@@ -338,7 +338,7 @@ async function onboard() {
   return () => (view.onclick = null);
 }
 export const jobsLogo = big =>
-  `<span class="jlogo ${big ? 'big' : ''}"><img src="../assets/one-icon.png" alt=""><b>Olam</b><i>JOBS</i></span>`;
+  `<span class="jlogo ${big ? 'big' : ''}"><img src="../assets/one-icon.png" alt=""><b>One</b><i>JOBS</i></span>`;
 
 // ---------- BOSH SAHIFA (ish qidiruvchi)
 async function home({ alive }) {
@@ -377,7 +377,7 @@ async function home({ alive }) {
   ${j.companies.length ? `<section class="block"><div class="bh"><h3>${t('Tasdiqlangan kompaniyalar')}</h3></div><div class="hscroll comps">${j.companies.map(compCard).join('')}</div></section>` : ''}
   <section class="block"><a class="catalog-card" data-hire href="#/cands">${ic('users')}<div><b>${t('Ishchilar katalogi')}</b><small>${t('Kasb, tajriba va hudud bo‘yicha nomzodlarni toping')}</small></div>${ic('chev')}</a></section>
   ${sec(t('Oxirgi ko‘rilganlar'), j.recent)}
-  <div class="footnote">${t('Olam JOBS — O‘zbekiston uchun ish va ishchi topish platformasi')}</div>`;
+  <div class="footnote">${t('One JOBS — O‘zbekiston uchun ish va ishchi topish platformasi')}</div>`;
   view.querySelector('[data-search]').onsubmit = e => {
     e.preventDefault();
     const q = new FormData(e.target).get('q').trim();
@@ -699,7 +699,7 @@ async function vacancy({ m, alive }) {
     const url = `https://t.me/onesuperapp?startapp=job_${v.id}`;
     if (tg?.openTelegramLink)
       tg.openTelegramLink(
-        `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(v.title + ' — ' + c.name + ' (Olam JOBS)')}`
+        `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(v.title + ' — ' + c.name + ' (One JOBS)')}`
       );
     else navigator.clipboard?.writeText(url).then(() => toast(t('Havola nusxalandi')));
   };
@@ -728,8 +728,8 @@ async function applyFlow(v) {
       inner = `<p class="muted">${t('Ish beruvchiga qaysi rezyumeni yuborasiz?')}</p><div class="pick-list">
         ${cvs.map(c => `<label class="radio card glass"><input type="radio" name="cv" value="${c.id}" ${d.cv === c.id ? 'checked' : ''}><span><b>${esc(c.title)}</b><small>${esc(c.headline || '')}${c.exp ? ' · ' + t('{n} ta ish joyi', { n: c.exp }) : ''}</small></span></label>`).join('')}
         <label class="radio card glass"><input type="radio" name="cv" value="" ${!d.cv ? 'checked' : ''}><span><b>${t('CV’siz yuborish')}</b><small>${t('Faqat profil ma’lumotlari va xabar')}</small></span></label></div>
-        ${!cvAvail ? `<p class="hint">${t('Olam CV bilan aloqa bo‘lmadi. Keyinroq urinib ko‘ring.')}</p>` : ''}
-        <a class="btn ghost wide" href="/cv/#/new">${ic('plus')}${t('Olam CV’da yangi rezyume yaratish')}</a>`;
+        ${!cvAvail ? `<p class="hint">${t('One CV bilan aloqa bo‘lmadi. Keyinroq urinib ko‘ring.')}</p>` : ''}
+        <a class="btn ghost wide" href="/cv/#/new">${ic('plus')}${t('One CV’da yangi rezyume yaratish')}</a>`;
     if (d.step === 1)
       inner = `<p class="muted">${t('Qisqacha o‘zingiz haqingizda yozing (ixtiyoriy).')}</p><textarea class="input" rows="6" maxlength="1000" data-msg placeholder="${t('Assalomu alaykum! Ushbu vakansiya bo‘yicha…')}">${esc(d.message)}</textarea>`;
     if (d.step === 2)
@@ -879,14 +879,14 @@ async function profile({ alive }) {
   <section class="mode-sw glass"><button class="${!hire ? 'on' : ''}" data-mode="seek">${ic('search')}${t('Ish qidiruvchi')}</button><button class="${hire ? 'on' : ''}" data-mode="hire">${ic('building')}${t('Ish beruvchi')}</button></section>
   <section class="menu glass">
     ${row('#/profile/edit', 'user', t('Shaxsiy ma’lumotlar'), [phoneFmt(me.phone), REF.regionName(me.region)].filter(Boolean).join(' · '))}
-    ${hire ? row('#/company/edit', 'building', t('Kompaniya profili'), S.company ? S.company.name + (S.company.verified ? ' · ' + t('Tasdiqlangan') : '') : t('Hali yaratilmagan')) + row('#/hire/vacs', 'brief', t('Mening vakansiyalarim')) + row('#/hire/apps', 'inbox', t('Kelgan arizalar'), '', S.counts.newApps ? `<b class="badge static">${S.counts.newApps}</b>` : '') + row('#/saved?tab=cands', 'bookmark', t('Saqlangan nomzodlar')) : row('#/profile/card', 'spark', t('Nomzod kartam'), me.visible ? t('Ishchilar katalogida ko‘rinadi') : t('Katalogda yashirin')) + row('#/cv', 'doc', t('Mening CV’larim'), t('Olam CV bilan bog‘langan')) + row('#/myapps', 'inbox', t('Mening arizalarim'))}
+    ${hire ? row('#/company/edit', 'building', t('Kompaniya profili'), S.company ? S.company.name + (S.company.verified ? ' · ' + t('Tasdiqlangan') : '') : t('Hali yaratilmagan')) + row('#/hire/vacs', 'brief', t('Mening vakansiyalarim')) + row('#/hire/apps', 'inbox', t('Kelgan arizalar'), '', S.counts.newApps ? `<b class="badge static">${S.counts.newApps}</b>` : '') + row('#/saved?tab=cands', 'bookmark', t('Saqlangan nomzodlar')) : row('#/profile/card', 'spark', t('Nomzod kartam'), me.visible ? t('Ishchilar katalogida ko‘rinadi') : t('Katalogda yashirin')) + row('#/cv', 'doc', t('Mening CV’larim'), t('One CV bilan bog‘langan')) + row('#/myapps', 'inbox', t('Mening arizalarim'))}
     ${row('#/notif', 'bell', t('Bildirishnomalar'), '', S.counts.notif ? `<b class="badge static">${S.counts.notif}</b>` : '')}
     ${row('#/pricing', 'crown', t('Pullik xizmatlar'), t('Test rejimi'))}
   </section>
   <section class="menu glass">
     <label class="mrow sw">${ic('send')}<span><b>${t('Telegram xabarnomalari')}</b><small>${t('Arizalar, xabarlar va mos vakansiyalar')}</small></span><span class="switch"><input type="checkbox" data-notify ${me.notify ? 'checked' : ''}><i></i></span></label>
     <button class="mrow" data-ext="https://t.me/onesuperapp">${ic('info')}<span><b>${t('Qo‘llab-quvvatlash')}</b><small>@onesuperapp</small></span>${ic('chev')}</button>
-    <a class="mrow" href="/">${ic('logout')}<span><b>${t('Olam bosh sahifasi')}</b></span>${ic('chev')}</a>
+    <a class="mrow" href="/">${ic('logout')}<span><b>${t('One bosh sahifasi')}</b></span>${ic('chev')}</a>
   </section>
   <p class="footnote">${t('Shaxsiy telefon va CV faqat sizning ruxsatingiz bilan ko‘rsatiladi.')}</p>`;
   view.onclick = async e => {
@@ -1076,14 +1076,14 @@ async function candEdit() {
   return () => (view.onclick = null);
 }
 
-// ---------- MENING CV’LARIM (Olam CV integratsiyasi)
+// ---------- MENING CV’LARIM (One CV integratsiyasi)
 async function myCvs({ alive }) {
   const j = await call('cv.list');
   if (!alive()) return;
   const draw = () => {
     view.innerHTML = `<header class="pagehead"><button class="icon-btn" onclick="history.back()">${ic('back')}</button><h2>${t('Mening CV’larim')}</h2><span></span></header>
-    <div class="glass note-card sm">${ic('doc')}<div><p>${t('Rezyumelar Olam CV bo‘limida yaratiladi va tahrirlanadi (shablonlar, PDF). Bu yerda ularni ish beruvchilarga ko‘rsatish yoki yashirishni boshqarasiz.')}</p></div></div>
-    ${!j.available ? errorBox({ message: t('Olam CV bilan aloqa bo‘lmadi') }) : ''}
+    <div class="glass note-card sm">${ic('doc')}<div><p>${t('Rezyumelar One CV bo‘limida yaratiladi va tahrirlanadi (shablonlar, PDF). Bu yerda ularni ish beruvchilarga ko‘rsatish yoki yashirishni boshqarasiz.')}</p></div></div>
+    ${!j.available ? errorBox({ message: t('One CV bilan aloqa bo‘lmadi') }) : ''}
     <div class="list">${
       j.docs.length
         ? j.docs
@@ -1093,10 +1093,10 @@ async function myCvs({ alive }) {
       <div class="col gap-s"><button class="icon-btn" data-view="${c.id}" aria-label="${t('Ko‘rish')}">${ic('eye')}</button><a class="icon-btn" href="/cv/#/edit/${c.id}" aria-label="${t('Tahrirlash')}">${ic('edit')}</a></div></div>`
             )
             .join('')
-        : empty('doc', t('Hali CV yo‘q'), t('Olam CV’da 3 daqiqada professional rezyume yarating.'))
+        : empty('doc', t('Hali CV yo‘q'), t('One CV’da 3 daqiqada professional rezyume yarating.'))
     }</div>
-    <a class="btn wide mt" href="/cv/#/new">${ic('plus')}${t('Olam CV’da yangi rezyume')}</a>
-    ${j.plan && !j.plan.premium ? `<p class="hint center">${t('Bepul tarifda 1 ta CV. Bir nechta CV — Olam CV Premium.')}</p>` : ''}`;
+    <a class="btn wide mt" href="/cv/#/new">${ic('plus')}${t('One CV’da yangi rezyume')}</a>
+    ${j.plan && !j.plan.premium ? `<p class="hint center">${t('Bepul tarifda 1 ta CV. Bir nechta CV — One CV Premium.')}</p>` : ''}`;
   };
   view.onchange = async e => {
     const i = e.target.closest('[data-vis]');
@@ -1297,7 +1297,7 @@ async function boot() {
     );
   } catch {}
   if (!inTelegram()) {
-    view.innerHTML = `<div class="gate">${jobsLogo(true)}<h2>${t('Olam JOBS Telegram ichida ishlaydi')}</h2><p class="muted">${t('Xavfsizlik uchun kirish faqat Telegram orqali: @onesuperapp botini oching va «Olam JOBS» bo‘limini tanlang.')}</p><button class="btn" data-ext="https://t.me/onesuperapp">${t('Botni ochish')}</button></div>`;
+    view.innerHTML = `<div class="gate">${jobsLogo(true)}<h2>${t('One JOBS Telegram ichida ishlaydi')}</h2><p class="muted">${t('Xavfsizlik uchun kirish faqat Telegram orqali: @onesuperapp botini oching va «One JOBS» bo‘limini tanlang.')}</p><button class="btn" data-ext="https://t.me/onesuperapp">${t('Botni ochish')}</button></div>`;
     document.body.classList.add('no-nav');
     return;
   }

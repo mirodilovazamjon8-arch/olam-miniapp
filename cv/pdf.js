@@ -1,4 +1,4 @@
-// Olam CV — shriftlar, o‘lchash va PDF yaratish (jsPDF, matn tanlanadigan, A4).
+// One CV — shriftlar, o‘lchash va PDF yaratish (jsPDF, matn tanlanadigan, A4).
 import { layout, layoutLetter, drawPDF, fontsFor, FONTS, fullName } from './engine.js?v=c1';
 
 const FILES = {}; // 'inter:r' → base64
@@ -42,7 +42,7 @@ export async function renderLetter(letter, cv) { await ensureFonts(fontsFor(cv |
 
 function newDoc(title, lang, subject) {
   const doc = new (ctor())({ unit: 'pt', format: 'a4', orientation: 'portrait', compress: true, putOnlyUsedFonts: true });
-  doc.setProperties({ title, subject, author: title.split(' — ')[0], creator: 'Olam CV · @onesuperapp', keywords: 'CV, resume' });
+  doc.setProperties({ title, subject, author: title.split(' — ')[0], creator: 'One CV · @onesuperapp', keywords: 'CV, resume' });
   try { doc.setLanguage({ uz: 'uz', ru: 'ru', en: 'en-US', tr: 'tr', de: 'de' }[lang] || 'en-US'); } catch {}
   return doc;
 }

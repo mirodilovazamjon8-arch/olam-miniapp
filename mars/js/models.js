@@ -1,4 +1,4 @@
-// Olam MARS — protsedural 3D modellar (avatar, uylar, bezaklar, mebel, transport)
+// One MARS — protsedural 3D modellar (avatar, uylar, bezaklar, mebel, transport)
 import * as THREE from 'three';
 
 const geoCache = new Map();
@@ -241,7 +241,7 @@ export function chest() {
   const beam = mesh(cyl(0.08, 0.25, 24, 8), mat('#ffd27a', { op: 0.28, e: '#ffb347', ei: 1.2 }), 0, 12, 0, g); beam.material.depthWrite = false;
   return g;
 }
-// Olam Bank — Burj Xalifaga o'xshash pog'onali osmono'par
+// One Bank — Burj Xalifaga o'xshash pog'onali osmono'par
 export function bankTower() {
   const g = new THREE.Group(), glass = mat('#9ad7e8', { op: 0.85, r: 0.08, m: 0.75 }), steel = mat('#d8d2c8', { r: 0.35, m: 0.6 }), gold = mat('#f0c46b', { r: 0.25, m: 0.8 });
   let y = 0; const tiers = [[9, 18], [7.6, 16], [6.4, 16], [5.3, 14], [4.3, 14], [3.4, 12], [2.6, 10], [1.9, 9], [1.3, 8]];
@@ -659,7 +659,7 @@ export function foodMesh(k) { // qo'lda ushlab yeyiladigan ovqat
   return g;
 }
 
-// ---------------------------------------------------------------- markaz: osmono'par Politsiya va Shifoxona (Olam MARS 2.1)
+// ---------------------------------------------------------------- markaz: osmono'par Politsiya va Shifoxona (One MARS 2.1)
 export function policeStation() {
   const b = new THREE.Group();
   const white = mat('#f6f3ea', { r: 0.6 }), blue = mat('#2e5a9e', { r: 0.5 }), glass = mat('#7fc8dc', { r: 0.08, m: 0.6, op: 0.8 }), dark = mat('#26292f');

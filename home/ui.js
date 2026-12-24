@@ -1,4 +1,4 @@
-// Olam HOME — umumiy UI yordamchilari: oyna (sheet), nusxa olish, Telegram havolasi.
+// One HOME — umumiy UI yordamchilari: oyna (sheet), nusxa olish, Telegram havolasi.
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const tg = () => window.Telegram?.WebApp;
 export function sheet(title, html = '', { wide = false, cls = '' } = {}) {
@@ -16,7 +16,7 @@ export async function copyText(t) {
 export function shareTelegram(url, text) {
   const link = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text || '')}`;
   try { if (tg()?.openTelegramLink && tg().initData) { tg().openTelegramLink(link); return true; } } catch { }
-  if (navigator.share) { navigator.share({ title: 'Olam HOME', text, url }).catch(() => { }); return true; }
+  if (navigator.share) { navigator.share({ title: 'One HOME', text, url }).catch(() => { }); return true; }
   window.open(link, '_blank'); return true;
 }
 export const busy = (on, text = 'Tayyorlanmoqda…') => {

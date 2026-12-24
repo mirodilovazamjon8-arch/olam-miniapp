@@ -1,4 +1,4 @@
-// Olam TERRITORY — Hududlar jangi (mijoz).
+// One TERRITORY — Hududlar jangi (mijoz).
 // Barcha qoidalar, janglar, mukofotlar serverda (CF Durable Object "OneTerritory"). Bu fayl faqat ko‘rsatadi va buyruq yuboradi.
 import { CFG, armyPos } from './engine.js?v=t2';
 import MAP from './map-usa.js?v=t2';
@@ -177,8 +177,8 @@ function render() {
 
 const head = (title, backBtn = true) => `<header class="top"><div class="wrap">
   ${backBtn ? `<button class="ib" data-a="back" aria-label="Orqaga">${ic('back')}</button>` : ''}
-  <div class="brand"><img src="../assets/one-icon.png" alt="">Olam</div><h1>${esc(title)}</h1>
-  ${S.me?.tg ? `<span class="coin" title="Olam Coin"><i></i>${S.profile?.coins ?? 0}</span>` : ''}</div></header>`;
+  <div class="brand"><img src="../assets/one-icon.png" alt="">One</div><h1>${esc(title)}</h1>
+  ${S.me?.tg ? `<span class="coin" title="One Coin"><i></i>${S.profile?.coins ?? 0}</span>` : ''}</div></header>`;
 
 function miniMap() {
   const cols = ['#7c3aed', '#ef4444', '#10b981', '#f59e0b', '#3b82f6', '#ec4899'];
@@ -190,7 +190,7 @@ function vHome() {
   const p = S.profile;
   return `${head('Hududlar jangi')}
   <main class="wrap page">
-    <section class="hero">${miniMap()}<div class="kicker">Olam TERRITORY</div><h2>Hududlar jangi</h2>
+    <section class="hero">${miniMap()}<div class="kicker">One TERRITORY</div><h2>Hududlar jangi</h2>
       <p>Qo‘shin yuboring, qo‘shni hududlarni egallang va xaritani o‘z rangingizga bo‘yang. Real vaqtda, 5–10 o‘yinchi.</p></section>
     <div class="modes">
       <button class="mode main" data-a="v" data-v="quick"><span class="mi">${ic('bolt')}</span><span class="mt"><b>Tezkor o‘yin</b><small>Onlayn raqiblar · 3–6 daqiqa</small></span>${ic('chev')}</button>
@@ -199,8 +199,8 @@ function vHome() {
       <button class="mode" data-a="v" data-v="bots"><span class="mi">${ic('bot')}</span><span class="mt"><b>Botlarga qarshi</b><small>Yakka mashq · 3 daraja</small></span>${ic('chev')}</button>
       <button class="mode" data-a="v" data-v="tourney"><span class="mi">${ic('trophy')}</span><span class="mt"><b>Turnir</b><small>3 raund · ochkolar · chempion</small></span>${ic('chev')}</button>
     </div>
-    ${S.me?.tg && p ? `<div class="stats"><div class="stat"><b>${p.games}</b><small>O‘yin</small></div><div class="stat"><b>${p.wins}</b><small>G‘alaba</small></div><div class="stat"><b>${p.caps}</b><small>Egallangan</small></div><div class="stat"><b>${p.coins}</b><small>Olam Coin</small></div></div>`
-      : `<div class="note">Siz mehmon sifatida o‘ynayapsiz. Olam Coin va statistika faqat Telegram (@onesuperapp) orqali kirganda yoziladi.</div>`}
+    ${S.me?.tg && p ? `<div class="stats"><div class="stat"><b>${p.games}</b><small>O‘yin</small></div><div class="stat"><b>${p.wins}</b><small>G‘alaba</small></div><div class="stat"><b>${p.caps}</b><small>Egallangan</small></div><div class="stat"><b>${p.coins}</b><small>One Coin</small></div></div>`
+      : `<div class="note">Siz mehmon sifatida o‘ynayapsiz. One Coin va statistika faqat Telegram (@onesuperapp) orqali kirganda yoziladi.</div>`}
     <button class="link" data-a="rules">${ic('book')}Qanday o‘ynaladi?</button>
   </main>`;
 }
@@ -250,11 +250,11 @@ function vBots() {
     <div class="field"><label>Daraja</label><div class="seg">${[1, 2, 3].map(l => `<button class="${s.lvl === l ? 'on' : ''}" data-a="slvl" data-v="${l}">${LVL[l]}</button>`).join('')}</div></div>
     <div class="field"><label>Rejim</label><div class="seg">${[['ffa', 'Hammaga qarshi'], ['t2', '2×2'], ['t3', '3×3']].map(([k, n]) => `<button class="${s.mode === k ? 'on' : ''}" data-a="smode" data-v="${k}">${n}</button>`).join('')}</div></div>
     ${s.mode === 'ffa' ? `<div class="field"><label>Botlar soni</label><div class="step"><button data-a="sbots" data-v="-1" aria-label="Kamaytirish">−</button><b>${s.bots}</b><button data-a="sbots" data-v="1" aria-label="Ko‘paytirish">+</button></div></div>` : `<div class="note">Siz va ${s.mode === 't2' ? '1 ta' : '2 ta'} bot — bir jamoada, qarshida ${s.mode === 't2' ? '2' : '3'} ta bot.</div>`}
-    </main><div class="foot"><div class="wrap"><button class="btn pri wide" data-a="solo">${ic('sword')}Boshlash</button><small>G‘alaba: ${s.lvl * 5} Olam Coin (Telegram orqali kirganda)</small></div></div>`;
+    </main><div class="foot"><div class="wrap"><button class="btn pri wide" data-a="solo">${ic('sword')}Boshlash</button><small>G‘alaba: ${s.lvl * 5} One Coin (Telegram orqali kirganda)</small></div></div>`;
 }
 function vTourney() {
   return `${head('Turnir')}<main class="wrap page">
-    <p class="lead">3 raund ketma-ket. Har raundda o‘rin uchun ochko: 1-o‘rin 10, 2-o‘rin 6, 3-o‘rin 4, keyin 3, 2, 1. Eng ko‘p ochko to‘plagan — chempion (+25 Olam Coin).</p>
+    <p class="lead">3 raund ketma-ket. Har raundda o‘rin uchun ochko: 1-o‘rin 10, 2-o‘rin 6, 3-o‘rin 4, keyin 3, 2, 1. Eng ko‘p ochko to‘plagan — chempion (+25 One Coin).</p>
     <button class="btn pri wide" data-a="create" data-kind="tourney" style="margin-top:8px">${ic('trophy')}Turnir xonasi yaratish</button>
     ${codeJoin('Turnirga kirish')}</main>`;
 }
@@ -337,9 +337,9 @@ document.addEventListener('input', e => { if (e.target.id === 'code') e.target.v
 function inviteLink(code) { return `https://t.me/onesuperapp?startapp=terr${code}`; }
 function share() {
   const code = S.room?.code; if (!code) return;
-  const link = inviteLink(code), text = `Olam TERRITORY — Hududlar jangi! Xona kodi: ${code}. Kirib, xaritani birga bo‘lishamiz 🗺️`;
+  const link = inviteLink(code), text = `One TERRITORY — Hududlar jangi! Xona kodi: ${code}. Kirib, xaritani birga bo‘lishamiz 🗺️`;
   try { if (tg?.openTelegramLink && tg.initData) { tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`); return; } } catch {}
-  if (navigator.share) { navigator.share({ title: 'Olam TERRITORY', text, url: link }).catch(() => {}); return; }
+  if (navigator.share) { navigator.share({ title: 'One TERRITORY', text, url: link }).catch(() => {}); return; }
   copy(text + ' ' + link);
 }
 async function copy(t) {
@@ -405,7 +405,7 @@ function shRules() {
     <li>Har 6 soniyada <b>zaxira</b> keladi (+1 va har 3 hudud uchun yana +1). Zaxira tugmasi bilan istalgan hududingizga tashlang.</li>
     <li>O‘z (va jamoadoshlar) hududlari orasida qo‘shin ko‘chirish mumkin. Qarama-qarshi yo‘nalishdagi qo‘shinlar yo‘lda to‘qnashadi.</li>
     <li>G‘alaba: barcha raqiblarni yo‘q qilish yoki vaqt (6 daqiqa) tugaganda eng ko‘p hududga ega bo‘lish.</li>
-    <li>Olam Coin natijaga qarab server tomonidan beriladi (Telegram orqali kirganlarga, kuniga 300 gacha). Pul tikish yo‘q.</li>
+    <li>One Coin natijaga qarab server tomonidan beriladi (Telegram orqali kirganlarga, kuniga 300 gacha). Pul tikish yo‘q.</li>
   </ol><div class="acts"><button class="btn dark wide" data-s="close">Tushunarli</button></div>`;
 }
 function shMenu() {
@@ -445,7 +445,7 @@ function shEnd() {
   const why = e.why === 'time' ? 'Vaqt tugadi — eng ko‘p hudud egasi g‘olib' : 'Barcha raqiblar yo‘q qilindi';
   const rows = e.stats.map((s, i) => ({ ...s, i })).sort((a, b) => a.place - b.place);
   const c = e.coins;
-  const reward = c ? (c.amount > 0 ? `<div class="reward"><i></i>+${c.amount} Olam Coin</div>${c.capped ? '<p style="font-size:13px">Kunlik chegara (300) ga yetdingiz</p>' : ''}` : '<p style="margin-top:12px;font-size:13.5px">Bu o‘yin uchun coin berilmadi</p>')
+  const reward = c ? (c.amount > 0 ? `<div class="reward"><i></i>+${c.amount} One Coin</div>${c.capped ? '<p style="font-size:13px">Kunlik chegara (300) ga yetdingiz</p>' : ''}` : '<p style="margin-top:12px;font-size:13.5px">Bu o‘yin uchun coin berilmadi</p>')
     : (S.me?.tg ? '' : '<p style="margin-top:12px;font-size:13.5px">Mehmonlarga coin yozilmaydi — @onesuperapp orqali kiring</p>');
   const tour = e.kind === 'tourney' && e.score ? `<h3 class="sec">Turnir · ${e.round}/${e.rounds}-raund</h3><table class="score">${Object.entries(e.score).sort((a, b) => b[1] - a[1]).map(([u, s]) => `<tr><td>${u === e.champion ? '🏆 ' : ''}${esc(e.stats.find(x => x.pid === u)?.name || 'O‘yinchi')}</td><td>${s}</td></tr>`).join('')}</table>${e.champion ? `<p class="lead" style="margin-top:8px">Chempion: <b>${esc(e.stats.find(x => x.pid === e.champion)?.name || '')}</b></p>` : ''}` : '';
   const roomKind = e.kind === 'friends' || e.kind === 'tourney';
@@ -841,7 +841,7 @@ async function subCheck() {
     const r = await fetch('/api/bot?sub=1', { headers: { 'x-init-data': tg.initData }, cache: 'no-store' });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.ok && j.member === false) {
-      showFull('Kanalga obuna bo‘ling', 'Olam o‘yinlaridan foydalanish uchun @onesuperapp kanaliga obuna bo‘ling, so‘ng qaytib keling.', 'Obuna bo‘lish', () => {
+      showFull('Kanalga obuna bo‘ling', 'One o‘yinlaridan foydalanish uchun @onesuperapp kanaliga obuna bo‘ling, so‘ng qaytib keling.', 'Obuna bo‘lish', () => {
         try { tg.openTelegramLink('https://t.me/onesuperapp'); } catch { open('https://t.me/onesuperapp'); }
         const f = $('.full button'); f.textContent = 'Obuna bo‘ldim — tekshirish'; f.onclick = () => { $('.full')?.remove(); subCheck(); };
       });

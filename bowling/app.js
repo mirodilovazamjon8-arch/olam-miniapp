@@ -1,4 +1,4 @@
-// Olam BOWLING — client. Server decides every result; this file only renders and sends inputs.
+// One BOWLING — client. Server decides every result; this file only renders and sends inputs.
 import { createClub, BALLS } from './lane3d.js?v=ob-13';
 
 const tw = window.Telegram?.WebApp;
@@ -157,9 +157,9 @@ function goHome() { S.stack = []; S.page = 'home'; render(); }
 function refreshPage() { render(); }
 function topbar(title) {
   const p = S.profile; const lvl = p ? p.level : 1;
-  return `<div class="top">${title ? `<button class="ibtn" data-act="back">‹</button><b style="font-size:17px">${title}</b>` : `<a class="logo" href="/" target="_top"><img class="i" src="/assets/one-icon.png" alt=""><img class="t" src="/assets/one-text.png" alt="Olam"><b>BOWLING</b></a>`}
+  return `<div class="top">${title ? `<button class="ibtn" data-act="back">‹</button><b style="font-size:17px">${title}</b>` : `<a class="logo" href="/" target="_top"><img class="i" src="/assets/one-icon.png" alt=""><img class="t" src="/assets/one-text.png" alt="One"><b>BOWLING</b></a>`}
   <span class="sp"></span><span class="net"></span>
-  ${title ? '' : `<span class="pill coin" title="Olam Coin — bozor 6-bosqichda ulanadi"><i>O</i>—</span>`}
+  ${title ? '' : `<span class="pill coin" title="One Coin — bozor 6-bosqichda ulanadi"><i>O</i>—</span>`}
   <button class="pill" data-go="profile"><img src="${img(S.avatar)}" alt=""><span><span class="lv">LV ${lvl}</span></span></button>
   <button class="ibtn" data-go="settings" aria-label="Sozlamalar">⚙</button></div>`;
 }
@@ -175,7 +175,7 @@ try { tw?.BackButton?.onClick(() => { if (S.page === 'queue') send({ action: 'ca
 const PAGES = {
   home: () => `${topbar()}
     <div class="page"><div class="hero">
-      <div class="title"><div class="big">BOWLING</div><div class="sub">Olam • ONLINE • 3D</div></div>
+      <div class="title"><div class="big">BOWLING</div><div class="sub">One • ONLINE • 3D</div></div>
       <button class="cta" data-go="modes">O‘YNASH</button>
       <div class="row"><button class="btn" data-go="friends">👥 Do‘st bilan o‘ynash</button><button class="btn gold" data-go="tournament">🏆 Turnirlar</button></div>
       <div class="note" style="text-align:center">Faqat haqiqiy o‘yinchilar bilan • ${S.net === 2 ? 'serverga ulangan' : 'ulanmoqda…'}</div>
@@ -241,7 +241,7 @@ const PAGES = {
   market: () => `${topbar('Market')}<div class="page glass">
     <div class="h1" style="font-size:18px">Sharlar<small>Kosmetika: o‘yin natijasiga ta’sir qilmaydi</small></div>
     <div class="shop">${FREE.map(id => ballCard(id, true)).join('')}${PREMIUM.map(([id, pr]) => ballCard(id, false, pr)).join('')}</div>
-    <div class="card"><b>Tez kunda</b><p class="note">Naqshlar, kiyimlar, poyabzal, aksessuarlar, g‘alaba animatsiyalari va effektlar Olam Coin orqali sotiladi. Xarid server tomonida tekshiriladi, ikki marta yechilmaydi. Hozircha pullik buyumlar <b>yopiq</b> — Olam Coin hisobi bowlingga ulanganda ochiladi.</p></div></div>`,
+    <div class="card"><b>Tez kunda</b><p class="note">Naqshlar, kiyimlar, poyabzal, aksessuarlar, g‘alaba animatsiyalari va effektlar One Coin orqali sotiladi. Xarid server tomonida tekshiriladi, ikki marta yechilmaydi. Hozircha pullik buyumlar <b>yopiq</b> — One Coin hisobi bowlingga ulanganda ochiladi.</p></div></div>`,
   profile: () => { const p = S.profile, st = p?.stats || {};
     return `${topbar('Profil')}<div class="page glass">
     <div class="card center"><img src="${img(S.avatar)}" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);box-shadow:0 0 30px #f5c54255" alt="">
@@ -252,7 +252,7 @@ const PAGES = {
       <div class="av-grid">${AVATARS.map(a => `<button data-av="${a}" class="${S.avatar === a ? 'on' : ''}"><img src="${img(a)}" alt=""></button>`).join('')}</div>
       <button class="btn gold" style="width:100%;margin-top:12px" data-act="saveprof">Saqlash</button></div></div>`; },
   tournament: () => `${topbar('Turnirlar')}<div class="page glass">
-    <div class="card center"><div style="font-size:54px">🏆</div><div class="h1" style="font-size:22px">Olam BOWLING CUP<small>Guruh bosqichi → Yarim final → Final</small></div></div>
+    <div class="card center"><div style="font-size:54px">🏆</div><div class="h1" style="font-size:22px">One BOWLING CUP<small>Guruh bosqichi → Yarim final → Final</small></div></div>
     <div class="card"><b>Qanday ishlaydi</b><p class="note">• Turnir yaratiladi, o‘yinchilar ro‘yxatdan o‘tadi.<br>• Guruhlarda har kim bir-biri bilan o‘ynaydi, eng yaxshilari yarim finalga chiqadi.<br>• Final g‘olibi va sovrinlari server tomonidan tasdiqlanadi.</p></div>
     <div class="card"><b>Holat</b><p class="note">Turnir tizimi keyingi bosqichda ishga tushadi. Hozir hech qanday soxta turnir ko‘rsatilmaydi — hozircha <b>Do‘stlar xonasi</b> orqali o‘z bellashuvingizni o‘tkazing.</p>
     <button class="btn" style="width:100%" data-go="friends">👥 Do‘stlar xonasi</button></div></div>`,
@@ -267,7 +267,7 @@ const PAGES = {
 function ballCard(id, free, price) {
   const [a, b, n] = BALLS[id]; const on = S.ball === id;
   return `<div class="item ${on ? 'on' : ''}"><div class="ball" style="background:radial-gradient(circle at 32% 30%,${b},${a} 60%,#000)"></div><b>${n}</b>
-    ${free ? (on ? '<span class="tag ok">TANLANGAN</span>' : `<button class="btn" style="min-height:34px;width:100%" data-ball="${id}">Tanlash</button>`) : `<small><span style="color:var(--gold)">● ${price}</span> Olam Coin</small><span class="tag">🔒 tez kunda</span>`}</div>`;
+    ${free ? (on ? '<span class="tag ok">TANLANGAN</span>' : `<button class="btn" style="min-height:34px;width:100%" data-ball="${id}">Tanlash</button>`) : `<small><span style="color:var(--gold)">● ${price}</span> One Coin</small><span class="tag">🔒 tez kunda</span>`}</div>`;
 }
 
 const PAGE_INIT = {
@@ -323,10 +323,10 @@ function bindCommon() {
 }
 function inviteLink() { return `${SITE}/bowling/?room=${S.room?.code || ''}`; }
 function invite() {
-  const url = inviteLink(), text = `🎳 Olam BOWLING: men bilan o‘yna! Xona kodi: ${S.room?.code}`;
+  const url = inviteLink(), text = `🎳 One BOWLING: men bilan o‘yna! Xona kodi: ${S.room?.code}`;
   const share = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
   if (tw?.initData) { try { tw.openTelegramLink(share); return; } catch {} }
-  if (navigator.share) navigator.share({ title: 'Olam BOWLING', text, url }).catch(() => {}); else window.open(share, '_blank');
+  if (navigator.share) navigator.share({ title: 'One BOWLING', text, url }).catch(() => {}); else window.open(share, '_blank');
 }
 function confirmLeave() {
   const inGame = S.room && S.room.phase === 'play';

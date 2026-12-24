@@ -1,4 +1,4 @@
-// Olam HOME — Yurish rejimi: 1-shaxs, 3-shaxs va erkin kamera. Mobil joystik, yugurish,
+// One HOME — Yurish rejimi: 1-shaxs, 3-shaxs va erkin kamera. Mobil joystik, yugurish,
 // eshiklarni ochish/yopish, zinadan chiqish/tushish, hovliga chiqish. Devorlar va mebel bilan to'qnashuv.
 import { THREE } from './view3d.js?v=h3';
 import { wallLen, pointInPoly, centroid, area, itemCorners } from './model.js?v=h3';
@@ -37,7 +37,7 @@ export class Walk {
     if (Math.hypot(cx - this.x, cz - this.z) > .5) this.yaw = Math.atan2(-(cx - this.x), -(cz - this.z));
     this.y = this.v3.levelY(this.fi);
   }
-  // ---------------------------------------------------------------- 3-shaxs avatar (Olam mushugi uslubida)
+  // ---------------------------------------------------------------- 3-shaxs avatar (One mushugi uslubida)
   _avatar() {
     const g = new THREE.Group(), pur = new THREE.MeshStandardMaterial({ color: '#7c3aed', roughness: .6 }), wh = new THREE.MeshStandardMaterial({ color: '#f6f2ff', roughness: .7 }), bk = new THREE.MeshStandardMaterial({ color: '#17131f', roughness: .4 });
     const add = (geo, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; g.add(m); return m; };

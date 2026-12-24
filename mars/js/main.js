@@ -1,4 +1,4 @@
-// Olam MARS — asosiy o'yin: tarmoq, boshqaruv, kamera, menyular, uy ichi
+// One MARS — asosiy o'yin: tarmoq, boshqaruv, kamera, menyular, uy ichi
 import * as THREE from 'three';
 import { avatar, animateAvatar, vehicle, label, disposeLabel, furniture, exterior, product, mat, mesh, G, piece, chest, pet, animatePet, drone, busModel, foodMesh } from './models.js?v=21';
 import { buildDistricts, drawDistricts, districtAt, DIST, DANCE, TRACK, CAFE_SEATS } from './districts.js?v=21';
@@ -445,14 +445,14 @@ function checkContext() {
   for (const ch of S.chests.values()) if (Math.hypot(ch.x - x, ch.z - z) < 5) return setAct('tr' + ch.id, '💎 Xazinani olish', () => send({ t: 'treasure', id: ch.id }));
   const node = S.nodes.nearest(x, z, now, 4.5);
   if (node) return setAct('mine' + node.id, '⛏️ Qazish', () => startMine(node));
-  for (const [k, P] of Object.entries(C().places || {})) if (k !== 'jobs' && Math.hypot(P.x - x, P.z - z) < 11) return setAct('pl' + k, { service: '🔧 Avto servis', company: '🏗️ Qurilish kompaniyasi', studio: '🎨 Dizayn studiyasi', bazaar: '🧺 Ferma bozori', bank: '🏦 Olam Bank' }[k], () => openPanel(k === 'service' ? 'garage' : k === 'bazaar' ? 'farm' : k === 'bank' ? 'bank' : 'jobs'));
+  for (const [k, P] of Object.entries(C().places || {})) if (k !== 'jobs' && Math.hypot(P.x - x, P.z - z) < 11) return setAct('pl' + k, { service: '🔧 Avto servis', company: '🏗️ Qurilish kompaniyasi', studio: '🎨 Dizayn studiyasi', bazaar: '🧺 Ferma bozori', bank: '🏦 One Bank' }[k], () => openPanel(k === 'service' ? 'garage' : k === 'bazaar' ? 'farm' : k === 'bank' ? 'bank' : 'jobs'));
   for (const [gx, gz] of C().greenhouses || []) if (Math.hypot(gx - x, gz - z) < 12) return setAct('gh', '🌱 Issiqxona', () => openPanel('farm'));
   if (nearOwnGh(x, z)) return setAct('ghm', '🌱 Issiqxonam', () => openPanel('farm'));
   for (const sp of DW.spots) if (Math.hypot(sp.x - x, sp.z - z) < sp.r) {
     if (sp.type === 'stop') return setAct('stop', '🚏 Bekat', () => openPanel('transport'));
     if (sp.type === 'board') return setAct('board', '📋 E’lonlar', () => openPanel('board'));
     if (sp.type === 'race') return setAct('race', '🏁 Poyga musobaqalari', () => openPanel('race'));
-    if (sp.type === 'bank') return setAct('bank', '🏦 Olam Bank', () => openPanel('bank'));
+    if (sp.type === 'bank') return setAct('bank', '🏦 One Bank', () => openPanel('bank'));
     if (sp.type === 'photo') return setAct('photo' + sp.x, '📸 Suratga tushish', () => takePhoto());
   }
   for (const s of S.shops) if (Math.hypot(s.x - x, s.z - z) < 11.5) return setAct('shop' + s.key, { land: '🗺️ ', garage: '🚗 ', furniture: '🛒 ', jobs: '💼 ' }[s.key] + s.name, () => openPanel(s.key === 'furniture' ? 'market' : s.key === 'garage' ? 'garage' : s.key === 'jobs' ? 'jobs' : 'shop', s.key));
@@ -1117,10 +1117,10 @@ const PANELS16 = {
     },
   },
   bank: {
-    title: () => '🏦 Olam Bank',
+    title: () => '🏦 One Bank',
     html: () => {
       const c = C(), E = c.econ, B = c.places.bank, near = Math.hypot(S.pos.x - B.x, S.pos.z - B.z) < 30, Ln = S.me.loan;
-      let h = `<div class="note">🏙️ Olam Bank — Biznes tumanidagi eng baland osmono‘par. Hozir sizga kredit: <b>${E.loanMin}${S.me.loanMax > E.loanMin ? '–' + fmt(S.me.loanMax) : ''}</b> tanga (har darajada limit oshadi, eng ko‘pi ${fmt(E.loanMax)}). Kredit yopilguncha <b>har bir yangi daromadingizning ${Math.round(E.loanCut * 100)}%</b> avtomatik bankka o‘tadi.</div>`;
+      let h = `<div class="note">🏙️ One Bank — Biznes tumanidagi eng baland osmono‘par. Hozir sizga kredit: <b>${E.loanMin}${S.me.loanMax > E.loanMin ? '–' + fmt(S.me.loanMax) : ''}</b> tanga (har darajada limit oshadi, eng ko‘pi ${fmt(E.loanMax)}). Kredit yopilguncha <b>har bir yangi daromadingizning ${Math.round(E.loanCut * 100)}%</b> avtomatik bankka o‘tadi.</div>`;
       if (S.me.owner) h += `<p></p><div class="note">👑 Sizda tangalar cheksiz — kredit kerak emas.</div>`;
       else if (!Ln && (S.me.loanN || 0) >= (S.me.loanLim || 2)) h += `<p></p><div class="note">🏦 Bank har bir o‘yinchiga <b>${S.me.loanLim || 2} marta</b> kredit beradi. Siz ikkalasidan ham foydalanib bo‘lgansiz.</div>`;
       else if (Ln) h += `<div class="card sel" style="margin-top:10px"><h3>💳 Joriy kredit · ${S.me.loanN || 1}/${S.me.loanLim || 2}</h3><p>Olingan: <b>${fmt(Ln.amt)}</b> · Qoldi: <b style="color:var(--gold)">${fmt(Ln.left)}</b></p><div class="xpbar"><b style="width:${Math.round((1 - Ln.left / Ln.amt) * 100)}%"></b></div>
@@ -1478,7 +1478,7 @@ function renderChatLog() {
 }
 function sendChat() { const i = $('#chat-in'); if (!i) return; const v = i.value.trim(); if (!v) return; send({ t: 'chat', text: v, ch: S.chatTab || 'all' }); i.value = ''; }
 function shareInvite() {
-  const txt = `Olam MARS’da men bilan birga o‘yna! 🚀 Bitta umumiy Mars shahri: uy qur, mashina hayda, do‘stlar bilan yur. Do‘st kodim: ${S.me.code}`;
+  const txt = `One MARS’da men bilan birga o‘yna! 🚀 Bitta umumiy Mars shahri: uy qur, mashina hayda, do‘stlar bilan yur. Do‘st kodim: ${S.me.code}`;
   const url = `https://t.me/share/url?url=${encodeURIComponent('https://t.me/onesuperapp')}&text=${encodeURIComponent(txt)}`;
   try { if (tg?.openTelegramLink) return tg.openTelegramLink(url); } catch {}
   window.open(url, '_blank');
@@ -1663,7 +1663,7 @@ function drawMini() {
 
 // ---------------------------------------------------------------- tumanlar, poyga, foto, uy kartasi
 const DIST_INFO = {
-  hub: 'Shahar markazi: do‘konlar, kafe, favvoralar, bog‘, e’lonlar taxtasi va Olam MARS HQ.',
+  hub: 'Shahar markazi: do‘konlar, kafe, favvoralar, bog‘, e’lonlar taxtasi va One MARS HQ.',
   lux: 'Katta villalar, basseynli uylar, katta garajlar va qimmat mashinalar parkovkasi.',
   green: 'Bog‘lar, issiqxonalar, daraxtlar, ferma dalalari, ko‘l va dam olish maskani.',
   biz: 'Kelajakda foydalanuvchi bizneslari: avto servis, studiya, qurilish, do‘kon.',
@@ -2011,7 +2011,7 @@ function loop() {
   if (now - jobT > 500) { jobT = now; updateJobBar(); if (openName === 'map' && !$('#sheet').hidden) drawMap($('#mapcv')); if (openName === 'farm' && !$('#sheet').hidden && now - (S.farmT || 0) > 1000 && !typing()) { S.farmT = now; openPanel('farm', null, true); } }
   renderer.render(scene, camera);
 }
-// ================================================================ YANGI-12: ochlik/energiya, kafe, taksi, avtobus, NPC shaharliklar, Olam-gid, buyum sovg'asi
+// ================================================================ YANGI-12: ochlik/energiya, kafe, taksi, avtobus, NPC shaharliklar, One-gid, buyum sovg'asi
 function updVit(h, e) {
   if (h == null || e == null) return;
   const set = (id, v) => { const el = $(id); if (!el) return; el.style.width = Math.max(3, Math.min(100, v)) + '%'; el.style.background = v <= 15 ? '#ff6b4a' : v <= 35 ? '#f0c46b' : '#7dff9a'; };
@@ -2179,8 +2179,8 @@ function npcAdd(role, x, z, ry, name, act, fn) {
 const face = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
 function npcBuild() {
   if (NPC.built || !S.catalog || !S.shops.length) return; NPC.built = true;
-  // Olam-gid spawn yonida
-  npcAdd('guide', -4, 17, face(-4, 17, 0, 24), '🧭 Olam-gid', '💬 Olam-gid bilan gaplashish', () => tutOpen(true));
+  // One-gid spawn yonida
+  npcAdd('guide', -4, 17, face(-4, 17, 0, 24), '🧭 One-gid', '💬 One-gid bilan gaplashish', () => tutOpen(true));
   // do'kon sotuvchilari
   for (const s of S.shops) { const l = Math.hypot(s.x, s.z) || 1, x = s.x - s.x / l * 9.2, z = s.z - s.z / l * 9.2; npcAdd('seller', x + (-s.z / l) * 3.2, z + (s.x / l) * 3.2, face(x, z, 0, 0), '🛒 Sotuvchi', '🛒 Sotuvchi: ' + s.name, () => openPanel(s.key === 'furniture' ? 'market' : s.key === 'garage' ? 'garage' : s.key === 'land' ? 'map' : 'jobs')); }
   const P = C().places || {};
@@ -2230,14 +2230,14 @@ function npcFrame(dt, t) {
   const ts = busNow();
   for (const b of BUSES) { b.st = busState(b.i, ts); const vis = Math.hypot(b.st.x - px, b.st.z - pz) < 220; b.g.visible = vis && !S.room; if (!vis) continue; b.g.position.set(b.st.x, heightAt(b.st.x, b.st.z), b.st.z); let d = b.st.ry - b.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); b.g.rotation.y += d * Math.min(1, dt * 5); }
   if (S.npcRide && (now - (S.rideUiT || 0) > 400)) { S.rideUiT = now; rideUi(); }
-  // Olam-gid hamroh (yangi o'yinchi uchun)
+  // One-gid hamroh (yangi o'yinchi uchun)
   tutFrame(dt, t);
   if (now - (S.vitT || 0) > 600) { S.vitT = now; $('#vit').hidden = !!S.room || !!S.drone; $('#taxi-btn').hidden = !!S.room || !!S.drone || !!S.npcRide || !!S.veh || !!S.ride || !!S.race; }
 }
 
-// ---------------------------------------------------------------- Olam-gid: yangi o'yinchilar uchun qo'llanma
+// ---------------------------------------------------------------- One-gid: yangi o'yinchilar uchun qo'llanma
 const TUT = [
-  { t: 'Salom! Men Olam-gid 🧭 Mars shahriga xush kelibsiz! Chapdagi joystik bilan yuring, ekranni surib atrofga qarang.' },
+  { t: 'Salom! Men One-gid 🧭 Mars shahriga xush kelibsiz! Chapdagi joystik bilan yuring, ekranni surib atrofga qarang.' },
   { t: 'Tanga topish uchun 💼 tugmasini bosing, kasb tanlang va ishni bajaring. Har ish uchun tanga va tajriba olasiz.', done: () => !!S.me.job || Object.keys(S.me.jobs || {}).length > 0 },
   { t: 'O‘ng tomonda 🍽️ qorin va ⚡ energiya bor. Kamaysa markazdagi ☕ Kafega boring. Uyda ovqat pishirish va dam olish — bepul! To‘q bo‘lsangiz ishdan +10% olasiz.' },
   { t: 'Uzoqqa borish uchun 🚕 taksi chaqiring yoki 🚏 bekatda avtobusni kuting — haydovchi haydaydi, siz yo‘lovchisiz.' },
@@ -2253,7 +2253,7 @@ function tutOpen(local) { tutLocal = local; tutStep = 0; tutShow(); }
 function tutShow() {
   const el = $('#tut'), st = TUT[tutStep]; if (!st) return tutClose(true);
   el.hidden = false;
-  el.innerHTML = `<div class="tut-h">🧭 Olam-gid <small>${tutStep + 1}/${TUT_END}</small><button id="tut-x" aria-label="Yopish">✕</button></div><p>${esc(st.t)}</p><div class="tut-b">${tutStep > 0 ? '<button class="btn small ghost" id="tut-p">‹ Orqaga</button>' : ''}<button class="btn small gold" id="tut-n">${tutStep === TUT_END - 1 ? '✅ Tushundim' : 'Keyingi ›'}</button></div>`;
+  el.innerHTML = `<div class="tut-h">🧭 One-gid <small>${tutStep + 1}/${TUT_END}</small><button id="tut-x" aria-label="Yopish">✕</button></div><p>${esc(st.t)}</p><div class="tut-b">${tutStep > 0 ? '<button class="btn small ghost" id="tut-p">‹ Orqaga</button>' : ''}<button class="btn small gold" id="tut-n">${tutStep === TUT_END - 1 ? '✅ Tushundim' : 'Keyingi ›'}</button></div>`;
   el.querySelector('#tut-x').onclick = () => { haptic(); tutClose(true); };
   el.querySelector('#tut-p')?.addEventListener('click', () => { tutStep--; tutShow(); });
   el.querySelector('#tut-n').onclick = () => { haptic(); tutStep++; if (!tutLocal) send({ t: 'tut', n: tutStep }); if (tutStep >= TUT_END) tutClose(true); else tutShow(); };

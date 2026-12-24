@@ -1,4 +1,4 @@
-// Olam MARS — tumanlar: markaz (HQ, kafe, favvora, bog', e'lonlar taxtasi, bekatlar),
+// One MARS — tumanlar: markaz (HQ, kafe, favvora, bog', e'lonlar taxtasi, bekatlar),
 // Hashamat, Yashil vodiy, Biznes, Poyga, Ijtimoiy markaz
 import * as THREE from 'three';
 import { mat, mesh, G, label, house, sportsCar, bankTower, policeStation, hospitalBuilding } from './models.js?v=21';
@@ -56,7 +56,7 @@ export function buildDistricts(scene) {
   const add = (x, z, r) => col.push({ x, z, r });
 
   // ======================================================= MARKAZ
-  // Olam MARS HQ — gumbaz ustidan ko'tarilgan shisha minora
+  // One MARS HQ — gumbaz ustidan ko'tarilgan shisha minora
   const hq = new THREE.Group(); scene.add(hq);
   mesh(G.cyl(2.3, 2.6, 24, 20), mat('#9ad7e8', { op: 0.55, r: 0.05, m: 0.6 }), 0, 18, 0, hq);
   for (let y = 11; y < 30; y += 3) mesh(G.tor(2.45, 0.12), mat('#f0c46b', { m: 0.7, r: 0.3 }), 0, y, 0, hq).rotation.x = Math.PI / 2;
@@ -195,9 +195,9 @@ export function buildDistricts(scene) {
     add(x, z - w / 4, Math.min(w, d) / 2 + 0.6); add(x, z + w / 4, Math.min(w, d) / 2 + 0.6);
   }
 
-  // Olam Bank — Burj Xalifaga o'xshash osmono'par (kredit beriladi)
+  // One Bank — Burj Xalifaga o'xshash osmono'par (kredit beriladi)
   { const bk = bankTower(); bk.position.set(263, 0, 148); bk.rotation.y = -Math.PI / 2; bk.traverse(o => { if (o.isMesh) o.castShadow = true; }); scene.add(bk);
-    const sp = label('🏦 Olam Bank\nKredit: 500–3000 tanga', { size: 44, scale: 0.02, border: '#f0c46b' }); sp.position.set(253, 9, 148); scene.add(sp);
+    const sp = label('🏦 One Bank\nKredit: 500–3000 tanga', { size: 44, scale: 0.02, border: '#f0c46b' }); sp.position.set(253, 9, 148); scene.add(sp);
     const tip = bk.userData.tip; anim.push(t => { tip.material.emissiveIntensity = 1.2 + Math.sin(t * 3) * 0.8; });
     add(263, 148, 10.5); add(253, 148, 3.6); spots.push({ type: 'bank', x: 248, z: 148, r: 8 }); }
 

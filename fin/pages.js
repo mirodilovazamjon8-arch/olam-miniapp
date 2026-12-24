@@ -1,4 +1,4 @@
-// Olam Finance — ichki sahifalar.
+// One Finance — ichki sahifalar.
 import { call, t, esc, money, tg, pinToken, CURS, CUR_SIGN, CUR_NAME, LANGS, dateLong, dateShort, rangeOf, addDays, addMonths, monthTitle, shiftPeriod, periodRange, rateStr, sumIn, convert, tgName, toInput, weekday } from './core.js?v=f2';
 import { icon, CAT_ICONS } from './icons.js?v=f2';
 import { bars, donut, ring, bar } from './charts.js?v=f2';
@@ -132,8 +132,8 @@ export async function morePage(ctx) {
     <div class="card prof"><span class="av">${esc((p.name || tgName() || 'O').slice(0, 1).toUpperCase())}</span><div><b>${esc(p.name || tgName())}</b><small>${t('Asosiy valyuta')}: ${p.base_cur} · ${t('Oy boshi')}: ${p.month_start}</small></div><a class="ib" href="#/settings" aria-label="${t('Sozlamalar')}">${icon('gear', 20)}</a></div>
     <div class="card menu">${item('#/accounts', 'wallet', 'Hisoblar', `<em>${S.st.accounts.filter(a => !a.archived).length}</em>`)}${item('#/stats', 'chart', 'Statistika va hisobotlar')}${item('#/debts', 'hand', 'Qarzlar', openDebts ? `<em>${openDebts}</em>` : '')}${item('#/recurring', 'repeat', 'Takroriy to‘lovlar', dueRec ? `<em class="hot">${dueRec}</em>` : '')}</div>
     <div class="card menu">${item('#/categories', 'tag', 'Kategoriyalar')}${item('#/rates', 'globe', 'Valyuta kurslari')}${item('#/notifs', 'bell', 'Bildirishnomalar', n ? `<em class="hot">${n}</em>` : '')}${item('#/settings', 'gear', 'Sozlamalar')}${item('#/privacy', 'shield', 'Maxfiylik siyosati')}</div>
-    <a class="btn ghost wide" href="../">${icon('home', 18)} ${t('Olam bosh sahifasi')}</a>
-    <p class="muted small center">Olam Finance · ${t('barcha funksiyalar bepul')}</p></section>`;
+    <a class="btn ghost wide" href="../">${icon('home', 18)} ${t('One bosh sahifasi')}</a>
+    <p class="muted small center">One Finance · ${t('barcha funksiyalar bepul')}</p></section>`;
 }
 
 // ================= HISOBLAR
@@ -431,7 +431,7 @@ export async function settingsPage(ctx) {
 }
 function pinSheet(has, ctx) {
   sheet(`${sheetHead(has ? t('PIN-kodni o‘zgartirish') : t('PIN-kod o‘rnatish'))}<form class="form">
-    <p class="sh-text">${t('Olam Finance har safar ochilganda PIN so‘raladi. PIN serverda shifrlangan (xesh) holda saqlanadi.')}</p>
+    <p class="sh-text">${t('One Finance har safar ochilganda PIN so‘raladi. PIN serverda shifrlangan (xesh) holda saqlanadi.')}</p>
     ${has ? field(t('Joriy PIN'), textInput('old', '', { type: 'password', attr: ' inputmode="numeric" maxlength="6" autocomplete="off"' })) : ''}
     ${field(t('Yangi PIN (4–6 raqam)'), textInput('pin', '', { type: 'password', attr: ' inputmode="numeric" maxlength="6" autocomplete="off"' }))}
     ${field(t('Yangi PIN’ni takrorlang'), textInput('pin2', '', { type: 'password', attr: ' inputmode="numeric" maxlength="6" autocomplete="off"' }))}
@@ -445,8 +445,8 @@ function pinSheet(has, ctx) {
 export async function privacyPage(ctx) {
   ctx.setTitle(t('Maxfiylik siyosati'));
   ctx.view.innerHTML = `<section class="card prose">
-    <h3>${t('Olam Finance maxfiylik siyosati')}</h3>
-    <p>${t('Olam Finance — shaxsiy moliyani qo‘lda yuritish vositasi. Bank hisoblaringizga ulanmaymiz, karta ma’lumotlarini so‘ramaymiz va saqlamaymiz.')}</p>
+    <h3>${t('One Finance maxfiylik siyosati')}</h3>
+    <p>${t('One Finance — shaxsiy moliyani qo‘lda yuritish vositasi. Bank hisoblaringizga ulanmaymiz, karta ma’lumotlarini so‘ramaymiz va saqlamaymiz.')}</p>
     <h4>${t('Qanday ma’lumot saqlanadi')}</h4>
     <p>${t('Faqat siz kiritgan ma’lumotlar: hisoblar, operatsiyalar, kategoriyalar, budjet, jamg‘arma, qarzlar, takroriy to‘lovlar, kurslar va sozlamalar. Shuningdek Telegram ID’ingiz (hisobni aniqlash uchun) va ismingiz.')}</p>
     <h4>${t('Qanday himoyalanadi')}</h4>

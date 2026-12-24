@@ -1,9 +1,9 @@
-// Olam SNAKE — umumiy sozlamalar (UI + render + meta). Simulyatsiya konstantalari: sim/world.js
+// One SNAKE — umumiy sozlamalar (UI + render + meta). Simulyatsiya konstantalari: sim/world.js
 export const VERSION = '1.1.0';
 export const STORE_KEY = 'one-snake-v1';
-export const COIN = 'Olam Coin';
+export const COIN = 'One Coin';
 
-// Skinlar: colors — segmentlar navbatma-navbat bo‘yaladi. price — Olam Coin.
+// Skinlar: colors — segmentlar navbatma-navbat bo‘yaladi. price — One Coin.
 export const SKINS = [
   { id: 0, name: 'Neon binafsha', colors: ['#9b5cff', '#c39bff'], price: 0 },
   { id: 1, name: 'Kiber pushti', colors: ['#ff4fd8', '#ffa3ef'], price: 150 },
@@ -31,12 +31,12 @@ export const BOOSTERS = [
   { id: 'magnet', name: 'Magnit', icon: '🧲', price: 60, desc: 'Ovqatni uzoqroqdan tortib oladi' },
   { id: 'shield', name: 'Qalqon', icon: '🛡️', price: 50, desc: 'Boshida 8 soniya to‘liq himoya' },
   { id: 'start', name: 'Katta start', icon: '🚀', price: 80, desc: 'O‘yinni 2 barobar uzun boshlaysiz' },
-  { id: 'coin2', name: '2x Olam Coin', icon: '💰', price: 100, desc: 'O‘yin oxirida tangalar ×2' }
+  { id: 'coin2', name: '2x One Coin', icon: '💰', price: 100, desc: 'O‘yin oxirida tangalar ×2' }
 ];
 
 export const BOT_NAMES = ['Sardor', 'Malika', 'Jasur', 'Dilnoza', 'Bek', 'Aziz', 'Nigora', 'Timur', 'Shahzod', 'Laylo',
   'Otabek', 'Zarina', 'Bobur', 'Kamola', 'Rustam', 'Madina', 'Sherzod', 'Gulnoza', 'Ulug‘bek', 'Feruza'];
-// Turnir/reyting jadvallaridagi Olam botlari uchun qo‘shimcha taxalluslar
+// Turnir/reyting jadvallaridagi One botlari uchun qo‘shimcha taxalluslar
 export const NICKS = ['NeonKing', 'Kobra', 'Anaconda', 'Ilonchi', 'Python_uz', 'Zilola', 'Javohir', 'Sevara', 'Diyor', 'Asal',
   'Bekzod', 'Nodira', 'Umid', 'Sanjar', 'Lola', 'Kamron', 'Mohira', 'Islom', 'ShaxPro', 'Viper', 'Dilshod', 'Mushuk', 'Raptor', 'Yulduz'];
 

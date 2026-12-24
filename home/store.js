@@ -1,4 +1,4 @@
-// Olam HOME — saqlash: IndexedDB (asosiy) + localStorage (zaxira / crash-recovery).
+// One HOME — saqlash: IndexedDB (asosiy) + localStorage (zaxira / crash-recovery).
 const DB = 'one-home', STORE = 'projects', VSTORE = 'versions', LS = 'onehome:';
 export const hooks = { afterSave: null, afterDelete: null };
 let dbp = null;

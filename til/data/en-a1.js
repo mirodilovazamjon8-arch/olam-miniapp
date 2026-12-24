@@ -1,4 +1,4 @@
-// Olam TIL — Ingliz tili, A1 (Boshlang‘ich). Har qator: inglizcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
+// One TIL — Ingliz tili, A1 (Boshlang‘ich). Har qator: inglizcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
 export default [
 { t: 'Alifbo va talaffuz', d: '26 harf va asosiy tovushlar', items: `
 A a|ey (A harfi)|Apple starts with A.|Apple (olma) A harfi bilan boshlanadi.|🍎|Ingliz alifbosida 26 ta harf bor.|ay
@@ -368,7 +368,7 @@ open|ochiq|The shop is open.|Do‘kon ochiq.||
 closed|yopiq|The bank is closed on Sunday.|Bank yakshanba kuni yopiq.||
 I'm looking for|Men … qidiryapman|I'm looking for a black jacket.|Men qora kurtka qidiryapman.||
 Can I help you?|Yordam bera olamanmi?|Hello! Can I help you?|Salom! Yordam bera olamanmi?||Sotuvchilar shunday so‘raydi.
-I'll take it|Olaman|It's nice. I'll take it.|Chiroyli ekan. Olaman.||
+I'll take it|Onean|It's nice. I'll take it.|Chiroyli ekan. Onean.||
 kilo|kilogramm|One kilo of apples, please.|Bir kilo olma bering, iltimos.|⚖️|
 bottle|shisha (idish)|A bottle of water, please.|Bir shisha suv, iltimos.|🍾|
 box|quti|A box of chocolates.|Bir quti shokolad.|📦|

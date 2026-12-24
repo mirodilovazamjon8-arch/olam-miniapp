@@ -1,5 +1,5 @@
-// Olam · Sovg‘a ruletkasi. Natijani faqat server tanlaydi; bu yerda faqat ko‘rsatish (DEMO — sovg‘asiz, qurilmada).
-// Coin sotilmaydi: kunlik kirish, do‘st taklifi, Olam TERRITORY va guruh Mafia o‘yinlari uchun beriladi.
+// One · Sovg‘a ruletkasi. Natijani faqat server tanlaydi; bu yerda faqat ko‘rsatish (DEMO — sovg‘asiz, qurilmada).
+// Coin sotilmaydi: kunlik kirish, do‘st taklifi, One TERRITORY va guruh Mafia o‘yinlari uchun beriladi.
 const tg = window.Telegram?.WebApp;
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const qs = new URLSearchParams(location.search);
@@ -63,7 +63,7 @@ const L = {
     earn: r => [
       ['📅', `Har kuni kirish`, `+${r.daily}`],
       ['🎡', 'Kunlik bepul aylantirish', '5–500'],
-      ['🗺️', 'Olam TERRITORY o‘yini (tugatilgan)', `+${r.game}`],
+      ['🗺️', 'One TERRITORY o‘yini (tugatilgan)', `+${r.game}`],
       ['🕵️', 'Guruhda Mafia o‘yini (tugatilgan)', `+${r.game}`],
       ['👥', `Do‘st taklifi (obuna + ${r.refDays} kun faol)`, `+${r.ref}`]
     ],
@@ -136,7 +136,7 @@ const L = {
     earn: r => [
       ['📅', 'Ежедневный вход', `+${r.daily}`],
       ['🎡', 'Бесплатная прокрутка', '5–500'],
-      ['🗺️', 'Игра Olam TERRITORY (завершённая)', `+${r.game}`],
+      ['🗺️', 'Игра One TERRITORY (завершённая)', `+${r.game}`],
       ['🕵️', 'Мафия в группе (завершённая)', `+${r.game}`],
       ['👥', `Приглашение друга (подписка + ${r.refDays} дня)`, `+${r.ref}`]
     ],
@@ -209,7 +209,7 @@ const L = {
     earn: r => [
       ['📅', 'Daily login', `+${r.daily}`],
       ['🎡', 'Daily free spin', '5–500'],
-      ['🗺️', 'Olam TERRITORY game (finished)', `+${r.game}`],
+      ['🗺️', 'One TERRITORY game (finished)', `+${r.game}`],
       ['🕵️', 'Group Mafia game (finished)', `+${r.game}`],
       ['👥', `Invite a friend (subscribed + ${r.refDays} days)`, `+${r.ref}`]
     ],
@@ -379,7 +379,7 @@ function playView() {
       x =>
         `<div class="row${x.off ? ' off' : ''}"><span class="ic">${x.g ? gEm(x.g) : `<img src="${COIN}" alt="">`}</span><span class="pc">${
           x.off ? '—' : pct(x.w)
-        }</span><span class="nm">${x.g ? `${esc(gName(x.g))} <small>Telegram · ⭐ ${x.stars}${x.off ? ' · ' + esc(t.offWhy[x.off] || t.weekOff) : ''}</small>` : 'Olam coin'}</span><span class="vl">${
+        }</span><span class="nm">${x.g ? `${esc(gName(x.g))} <small>Telegram · ⭐ ${x.stars}${x.off ? ' · ' + esc(t.offWhy[x.off] || t.weekOff) : ''}</small>` : 'One coin'}</span><span class="vl">${
           x.g ? '⭐ ' + x.stars : `${coinImg()} ${num(x.c)}`
         }</span></div>`
     )
@@ -878,7 +878,7 @@ document.addEventListener('click', async e => {
   }
   if (el.id === 'share') {
     const v = $('#refl').value;
-    const u = `https://t.me/share/url?url=${encodeURIComponent(v)}&text=${encodeURIComponent('🎡 Olam · ' + t.title)}`;
+    const u = `https://t.me/share/url?url=${encodeURIComponent(v)}&text=${encodeURIComponent('🎡 One · ' + t.title)}`;
     if (tg?.openTelegramLink) tg.openTelegramLink(u);
     else open(u, '_blank');
     return;

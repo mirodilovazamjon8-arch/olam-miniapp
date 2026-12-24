@@ -1,4 +1,4 @@
-// Olam TIL — Ingliz tili, A2 (Elementar). Har qator: inglizcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
+// One TIL — Ingliz tili, A2 (Elementar). Har qator: inglizcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
 export default [
 { t: 'Alifbo va talaffuz', d: 'Qiyin tovushlar, jim harflar va urg‘u', items: `
 think|o‘ylamoq|I think it is a good idea.|Menimcha, bu yaxshi fikr.|🤔|th — tilni tishlar orasiga qo‘yib aytiladi.

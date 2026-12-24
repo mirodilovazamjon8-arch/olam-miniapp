@@ -1,4 +1,4 @@
-// Olam MARS — sayyora: relyef, osmon, shahar, uchastkalar, kristallar
+// One MARS — sayyora: relyef, osmon, shahar, uchastkalar, kristallar
 import * as THREE from 'three';
 import { mat, mesh, G, label, disposeLabel, house, exterior, shopBuilding, EXT_POS, HOUSE_R, PIECE_H, pet, animatePet, crate } from './models.js?v=21';
 export const CROP_UI = { lettuce: ['🥬', 'Salat'], potato: ['🥔', 'Kartoshka'], cucumber: ['🥒', 'Bodring'], tomato: ['🍅', 'Pomidor'], strawberry: ['🍓', 'Qulupnay'], melon: ['🍈', 'Qovun'] };
@@ -95,7 +95,7 @@ export function buildWorld(scene, renderer) {
   mesh(new THREE.CylinderGeometry(1.2, 1.8, 9, 16), mat('#e8a060', { m: 0.3, r: 0.4 }), 0, 5, 0, domeGrp);
   mesh(new THREE.SphereGeometry(1.6, 18, 12), mat('#fff0c8', { e: '#ffc777', ei: 1.2 }), 0, 10.3, 0, domeGrp);
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; mesh(new THREE.SphereGeometry(0.9, 8, 6), mat('#5fbf4a', { flat: true }), Math.cos(a) * 6, 1.6, Math.sin(a) * 6, domeGrp); }
-  const welcome = label('🏢 Olam MARS HQ\nMarkaziy shtab · umumiy Mars shahri', { size: 56, scale: 0.024, border: '#e8a060' }); welcome.position.set(0, 35.5, 0); scene.add(welcome);
+  const welcome = label('🏢 One MARS HQ\nMarkaziy shtab · umumiy Mars shahri', { size: 56, scale: 0.024, border: '#e8a060' }); welcome.position.set(0, 35.5, 0); scene.add(welcome);
   // qo'nish maydoni
   mesh(new THREE.CylinderGeometry(4, 4, 0.08, 24), mat('#efe6da'), 0, 0.14, 12, scene);
   mesh(new THREE.TorusGeometry(3.2, 0.12, 6, 24), mat('#e8a060', { e: '#e8a060', ei: 0.4 }), 0, 0.2, 12, scene).rotation.x = Math.PI / 2;

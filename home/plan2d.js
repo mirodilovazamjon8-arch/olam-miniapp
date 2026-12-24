@@ -1,4 +1,4 @@
-// Olam HOME — 2D reja chizish (editor va preview uchun umumiy). Model: cm. Ekran: px = x*s + tx.
+// One HOME — 2D reja chizish (editor va preview uchun umumiy). Model: cm. Ekran: px = x*s + tx.
 import { ROOM_TYPES, area, centroid, wallLen, fmtLen, fmtArea, projectBBox, floorBBox, bbox } from './model.js?v=h3';
 import { byKind, drawSymbol } from './catalog.js?v=h3';
 

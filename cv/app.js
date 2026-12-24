@@ -1,4 +1,4 @@
-// Olam CV — Professional Resume Builder (Telegram Mini App).
+// One CV — Professional Resume Builder (Telegram Mini App).
 import * as E from './engine.js?v=c1';
 import * as P from './pdf.js?v=c1';
 import { SAMPLES, COLORS, FREE_COLORS, LETTERS, LETTER_ORDER, letterText, fromCv } from './data.js?v=c1';
@@ -101,7 +101,7 @@ async function exportPdf(doc) {
   busy(true, 'PDF tayyorlanmoqda…');
   try { r = await pdfFor(doc); } catch (e) { console.error(e); toast('PDF yaratib bo‘lmadi: ' + e.message, 'err'); } finally { busy(false); }
   if (!r) return;
-  const file = (r.name || 'Olam CV').replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.pdf';
+  const file = (r.name || 'One CV').replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.pdf';
   const kb = Math.max(1, Math.round(r.bytes.byteLength / 1024));
   const s = sheet(`<h3>PDF tayyor ✅</h3><p class="muted">${esc(file)} · ${r.pages} sahifa · ${kb} KB · A4, matn tanlanadi</p>
     <div class="acts">
@@ -120,7 +120,7 @@ async function exportPdf(doc) {
           if (tg.isVersionAtLeast?.('8.0') && typeof tg.downloadFile === 'function') await new Promise(ok => { try { tg.downloadFile({ url, file_name: file }, acc => { if (acc) toast('Yuklab olinmoqda…'); ok(); }); } catch { tg.openLink(url); ok(); } });
           else tg.openLink(url);
         } else { const u = URL.createObjectURL(new Blob([r.bytes], { type: 'application/pdf' })); const l = document.createElement('a'); l.href = u; l.download = file; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); toast('PDF yuklab olindi'); }
-      } else if (a === 'chat') { await st.sendToChat(r.bytes, file, doc.kind === 'cv' ? '📄 Olam CV · ' + file : '✉️ Olam CV · Motivatsion xat'); toast('Yuborildi! Bot chatini oching ✅'); haptic('medium'); }
+      } else if (a === 'chat') { await st.sendToChat(r.bytes, file, doc.kind === 'cv' ? '📄 One CV · ' + file : '✉️ One CV · Motivatsion xat'); toast('Yuborildi! Bot chatini oching ✅'); haptic('medium'); }
       else if (a === 'share') { await navigator.share({ files: [new File([r.bytes], file, { type: 'application/pdf' })], title: file }); }
       else if (a === 'open') {
         if (st.online() && tg) { const { url } = await st.fileLink(r.bytes, file); tg.openLink(url); }
@@ -133,7 +133,7 @@ async function exportPdf(doc) {
 
 // ---------- Premium ----------
 function premiumSheet(reason, doc) {
-  const s = sheet(`<div class="prem-ic">${I.star}</div><h3>Olam CV Premium</h3><p class="muted">${esc(reason || '')}</p>
+  const s = sheet(`<div class="prem-ic">${I.star}</div><h3>One CV Premium</h3><p class="muted">${esc(reason || '')}</p>
     <ul class="ticks"><li>Barcha 10 ta professional shablon</li><li>30 tagacha CV va xat saqlash</li><li>Barcha ranglar, shriftlar, 1/2 ustun</li><li>Cover Letter shablonlari</li></ul>
     <div class="row2">${doc && doc.kind === 'cv' ? '<button class="btn ghost" data-a="free">Bepul shablonga o‘tish</button>' : '<button class="btn ghost" data-a="no">Keyinroq</button>'}<a class="btn pri" href="#/premium" data-a="go">Premium’ni ko‘rish</a></div>`);
   s.onclick = e => {
@@ -153,7 +153,7 @@ try { tg?.BackButton?.onClick(goBack); } catch {}
 function tt(d) { const t = d?.title || ''; if (d?.kind === 'cv' && (!t || t === 'Mening CV')) { const p = d.data?.p || {}; const n = [p.first, p.last].filter(Boolean).join(' ').trim(); if (n) return (n + (p.headline ? ' — ' + p.headline : '')).slice(0, 80); } return t || 'CV'; }
 function shell(title, body, opt = {}) {
   const sync = opt.sync ? `<span class="sync" id="sync"></span>` : '';
-  app.innerHTML = `<header class="bar">${opt.home ? `<a class="brand" href="#/"><img src="../assets/one-icon.png" alt=""><b>Olam</b><span>CV</span></a>` : `<button class="ib" id="back" aria-label="Orqaga">${I.back}</button><h1>${esc(title)}</h1>`}${sync}${opt.right || ''}</header><main class="${opt.cls || ''}">${body}</main>`;
+  app.innerHTML = `<header class="bar">${opt.home ? `<a class="brand" href="#/"><img src="../assets/one-icon.png" alt=""><b>One</b><span>CV</span></a>` : `<button class="ib" id="back" aria-label="Orqaga">${I.back}</button><h1>${esc(title)}</h1>`}${sync}${opt.right || ''}</header><main class="${opt.cls || ''}">${body}</main>`;
   $('#back')?.addEventListener('click', goBack);
   setBack(!opt.home);
   if (opt.sync) paintSync();
@@ -191,7 +191,7 @@ function viewHome() {
   const show = ['manager', 'dev', 'teacher', 'design', 'engineer', 'sales'].map(k => SAMPLES.find(s => s.key === k));
   shell('', `
   <section class="hero">
-    <div class="hero-txt"><span class="kicker">Olam · KARYERA</span><h2>Professional rezyume<br>telefoningizda</h2><p>10 ta shablon, 5 til, jonli ko‘rinish va haqiqiy A4 PDF — bir necha daqiqada.</p>
+    <div class="hero-txt"><span class="kicker">One · KARYERA</span><h2>Professional rezyume<br>telefoningizda</h2><p>10 ta shablon, 5 til, jonli ko‘rinish va haqiqiy A4 PDF — bir necha daqiqada.</p>
     <a class="btn pri big" href="#/new">${I.plus}<span>Yangi CV yaratish</span></a></div>
     <div class="hero-pages" aria-hidden="true"><div class="hp hp1 thumb" id="hp1"></div><div class="hp hp2 thumb" id="hp2"></div></div>
   </section>
@@ -204,10 +204,10 @@ function viewHome() {
   </section>
   <section class="sec"><div class="sec-h"><h3>Zamonaviy namunalar</h3><a href="#/samples">Barchasi</a></div>
     <div class="hscroll">${show.map(s => `<a class="card-s" href="#/sample/${s.key}"><div class="thumb" data-sample="${s.key}"></div><b>${s.icon} ${esc(s.job)}</b><small>${E.TPL[s.tpl].name}</small></a>`).join('')}</div></section>
-  ${st.premium() ? `<section class="prem-on">${I.star}<div><b>Olam CV Premium faol</b><small>${new Date(S.plan.until).toLocaleDateString('ru-RU')} gacha</small></div></section>`
-    : `<a class="prem-banner" href="#/premium"><div><span class="kicker">Olam CV PREMIUM</span><b>10 shablon va 30 tagacha CV</b><small>Oyiga 9 900 so‘m</small></div><i>${I.star}</i></a>`}
+  ${st.premium() ? `<section class="prem-on">${I.star}<div><b>One CV Premium faol</b><small>${new Date(S.plan.until).toLocaleDateString('ru-RU')} gacha</small></div></section>`
+    : `<a class="prem-banner" href="#/premium"><div><span class="kicker">One CV PREMIUM</span><b>10 shablon va 30 tagacha CV</b><small>Oyiga 9 900 so‘m</small></div><i>${I.star}</i></a>`}
   ${!st.online() ? `<p class="note">ℹ️ Siz brauzerdasiz: CV’lar faqat shu qurilmada saqlanadi. Hisobingizga saqlash va Premium uchun <a href="https://t.me/onesuperapp">@onesuperapp</a> orqali oching.</p>` : S.error ? `<p class="note err">${esc(S.error)}</p>` : ''}
-  <p class="foot">Olam CV · <a href="../">Olam bosh sahifa</a></p>`, { home: true });
+  <p class="foot">One CV · <a href="../">One bosh sahifa</a></p>`, { home: true });
   thumb($('#hp1'), SAMPLES.find(s => s.key === 'manager').data);
   thumb($('#hp2'), SAMPLES.find(s => s.key === 'design').data);
   $$('[data-sample]').forEach(el => thumb(el, SAMPLES.find(s => s.key === el.dataset.sample).data));
@@ -224,7 +224,7 @@ async function startCv(data) {
 }
 function limitSheet(kind) {
   const n = st.limit(kind), what = kind === 'cv' ? 'CV' : 'xat';
-  const s = sheet(`<h3>${st.premium() ? 'Limit to‘ldi' : 'Bepul tarifda ' + n + ' ta ' + what}</h3><p class="muted">${st.premium() ? `Premium’da ${n} tagacha ${what} saqlanadi. Keraksizini o‘chirib, yangisini yarating.` : `Mavjud ${what}ingizni tahrirlashingiz yoki nusxalab boshqa vakansiyaga moslashingiz mumkin. Bir nechta ${what} saqlash — Olam CV Premium’da.`}</p>
+  const s = sheet(`<h3>${st.premium() ? 'Limit to‘ldi' : 'Bepul tarifda ' + n + ' ta ' + what}</h3><p class="muted">${st.premium() ? `Premium’da ${n} tagacha ${what} saqlanadi. Keraksizini o‘chirib, yangisini yarating.` : `Mavjud ${what}ingizni tahrirlashingiz yoki nusxalab boshqa vakansiyaga moslashingiz mumkin. Bir nechta ${what} saqlash — One CV Premium’da.`}</p>
     <div class="row2"><a class="btn ghost" href="${kind === 'cv' ? '#/my' : '#/letters'}">Mavjudini ochish</a>${st.premium() ? '' : '<a class="btn pri" href="#/premium">Premium</a>'}</div>`);
   s.onclick = e => { if (e.target.closest('a')) closeSheet(); };
 }
@@ -596,8 +596,8 @@ const inp2 = (k, label, v) => `<label class="fl"><span>${label}</span><input dat
 
 // ---------- PREMIUM ----------
 async function viewPremium(token) {
-  shell('Olam CV Premium', `<div class="pad prem">
-    <div class="prem-hero"><div class="prem-ic">${I.star}</div><h2>Olam CV Premium</h2><p>Har bir vakansiya uchun alohida, mukammal CV.</p></div>
+  shell('One CV Premium', `<div class="pad prem">
+    <div class="prem-hero"><div class="prem-ic">${I.star}</div><h2>One CV Premium</h2><p>Har bir vakansiya uchun alohida, mukammal CV.</p></div>
     <div id="pstate"></div>
     <div class="cmp"><div><b>Bepul</b><ul class="ticks"><li>3 ta shablon (Classic, Modern, Minimal)</li><li>CV yaratish va tahrirlash</li><li>Jonli ko‘rinish</li><li>PDF eksport (A4, matnli)</li><li>1 ta CV va 1 ta xat saqlash</li></ul></div>
     <div class="pro"><b>Premium</b><ul class="ticks"><li>Barcha 10 ta shablon</li><li>30 tagacha CV va xat</li><li>Barcha ranglar, shriftlar, maxsus rang</li><li>1/2 ustun va zichlik sozlamalari</li><li>4 ta qo‘shimcha Cover Letter shabloni</li></ul></div></div>
@@ -608,7 +608,7 @@ async function viewPremium(token) {
   const paint = () => { $('#pstate').innerHTML = st.premium() ? `<div class="prem-on">${I.check}<div><b>Premium faol</b><small>${new Date(S.plan.until).toLocaleDateString('ru-RU')} gacha</small></div></div>` : S.plan.expired ? '<p class="note">Premium muddati tugagan. CV’laringiz saqlangan — uzaytirish uchun tarif tanlang.</p>' : ''; };
   paint();
   const doAct = async code => {
-    if (!st.online()) return toast('Faollashtirish uchun Olam’ni Telegram orqali oching', 'err');
+    if (!st.online()) return toast('Faollashtirish uchun One’ni Telegram orqali oching', 'err');
     busy(true, 'Tekshirilmoqda…');
     try { await st.activate(code.trim()); paint(); toast('Premium faollashdi! 🎉'); haptic('heavy'); history.replaceState(null, '', '#/premium'); }
     catch (e) { toast(e.message, 'err'); } finally { busy(false); }
@@ -619,12 +619,12 @@ async function viewPremium(token) {
   try {
     const j = await st.prices();
     const fmt = n => Number(n).toLocaleString('ru-RU').replace(/\u00a0/g, ' ') + ' so‘m';
-    $('#plans').innerHTML = (j.plans || []).map(p => `<button class="plan" data-p="${p.id}"><div><b>${esc(p.title.replace('Olam CV Premium — ', ''))}</b><small>${esc(p.sub)}</small></div><span>${fmt(p.a)}</span>${p.tag ? `<em>${esc(p.tag)}</em>` : ''}</button>`).join('') + (j.payable ? '' : '<p class="note">To‘lov vaqtincha sozlanmoqda. @onesuperapp ga yozing.</p>');
+    $('#plans').innerHTML = (j.plans || []).map(p => `<button class="plan" data-p="${p.id}"><div><b>${esc(p.title.replace('One CV Premium — ', ''))}</b><small>${esc(p.sub)}</small></div><span>${fmt(p.a)}</span>${p.tag ? `<em>${esc(p.tag)}</em>` : ''}</button>`).join('') + (j.payable ? '' : '<p class="note">To‘lov vaqtincha sozlanmoqda. @onesuperapp ga yozing.</p>');
     $('#plans').onclick = e => { const b = e.target.closest('[data-p]'); if (b) buy(b.dataset.p); };
   } catch { $('#plans').innerHTML = '<p class="note">Narxlarni yuklab bo‘lmadi. Internetni tekshiring.</p>'; }
 }
 async function buy(plan) {
-  if (!st.online()) return toast('To‘lov uchun Olam’ni Telegram orqali oching (@onesuperapp)', 'err');
+  if (!st.online()) return toast('To‘lov uchun One’ni Telegram orqali oching (@onesuperapp)', 'err');
   busy(true, 'Buyurtma yaratilmoqda…');
   let j; try { j = await st.payApi({ action: 'create', plan }); } catch (e) { busy(false); return toast(e.message, 'err'); }
   busy(false);
@@ -644,7 +644,7 @@ async function buy(plan) {
 
 // ---------- ishga tushirish ----------
 (async () => {
-  app.innerHTML = '<div class="boot"><span class="spin"></span><b>Olam CV</b></div>';
+  app.innerHTML = '<div class="boot"><span class="spin"></span><b>One CV</b></div>';
   await st.load();
   const sp = tg?.initDataUnsafe?.start_param || '';
   if (/^cvp_/.test(sp) && !location.hash) location.hash = '#/premium/' + sp.slice(4);

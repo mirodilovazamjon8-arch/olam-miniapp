@@ -66,7 +66,7 @@ export class Renderer {
       color: '#0d0818', roughness: 0.9, metalness: 0.1, emissive: '#8a4dff', emissiveIntensity: 0.55, emissiveMap: gridTexture(R / 3)
     }));
     floor.rotation.x = -Math.PI / 2; this.scene.add(floor);
-    // markaziy Olam belgisi (yengil nur)
+    // markaziy One belgisi (yengil nur)
     const center = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshBasicMaterial({ map: this.glowTex, color: '#7a3cff', transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
     center.rotation.x = -Math.PI / 2; center.position.y = 0.02; this.scene.add(center);
     // tashqi qorong‘i maydon

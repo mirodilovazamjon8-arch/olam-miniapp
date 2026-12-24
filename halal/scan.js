@@ -1,4 +1,4 @@
-// Olam HALAL — kamera skaneri (BarcodeDetector → ZXing zaxira) va tarkib OCR (tesseract.js).
+// One HALAL — kamera skaneri (BarcodeDetector → ZXing zaxira) va tarkib OCR (tesseract.js).
 const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code'];
 let zxP = null,
   tessP = null;

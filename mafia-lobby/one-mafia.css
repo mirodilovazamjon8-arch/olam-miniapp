@@ -1,4 +1,4 @@
-/* Olam MAFIA — qora · to'q binafsha · neon · oltin */
+/* One MAFIA — qora · to'q binafsha · neon · oltin */
 :root{--om-bg:#07040d;--om-p:#a855f7;--om-p2:#7c3aed;--om-gold:#e2b84f;--om-gold2:#b8862a;--om-card:rgba(30,18,52,.62);--om-line:rgba(168,85,247,.28);--om-text:#f4efff;--om-mut:#a99cc4}
 body.om{background:radial-gradient(120% 60% at 50% 0,#1c0d36 0,#07040d 62%) fixed,var(--om-bg);color:var(--om-text);min-height:100dvh}
 body.om>header.top{display:none}
@@ -151,7 +151,7 @@ body.om:not(.in-room)>#app{display:none}
 .om-lobby-bar .ready-btn.on{background:linear-gradient(180deg,#4ade80,#16a34a);border-color:#22c55e}
 .om-spec-banner{padding:10px 12px;border-radius:14px;background:rgba(96,165,250,.14);border:1px solid rgba(96,165,250,.45);font-size:13px;margin-bottom:10px}
 #cards:has(.om-seats){display:block}
-/* Xona ichi — Olam MAFIA ranglari (lobby.css ustidan) */
+/* Xona ichi — One MAFIA ranglari (lobby.css ustidan) */
 body.om.in-room{background:radial-gradient(120% 50% at 50% 0,#1c0d36 0,#07040d 65%) fixed,#07040d}
 body.om.in-room>header.top{background:rgba(7,4,13,.9);border-bottom:1px solid var(--om-line)}
 body.om #app .primary{background:linear-gradient(180deg,#ffe08a,#e2b84f 50%,#b8862a);color:#1b0f00;border:0;box-shadow:0 6px 18px rgba(226,184,79,.3)}

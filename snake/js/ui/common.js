@@ -22,7 +22,7 @@ export function confirmBox(title, text, yes = 'Ha') {
 export async function share(url, text) {
   const tgLink = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
   try { if (tg?.openTelegramLink && tg.initData) { tg.openTelegramLink(tgLink); return 'tg'; } } catch {}
-  try { if (navigator.share) { await navigator.share({ title: 'Olam SNAKE', text, url }); return 'native'; } } catch (e) { if (e?.name === 'AbortError') return 'abort'; }
+  try { if (navigator.share) { await navigator.share({ title: 'One SNAKE', text, url }); return 'native'; } } catch (e) { if (e?.name === 'AbortError') return 'abort'; }
   window.open(tgLink, '_blank');
   return 'web';
 }

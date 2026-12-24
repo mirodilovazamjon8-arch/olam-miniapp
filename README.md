@@ -1,6 +1,6 @@
-# Olam — Telegram Mini App
+# One — Telegram Mini App
 
-Olam mini-ilovasi: o'yinlar (2048, X-O, Xotira, SNAKE, Pet World, BOWLING, Mafia, TERRITORY), 50 ta retsept, foydali bo'limlar (HOME, TA'LIM, QR, CV, FINANCE, HALAL, stiker), Ramazon 2027, sovg'a ruletkasi va boshqalar.
+One mini-ilovasi: o'yinlar (2048, X-O, Xotira, SNAKE, Pet World, BOWLING, Mafia, TERRITORY), 50 ta retsept, foydali bo'limlar (HOME, TA'LIM, QR, CV, FINANCE, HALAL, stiker), Ramazon 2027, sovg'a ruletkasi va boshqalar.
 
 ## Texnologiya
 - Statik HTML/CSS/JS (SPA + sub-ilovalar)

@@ -1,4 +1,4 @@
-// Olam Pet World v2 — 3D virtual pet (Three.js r170)
+// One Pet World v2 — 3D virtual pet (Three.js r170)
 import * as THREE from './three.module.min.js';
 import { RoomEnvironment } from './RoomEnvironment.js';
 import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
@@ -1748,7 +1748,7 @@ function openMenu() {
     <button class="row mrow" data-m="train"><span class="ico">🏅</span><div class="grow"><strong>Mashq qilish</strong><small>Yangi hunarlar o‘rgating</small></div><b>›</b></button>
     <button class="row mrow" data-m="walk"><span class="ico">🦮</span><div class="grow"><strong>Sayrga chiqish</strong><small>Bog‘ bo‘ylab aylanish</small></div><b>›</b></button>
     <button class="row mrow" data-m="sound"><span class="ico">${S.muted ? '🔇' : '🔊'}</span><div class="grow"><strong>Ovoz</strong><small>${S.muted ? 'O‘chirilgan' : 'Yoqilgan'}</small></div><b>${S.muted ? 'Yoqish' : 'O‘chirish'}</b></button>
-    <button class="row mrow" data-m="home"><span class="ico">🏠</span><div class="grow"><strong>Olam bosh sahifa</strong><small>O‘yin saqlanadi</small></div><b>›</b></button>`);
+    <button class="row mrow" data-m="home"><span class="ico">🏠</span><div class="grow"><strong>One bosh sahifa</strong><small>O‘yin saqlanadi</small></div><b>›</b></button>`);
   body.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { ac(); SFX.click(); const m = b.dataset.m;
     if (m === 'pets') openPets(); else if (m === 'stats') openStats(); else if (m === 'train') openTricks(); else if (m === 'walk') { closeSheet(); doWalk(); }
     else if (m === 'sound') { S.muted = !S.muted; save(); openMenu(); } else if (m === 'home') goHome(); }));
@@ -2073,7 +2073,7 @@ async function refreshSocial() {
 let socialTab = 'friends';
 async function openSocial(skipFetch) {
   const p = pet();
-  if (!initData) { openSheet('Do‘stlar', `<div class="empty"><div class="big">👥</div><p>Do‘stlar, sovg‘alar va reyting Telegram ichida ishlaydi.</p><p class="note">@onesuperapp → Olam → Pet World orqali oching.</p></div>`); return; }
+  if (!initData) { openSheet('Do‘stlar', `<div class="empty"><div class="big">👥</div><p>Do‘stlar, sovg‘alar va reyting Telegram ichida ishlaydi.</p><p class="note">@onesuperapp → One → Pet World orqali oching.</p></div>`); return; }
   const tabs = [['friends', '👥 Do‘stlar'], ['board', '🏆 Reyting']];
   const head = `<div class="seg">${tabs.map(([k, n]) => `<button data-sc="${k}" class="${socialTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   if (!skipFetch) { openSheet('Do‘stlar', head + '<div class="empty"><div class="spin"></div><p>Yuklanmoqda…</p></div>'); bindSocialTabs(); await refreshSocial(); if ($('#sheet').hidden) return; receiveGifts(); }
@@ -2100,7 +2100,7 @@ async function openSocial(skipFetch) {
   const on = (sel, fn) => body.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => fn(b)));
   const cc = body.querySelector('#copy-code'); if (cc) cc.addEventListener('click', () => { try { navigator.clipboard.writeText(social.code); toast('📋 Nusxalandi'); } catch (_) { toast(social.code); } });
   const sh = body.querySelector('#share-code'); if (sh) sh.addEventListener('click', () => {
-    const text = `🐾 Olam Pet World’da do‘st bo‘laylik! Mening kodim: ${social.code}`;
+    const text = `🐾 One Pet World’da do‘st bo‘laylik! Mening kodim: ${social.code}`;
     const url = 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/onesuperapp') + '&text=' + encodeURIComponent(text);
     try { tg.openTelegramLink(url); } catch (_) { location.href = url; }
   });

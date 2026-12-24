@@ -1,4 +1,4 @@
-// Olam TIL — Ingliz tili, B1 (O‘rta). Har qator: inglizcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
+// One TIL — Ingliz tili, B1 (O‘rta). Har qator: inglizcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
 export default [
 { t: 'Alifbo va talaffuz', d: 'Bir xil talaffuz, bog‘lanish va intonatsiya', items: `
 their|ularning|Their house is near the river.|Ularning uyi daryo yonida.|🏠|their, there, they're — bir xil o‘qiladi.

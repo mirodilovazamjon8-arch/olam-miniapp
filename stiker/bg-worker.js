@@ -1,4 +1,4 @@
-// Olam — fonni olib tashlash. Brauzer ichida ishlaydi, rasm hech qayerga yuborilmaydi.
+// One — fonni olib tashlash. Brauzer ichida ishlaydi, rasm hech qayerga yuborilmaydi.
 // Model: U²-Net-p (Apache-2.0), 4.5 MB, 320×320.
 const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
 const MODEL_URL = 'https://huggingface.co/BritishWerewolf/U-2-Netp/resolve/7112208dbac3a3642496c8d54e2f0f9bb3dc1dc8/onnx/model.onnx';

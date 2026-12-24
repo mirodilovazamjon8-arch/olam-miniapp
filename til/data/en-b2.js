@@ -1,4 +1,4 @@
-// Olam TIL — Ingliz tili, B2 (Yuqori o‘rta). Har qator: inglizcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
+// One TIL — Ingliz tili, B2 (Yuqori o‘rta). Har qator: inglizcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
 export default [
 { t: 'Alifbo va talaffuz', d: 'Urg‘u siljishi, kuchsiz shakllar va aksentlar', items: `
 photograph|fotosurat|This photograph is very old.|Bu fotosurat juda eski.|📷|PHO-to-graph: urg‘u 1-bo‘g‘inda.
@@ -50,7 +50,7 @@ Further to|… ga qo‘shimcha ravishda|Further to our phone call, I attach the 
 I am writing to enquire|So‘rash maqsadida yozyapman|I am writing to enquire about the course.|Kurs haqida so‘rash maqsadida yozyapman.|✍️|
 Do not hesitate to contact|Murojaat qilishdan tortinmang|Do not hesitate to contact me.|Menga murojaat qilishdan tortinmang.|☎️|
 Warm wishes|Samimiy tilaklar bilan|Warm wishes, Nodira.|Samimiy tilaklar bilan, Nodira.|☀️|
-Kind regards|Hurmat bilan (yarim rasmiy)|Kind regards, the Olam team.|Hurmat bilan, Olam jamoasi.|📨|
+Kind regards|Hurmat bilan (yarim rasmiy)|Kind regards, the One team.|Hurmat bilan, One jamoasi.|📨|
 `},
 { t: 'Tanishuv', d: 'Shaxsiyat, qadriyatlar va hayot tajribasi', items: `
 outgoing|kirishimli|She is outgoing and loves parties.|U kirishimli va bazmlarni yaxshi ko‘radi.|🥳|

@@ -1,10 +1,10 @@
-// Olam — O‘yinlar: barcha o‘yinlar shu bo‘limda (Mafia, Snake, Pet, Bowling + 2048, X-O, Xotira).
+// One — O‘yinlar: barcha o‘yinlar shu bo‘limda (Mafia, Snake, Pet, Bowling + 2048, X-O, Xotira).
 const GAMES = [
   { id: 'mafia', icon: '🌙', name: 'Mafia', text: 'Do‘stlar bilan onlayn o‘ynang', bg: 'linear-gradient(135deg,#3b1a5c,#120818)', img: './assets/desert/mafia-banner-sharp.webp', href: '/mafia-lobby/index.html?v=om-1' },
-  { id: 'snake', icon: '🐍', name: 'Olam SNAKE', text: 'Neon ilon arenasi', bg: 'linear-gradient(135deg,#4b2a8f,#120a24)', img: './assets/desert/snake.webp', href: './snake/' },
+  { id: 'snake', icon: '🐍', name: 'One SNAKE', text: 'Neon ilon arenasi', bg: 'linear-gradient(135deg,#4b2a8f,#120a24)', img: './assets/desert/snake.webp', href: './snake/' },
   { id: 'pet', icon: '🐾', name: 'Pet World', text: '3D uy hayvoningizni boqing', bg: 'linear-gradient(135deg,#2f6b4f,#0e2219)', img: './assets/desert/pet-world.webp', href: './pet/' },
-  { id: 'bowling', icon: '🎳', name: 'Olam BOWLING', text: 'Do‘stlar bilan onlayn bouling', bg: 'linear-gradient(135deg,#6b3fa0,#1a0e2a)', img: './assets/desert/bowling.webp', href: './bowling/' },
-  { id: 'territory', icon: '🗺️', name: 'Olam TERRITORY', text: 'Hududlar jangi — real vaqtda xarita strategiyasi', bg: 'linear-gradient(135deg,#5b2ea6,#120a24)', img: './assets/games/territory.webp', href: './territory/' },
+  { id: 'bowling', icon: '🎳', name: 'One BOWLING', text: 'Do‘stlar bilan onlayn bouling', bg: 'linear-gradient(135deg,#6b3fa0,#1a0e2a)', img: './assets/desert/bowling.webp', href: './bowling/' },
+  { id: 'territory', icon: '🗺️', name: 'One TERRITORY', text: 'Hududlar jangi — real vaqtda xarita strategiyasi', bg: 'linear-gradient(135deg,#5b2ea6,#120a24)', img: './assets/games/territory.webp', href: './territory/' },
   { id: '2048', icon: '🔢', name: '2048', text: 'Raqamlarni qo‘shib 2048 ga yeting', bg: 'linear-gradient(135deg,#b7773d,#4a2810)', img: './assets/games/2048.webp' },
   { id: 'xo', icon: '❌', name: 'X-O', text: 'Kompyuter yoki do‘st bilan', bg: 'linear-gradient(135deg,#6c3d8f,#22122f)', img: './assets/games/xo.webp' },
   { id: 'memory', icon: '🃏', name: 'Xotira', text: 'Bir xil kartalarni toping', bg: 'linear-gradient(135deg,#2b5f86,#0f2232)', img: './assets/games/memory.webp' }
@@ -50,7 +50,7 @@ export function htmlGames(route) {
   if (g && g.href) { location.replace(g.href); return '<div class="recipes-page"></div>'; }
   if (!g) {
     return `<div class="recipes-page games-page"><a href="#home" class="back">← Bosh sahifaga</a>
-    <header class="recipes-hero games-hero"><div><span>Olam · O‘YINLAR</span><h1>Barcha<br>o‘yinlar</h1><p>Tanlang va darhol o‘ynang — yuklab olish shart emas.</p></div></header>
+    <header class="recipes-hero games-hero"><div><span>One · O‘YINLAR</span><h1>Barcha<br>o‘yinlar</h1><p>Tanlang va darhol o‘ynang — yuklab olish shart emas.</p></div></header>
     <section><div class="recipes-title"><div><span>${GAMES.length} TA O‘YIN</span><h2>Nimani o‘ynaymiz?</h2></div></div>
     <div class="gm-grid">${GAMES.map((x, i) => `<a class="gm-card${x.img ? ' has-img' : ''}" href="${x.href || '#games/' + x.id}" style="--gm-bg:${x.bg}${x.img ? `;--gm-img:url(${x.img})` : ''}">${x.img ? '' : `<span class="gm-icon">${x.icon}</span>`}<b class="gm-num">${i + 1}</b>${x.tag ? `<em class="gm-new">${x.tag}</em>` : ''}<strong>${x.name}</strong><small>${x.text}</small>${BEST(x.id) && !x.href ? `<em>🏆 ${BEST(x.id)}</em>` : ''}</a>`).join('')}</div></section></div>`;
   }

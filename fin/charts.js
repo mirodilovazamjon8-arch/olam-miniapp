@@ -1,4 +1,4 @@
-// Olam Finance — SVG diagrammalar (haqiqiy ma'lumotdan chiziladi, kutubxonasiz).
+// One Finance — SVG diagrammalar (haqiqiy ma'lumotdan chiziladi, kutubxonasiz).
 import { short, esc } from './core.js?v=f2';
 
 // Daromad va xarajat ustunlari: series = [{k, label, inc, exp}]

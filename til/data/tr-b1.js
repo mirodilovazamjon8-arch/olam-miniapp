@@ -1,4 +1,4 @@
-// Olam TIL — Turk tili, B1 (O‘rta). Har qator: turkcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
+// One TIL — Turk tili, B1 (O‘rta). Har qator: turkcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
 export default [
 { t: 'Alifbo va talaffuz', d: 'Ma’nodosh tovushlar, urg‘u va intonatsiya', items: `
 kar|qor|Dışarıda kar var.|Tashqarida qor bor.|❄️|kar — qor; kâr — foyda.

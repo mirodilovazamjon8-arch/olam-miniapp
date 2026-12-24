@@ -1,4 +1,4 @@
-// Olam HOME — eksport: 2D reja PNG, 3D rasm, PDF (kutubxonasiz), JSON, ulashish havolasi, fayl yetkazish.
+// One HOME — eksport: 2D reja PNG, 3D rasm, PDF (kutubxonasiz), JSON, ulashish havolasi, fayl yetkazish.
 import { drawPlan, fitView } from './plan2d.js?v=h3';
 import { stats, fmtArea, area, ROOM_TYPES, PROJECT_TYPES, clone, uid, VERSION } from './model.js?v=h3';
 
@@ -17,7 +17,7 @@ export function planCanvas(p, fi, { W = 1200, H = 850, scale = 2, unit = 'm' } =
   ctx.restore();
   ctx.fillStyle = '#7c3aed'; ctx.fillRect(0, 0, W, 6);
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-  ctx.fillStyle = '#7c3aed'; ctx.font = '900 15px Inter, system-ui, sans-serif'; ctx.fillText('Olam HOME', 28, 32);
+  ctx.fillStyle = '#7c3aed'; ctx.font = '900 15px Inter, system-ui, sans-serif'; ctx.fillText('One HOME', 28, 32);
   ctx.fillStyle = '#17131f'; ctx.font = '800 22px Inter, system-ui, sans-serif'; ctx.fillText(p.name, 28, 58);
   const fa = f.rooms.filter(r => !['balcony', 'terrace'].includes(r.type)).reduce((a, r) => a + area(r.poly), 0);
   ctx.textAlign = 'right'; ctx.fillStyle = '#615b70'; ctx.font = '600 14px Inter, system-ui, sans-serif';
@@ -61,7 +61,7 @@ class PDF {
       kids.push(this.add(`<< /Type /Page /Parent ${this.pagesId} 0 R /MediaBox [0 0 ${pg.W} ${pg.H}] /Resources << /Font << /F1 ${this.fonts[0]} 0 R /F2 ${this.fonts[1]} 0 R >> ${xo} >> /Contents ${cid} 0 R >>`));
     }
     this.objs[this.pagesId - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
-    const cat = this.add(`<< /Type /Catalog /Pages ${this.pagesId} 0 R >>`), info = this.add(`<< /Producer (Olam HOME) /Title ${pdfStr('Olam HOME loyiha')} >>`);
+    const cat = this.add(`<< /Type /Catalog /Pages ${this.pagesId} 0 R >>`), info = this.add(`<< /Producer (One HOME) /Title ${pdfStr('One HOME loyiha')} >>`);
     const parts = [enc('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')], offs = []; let pos = parts[0].length;
     this.objs.forEach((o, i) => {
       offs.push(pos); let chunk;
@@ -77,17 +77,17 @@ class PDF {
 export function buildPDF(p, { img3d, w3d, h3d, unit = 'm' } = {}) {
   const pdf = new PDF(), s = stats(p), PUR = [124, 58, 237], SUB = [97, 91, 112];
   const cover = pdf.page();
-  cover.rect(0, 0, 842, 64, PUR).text('Olam HOME', 36, 40, 20, { bold: true, rgb: [255, 255, 255] }).text(fmtD(Date.now()), 806, 40, 11, { rgb: [235, 228, 255], align: 'right' });
+  cover.rect(0, 0, 842, 64, PUR).text('One HOME', 36, 40, 20, { bold: true, rgb: [255, 255, 255] }).text(fmtD(Date.now()), 806, 40, 11, { rgb: [235, 228, 255], align: 'right' });
   cover.text(p.name, 36, 108, 24, { bold: true, maxW: 520 }).text(`${PROJECT_TYPES[p.type] || 'Loyiha'} - ${fmtArea(s.area)} - ${s.rooms} xona - ${s.floors} qavat`, 36, 130, 12, { rgb: SUB });
   if (img3d) cover.fitImg(pdf.image(dataURLBytes(img3d), w3d, h3d), 36, 148, 520, 390);
   const box = (x, y, v, l) => { cover.rect(x, y, 226, 54, [243, 239, 253]).text(v, x + 14, y + 25, 16, { bold: true }).text(l, x + 14, y + 43, 10, { rgb: SUB }); };
   box(580, 148, fmtArea(s.area), 'Yashash maydoni'); box(580, 210, String(s.rooms), 'Xonalar soni'); box(580, 272, String(s.floors), 'Qavatlar'); box(580, 334, `${((p.floors[0]?.height || 280) / 100).toFixed(2)} m`, 'Shift balandligi');
   let y = 412; cover.text('Xonalar', 580, y, 11, { bold: true }); y += 16;
   outer: for (const f of p.floors) for (const r of f.rooms) { if (y > 560) { cover.text('...', 580, y, 10, { rgb: SUB }); break outer; } cover.text(`${f.name}: ${r.name}`, 580, y, 9.5, { maxW: 160, rgb: SUB }).text(fmtArea(area(r.poly)), 806, y, 9.5, { align: 'right' }); y += 13; }
-  cover.text('Olam HOME - olam-miniapp.vercel.app/home', 36, 578, 9, { rgb: [143, 137, 160] });
+  cover.text('One HOME - olam-miniapp.vercel.app/home', 36, 578, 9, { rgb: [143, 137, 160] });
   p.floors.forEach((f, fi) => {
     const pg = pdf.page(), c = planCanvas(p, fi, { W: 1100, H: 840, scale: 2, unit }), jpg = c.toDataURL('image/jpeg', .9);
-    pg.rect(0, 0, 842, 6, PUR).text('Olam HOME', 36, 32, 11, { bold: true, rgb: PUR }).text(`${p.name} - ${f.name}`, 806, 32, 11, { align: 'right', rgb: SUB, maxW: 500 });
+    pg.rect(0, 0, 842, 6, PUR).text('One HOME', 36, 32, 11, { bold: true, rgb: PUR }).text(`${p.name} - ${f.name}`, 806, 32, 11, { align: 'right', rgb: SUB, maxW: 500 });
     pg.fitImg(pdf.image(dataURLBytes(jpg), c.width, c.height), 30, 44, 560, 520);
     let yy = 60; pg.text('Xonalar', 612, yy, 12, { bold: true }); yy += 18;
     for (const r of f.rooms) { if (yy > 548) { pg.text('...', 612, yy, 10); break; } pg.text(r.name, 612, yy, 10, { maxW: 130 }).text(ROOM_TYPES[r.type]?.name || '', 612, yy + 11, 8, { rgb: SUB, maxW: 130 }).text(fmtArea(area(r.poly)), 806, yy, 10, { align: 'right', bold: true }); pg.line(612, yy + 16, 806, yy + 16); yy += 26; }
@@ -97,11 +97,11 @@ export function buildPDF(p, { img3d, w3d, h3d, unit = 'm' } = {}) {
 }
 
 // ---------------------------------------------------------------- JSON va ulashish havolasi
-export function projectJSON(p) { const d = clone(p); delete d.preview; return JSON.stringify({ app: 'Olam HOME', format: 1, v: VERSION, project: d }, null, 1); }
+export function projectJSON(p) { const d = clone(p); delete d.preview; return JSON.stringify({ app: 'One HOME', format: 1, v: VERSION, project: d }, null, 1); }
 export function parseProjectJSON(text) {
   let o; try { o = JSON.parse(text); } catch { throw new Error('JSON fayl noto‘g‘ri'); }
   const p = o && o.project ? o.project : o;
-  if (!p || !Array.isArray(p.floors) || !p.floors.length || !p.floors.every(f => Array.isArray(f.walls) && Array.isArray(f.rooms))) throw new Error('Bu Olam HOME loyihasi emas');
+  if (!p || !Array.isArray(p.floors) || !p.floors.length || !p.floors.every(f => Array.isArray(f.walls) && Array.isArray(f.rooms))) throw new Error('Bu One HOME loyihasi emas');
   return freshCopy(p);
 }
 export function freshCopy(p, suffix = '') {

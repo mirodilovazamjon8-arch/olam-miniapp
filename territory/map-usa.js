@@ -1,4 +1,4 @@
-// Olam TERRITORY xaritasi: AQSH shtatlari (us-atlas, ISC litsenziya; soddalashtirilgan, kichik shtatlar qo‘shnisiga qo‘shilgan).
+// One TERRITORY xaritasi: AQSH shtatlari (us-atlas, ISC litsenziya; soddalashtirilgan, kichik shtatlar qo‘shnisiga qo‘shilgan).
 // SVG yo‘llari qisqa bo‘laklarda saqlanadi (uzun qatorlarsiz) va yuklanganda birlashtiriladi.
 const map = {
   id: "usa", name: "AQSH", w: 1000, h: 640,

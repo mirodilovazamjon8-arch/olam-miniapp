@@ -1,4 +1,4 @@
-// Olam TIL — Turk tili, A2 (Elementar). Har qator: turkcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
+// One TIL — Turk tili, A2 (Elementar). Har qator: turkcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
 export default [
 { t: 'Alifbo va talaffuz', d: 'Unli uyg‘unligi, Ğ, uzun unlilar va urg‘u', items: `
 dağlar|tog‘lar|Dağlar karla kaplı.|Tog‘lar qor bilan qoplangan.|🏔️|Ğ oldingi unlini cho‘zadi: «da:lar».

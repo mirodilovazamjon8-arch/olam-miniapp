@@ -1,4 +1,4 @@
-// Olam QR — saqlash: Telegram ichida Olam serverida (faqat o‘z hisobingiz), brauzerda — shu qurilmada.
+// One QR — saqlash: Telegram ichida One serverida (faqat o‘z hisobingiz), brauzerda — shu qurilmada.
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const qs = new URLSearchParams(location.search);
 export const API = (local && qs.get('api')) || 'https://playrell-mars.timaau90.workers.dev';
@@ -20,7 +20,7 @@ async function call(op, body, method = body ? 'POST' : 'GET') {
     r = await fetch(API + '/qr/api/' + op, { method, headers: { 'X-Init-Data': initData(), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   } catch { throw new Error('Internet aloqasi yo‘q. Ulanishni tekshirib, qayta urinib ko‘ring.'); }
   let j = {}; try { j = await r.json(); } catch {}
-  if (!r.ok) throw new Error(j.message || (r.status === 401 ? 'Hisobni tasdiqlab bo‘lmadi. Olam ilovasini qayta oching.' : 'Serverda xatolik (' + r.status + ')'));
+  if (!r.ok) throw new Error(j.message || (r.status === 401 ? 'Hisobni tasdiqlab bo‘lmadi. One ilovasini qayta oching.' : 'Serverda xatolik (' + r.status + ')'));
   return j;
 }
 
@@ -57,7 +57,7 @@ export async function fav(id, v) {
   const it = S.items.find(x => x.id === id); if (it) it.fav = v; writeLocal();
 }
 export async function dyn(id, patch) {
-  if (!online()) throw new Error('Dynamic QR uchun Olam ilovasini Telegram orqali oching.');
+  if (!online()) throw new Error('Dynamic QR uchun One ilovasini Telegram orqali oching.');
   const j = await call('dyn', { id, ...patch }); upsert(j.item); writeLocal(); return j.item;
 }
 export const stats = id => call('stats?id=' + encodeURIComponent(id));

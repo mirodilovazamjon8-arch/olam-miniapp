@@ -1,4 +1,4 @@
-// Olam Finance — haqiqiy PDF (jsPDF + Inter shrift, matn tanlanadi) va Excel (.xlsx) hisobotlar.
+// One Finance — haqiqiy PDF (jsPDF + Inter shrift, matn tanlanadi) va Excel (.xlsx) hisobotlar.
 import { call, t, esc, money, tg, API, CURS, convert, dateLong, rangeOf, addDays, monthTitle } from './core.js?v=f2';
 import { icon } from './icons.js?v=f2';
 import { makeXlsx } from './xlsx.js?v=f2';
@@ -42,7 +42,7 @@ async function makePdf(o, d) {
   const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
   doc.addFileToVFS('inter-r.ttf', fr); doc.addFont('inter-r.ttf', 'Inter', 'normal');
   doc.addFileToVFS('inter-b.ttf', fb); doc.addFont('inter-b.ttf', 'Inter', 'bold');
-  doc.setProperties({ title: `Olam Finance — ${o.title}`, creator: 'Olam Finance', author: P().name || '' });
+  doc.setProperties({ title: `One Finance — ${o.title}`, creator: 'One Finance', author: P().name || '' });
   const W = 210, M = 14, CW = W - 2 * M, ACC = [109, 79, 224], INK = [25, 25, 35], MUT = [120, 120, 135], LINE = [228, 226, 236];
   const font = (st = 'normal', sz = 10, col = INK) => { doc.setFont('Inter', st); doc.setFontSize(sz); doc.setTextColor(...col); };
   const txt = (s, x, y, opt) => doc.text(plain(s), x, y, opt);
@@ -52,7 +52,7 @@ async function makePdf(o, d) {
   doc.setFillColor(17, 17, 22); doc.rect(0, 0, W, 34, 'F');
   try { logoP ||= fetch(new URL('../assets/one-icon.png', import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(buf => 'data:image/png;base64,' + b64(new Uint8Array(buf))); doc.addImage(await logoP, 'PNG', M, 10, 14, 14); }
   catch { logoP = null; doc.setFillColor(...ACC); doc.roundedRect(M, 10, 14, 14, 3, 3, 'F'); }
-  font('bold', 16, [255, 255, 255]); txt('Olam', M + 18, 17.5); const ow = doc.getTextWidth('Olam '); font('normal', 16, [169, 139, 255]); txt('Finance', M + 18 + ow, 17.5);
+  font('bold', 16, [255, 255, 255]); txt('One', M + 18, 17.5); const ow = doc.getTextWidth('One '); font('normal', 16, [169, 139, 255]); txt('Finance', M + 18 + ow, 17.5);
   font('normal', 9, [190, 190, 205]); txt(o.title, M + 18, 23.5);
   font('normal', 8.5, [190, 190, 205]); txt(`${dateLong(d.from)} — ${dateLong(d.to)}`, W - M, 17.5, { align: 'right' }); txt(`${t('Tuzilgan')}: ${stamp()}`, W - M, 23.5, { align: 'right' });
   let y = 44;
@@ -108,7 +108,7 @@ async function makePdf(o, d) {
   doc.setDrawColor(...LINE); doc.line(M, y + 1, M + CW, y + 1);
   // pastki yozuv
   const n = doc.getNumberOfPages();
-  for (let i = 1; i <= n; i++) { doc.setPage(i); font('normal', 7.5, MUT); txt(`Olam Finance · ${t('shaxsiy moliyaviy hisobot')} · @onesuperapp`, M, 291); txt(`${i} / ${n}`, W - M, 291, { align: 'right' }); }
+  for (let i = 1; i <= n; i++) { doc.setPage(i); font('normal', 7.5, MUT); txt(`One Finance · ${t('shaxsiy moliyaviy hisobot')} · @onesuperapp`, M, 291); txt(`${i} / ${n}`, W - M, 291, { align: 'right' }); }
   return { bytes: new Uint8Array(doc.output('arraybuffer')), pages: n };
 }
 
@@ -116,7 +116,7 @@ async function makePdf(o, d) {
 function makeExcel(o, d) {
   const b = d.base, net = d.tot.income - d.tot.expense;
   const sum = { name: t('Hisobot'), cols: [34, 22, 14], rows: [
-    [{ v: `Olam Finance — ${o.title}`, s: 'title' }], [`${t('Davr')}: ${dateLong(d.from)} — ${dateLong(d.to)}`], [`${t('Tuzilgan')}: ${stamp()}`], filterLine(o) ? [`${t('Filtr')}: ${filterLine(o)}`] : [], [],
+    [{ v: `One Finance — ${o.title}`, s: 'title' }], [`${t('Davr')}: ${dateLong(d.from)} — ${dateLong(d.to)}`], [`${t('Tuzilgan')}: ${stamp()}`], filterLine(o) ? [`${t('Filtr')}: ${filterLine(o)}`] : [], [],
     [{ v: t('Ko‘rsatkich'), s: 'head' }, { v: `${t('Summa')} (${b})`, s: 'head' }],
     [t('Daromad'), { v: num(d.tot.income), s: 'money' }], [t('Xarajat'), { v: num(d.tot.expense), s: 'money' }], [{ v: t('Sof pul oqimi'), s: 'bold' }, { v: num(net), s: 'moneyb' }], [t('Operatsiyalar soni'), d.items.length], [],
     ...(Object.keys(d.unconv).length ? [[{ v: t('Kurs yo‘qligi sababli jamiga qo‘shilmagan'), s: 'bold' }], [{ v: t('Valyuta'), s: 'head' }, { v: t('Daromad'), s: 'head' }, { v: t('Xarajat'), s: 'head' }], ...Object.entries(d.unconv).map(([c, v]) => [c, { v: num(v.income), s: 'money' }, { v: num(v.expense), s: 'money' }]), []] : []),
@@ -168,7 +168,7 @@ export function exportMenu(o = {}) {
       const name = `ONE_Finance_${d.from}_${d.to}.${kind}`;
       const bytes = kind === 'pdf' ? (await makePdf(q, d)).bytes : makeExcel(q, d);
       st.textContent = `${name} · ${Math.max(1, Math.round(bytes.length / 1024))} KB`;
-      await deliver(bytes, kind, name, btn.dataset.a, `💳 Olam Finance · ${q.title || ''} · ${dateLong(d.from)} — ${dateLong(d.to)}`);
+      await deliver(bytes, kind, name, btn.dataset.a, `💳 One Finance · ${q.title || ''} · ${dateLong(d.from)} — ${dateLong(d.to)}`);
       haptic('ok');
     }));
   }, { tall: true });
@@ -180,7 +180,7 @@ export async function backupFull() {
   const money2 = new Set(['amount', 'acc_amount', 'to_amount', 'initial', 'target', 'balance']);
   const sheets = [];
   const names = { accounts: 'Hisoblar', categories: 'Kategoriyalar', transactions: 'Operatsiyalar', rates: 'Kurslar', budgets: 'Budjetlar', savings_goals: 'Jamg‘arma', savings_entries: 'Jamg‘arma tarixi', debts: 'Qarzlar', debt_payments: 'Qarz to‘lovlari', recurring: 'Takroriy', notifications: 'Bildirishnomalar' };
-  sheets.push({ name: 'Profil', cols: [22, 30], rows: [[{ v: 'Olam Finance — to‘liq zaxira', s: 'title' }], [t('Sana'), stamp()], ...Object.entries(x.profile || {}).map(([k, v]) => [k, typeof v === 'boolean' ? (v ? 'ha' : 'yo‘q') : v])] });
+  sheets.push({ name: 'Profil', cols: [22, 30], rows: [[{ v: 'One Finance — to‘liq zaxira', s: 'title' }], [t('Sana'), stamp()], ...Object.entries(x.profile || {}).map(([k, v]) => [k, typeof v === 'boolean' ? (v ? 'ha' : 'yo‘q') : v])] });
   for (const [k, title] of Object.entries(names)) {
     const rows = x[k] || []; const keys = rows.length ? Object.keys(rows[0]) : ['—'];
     sheets.push({ name: t(title), freeze: 1, rows: [keys.map(v => ({ v, s: 'head' })), ...rows.map(r => keys.map(c => { const v = r[c]; if (money2.has(c) && typeof v === 'number') return { v: num(v), s: 'money' }; if (c === 'rate' && typeof v === 'number') return v / 1e6; if ((c === 'created' || c === 'updated' || c === 'closed_at') && v) return new Date(v).toISOString().replace('T', ' ').slice(0, 19); return v; }))] });

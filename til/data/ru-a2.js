@@ -1,4 +1,4 @@
-// Olam TIL — Rus tili, A2 (Elementar). Har qator: ruscha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
+// One TIL — Rus tili, A2 (Elementar). Har qator: ruscha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
 export default [
 { t: 'Alifbo va talaffuz', d: 'Urg‘u, qisqarish va jarangsizlanish', items: `
 молоко|sut|Молоко свежее.|Sut yangi.|🥛|«malako»: urg‘usiz О — «a».

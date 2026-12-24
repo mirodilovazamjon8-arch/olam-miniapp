@@ -1,4 +1,4 @@
-// Olam TIL — Rus tili, B1 (O‘rta). Har qator: ruscha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
+// One TIL — Rus tili, B1 (O‘rta). Har qator: ruscha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
 export default [
 { t: 'Alifbo va talaffuz', d: 'Urg‘u ma’noni o‘zgartiradi, intonatsiya', items: `
 мука|un|Для хлеба нужна мука.|Non uchun un kerak.|🌾|мукА — un; мУка — azob.

@@ -1,4 +1,4 @@
-// Olam maskoti: qora mushuk boshi, oq oval ko‘zlar, neon chekka nuri + ixtiyoriy aksessuar.
+// One maskoti: qora mushuk boshi, oq oval ko‘zlar, neon chekka nuri + ixtiyoriy aksessuar.
 import * as THREE from 'three';
 import { neonMaterial } from './materials.js';
 

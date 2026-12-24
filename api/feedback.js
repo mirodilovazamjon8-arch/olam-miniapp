@@ -7,7 +7,7 @@ module.exports = async (req, res) => {
     const token = process.env.TELEGRAM_TOKEN;
     const chat = process.env.FEEDBACK_CHAT_ID;
     if (token && chat) {
-      const text = `📩 Olam fikr-mulohaza\nBo'lim: ${body.section || '-'}\nTuri: ${body.kind || '-'}\n${body.text || ''}`;
+      const text = `📩 One fikr-mulohaza\nBo'lim: ${body.section || '-'}\nTuri: ${body.kind || '-'}\n${body.text || ''}`;
       await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -1,4 +1,4 @@
-// Olam TIL — Turk tili, B2 (Yuqori o‘rta). Har qator: turkcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
+// One TIL — Turk tili, B2 (Yuqori o‘rta). Har qator: turkcha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
 export default [
 { t: 'Alifbo va talaffuz', d: 'Uzun unlilar, o‘zlashma so‘zlar va nutq uslubi', items: `
 âdet|odat|Bu bizim âdetimiz.|Bu bizning odatimiz.|📿|â — cho‘ziq «a:».

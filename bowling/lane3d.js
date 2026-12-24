@@ -1,4 +1,4 @@
-// Olam BOWLING — 3D club, lane, pins, ball, bowler and throw replay (Three.js r170).
+// One BOWLING — 3D club, lane, pins, ball, bowler and throw replay (Three.js r170).
 // World: x = across lane, y = up, z = -server_z (foul line z=0, pins toward -z).
 import * as THREE from '/pet/three.module.min.js';
 
@@ -68,10 +68,10 @@ function ballTexture(id) {
       let y = r() * H; g.moveTo(0, y); for (let x = 0; x <= W; x += 16) { y += Math.sin(x * 0.02 + k) * 6 + (r() - 0.5) * 10; g.lineTo(x, y); } g.stroke(); }
     if (id === 'fire') { const gr = g.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, '#fde047'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
     g.globalAlpha = 1;
-    // finger holes + Olam logo
+    // finger holes + One logo
     g.fillStyle = '#050507';
     [[W * 0.25, H * 0.42, 9], [W * 0.235, H * 0.56, 9], [W * 0.29, H * 0.6, 11]].forEach(([x, y, rr]) => { g.beginPath(); g.ellipse(x, y, rr * 0.55, rr, 0, 0, 7); g.fill(); });
-    g.fillStyle = '#f5c542'; g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.fillText('Olam', W * 0.75, H * 0.55);
+    g.fillStyle = '#f5c542'; g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.fillText('One', W * 0.75, H * 0.55);
   });
 }
 function signTexture(lane) {
@@ -80,7 +80,7 @@ function signTexture(lane) {
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#f5c542'; g.lineWidth = 4; g.strokeRect(6, 6, W - 12, H - 12);
     g.shadowColor = '#b46cff'; g.shadowBlur = 18; g.fillStyle = '#efe4ff'; g.font = 'bold 50px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('Olam BOWLING', W / 2 - 30, H / 2); g.shadowBlur = 0; g.fillStyle = '#f5c542'; g.font = 'bold 54px Arial'; g.fillText(String(lane), W - 50, H / 2);
+    g.fillText('One BOWLING', W / 2 - 30, H / 2); g.shadowBlur = 0; g.fillStyle = '#f5c542'; g.font = 'bold 54px Arial'; g.fillText(String(lane), W - 50, H / 2);
   });
 }
 
@@ -438,7 +438,7 @@ export function createClub(canvas, opts = {}) {
     const g = scoreCanvas.getContext('2d'), W = 1024, H = 320;
     g.fillStyle = '#0c0418'; g.fillRect(0, 0, W, H); g.strokeStyle = '#7c3aed'; g.lineWidth = 6; g.strokeRect(3, 3, W - 6, H - 6);
     g.font = 'bold 34px Arial'; g.textBaseline = 'middle';
-    if (!game) { g.fillStyle = '#f5c542'; g.textAlign = 'center'; g.font = 'bold 64px Arial'; g.fillText('Olam BOWLING', W / 2, H / 2); scoreTex.needsUpdate = true; return; }
+    if (!game) { g.fillStyle = '#f5c542'; g.textAlign = 'center'; g.font = 'bold 64px Arial'; g.fillText('One BOWLING', W / 2, H / 2); scoreTex.needsUpdate = true; return; }
     const ps = game.players.slice(0, 6), rowH = (H - 20) / Math.max(2, ps.length);
     ps.forEach((p, i) => { const y = 10 + rowH * i + rowH / 2; const cur = p.id === game.turn;
       if (cur) { g.fillStyle = 'rgba(168,85,247,.35)'; g.fillRect(8, 10 + rowH * i, W - 16, rowH); }

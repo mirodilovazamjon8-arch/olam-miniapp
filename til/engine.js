@@ -1,4 +1,4 @@
-// Olam TA’LIM — dars va mashq generatori (DOMsiz, testlanadi)
+// One TA’LIM — dars va mashq generatori (DOMsiz, testlanadi)
 export const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const pick = a => a[Math.random() * a.length | 0];
 export const norm = s => String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,!?;:"«»()]/g, '').replace(/\s+/g, ' ').trim();

@@ -1,4 +1,4 @@
-// Olam Finance — ilova: kirish, PIN, sozlash, marshrutlash, bosh sahifa, tranzaksiyalar.
+// One Finance — ilova: kirish, PIN, sozlash, marshrutlash, bosh sahifa, tranzaksiyalar.
 import { call, t, esc, money, tg, inTelegram, tgName, pinToken, CURS, CUR_SIGN, CUR_NAME, dateLong, dateShort, weekday, rangeOf, addDays, sumIn, convert, setLang, monthTitle } from './core.js?v=f2';
 import { icon } from './icons.js?v=f2';
 import { bars } from './charts.js?v=f2';
@@ -23,7 +23,7 @@ onChange(applyTheme);
 
 // ---------- ishga tushirish
 async function boot() {
-  if (!inTelegram()) { app.innerHTML = `<div class="gate">${logo()}<h1>Olam Finance</h1><p>${t('Shaxsiy moliyangiz xavfsiz saqlanishi uchun Olam Finance faqat Telegram orqali ochiladi — hisobingiz Telegram orqali tasdiqlanadi.')}</p><a class="btn pri" href="https://t.me/onesuperapp">${t('Telegram’da ochish')}</a><a class="btn ghost" href="../">${t('Olam bosh sahifasi')}</a></div>`; return; }
+  if (!inTelegram()) { app.innerHTML = `<div class="gate">${logo()}<h1>One Finance</h1><p>${t('Shaxsiy moliyangiz xavfsiz saqlanishi uchun One Finance faqat Telegram orqali ochiladi — hisobingiz Telegram orqali tasdiqlanadi.')}</p><a class="btn pri" href="https://t.me/onesuperapp">${t('Telegram’da ochish')}</a><a class="btn ghost" href="../">${t('One bosh sahifasi')}</a></div>`; return; }
   app.innerHTML = `<div class="gate">${logo()}<span class="spin"></span></div>`;
   try { await reload(); } catch (e) { app.innerHTML = `<div class="gate">${logo()}${errBox(e.message)}</div>`; app.querySelector('[data-act=retry]')?.addEventListener('click', boot); return; }
   setLang(S.st.profile?.lang || 'uz'); applyTheme();
@@ -31,7 +31,7 @@ async function boot() {
   if (!S.st.profile) return onboarding();
   shell(); route();
 }
-const logo = () => `<div class="logo"><img src="../assets/one-icon.png" alt="" width="44" height="44"><span>Olam <b>Finance</b></span></div>`;
+const logo = () => `<div class="logo"><img src="../assets/one-icon.png" alt="" width="44" height="44"><span>One <b>Finance</b></span></div>`;
 window.addEventListener('fin:locked', () => { pinToken.set(''); if (S.st?.profile) S.st.locked = true; lockScreen(); });
 
 // ---------- PIN ekrani
@@ -125,7 +125,7 @@ export async function route() {
 }
 function setTop(title, sub) {
   const l = app.querySelector('.top-l'); if (!l) return;
-  l.innerHTML = sub ? `<button class="ib" data-act="back" aria-label="${t('Orqaga')}">${icon('left', 22)}</button><h1>${esc(title)}</h1>` : `<a class="brand" href="#/"><img src="../assets/one-icon.png" alt="" width="30" height="30"><span>Olam <b>Finance</b></span></a>`;
+  l.innerHTML = sub ? `<button class="ib" data-act="back" aria-label="${t('Orqaga')}">${icon('left', 22)}</button><h1>${esc(title)}</h1>` : `<a class="brand" href="#/"><img src="../assets/one-icon.png" alt="" width="30" height="30"><span>One <b>Finance</b></span></a>`;
 }
 const goBack = () => { if (sheetOpen()) return closeSheet(); if (history.length > 1) history.back(); else location.hash = '#/more'; };
 try { tg?.BackButton?.onClick(() => { if (sheetOpen()) closeSheet(); else goBack(); }); } catch {}

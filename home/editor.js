@@ -1,4 +1,4 @@
-// Olam HOME — loyiha muharriri: 2D reja + 3D, asboblar, xususiyatlar paneli, undo/redo, autosave.
+// One HOME — loyiha muharriri: 2D reja + 3D, asboblar, xususiyatlar paneli, undo/redo, autosave.
 import * as Mo from './model.js?v=h3';
 import { ITEMS, CATS, byKind, search, drawSymbol } from './catalog.js?v=h3';
 import { drawPlan, fitView, thumbnail, openingPos, C } from './plan2d.js?v=h3';
@@ -588,7 +588,7 @@ export function openEditor(root, project, { onExit, toast, modal }) {
   function panelExport() {
     const nm = Ex.safeName(st.p.name), pa = prem.canExport(st.p.id);
     pin.append(head('Eksport va ulashish', prem.active() ? `Premium faol · ${prem.until()} gacha` : pa ? `Bir martalik eksport · ${prem.oneUntil(st.p.id)} gacha` : 'Yuklab olish — Premium'));
-    if (!pa) { const pb = h(`<button class="prem-cta">${IC.crown}<div><b>Olam HOME Premium</b><small>Oylik 29 000 · yillik 199 000 · bitta loyiha 9 900 so‘m</small></div></button>`); pb.onclick = () => { const m = openPremium('', toast, st.p); m.onClose = () => { if (!dead && st.tool === 'export') renderPanel(); }; }; pin.append(pb); }
+    if (!pa) { const pb = h(`<button class="prem-cta">${IC.crown}<div><b>One HOME Premium</b><small>Oylik 29 000 · yillik 199 000 · bitta loyiha 9 900 so‘m</small></div></button>`); pb.onclick = () => { const m = openPremium('', toast, st.p); m.onClose = () => { if (!dead && st.tool === 'export') renderPanel(); }; }; pin.append(pb); }
     pin.append(h(`<div class="sec">Yuklab olish</div>`));
     const rows = [
       ['image', '2D reja (PNG)', `${F().name}, o‘lchamlar bilan`, () => sendFile(() => Ex.canvasBlob(Ex.planCanvas(st.p, st.fi, { unit: st.unit })), `${nm}-${Ex.safeName(F().name)}-reja.png`, '2D reja PNG')],
@@ -624,7 +624,7 @@ export function openEditor(root, project, { onExit, toast, modal }) {
     const s = sheet('Ulashish havolasi', `<p class="note">Havolani ochgan kishi loyihaning tahrirlanadigan nusxasini oladi — sizning loyihangiz o‘zgarmaydi.${long ? ` Loyiha katta (${(url.length / 1000).toFixed(1)}k belgi) — Telegram xabariga sig‘masa, «Nusxa olish» ni ishlating.` : ''}</p><input class="minput" readonly value="${esc(url)}"><div class="mact"><button class="btn ghost" data-cp>${IC.copy}<span>Nusxa olish</span></button><button class="btn pri" data-tg>${IC.share}<span>Telegramda</span></button></div>`);
     s.body.querySelector('input').onclick = e => e.target.select();
     s.body.querySelector('[data-cp]').onclick = async () => toast(await copyText(url) ? 'Havola nusxalandi' : 'Nusxa olib bo‘lmadi');
-    s.body.querySelector('[data-tg]').onclick = () => shareTelegram(url, `Olam HOME loyihasi: ${st.p.name}`);
+    s.body.querySelector('[data-tg]').onclick = () => shareTelegram(url, `One HOME loyihasi: ${st.p.name}`);
   }
 
   // ---------------------------------------------------------------- 2D / 3D

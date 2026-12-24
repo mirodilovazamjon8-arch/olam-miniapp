@@ -1,4 +1,4 @@
-// Olam JOBS — xabarlar: suhbatlar ro‘yxati va real vaqtli chat (matn, rasm, hujjat ≤ 5 MB, o‘qildi belgisi, bloklash, shikoyat).
+// One JOBS — xabarlar: suhbatlar ro‘yxati va real vaqtli chat (matn, rasm, hujjat ≤ 5 MB, o‘qildi belgisi, bloklash, shikoyat).
 import {
   S,
   t,

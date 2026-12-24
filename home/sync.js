@@ -1,4 +1,4 @@
-// Olam HOME — Telegram CloudStorage orqali sinxronlash (qurilmalar o'rtasida). Backend kerak emas.
+// One HOME — Telegram CloudStorage orqali sinxronlash (qurilmalar o'rtasida). Backend kerak emas.
 // Kalitlar: "idx" — {p:{id:[updatedAt, bo'laklar, nom]}, d:{id: o'chirilgan vaqti}}, "p_<id>_<n>" — siqilgan loyiha bo'laklari.
 import { packProject, unpackProject } from './export.js?v=h3';
 

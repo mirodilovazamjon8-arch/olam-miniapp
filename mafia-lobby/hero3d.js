@@ -1,4 +1,4 @@
-// Olam MAFIA — 3D sahna: marmar dumaloq stol, charm kreslolar, tungi/kunduzgi shahar,
+// One MAFIA — 3D sahna: marmar dumaloq stol, charm kreslolar, tungi/kunduzgi shahar,
 // binafsha neon, qora mushuk maskot. Bosh sahifa (startHero) va o'yin xonasi (startRoom).
 // Tunda qorong'i + oy nuri, tongda yorug' + quyosh. Otilgan/osilgan o'yinchi sahnadan yo'qoladi.
 import * as THREE from '/pet/three.module.min.js';

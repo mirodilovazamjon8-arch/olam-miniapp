@@ -1,18 +1,18 @@
-// Olam · Yordam va fikr bildirish: Telegram support, FAQ va xatolik haqida xabar berish (bosh sahifa tepasida).
+// One · Yordam va fikr bildirish: Telegram support, FAQ va xatolik haqida xabar berish (bosh sahifa tepasida).
 // Matnlar o‘zbek/rus/ingliz tilida shu faylda (umumiy tarjimon bu oynaga tegmaydi: .no-tr).
 const SUPPORT_USER = 'onesuperapp';
 const SECTIONS = [
   'Umumiy',
-  'Olam MARS',
+  'One MARS',
   'O‘yinlar',
-  'Olam MAFIA',
-  'Olam HOME',
-  'Olam TA’LIM',
-  'Olam QR',
-  'Olam CV',
-  'Olam FINANCE',
-  'Olam HALAL',
-  'Olam JOBS',
+  'One MAFIA',
+  'One HOME',
+  'One TA’LIM',
+  'One QR',
+  'One CV',
+  'One FINANCE',
+  'One HALAL',
+  'One JOBS',
   'Retseptlar',
   'Stiker va emoji',
   'Boshqa'
@@ -55,9 +55,9 @@ const L = {
   section: ['Bo‘lim', 'Раздел', 'Section'],
   text: ['Nima bo‘ldi?', 'Что случилось?', 'What happened?'],
   textPh: [
-    'Masalan: Olam CV’da PDF yuklab olish tugmasi bosilganda hech narsa bo‘lmayapti…',
-    'Например: в Olam CV кнопка скачивания PDF ничего не делает…',
-    'For example: in Olam CV the PDF download button does nothing…'
+    'Masalan: One CV’da PDF yuklab olish tugmasi bosilganda hech narsa bo‘lmayapti…',
+    'Например: в One CV кнопка скачивания PDF ничего не делает…',
+    'For example: in One CV the PDF download button does nothing…'
   ],
   shot: [
     '📎 Skrinshot qo‘shish (ixtiyoriy)',
@@ -113,14 +113,14 @@ const L = {
 const FAQ = [
   [
     [
-      'Nega @onesuperapp kanaliga obuna bo‘lish kerak?',
+      'Nega @OneApp_News kanaliga obuna bo‘lish kerak?',
       'Зачем подписываться на @onesuperapp?',
       'Why do I need to join @onesuperapp?'
     ],
     [
-      'Olam’dan foydalanish uchun rasmiy kanalga obuna majburiy. Kanalga obuna bo‘ling, so‘ng «Tekshirish» tugmasini bosing. Qo‘llab-quvvatlash xizmati obunasiz ham ishlaydi.',
-      'Подписка на официальный канал обязательна для использования Olam. Подпишитесь и нажмите «Проверить». Поддержка доступна и без подписки.',
-      'Joining the official channel is required to use Olam. Join it, then tap “Check”. Support works without joining.'
+      'One’dan foydalanish uchun rasmiy kanalga obuna majburiy. Kanalga obuna bo‘ling, so‘ng «Tekshirish» tugmasini bosing. Qo‘llab-quvvatlash xizmati obunasiz ham ishlaydi.',
+      'Подписка на официальный канал обязательна для использования One. Подпишитесь и нажмите «Проверить». Поддержка доступна и без подписки.',
+      'Joining the official channel is required to use One. Join it, then tap “Check”. Support works without joining.'
     ]
   ],
   [
@@ -142,9 +142,9 @@ const FAQ = [
   [
     ['Premium qanday to‘lanadi?', 'Как оплатить Premium?', 'How do I pay for Premium?'],
     [
-      'Olam HOME va Olam CV Premium karta orqali to‘lanadi: buyurtma bering, kartaga o‘tkazing, admin to‘lovni tekshirgach bot faollashtirish tugmasini yuboradi. Olam HOME Premium Olam CV’ni ochmaydi — ular alohida.',
-      'Olam HOME и Olam CV Premium оплачиваются переводом на карту: оформите заказ, переведите деньги — после проверки админом бот пришлёт кнопку активации. Premium Olam HOME не открывает Olam CV — они отдельные.',
-      'Olam HOME and Olam CV Premium are paid by card transfer: place an order, transfer the money, and after an admin checks it the bot sends an activation button. Olam HOME Premium does not unlock Olam CV — they are separate.'
+      'One HOME va One CV Premium karta orqali to‘lanadi: buyurtma bering, kartaga o‘tkazing, admin to‘lovni tekshirgach bot faollashtirish tugmasini yuboradi. One HOME Premium One CV’ni ochmaydi — ular alohida.',
+      'One HOME и One CV Premium оплачиваются переводом на карту: оформите заказ, переведите деньги — после проверки админом бот пришлёт кнопку активации. Premium One HOME не открывает One CV — они отдельные.',
+      'One HOME and One CV Premium are paid by card transfer: place an order, transfer the money, and after an admin checks it the bot sends an activation button. One HOME Premium does not unlock One CV — they are separate.'
     ]
   ],
   [
@@ -173,9 +173,9 @@ const FAQ = [
   ],
   [
     [
-      'Olam JOBS’da vakansiya joylash uchun nima kerak?',
-      'Что нужно для вакансии в Olam JOBS?',
-      'What do I need to post a job in Olam JOBS?'
+      'One JOBS’da vakansiya joylash uchun nima kerak?',
+      'Что нужно для вакансии в One JOBS?',
+      'What do I need to post a job in One JOBS?'
     ],
     [
       'Telefon raqamingizni Telegram orqali tasdiqlang va kompaniya profilini yarating. Yangi e’lonlar avtomatik tekshiruvdan o‘tadi.',
@@ -190,9 +190,9 @@ const FAQ = [
       'Is my phone number visible to others?'
     ],
     [
-      'Olam JOBS’da raqamingiz faqat siz ruxsat bersangiz yoki o‘zingiz ariza yuborgan ish beruvchiga ko‘rinadi.',
-      'В Olam JOBS номер виден только с вашего разрешения или работодателю, которому вы отправили отклик.',
-      'In Olam JOBS your number is shown only with your permission or to an employer you applied to.'
+      'One JOBS’da raqamingiz faqat siz ruxsat bersangiz yoki o‘zingiz ariza yuborgan ish beruvchiga ko‘rinadi.',
+      'В One JOBS номер виден только с вашего разрешения или работодателю, которому вы отправили отклик.',
+      'In One JOBS your number is shown only with your permission or to an employer you applied to.'
     ]
   ]
 ];

@@ -1,4 +1,4 @@
-// Olam HOME — 3D ko'rinish. Yagona modeldan avtomatik quriladi (2D bilan bog'liq). Birlik: metr.
+// One HOME — 3D ko'rinish. Yagona modeldan avtomatik quriladi (2D bilan bog'liq). Birlik: metr.
 // 2-bosqich: materiallar (devor/fasad/hovli teksturalari), kun/tun, chiroqlar, sifat (Low/Medium/High),
 // HD render, ochiladigan eshiklar, zina teshiklari, yurish rejimi uchun ilgaklar.
 import * as THREE from '../pet/three.module.min.js';

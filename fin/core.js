@@ -1,4 +1,4 @@
-// Olam Finance — yadro: server bilan aloqa (Telegram initData), PIN tokeni, pul va sana formatlari, til.
+// One Finance — yadro: server bilan aloqa (Telegram initData), PIN tokeni, pul va sana formatlari, til.
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const qs = new URLSearchParams(location.search);
 export const API = (local && qs.get('api')) || 'https://playrell-mars.timaau90.workers.dev';
@@ -23,7 +23,7 @@ export async function call(op, body, query) {
   let j = {}; try { j = await r.json(); } catch {}
   if (!r.ok) {
     if (r.status === 423) window.dispatchEvent(new CustomEvent('fin:locked'));
-    throw new ApiError(j.message || (r.status === 401 ? t('Hisobni tasdiqlab bo‘lmadi. Olam ilovasini qayta oching.') : t('Serverda xatolik') + ` (${r.status})`), j.error || 'http', r.status, j);
+    throw new ApiError(j.message || (r.status === 401 ? t('Hisobni tasdiqlab bo‘lmadi. One ilovasini qayta oching.') : t('Serverda xatolik') + ` (${r.status})`), j.error || 'http', r.status, j);
   }
   return j;
 }

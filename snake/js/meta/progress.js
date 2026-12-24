@@ -93,7 +93,7 @@ export function applyMatch(st) {
 }
 
 // ---------- Turnirlar ----------
-// Raqiblar — Olam botlari: natijalari turnir va davr bo‘yicha deterministik, davr o‘tgan sari "o‘sadi".
+// Raqiblar — One botlari: natijalari turnir va davr bo‘yicha deterministik, davr o‘tgan sari "o‘sadi".
 export function tourBoard(t, pkey = periodKey(t.period), final = false) {
   const rnd = mulberry32(hash(t.id + pkey));
   const { start, end } = periodBounds(t.period);
@@ -145,7 +145,7 @@ export function settleTours() {
   return out;
 }
 
-// ---------- Umumiy reyting (Olam botlari + siz) ----------
+// ---------- Umumiy reyting (One botlari + siz) ----------
 export function globalBoard() {
   const rnd = mulberry32(hash('global-v1'));
   const names = [...NICKS, ...BOT_NAMES].sort(() => rnd() - 0.5).slice(0, 40);

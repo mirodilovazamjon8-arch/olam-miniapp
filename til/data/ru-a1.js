@@ -1,4 +1,4 @@
-// Olam TIL — Rus tili, A1 (Boshlang‘ich). Har qator: ruscha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
+// One TIL — Rus tili, A1 (Boshlang‘ich). Har qator: ruscha|o‘zbekcha|misol|misol tarjimasi|rasm|izoh|talaffuz matni
 export default [
 { t: 'Alifbo va talaffuz', d: 'Kirill harflari va asosiy tovushlar', items: `
 мама|onam|Это моя мама.|Bu mening onam.|👩|«mama». М — m, А — a.

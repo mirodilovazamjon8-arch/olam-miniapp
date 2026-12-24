@@ -1,4 +1,4 @@
-// Olam TERRITORY — o‘yin qoidalari (server va mijoz uchun umumiy, DOMsiz).
+// One TERRITORY — o‘yin qoidalari (server va mijoz uchun umumiy, DOMsiz).
 // Server shu fayl bilan o‘yinni hisoblaydi; mijoz faqat ko‘rsatish uchun yordamchi funksiyalarni oladi.
 
 export const CFG = {
@@ -16,7 +16,7 @@ export const CFG = {
   maxArmies: 160,
 };
 
-// Bir-biridan aniq ajraladigan yorqin ranglar (ko‘k-binafsha Olam rangiga yaqin birinchisi — sizniki emas, tartib bo‘yicha)
+// Bir-biridan aniq ajraladigan yorqin ranglar (ko‘k-binafsha One rangiga yaqin birinchisi — sizniki emas, tartib bo‘yicha)
 export const COLORS = ['#7c3aed', '#ef4444', '#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#14b8a6', '#f97316', '#84cc16', '#06b6d4'];
 export const COLOR_NAMES = ['Binafsha', 'Qizil', 'Yashil', 'Sariq', 'Ko‘k', 'Pushti', 'Firuza', 'To‘q sariq', 'Laym', 'Moviy'];
 export const TEAM_COLORS = [['#3b82f6', '#60a5fa', '#1d4ed8'], ['#ef4444', '#f87171', '#b91c1c']];

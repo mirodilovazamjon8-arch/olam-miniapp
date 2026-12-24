@@ -1,4 +1,4 @@
-// Olam Finance — umumiy holat va UI yordamchilari (pastdan chiquvchi oyna, bildirish, tasdiqlash, shakl maydonlari).
+// One Finance — umumiy holat va UI yordamchilari (pastdan chiquvchi oyna, bildirish, tasdiqlash, shakl maydonlari).
 import { call, t, esc, money, parseMoney, toInput, CURS, CUR_SIGN, tg } from './core.js?v=f2';
 import { icon, CAT_ICONS } from './icons.js?v=f2';
 

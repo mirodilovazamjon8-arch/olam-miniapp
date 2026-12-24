@@ -1,4 +1,4 @@
-// Olam JOBS — ish beruvchi: dashboard, vakansiyalar, vakansiya formasi, arizalar, ishchilar katalogi, nomzod profili, kompaniya profili.
+// One JOBS — ish beruvchi: dashboard, vakansiyalar, vakansiya formasi, arizalar, ishchilar katalogi, nomzod profili, kompaniya profili.
 import {
   refreshCounts,
   S,

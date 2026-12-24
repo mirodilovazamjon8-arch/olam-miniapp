@@ -1,4 +1,4 @@
-// Olam QR — QR yaratish, dizayn, skanerlash, saqlash. Qora/oq/binafsha, mobil, Telegram Mini App.
+// One QR — QR yaratish, dizayn, skanerlash, saqlash. Qora/oq/binafsha, mobil, Telegram Mini App.
 import { TYPES, T, icon, detect, linkRisk } from './types.js?v=q1';
 import { TEMPLATES, DOTS, CORNERS, CDOTS, MARGINS, SIZES, defaultDesign, fromTemplate, options, make, exportBlob, verify, contrast, capacity, decode, decodeBlob, loadJsQR } from './design.js?v=q1';
 import * as st from './store.js?v=q1';
@@ -82,7 +82,7 @@ const busy = async (btn, fn) => { if (!btn || btn.disabled) return; const t = bt
 // ------------------------------------------------------------ qobiq va marshrut
 let cleanup = null;
 function shell(title, body, { back = true, foot = '' } = {}) {
-  app.innerHTML = `<header class="top"><div class="wrap">${back ? `<button class="ib" data-back aria-label="Orqaga">${SV.back}</button>` : `<a class="brand" href="../"><img class="m" src="../assets/one-icon.png" alt=""><img class="w" src="../assets/one-text.png" alt="Olam"></a>`}<h1>${esc(title)}</h1><span class="tag">QR</span></div></header><main class="wrap page">${body}</main>${foot ? `<footer class="foot"><div class="wrap">${foot}</div></footer>` : ''}`;
+  app.innerHTML = `<header class="top"><div class="wrap">${back ? `<button class="ib" data-back aria-label="Orqaga">${SV.back}</button>` : `<a class="brand" href="../"><img class="m" src="../assets/one-icon.png" alt=""><img class="w" src="../assets/one-text.png" alt="One"></a>`}<h1>${esc(title)}</h1><span class="tag">QR</span></div></header><main class="wrap page">${body}</main>${foot ? `<footer class="foot"><div class="wrap">${foot}</div></footer>` : ''}`;
   $('[data-back]')?.addEventListener('click', goBack);
   try { if (back) { tg?.BackButton?.show(); } else tg?.BackButton?.hide(); } catch {}
 }
@@ -124,7 +124,7 @@ function thumbs(root = document) {
 // ------------------------------------------------------------ bosh sahifa
 function home() {
   const fav = S.items.filter(x => x.fav).length, recent = S.items.slice(0, 3);
-  shell('Olam QR', `
+  shell('One QR', `
   <section class="hero"><h2>QR kod yarating,<br>dizayn bering va skanerlang</h2><p>11 xil tur, o‘z dizayningiz, PNG · JPG · SVG yuklab olish.</p></section>
   <div class="acts">
     <a class="act pri" href="#/new"><span class="ai">${SV.plus}</span><b>QR yaratish</b><small>Havola, Wi‑Fi, kontakt…</small></a>
@@ -136,7 +136,7 @@ function home() {
     <a href="#/hist"><span class="mi">${SV.clock}</span><span class="mt"><b>QR tarixi</b><small>Yaratish va skanerlash tarixi</small></span>${SV.go}</a>
   </nav>
   ${recent.length ? `<h3 class="sec">So‘nggi QR kodlar</h3><div class="rows">${recent.map(row).join('')}</div>` : ''}
-  ${st.online() ? (S.error ? `<p class="note bad">${esc(S.error)}</p>` : `<p class="note">${SV.ok}<span>QR kodlaringiz Olam hisobingizda saqlanadi${st.userName() ? ' · ' + esc(st.userName()) : ''}.</span></p>`) : `<p class="note warnn">${SV.warn}<span>Brauzer rejimi: QR kodlar faqat shu qurilmada saqlanadi. Hisobingizga saqlash uchun @onesuperapp orqali oching.</span></p>`}
+  ${st.online() ? (S.error ? `<p class="note bad">${esc(S.error)}</p>` : `<p class="note">${SV.ok}<span>QR kodlaringiz One hisobingizda saqlanadi${st.userName() ? ' · ' + esc(st.userName()) : ''}.</span></p>`) : `<p class="note warnn">${SV.warn}<span>Brauzer rejimi: QR kodlar faqat shu qurilmada saqlanadi. Hisobingizga saqlash uchun @onesuperapp orqali oching.</span></p>`}
   <div class="prem"><b>Premium — tez orada</b><span>Maxsus shablonlar, kengaytirilgan statistika va biznes imkoniyatlari. Asosiy funksiyalar bepul qoladi.</span></div>
   `, { back: false });
   thumbs(); bindRows();
@@ -247,7 +247,7 @@ function editor(src) {
       <h4>Nuqtalar shakli</h4>${chips('dot', DOTS)}
       <h4>Burchak ramkasi</h4>${chips('cs', CORNERS)}
       <h4>Burchak markazi</h4>${chips('cd', CDOTS)}
-      <h4>Markazdagi logo</h4><div class="chips"><button type="button" data-logo="none" class="${d.logo === 'none' ? 'on' : ''}">Yo‘q</button><button type="button" data-logo="one" class="${d.logo === 'one' ? 'on' : ''}"><img src="../assets/one-icon.png" alt="">Olam</button><button type="button" data-logo="pick" class="${d.logo === 'custom' ? 'on' : ''}">${SV.img}${d.logo === 'custom' ? 'Rasm ✓' : 'Rasm yuklash'}</button></div>
+      <h4>Markazdagi logo</h4><div class="chips"><button type="button" data-logo="none" class="${d.logo === 'none' ? 'on' : ''}">Yo‘q</button><button type="button" data-logo="one" class="${d.logo === 'one' ? 'on' : ''}"><img src="../assets/one-icon.png" alt="">One</button><button type="button" data-logo="pick" class="${d.logo === 'custom' ? 'on' : ''}">${SV.img}${d.logo === 'custom' ? 'Rasm ✓' : 'Rasm yuklash'}</button></div>
       <input type="file" accept="image/*" id="logo-file" class="vh" aria-label="Rasm fayli">
       ${d.logo !== 'none' ? `<label class="rng"><span>Logo o‘lchami</span><input type="range" min="0.15" max="0.4" step="0.01" value="${d.logoSize}" data-dr="logoSize"><b>${Math.round(d.logoSize * 100)}%</b></label><p class="hint">Logo QR ma’lumotini yopmasligi uchun xatoga chidamlilik avtomatik “H” (30%) darajaga oshiriladi va logo ostidagi nuqtalar olib tashlanadi.</p>` : ''}
       <h4>Chet bo‘shlig‘i</h4>${chips('margin', MARGINS.map(([k, l]) => [k, l]))}
@@ -343,9 +343,9 @@ function detail(it) {
   $('#dl').addEventListener('click', e => busy(e.currentTarget, async () => {
     const b = await blob();
     modal(`<h3>Yuklab olishdan oldin</h3><div class="prev"><img src="${URL.createObjectURL(b)}" alt="QR"></div><p class="sub">${fmt.f.toUpperCase()} · ${fmt.s}×${fmt.s} px · ${Math.max(1, Math.round(b.size / 1024))} KB</p><div class="row2"><button class="btn ghost" data-close>Bekor qilish</button><button class="btn pri" id="dl2">${SV.dl}<span>Yuklab olish</span></button></div>`,
-      (w, close) => $('#dl2', w).addEventListener('click', ev => busy(ev.currentTarget, async () => { await deliver(b, fileName(it, fmt.f), it.name + ' — Olam QR'); close(); })));
+      (w, close) => $('#dl2', w).addEventListener('click', ev => busy(ev.currentTarget, async () => { await deliver(b, fileName(it, fmt.f), it.name + ' — One QR'); close(); })));
   }));
-  $('#tochat')?.addEventListener('click', e => busy(e.currentTarget, async () => { await st.sendToChat(await blob(), fileName(it, fmt.f), it.name + ' — Olam QR'); toast('Telegram chatingizga yuborildi'); }));
+  $('#tochat')?.addEventListener('click', e => busy(e.currentTarget, async () => { await st.sendToChat(await blob(), fileName(it, fmt.f), it.name + ' — One QR'); toast('Telegram chatingizga yuborildi'); }));
   const shareText = /^https?:\/\//i.test(content) ? content : it.content;
   $('.shares').addEventListener('click', e => {
     const b = e.target.closest('[data-sh]'); if (!b) return; const k = b.dataset.sh;
@@ -355,7 +355,7 @@ function detail(it) {
     busy(b, async () => {
       const png = await exportBlob(content, d, 'png', 1024), file = new File([png], fileName(it, 'png'), { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: it.name }); } catch (er) { if (er.name !== 'AbortError') throw er; } }
-      else if (tg?.initData) { await st.sendToChat(png, fileName(it, 'png'), it.name + ' — Olam QR'); toast('Rasm chatingizga yuborildi — u yerdan istalgan joyga ulashing'); }
+      else if (tg?.initData) { await st.sendToChat(png, fileName(it, 'png'), it.name + ' — One QR'); toast('Rasm chatingizga yuborildi — u yerdan istalgan joyga ulashing'); }
       else if (navigator.share) await navigator.share({ title: it.name, text: shareText }).catch(() => {});
       else { await deliver(png, fileName(it, 'png')); }
     });

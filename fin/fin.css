@@ -1,4 +1,4 @@
-/* Olam Finance — premium fintech, mobil birinchi. Brend: #111116 / #A98BFF / #FFFFFF / #1D1D25 */
+/* One Finance — premium fintech, mobil birinchi. Brend: #111116 / #A98BFF / #FFFFFF / #1D1D25 */
 :root{--bg:#111116;--card:#1D1D25;--card2:#24242E;--line:rgba(255,255,255,.07);--tx:#fff;--mut:#9B9BAE;--acc:#A98BFF;--acc2:#7C5CFF;--accs:rgba(169,139,255,.14);--in:#34D399;--out:#FF6B81;--warn:#F5B544;--over:#FF5A6E;--r:20px;--rs:14px;--sh:0 10px 30px rgba(0,0,0,.35);--tabh:64px;--safe:env(safe-area-inset-bottom,0px);color-scheme:dark}
 [data-theme=light]{--bg:#F6F5FA;--card:#FFFFFF;--card2:#F0EEF7;--line:rgba(20,16,40,.08);--tx:#15131F;--mut:#6E6A80;--acc:#7C5CFF;--acc2:#6A48F0;--accs:rgba(124,92,255,.1);--in:#0F9F6E;--out:#E5374F;--warn:#C98300;--over:#E5374F;--sh:0 8px 24px rgba(40,20,90,.08);color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}

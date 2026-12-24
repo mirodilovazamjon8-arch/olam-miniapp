@@ -1,4 +1,4 @@
-// Olam HOME — chiziqli SVG ikonkalar (tashqi fayl yo'q)
+// One HOME — chiziqli SVG ikonkalar (tashqi fayl yo'q)
 const s = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const IC = {
   select: s('<path d="M5 3l14 8-6 1.6L10 19z"/>'),

@@ -1,4 +1,4 @@
-// Olam HALAL — yadro: server bilan aloqa (Telegram initData), til, oflayn kesh, yordamchilar.
+// One HALAL — yadro: server bilan aloqa (Telegram initData), til, oflayn kesh, yordamchilar.
 import { DICT } from './i18n.js?v=h1';
 
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);

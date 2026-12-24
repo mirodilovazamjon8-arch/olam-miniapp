@@ -10,7 +10,7 @@ import { Sfx } from '../audio.js';
 export const challengeLink = (code, name) => `${location.origin}${location.pathname}?c=${encodeURIComponent(code)}&n=${encodeURIComponent(name)}`;
 export function shareChallenge(code, score) {
   const name = playerName(Store);
-  return share(challengeLink(code, name), `🐍 Olam SNAKE: men ${fmt(score)} ochko oldim! Shu arenada meni yenga olasanmi? Kod: ${code}`);
+  return share(challengeLink(code, name), `🐍 One SNAKE: men ${fmt(score)} ochko oldim! Shu arenada meni yenga olasanmi? Kod: ${code}`);
 }
 
 export function setupCompete(app) {
@@ -79,7 +79,7 @@ export function setupCompete(app) {
     if (settled.length) ui.settled = settled;
     const name = playerName(Store);
     let h = '';
-    for (const s of ui.settled) h += `<div class="card notice">🏁 <b>${s.t.name}</b> yakunlandi: ${s.rank}-o‘rin${s.prize ? ` · +${fmt(s.prize)} Olam Coin` : ''}</div>`;
+    for (const s of ui.settled) h += `<div class="card notice">🏁 <b>${s.t.name}</b> yakunlandi: ${s.rank}-o‘rin${s.prize ? ` · +${fmt(s.prize)} One Coin` : ''}</div>`;
     for (const t of TOURNAMENTS) {
       const e = tourEntry(t), board = tourBoard(t), rank = tourRank(t, e.best, board), left = attemptsLeft(t);
       const time = leftText(periodBounds(t.period).end - Date.now());
@@ -95,7 +95,7 @@ export function setupCompete(app) {
       }
       h += '</div>';
     }
-    h += '<p class="muted small center">Turnir raqiblari — Olam botlari. Onlayn turnirlar server ulanganda boshlanadi.</p>';
+    h += '<p class="muted small center">Turnir raqiblari — One botlari. Onlayn turnirlar server ulanganda boshlanadi.</p>';
     body.innerHTML = h;
   }
   const lbRow = (rank, name, score, me, prize) => `<li class="${me ? 'me' : ''}"><span class="r">${rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : rank}</span><span class="n">${esc(name)}${me ? ' (siz)' : ''}</span>${prize ? `<span class="pz">+${fmt(prize)}</span>` : ''}<b>${fmt(score)}</b></li>`;
@@ -118,7 +118,7 @@ export function setupCompete(app) {
       h += `<ol class="lb big">${all.slice(0, 20).map((r, i) => lbRow(i + 1, r.name, r.score, r.me, 0)).join('')}</ol>`;
       if (myRank > 20) h += `<ol class="lb big">${lbRow(myRank, name, my, true, 0)}</ol>`;
       if (!my) h += `<div class="empty-box">${ui.rtab === 'week' ? 'Haftalik ligada hali natijangiz yo‘q — Turnirlar bo‘limidan qatnashing.' : 'Birinchi o‘yinni o‘ynang — jadvalga kirasiz!'}</div>`;
-      h += `<p class="muted small center">${ui.rtab === 'week' ? `Hafta: ${weekKey().slice(1)} dan · ` : ''}Raqiblar — Olam botlari. Onlayn reyting server ulanganda.</p>`;
+      h += `<p class="muted small center">${ui.rtab === 'week' ? `Hafta: ${weekKey().slice(1)} dan · ` : ''}Raqiblar — One botlari. Onlayn reyting server ulanganda.</p>`;
     } else if (ui.rtab === 'friends') {
       const list = d.challenges.filter(c => c.from !== 'Siz');
       if (!list.length) h += '<div class="empty-box">Do‘stlaringiz chaqiruvlari shu yerda ko‘rinadi. «Do‘stlar bilan o‘ynash» bo‘limidan boshlang.</div><button class="btn-primary" data-go="friends" data-sfx>👥 Do‘stlar bilan o‘ynash</button>';

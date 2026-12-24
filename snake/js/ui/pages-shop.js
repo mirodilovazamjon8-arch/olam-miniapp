@@ -85,18 +85,18 @@ export function setupShop(app) {
       if (act === 'gift') {
         if (d.gift === dayKey()) return;
         const r = 30 + Math.floor(Math.random() * 10) * 10;
-        d.gift = dayKey(); d.coins += r; Store.save(); Sfx.buy(); toast(`🎁 Kunlik sovg‘a: +${r} Olam Coin`);
+        d.gift = dayKey(); d.coins += r; Store.save(); Sfx.buy(); toast(`🎁 Kunlik sovg‘a: +${r} One Coin`);
       }
       if (act === 'promo') {
         const inp = document.getElementById('promoInput'), code = inp.value.trim().toUpperCase();
         if (!PROMO[code]) { Sfx.error(); toast('Promo-kod noto‘g‘ri'); return; }
         if (d.promo.includes(code)) { Sfx.error(); toast('Bu kod allaqachon ishlatilgan'); return; }
-        d.promo.push(code); d.coins += PROMO[code]; Store.save(); Sfx.buy(); toast(`✓ +${PROMO[code]} Olam Coin`);
+        d.promo.push(code); d.coins += PROMO[code]; Store.save(); Sfx.buy(); toast(`✓ +${PROMO[code]} One Coin`);
       }
       renderMarket(document.getElementById('marketBody')); refreshCoins();
     }
   });
-  function noMoney(price) { Sfx.error(); toast(`Yana ${fmt(price - Store.get().coins)} Olam Coin kerak`); }
+  function noMoney(price) { Sfx.error(); toast(`Yana ${fmt(price - Store.get().coins)} One Coin kerak`); }
   function renderMarket(body) {
     const d = Store.get();
     let h = tabs([['skins', 'Skinlar'], ['acc', 'Aksessuar'], ['boost', 'Kuchaytirgich'], ['gift', 'Sovg‘a']], ui.mtab);
@@ -118,7 +118,7 @@ export function setupShop(app) {
       h += '<button class="btn-sec" data-go="inventory" data-sfx>🎒 Inventarga o‘tish</button>';
     } else {
       const got = d.gift === dayKey();
-      h += `<div class="card gift ${got ? 'claimed' : ''}"><span class="gift-ic">🎁</span><b>Kunlik bepul sovg‘a</b><small>Har kuni 30–120 Olam Coin</small>
+      h += `<div class="card gift ${got ? 'claimed' : ''}"><span class="gift-ic">🎁</span><b>Kunlik bepul sovg‘a</b><small>Har kuni 30–120 One Coin</small>
         <button class="btn-primary" data-act="gift" data-sfx ${got ? 'disabled' : ''}>${got ? 'Ertaga yana keling ✓' : 'Sovg‘ani ochish'}</button></div>
         <div class="card"><div class="card-h"><b>🎟️ Promo-kod</b></div><label class="field"><input id="promoInput" maxlength="16" placeholder="Kodni kiriting" autocomplete="off"></label>
         <button class="btn-sec" data-act="promo" data-sfx>Faollashtirish</button><small class="muted">Kodlar @onesuperapp kanalida e’lon qilinadi.</small></div>`;

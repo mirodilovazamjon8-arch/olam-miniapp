@@ -1,4 +1,4 @@
-// Sahifa qolipi: sarlavha + orqaga tugmasi + (ixtiyoriy) Olam Coin balansi + tana.
+// Sahifa qolipi: sarlavha + orqaga tugmasi + (ixtiyoriy) One Coin balansi + tana.
 import { register } from './router.js';
 import { Store } from '../storage.js';
 import { fmt } from './common.js';

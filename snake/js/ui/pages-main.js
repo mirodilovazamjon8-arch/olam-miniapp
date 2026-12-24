@@ -35,9 +35,9 @@ export function setupMain(app) {
     coins: true,
     render: renderMissions,
     onClick(act, el) {
-      if (act === 'streak') { const r = claimStreak(); if (r) { Sfx.buy(); toast(`+${r} Olam Coin — seriya davom etmoqda!`); } }
-      if (act === 'claim') { const r = claimMission(+el.dataset.i); if (r) { Sfx.buy(); toast(`+${r.coin} Olam Coin · +${r.xp} XP`); } }
-      if (act === 'bonus') { const r = claimBonus(); if (r) { Sfx.buy(); toast(`🎁 Sandiq ochildi: +${r} Olam Coin`); } }
+      if (act === 'streak') { const r = claimStreak(); if (r) { Sfx.buy(); toast(`+${r} One Coin — seriya davom etmoqda!`); } }
+      if (act === 'claim') { const r = claimMission(+el.dataset.i); if (r) { Sfx.buy(); toast(`+${r.coin} One Coin · +${r.xp} XP`); } }
+      if (act === 'bonus') { const r = claimBonus(); if (r) { Sfx.buy(); toast(`🎁 Sandiq ochildi: +${r} One Coin`); } }
       if (act === 'play') { app.startGame({ mode: el.dataset.mode || 'arena' }); return; }
       renderMissions(document.getElementById('missionsBody')); refreshCoins();
     }
@@ -62,7 +62,7 @@ export function setupMain(app) {
       </div>`;
     });
     const all = allClaimed();
-    h += `<div class="card chest ${daily.bonus ? 'claimed' : all ? 'done' : ''}"><span class="chest-ic">🎁</span><div class="m-txt"><b>Barcha vazifalar sandig‘i</b><small>4 ta vazifani bajaring: +150 Olam Coin, +60 XP</small></div>
+    h += `<div class="card chest ${daily.bonus ? 'claimed' : all ? 'done' : ''}"><span class="chest-ic">🎁</span><div class="m-txt"><b>Barcha vazifalar sandig‘i</b><small>4 ta vazifani bajaring: +150 One Coin, +60 XP</small></div>
       ${daily.bonus ? '<span class="tick">✓</span>' : `<button class="btn-mini" data-act="bonus" data-sfx ${all ? '' : 'disabled'}>Ochish</button>`}</div>`;
     body.innerHTML = h;
   }
@@ -75,7 +75,7 @@ export function setupMain(app) {
       if (act === 'toggle') { Store.setting(el.dataset.k, !st[el.dataset.k]); }
       if (act === 'seg') Store.setting(el.dataset.k, el.dataset.v);
       if (act === 'reset') {
-        if (!(await confirmBox('Ma’lumotlarni tozalash', 'Olam Coin, skinlar, daraja va rekordlar o‘chiriladi.', 'O‘chirish'))) return;
+        if (!(await confirmBox('Ma’lumotlarni tozalash', 'One Coin, skinlar, daraja va rekordlar o‘chiriladi.', 'O‘chirish'))) return;
         Store.reset(); toast('Ma’lumotlar tozalandi');
       }
       Sfx.click(); app.applySettings(); renderSettings(document.getElementById('settingsBody'));
@@ -93,7 +93,7 @@ export function setupMain(app) {
       `<button class="row link" data-go="profile" data-sfx><span>👤 Profil va ism</span><i class="chev">›</i></button>
        <button class="row link" data-go="help" data-sfx><span>📖 O‘yin qoidalari</span><i class="chev">›</i></button>
        <button class="btn-danger" data-act="reset">Ma’lumotlarni tozalash</button>
-       <p class="muted small center">Olam SNAKE v${VERSION} · ${window.Telegram?.WebApp?.initData ? 'Telegram bulutida saqlanadi' : 'Qurilmada saqlanadi'}</p>`;
+       <p class="muted small center">One SNAKE v${VERSION} · ${window.Telegram?.WebApp?.initData ? 'Telegram bulutida saqlanadi' : 'Qurilmada saqlanadi'}</p>`;
   }
 
   // ---------- Profil ----------
@@ -133,7 +133,7 @@ export function setupMain(app) {
         r('⚡', 'Tezlanish', 'tugmani bosib turing (klaviaturada Probel). Uzunlik biroz kamayadi.') +
         r('💥', 'Raqibni to‘sing', 'boshqa ilon sizning tanangizga urilsa, u yutqazadi va katta ovqatga aylanadi.') +
         r('⭕', 'Chegara', 'arenaning neon halqasiga tegmang.') +
-        r('🪙', 'Olam Coin va XP', 'har o‘yindan keyin beriladi. Coin — Marketda, XP — darajangizni oshiradi.') +
+        r('🪙', 'One Coin va XP', 'har o‘yindan keyin beriladi. Coin — Marketda, XP — darajangizni oshiradi.') +
         r('🏆', 'Turnirlar', 'eng yaxshi natijangiz jadvalga yoziladi. Davr tugaganda o‘rningizga qarab mukofot olasiz.') +
         r('👥', 'Do‘stlar', 'chaqiruv kodi bir xil arenani ochadi — kim ko‘p ochko olsa, o‘sha g‘olib.') +
         r('🎮', 'Boshqaruv', 'ekranni bosib suring (joystik) yoki Sozlamalarda «Barmoq tomon». Kompyuterda: WASD / strelkalar, Esc — pauza.');

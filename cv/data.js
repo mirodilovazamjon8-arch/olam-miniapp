@@ -1,4 +1,4 @@
-// Olam CV — tayyor namunalar (10 kasb), motivatsion xat shablonlari (5 til) va rang palitrasi.
+// One CV — tayyor namunalar (10 kasb), motivatsion xat shablonlari (5 til) va rang palitrasi.
 // Namunalardagi ism, kompaniya va aloqa ma’lumotlari o‘ylab topilgan.
 
 export const COLORS = ['#5b3fd6', '#1f3a5f', '#111111', '#16365c', '#0e4194', '#1f9d8a', '#16a34a', '#a07d4a', '#7a1f2b', '#e2553a', '#c2185b', '#0891b2'];

@@ -1,6 +1,6 @@
-// Olam — animatsiyali bannerlar: har 3 soniyada almashadi. Bosh sahifa, O‘yinlar, Foydali bo‘limlar, Retseptlar.
+// One — animatsiyali bannerlar: har 3 soniyada almashadi. Bosh sahifa, O‘yinlar, Foydali bo‘limlar, Retseptlar.
 const D = './assets/desert/';
-const NEWS = 'https://t.me/onesuperapp';
+const NEWS = 'https://t.me/OneApp_News';
 const lang = () => { try { const l = localStorage.getItem('olam-language') || 'uz'; return ['uz', 'ru', 'en'].includes(l) ? l : 'uz'; } catch { return 'uz'; } };
 const tr = v => (v && typeof v === 'object' ? v[lang()] || v.uz : v || '');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -21,27 +21,27 @@ const K = {
 const G = {
   mafia: { img: D + 'mafia-banner-sharp.webp', href: '/mafia-lobby/index.html?v=om-1', title: 'Mafia', cta: 'play',
     text: { uz: 'Do‘stlar bilan onlayn o‘ynang', ru: 'Играйте онлайн с друзьями', en: 'Play online with friends' } },
-  snake: { img: D + 'snake.webp', href: './snake/', title: 'Olam SNAKE', cta: 'play',
+  snake: { img: D + 'snake.webp', href: './snake/', title: 'One SNAKE', cta: 'play',
     text: { uz: 'Neon ilon arenasi — 3D', ru: 'Неоновая арена змейки — 3D', en: 'Neon snake arena — 3D' } },
   pet: { img: D + 'pet-world.webp', href: './pet/', title: 'Pet World', cta: 'play',
     text: { uz: '3D uy hayvoningizni boqing', ru: 'Ухаживайте за 3D-питомцем', en: 'Take care of your 3D pet' } },
-  bowling: { img: D + 'bowling.webp', href: './bowling/', title: 'Olam BOWLING', cta: 'play',
+  bowling: { img: D + 'bowling.webp', href: './bowling/', title: 'One BOWLING', cta: 'play',
     text: { uz: 'Do‘stlar bilan onlayn bouling', ru: 'Онлайн-боулинг с друзьями', en: 'Online bowling with friends' } },
-  territory: { img: './assets/games/territory.webp', href: './territory/', title: 'Olam TERRITORY', cta: 'play', pos: 'center',
+  territory: { img: './assets/games/territory.webp', href: './territory/', title: 'One TERRITORY', cta: 'play', pos: 'center',
     text: { uz: 'Hududlar jangi — real vaqtda xarita strategiyasi', ru: 'Битва за территории — стратегия в реальном времени', en: 'Territory battle — real-time map strategy' } }
 };
 const T = {
-  home: { img: D + 'c-home.webp', href: './home/', title: 'Olam HOME',
+  home: { img: D + 'c-home.webp', href: './home/', title: 'One HOME',
     text: { uz: 'Uy va interyerni 2D/3D loyihalang', ru: 'Проектируйте дом и интерьер в 2D/3D', en: 'Design your home and interior in 2D/3D' } },
-  til: { img: D + 'c-til.webp', href: './til/', title: 'Olam TA’LIM',
+  til: { img: D + 'c-til.webp', href: './til/', title: 'One TA’LIM',
     text: { uz: 'Ingliz, rus va turk tillarini mashq qilib o‘rganing', ru: 'Учите английский, русский и турецкий', en: 'Learn English, Russian and Turkish' } },
-  qr: { img: D + 'c-qr.webp', href: './qr/', title: 'Olam QR',
+  qr: { img: D + 'c-qr.webp', href: './qr/', title: 'One QR',
     text: { uz: 'QR kod yarating, dizayn bering va skanerlang', ru: 'Создавайте, оформляйте и сканируйте QR-коды', en: 'Create, style and scan QR codes' } },
-  cv: { img: D + 'c-cv.webp', href: './cv/', title: 'Olam CV',
+  cv: { img: D + 'c-cv.webp', href: './cv/', title: 'One CV',
     text: { uz: 'Professional rezyume va A4 PDF bir necha daqiqada', ru: 'Профессиональное резюме и PDF A4 за минуты', en: 'A professional resume and A4 PDF in minutes' } },
-  fin: { img: D + 'c-fin.webp', href: './fin/', title: 'Olam FINANCE',
+  fin: { img: D + 'c-fin.webp', href: './fin/', title: 'One FINANCE',
     text: { uz: 'Daromad, xarajat, budjet va jamg‘arma — nazoratda', ru: 'Доходы, расходы, бюджет и накопления под контролем', en: 'Income, spending, budgets and savings under control' } },
-  halal: { img: D + 'c-halal.webp', href: './halal/', title: 'Olam HALAL', isnew: true,
+  halal: { img: D + 'c-halal.webp', href: './halal/', title: 'One HALAL', isnew: true,
     text: { uz: 'Mahsulotni skanerlang: halollik va boykot — manbalar bilan', ru: 'Сканируйте товар: халяль и бойкот — с источниками', en: 'Scan a product: halal and boycott — with sources' } },
   stiker: { img: D + 'c-stickers.webp', href: './stiker/', title: { uz: 'Stiker va emoji', ru: 'Стикеры и эмодзи', en: 'Stickers & emoji' },
     text: { uz: 'O‘z stiker paketingizni yarating', ru: 'Создайте свой стикерпак', en: 'Create your own sticker pack' } }
@@ -58,8 +58,8 @@ const R = [
 const SETS = {
   home: () => [
     { id: 'news', img: D + 'c-news.webp', href: NEWS, tg: true, pos: 'right', kicker: { uz: 'RASMIY KANAL', ru: 'ОФИЦИАЛЬНЫЙ КАНАЛ', en: 'OFFICIAL CHANNEL' },
-      title: '@onesuperapp', text: { uz: 'Yangiliklar va sovg‘alarni birinchi bo‘lib biling', ru: 'Новости и подарки — узнавайте первыми', en: 'Be the first to get news and gifts' }, cta: 'sub' },
-    { id: 'mars', img: D + 'c-mars.webp', href: './mars/', kicker: { uz: 'Olam MARS', ru: 'Olam MARS', en: 'Olam MARS' }, title: 'Olam MARS',
+      title: '@OneApp_News', text: { uz: 'Yangiliklar va sovg‘alarni birinchi bo‘lib biling', ru: 'Новости и подарки — узнавайте первыми', en: 'Be the first to get news and gifts' }, cta: 'sub' },
+    { id: 'mars', img: D + 'c-mars.webp', href: './mars/', kicker: { uz: 'One MARS', ru: 'One MARS', en: 'One MARS' }, title: 'One MARS',
       text: { uz: 'Umumiy 3D Mars shahri: yer, uy, mashina', ru: 'Общий 3D-город на Марсе: земля, дом, машина', en: 'A shared 3D Mars city: land, house, car' }, cta: 'open' },
     { id: 'mafia', ...G.mafia, kicker: K.game },
     { id: 'halal', ...T.halal, kicker: K.isnew, cta: 'open' },
@@ -113,7 +113,7 @@ function slideHTML(s, i) {
 export function bannerHTML(kind) {
   const list = (SETS[kind] || (() => []))();
   if (!list.length) return '';
-  return `<section class="onb" data-onb="${kind}" aria-roledescription="carousel" aria-label="Olam">${list.map(slideHTML).join('')}` +
+  return `<section class="onb" data-onb="${kind}" aria-roledescription="carousel" aria-label="One">${list.map(slideHTML).join('')}` +
     `<span class="onb-n" aria-hidden="true">1 / ${list.length}</span>` +
     `<div class="onb-d">${list.map((_, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-go="${i}" aria-label="${i + 1}"></button>`).join('')}</div></section>`;
 }

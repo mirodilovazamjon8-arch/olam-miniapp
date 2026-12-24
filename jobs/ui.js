@@ -1,4 +1,4 @@
-// Olam JOBS — umumiy komponentlar: vakansiya/nomzod/kompaniya kartalari, CV ko‘rinishi, shikoyat, telefon tasdiqlash.
+// One JOBS — umumiy komponentlar: vakansiya/nomzod/kompaniya kartalari, CV ko‘rinishi, shikoyat, telefon tasdiqlash.
 import {
   S,
   REF,
@@ -98,7 +98,7 @@ export function reviewsBlock(list) {
   return `<section class="block"><h3>${t('Baholar')}</h3>${list.map(r => `<div class="review glass"><div class="row between">${stars(r.stars, 'sm')}<small class="muted">${esc(date(r.created))}</small></div>${r.body ? `<p>${nl(r.body)}</p>` : ''}<div class="row between"><small class="muted">${esc(r.author)}</small><button class="link-btn sm" data-report="review:${r.id}">${t('Shikoyat')}</button></div></div>`).join('')}</section>`;
 }
 
-// ---------- CV ko‘rinishi (Olam CV ma’lumot modeli)
+// ---------- CV ko‘rinishi (One CV ma’lumot modeli)
 const LV = ['', 'Boshlang‘ich', 'O‘rta', 'Yaxshi', 'Erkin'];
 const ym = s => {
   const m = /^(\d{4})-(\d{2})$/.exec(s || '');
@@ -147,7 +147,7 @@ export function cvView(cv) {
     )}
   </div>`;
 }
-// CV PDF: Olam CV modulining PDF generatori bilan yaratib, Telegram chatingizga yuboriladi
+// CV PDF: One CV modulining PDF generatori bilan yaratib, Telegram chatingizga yuboriladi
 let pdfMod = null;
 async function loadPdf() {
   if (!window.jspdf)
@@ -177,7 +177,7 @@ export async function cvPdfToChat(cv, btn) {
         'Content-Type': 'application/json',
         'X-Init-Data': (await import('./core.js?v=j2')).initData()
       },
-      body: JSON.stringify({ b64: btoa(s), name: out.name, caption: '📄 ' + out.name + ' — Olam JOBS' })
+      body: JSON.stringify({ b64: btoa(s), name: out.name, caption: '📄 ' + out.name + ' — One JOBS' })
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.message || t('PDF yuborilmadi'));

@@ -1,4 +1,4 @@
-// Olam CV — saqlash. Telegram ichida: Olam serverida (faqat o‘z hisobingiz) + qurilmada kesh va saqlanmagan o‘zgarishlar navbati.
+// One CV — saqlash. Telegram ichida: One serverida (faqat o‘z hisobingiz) + qurilmada kesh va saqlanmagan o‘zgarishlar navbati.
 // Brauzerda (Telegram’siz): faqat shu qurilmada. Har o‘zgarish darhol qurilmaga yoziladi, ~1 soniyadan so‘ng serverga yuboriladi.
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const qs = new URLSearchParams(location.search);
@@ -27,7 +27,7 @@ export async function call(op, body, opt = {}) {
     r = await fetch(API + '/cv/api/' + op, { method: body ? 'POST' : 'GET', headers: { 'X-Init-Data': initData(), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, keepalive: !!opt.keepalive });
   } catch { const e = new Error('Internet aloqasi yo‘q. Ulanishni tekshiring.'); e.net = true; throw e; }
   let j = {}; try { j = await r.json(); } catch {}
-  if (!r.ok) { const e = new Error(j.message || (r.status === 401 ? 'Hisobni tasdiqlab bo‘lmadi. Olam ilovasini qayta oching.' : 'Serverda xatolik (' + r.status + ')')); e.code = j.error; e.status = r.status; e.body = j; throw e; }
+  if (!r.ok) { const e = new Error(j.message || (r.status === 401 ? 'Hisobni tasdiqlab bo‘lmadi. One ilovasini qayta oching.' : 'Serverda xatolik (' + r.status + ')')); e.code = j.error; e.status = r.status; e.body = j; throw e; }
   return j;
 }
 
@@ -128,7 +128,7 @@ export async function duplicate(id, name) {
 export async function refreshPlan() { if (!online()) return S.plan; const me = await call('me'); S.plan = me.plan; S.caps = me.caps || S.caps; writeCache(); return S.plan; }
 export async function activate(token) { const j = await call('activate', { token }); S.plan = j.plan; writeCache(); return j.plan; }
 
-// to‘lov (Olam HOME bilan umumiy /api/home, prod: 'cv')
+// to‘lov (One HOME bilan umumiy /api/home, prod: 'cv')
 export async function payApi(body) {
   let r; try { r = await fetch(PAY, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify({ ...body, prod: 'cv', initData: initData() }) : undefined }); } catch { throw new Error('Internet aloqasi yo‘q'); }
   let j = {}; try { j = await r.json(); } catch {}

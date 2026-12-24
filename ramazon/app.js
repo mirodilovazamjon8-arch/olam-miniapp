@@ -1,4 +1,4 @@
-// Olam · Ramazon 2027 (1448). Hech qanday soxta ma’lumot yo‘q:
+// One · Ramazon 2027 (1448). Hech qanday soxta ma’lumot yo‘q:
 // — sana: xalqaro astronomik hisob (Qozog‘iston/Qirg‘iziston diniy idoralari taqvimi, Diyanet) — O‘zbekiston musulmonlari idorasi e’lon qilganda tasdiqlanadi;
 // — namoz vaqtlari: qurilmada hisoblanadi (bomdod/xufton 15.5°, asr — Hanafiy, shom — quyosh botishi + ihtiyot), islom.uz taqvimi bilan ±1 daqiqa mos (tekshirilgan);
 // — fitr/fidya/zakot: O‘zbekiston musulmonlari idorasi Fatvo markazi qarori (2026/1447), 2027 uchun e’lon qilinganda yangilanadi.
@@ -741,5 +741,5 @@ try {
     });
   }
 } catch {}
-document.title = `${t.title} 2027 — Olam`;
+document.title = `${t.title} 2027 — One`;
 loadDays(render);

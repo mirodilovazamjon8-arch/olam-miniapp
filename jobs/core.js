@@ -1,4 +1,4 @@
-// Olam JOBS — yadro: server bilan aloqa (Telegram initData), real vaqt, holat, til, UI yordamchilari, ikonlar.
+// One JOBS — yadro: server bilan aloqa (Telegram initData), real vaqt, holat, til, UI yordamchilari, ikonlar.
 import { tr } from './i18n.js?v=j2';
 
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -56,7 +56,7 @@ export async function call(op, body = {}, opt = {}) {
   if (!initData())
     throw new ApiError(401, {
       error: 'auth',
-      message: t('Olam JOBS faqat Telegram ichida ishlaydi. @onesuperapp botini oching.')
+      message: t('One JOBS faqat Telegram ichida ishlaydi. @onesuperapp botini oching.')
     });
   let r;
   try {
