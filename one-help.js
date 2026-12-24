@@ -1,6 +1,6 @@
 // One · Yordam va fikr bildirish: Telegram support, FAQ va xatolik haqida xabar berish (bosh sahifa tepasida).
 // Matnlar o‘zbek/rus/ingliz tilida shu faylda (umumiy tarjimon bu oynaga tegmaydi: .no-tr).
-const SUPPORT_USER = 'onesuperapp';
+const SUPPORT_USER = 'by_timur';
 const SECTIONS = [
   'Umumiy',
   'One MARS',
@@ -30,9 +30,9 @@ const L = {
   ],
   support: ['Telegram support', 'Поддержка в Telegram', 'Telegram support'],
   supportSub: [
-    '@onesuperapp — savol va muammolar uchun',
-    '@onesuperapp — вопросы и проблемы',
-    '@onesuperapp — questions and issues'
+    '@by_timur — savol va muammolar uchun',
+    '@by_timur — вопросы и проблемы',
+    '@by_timur — questions and issues'
   ],
   faq: ['Ko‘p so‘raladigan savollar', 'Частые вопросы', 'FAQ'],
   faqSub: [
@@ -79,20 +79,20 @@ const L = {
   ],
   done: ['Rahmat! Xabaringiz yuborildi', 'Спасибо! Сообщение отправлено', 'Thank you! Your message was sent'],
   doneSub: [
-    'Raqami: #{id}. Zarur bo‘lsa, javobni bot orqali yoki @onesuperapp dan olasiz.',
-    'Номер: #{id}. При необходимости ответим через бота или @onesuperapp.',
-    'Reference: #{id}. If needed, we will reply via the bot or @onesuperapp.'
+    'Raqami: #{id}. Zarur bo‘lsa, javobni bot orqali yoki @by_timur dan olasiz.',
+    'Номер: #{id}. При необходимости ответим через бота или @by_timur.',
+    'Reference: #{id}. If needed, we will reply via the bot or @by_timur.'
   ],
   again: ['Yana xabar yozish', 'Написать ещё', 'Send another'],
   noTg: [
-    'Xabar yuborish faqat Telegram ichida ishlaydi. Matnni nusxalab, @onesuperapp ga yozing.',
-    'Отправка работает только внутри Telegram. Скопируйте текст и напишите @onesuperapp.',
-    'Sending works only inside Telegram. Copy the text and message @onesuperapp.'
+    'Xabar yuborish faqat Telegram ichida ishlaydi. Matnni nusxalab, @by_timur ga yozing.',
+    'Отправка работает только внутри Telegram. Скопируйте текст и напишите @by_timur.',
+    'Sending works only inside Telegram. Copy the text and message @by_timur.'
   ],
   copyOpen: [
-    'Nusxalash va @onesuperapp ni ochish',
-    'Скопировать и открыть @onesuperapp',
-    'Copy and open @onesuperapp'
+    'Nusxalash va @by_timur ni ochish',
+    'Скопировать и открыть @by_timur',
+    'Copy and open @by_timur'
   ],
   net: [
     'Internet aloqasi yo‘q. Qayta urinib ko‘ring.',
@@ -100,9 +100,9 @@ const L = {
     'No connection. Please try again.'
   ],
   failed: [
-    'Xabar yuborilmadi. @onesuperapp ga to‘g‘ridan-to‘g‘ri yozing.',
-    'Не удалось отправить. Напишите @onesuperapp напрямую.',
-    'Could not send. Please message @onesuperapp directly.'
+    'Xabar yuborilmadi. @by_timur ga to‘g‘ridan-to‘g‘ri yozing.',
+    'Не удалось отправить. Напишите @by_timur напрямую.',
+    'Could not send. Please message @by_timur directly.'
   ],
   bigShot: [
     'Rasm juda katta yoki o‘qib bo‘lmadi.',
@@ -115,7 +115,7 @@ const FAQ = [
     [
       'Nega @OneApp_News kanaliga obuna bo‘lish kerak?',
       'Зачем подписываться на @OneApp_News?',
-      'Why do I need to join @onesuperapp?'
+      'Why do I need to join @OneApp_News?'
     ],
     [
       'One’dan foydalanish uchun rasmiy kanalga obuna majburiy. Kanalga obuna bo‘ling, so‘ng «Tekshirish» tugmasini bosing. Qo‘llab-quvvatlash xizmati obunasiz ham ishlaydi.',
@@ -154,9 +154,9 @@ const FAQ = [
       'I paid but Premium is not active'
     ],
     [
-      'Tekshiruv biroz vaqt olishi mumkin. Agar uzoq cho‘zilsa, buyurtma raqami va chek bilan @onesuperapp ga yozing.',
-      'Проверка может занять время. Если долго — напишите @onesuperapp с номером заказа и чеком.',
-      'The check can take a while. If it takes too long, message @onesuperapp with the order number and receipt.'
+      'Tekshiruv biroz vaqt olishi mumkin. Agar uzoq cho‘zilsa, buyurtma raqami va chek bilan @by_timur ga yozing.',
+      'Проверка может занять время. Если долго — напишите @by_timur с номером заказа и чеком.',
+      'The check can take a while. If it takes too long, message @by_timur with the order number and receipt.'
     ]
   ],
   [
