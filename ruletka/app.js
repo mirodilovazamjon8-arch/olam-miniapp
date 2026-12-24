@@ -3,7 +3,7 @@
 const tg = window.Telegram?.WebApp;
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const qs = new URLSearchParams(location.search);
-const API = (local && qs.get('api')) || 'https://playrell-mars.timaau90.workers.dev';
+const API = ''; // real backend: /api/rule (One serveri)
 if (local && qs.get('devinit')) localStorage.setItem('onerul:dev-init', qs.get('devinit')); // faqat localhost sinovi
 const initData = () => tg?.initData || (local && localStorage.getItem('onerul:dev-init')) || '';
 const COIN = '../assets/ruletka/one-coin-96.webp';
@@ -329,10 +329,10 @@ let skew = 0; // server vaqti farqi
 async function call(op, body = {}) {
   let r;
   try {
-    r = await fetch(`${API}/rul/api/${op}`, {
+    r = await fetch('/api/rule', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Init-Data': initData() },
-      body: JSON.stringify(body)
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op, initData: initData(), ...body })
     });
   } catch {
     throw new Error(t.net);
