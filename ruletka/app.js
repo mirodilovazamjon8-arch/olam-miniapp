@@ -607,7 +607,7 @@ async function buy(k) {
 
 function topView() {
   const tp = S.top;
-  if (!S.online) return `${header()}<div class="info">${esc(t.openTg)}</div>`;
+  if (!S.online) return `${header()}<div class="info">${esc(t.demoHint)}</div>`;
   if (!tp) return `${header()}<div class="skel"></div>`;
   const medal = n => (n <= 3 ? `<span class="medal">${['🥇', '🥈', '🥉'][n - 1]}</span>` : n);
   return `${header()}
@@ -631,7 +631,7 @@ function topView() {
 }
 
 function profView() {
-  if (!S.online) return `${header()}<div class="info">${esc(t.openTg)}</div>${earnBox({ daily: 5, game: 2, ref: 30, refDays: 3, gameCap: 20, refPerDay: 5 })}`;
+  if (!S.online) return `${header()}${earnBox({ daily: 5, game: 2, ref: 30, refDays: 3, gameCap: 20, refPerDay: 5 })}`;
   const st = S.st;
   if (!st) return `${header()}<div class="skel"></div>`;
   const me = st.me,
@@ -689,7 +689,7 @@ function earnBox(r) {
 // ---------- admin (faqat server admin deb tasdiqlagan foydalanuvchi; har amal serverda qayta tekshiriladi)
 function admView() {
   const a = S.adm;
-  if (!S.online) return `${header()}<div class="info">${esc(t.openTg)}</div>`;
+  if (!S.online) return `${header()}<div class="info">${esc(t.demoHint)}</div>`;
   if (!a) return `${header()}<div class="skel"></div>`;
   const c = a.cfg;
   const found = Object.keys(a.catalog || {}).length;
