@@ -23,7 +23,7 @@
     // Yangi dizayn: doimiy quyuq (playrell uslubi) — Telegram mavzusidan mustaqil
     document.documentElement.dataset.theme = 'dark';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = '#0f0d0a';
+    if (meta) meta.content = '#1c130c';
   }
 
   function haptic(type = 'light') {
@@ -104,16 +104,16 @@
   ];
 
   const GAMES = [
-    { id: 'memory', emoji: '🃏', title: 'Xotira kartalari', desc: '12 ta kartadan 6 juftni toping', color: '#1a1512' },
-    { id: 'math', emoji: '⚡', title: 'Tez hisob', desc: '60 soniyada ko‘proq masala yeching', color: '#1a1512' },
-    { id: 'guess', emoji: '🎯', title: 'Sonni top', desc: '1 dan 100 gacha yashiringan sonni toping', color: '#1a1512' }
+    { id: 'memory', image: 'assets/games/memory.jpg', emoji: '🃏', title: 'Xotira kartalari', desc: '12 ta kartadan 6 juftni toping', color: '#1a1512' },
+    { id: 'math', image: 'assets/games/math.jpg', emoji: '⚡', title: 'Tez hisob', desc: '60 soniyada ko‘proq masala yeching', color: '#1a1512' },
+    { id: 'guess', image: 'assets/games/guess.jpg', emoji: '🎯', title: 'Sonni top', desc: '1 dan 100 gacha yashiringan sonni toping', color: '#1a1512' }
   ];
 
   const TOOLS = [
-    { id: 'calc', emoji: '🧮', title: 'Kalkulyator', desc: 'Tez va sodda hisoblash' },
-    { id: 'currency', emoji: '💱', title: 'Valyuta konvertori', desc: 'UZS, USD, EUR va boshqalar' },
-    { id: 'todo', emoji: '✅', title: 'Vazifalar ro‘yxati', desc: 'Kun tartibini saqlang' },
-    { id: 'bmi', emoji: '❤️', title: 'BMI hisoblagich', desc: 'Tana vazni indeksi' }
+    { id: 'calc', image: 'assets/tools/calc.jpg', emoji: '🧮', title: 'Kalkulyator', desc: 'Tez va sodda hisoblash' },
+    { id: 'currency', image: 'assets/tools/currency.jpg', emoji: '💱', title: 'Valyuta konvertori', desc: 'UZS, USD, EUR va boshqalar' },
+    { id: 'todo', image: 'assets/tools/todo.jpg', emoji: '✅', title: 'Vazifalar ro‘yxati', desc: 'Kun tartibini saqlang' },
+    { id: 'bmi', image: 'assets/tools/bmi.jpg', emoji: '❤️', title: 'BMI hisoblagich', desc: 'Tana vazni indeksi' }
   ];
 
   const FALLBACK_USD_RATES = { USD: 1, UZS: 12800, EUR: 1.08, RUB: 80, GBP: 1.28, KZT: 2.45, TRY: 34 };
@@ -322,18 +322,10 @@
       if (state.sub.kind === 'game') title = GAMES.find(g => g.id === state.sub.id)?.title || title;
       else if (state.sub.kind === 'recipe') title = 'Retsept';
       else if (state.sub.kind === 'tool') title = TOOLS.find(t => t.id === state.sub.id)?.title || title;
-    } else {
-      const user = tg?.initDataUnsafe?.user;
-      if (state.tab === 'home') {
-        title = '💎 Olam';
-        sub = 'O‘yinlar, retseptlar va foydali xizmatlar';
-      } else if (state.tab === 'recipes') {
-        title = 'Retseptlar';
-        right = `<button class="icon-btn" data-action="toggle-fav-only" title="Sevimlilar" style="${state.favOnly ? 'color:#ff3b30' : ''}">${state.favOnly ? '❤️' : '🤍'}</button>`;
-      } else {
-        sub = state.tab === 'games' ? 'Dam oling va ochko to‘plang' : 'Kundalik ishlarni osonlashtiring';
-      }
+    } else if (state.tab === 'recipes') {
+      right = `<button class="icon-btn" data-action="toggle-fav-only" title="Sevimlilar" style="${state.favOnly ? 'color:#ff3b30' : ''}">${state.favOnly ? '❤️' : '🤍'}</button>`;
     }
+    el.classList.toggle('brand-mode', !state.sub && state.tab === 'home');
     el.innerHTML = `${left}<div style="flex:1;min-width:0"><h1>${esc(title)}${sub ? `<span class="topbar-sub">${esc(sub)}</span>` : ''}</h1></div>${right}`;
   }
 
@@ -383,10 +375,6 @@
   }
 
   function renderHome() {
-    const bestMath = state.scores.math || 0;
-    const bestGuess = state.scores.guess || 0;
-    const bestMem = state.scores.memory || 0;
-    const done = state.todos.filter(t => t.done).length;
     const nRecipes = LOCAL_RECIPES.length;
     const name = getUserName();
 
@@ -400,18 +388,12 @@
         <button class="w-edit" data-action="edit-name">✏️ O‘zgartirish</button>
       </div>
 
-      <div class="stats">
-        <div class="stat"><div class="num">${Math.max(bestMath, bestGuess, bestMem)}</div><div class="lbl">Eng yuqori ochko</div></div>
-        <div class="stat"><div class="num">${state.favorites.length}</div><div class="lbl">Sevimli retsept</div></div>
-        <div class="stat"><div class="num">${done}/${state.todos.length}</div><div class="lbl">Bajarilgan ish</div></div>
-      </div>
-
       <div class="feature tappable" data-action="tab" data-tab="recipes">
         <img src="assets/feature-recipes.jpg" alt="Retseptlar">
         <div class="f-top"><span class="f-pill"><i></i>Retseptlar</span><span class="f-count">${nRecipes}/${nRecipes}</span></div>
         <div class="f-content">
           <h2>${nRecipes} ta retsept</h2>
-          <p>O‘zbek va jahon taomlari — tavsif va bosqichlar bilan</p>
+          <p>Milliy va jahon taomlari — bosqichma-bosqich</p>
           <span class="btn f-btn">Ochish →</span>
         </div>
       </div>
@@ -421,15 +403,15 @@
         <div class="sh-title">Bo‘limlar</div>
       </div>
       <div class="grid-2">
-        <div class="photo-card tappable" data-action="tab" data-tab="games">
-          <img src="assets/card-games.jpg" alt="O‘yinlar" loading="lazy">
+        <div class="pcard tappable" data-action="tab" data-tab="games">
+          <img src="assets/card-games.jpg" alt="" loading="lazy">
           <span class="pc-pill">3 ta</span>
-          <div class="pc-title">O‘yinlar</div>
+          <div class="pc-body"><div class="pc-title">O‘yinlar</div></div>
         </div>
-        <div class="photo-card tappable" data-action="tab" data-tab="tools">
-          <img src="assets/card-tools.jpg" alt="Foydali bo‘limlar" loading="lazy">
+        <div class="pcard tappable" data-action="tab" data-tab="tools">
+          <img src="assets/card-tools.jpg" alt="" loading="lazy">
           <span class="pc-pill">4 ta</span>
-          <div class="pc-title">Foydali bo‘limlar</div>
+          <div class="pc-body"><div class="pc-title">Foydali bo‘limlar</div></div>
         </div>
       </div>
 
@@ -439,12 +421,12 @@
       </div>
       <div class="grid-2">
         ${GAMES.map((g, i) => `
-          <div class="game-card tappable ${i === 0 ? 'wide' : ''}" data-action="open-game" data-id="${g.id}">
+          <div class="pcard tappable ${i === 0 ? 'wide' : ''}" data-action="open-game" data-id="${g.id}">
+            <img src="${esc(g.image)}" alt="" loading="lazy">
             <span class="num-badge">${i + 1}</span>
-            <span class="gc-emoji">${g.emoji}</span>
-            <div class="gc-text">
-              <div class="gc-title">${esc(g.title)}</div>
-              <div class="gc-desc">${esc(g.desc)}</div>
+            <div class="pc-body">
+              <div class="pc-title">${esc(g.title)}</div>
+              <div class="pc-desc">${esc(g.desc)}</div>
             </div>
           </div>`).join('')}
       </div>
@@ -467,17 +449,16 @@
         ${GAMES.map((g, i) => {
           const best = state.scores[g.id];
           return `
-          <div class="game-card tappable ${i === 0 ? 'wide' : ''}" data-action="open-game" data-id="${g.id}">
+          <div class="pcard tappable ${i === 0 ? 'wide' : ''}" data-action="open-game" data-id="${g.id}">
+            <img src="${esc(g.image)}" alt="" loading="lazy">
             <span class="num-badge">${i + 1}</span>
-            <span class="gc-emoji">${g.emoji}</span>
-            <div class="gc-text">
-              <div class="gc-title">${esc(g.title)}</div>
-              <div class="gc-desc">${esc(g.desc)}${best ? ` · Rekord ${best}` : ''}</div>
+            <div class="pc-body">
+              <div class="pc-title">${esc(g.title)}</div>
+              <div class="pc-desc">${esc(g.desc)}${best ? ` · Rekord ${best}` : ''}</div>
             </div>
           </div>`;
         }).join('')}
       </div>
-      <div class="tip-card">💡 Ochkolaringiz ushbu qurilmada avtomatik saqlanadi. Har kuni yangi rekord o‘rnating!</div>
     `);
   }
 
@@ -719,12 +700,13 @@
   }
   function recipeCard(r) {
     const fav = state.favorites.includes(r.id);
+    const shortCat = r.category === 'Non mahsuloti' ? 'Non' : r.category;
     return `
       <div class="rcard tappable" data-action="open-recipe" data-id="${esc(r.id)}">
         <span class="rc-emoji">${esc(r.emoji || '🍽️')}</span>
         ${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
         <div class="rc-shade"></div>
-        <span class="rc-pill">${esc(r.category)}${r.id.startsWith('api-') ? ' 🌐' : ''}</span>
+        <span class="rc-pill">${esc(shortCat)}${r.id.startsWith('api-') ? ' 🌐' : ''}</span>
         <button class="rc-fav" data-action="fav" data-id="${esc(r.id)}" aria-label="Sevimli">${fav ? '❤️' : '🤍'}</button>
         <div class="rc-title">${esc(r.title)}</div>
       </div>`;
@@ -769,7 +751,6 @@
           ${LEVELS.map(l => `<button class="chip ${state.level === l ? 'active' : ''}" data-action="level" data-level="${esc(l)}">${l}</button>`).join('')}
         </div>
       </div>
-      <div class="status-line" id="recipe-status"></div>
       <div class="recipe-grid" id="recipe-results"></div>
     `);
     renderRecipeResults();
@@ -868,16 +849,15 @@
       </div>
       <div class="grid-2">
         ${TOOLS.map((t, i) => `
-          <div class="game-card tappable" data-action="open-tool" data-id="${t.id}">
+          <div class="pcard tappable" data-action="open-tool" data-id="${t.id}">
+            <img src="${esc(t.image)}" alt="" loading="lazy">
             <span class="num-badge">${i + 1}</span>
-            <span class="gc-emoji">${t.emoji}</span>
-            <div class="gc-text">
-              <div class="gc-title">${esc(t.title)}</div>
-              <div class="gc-desc">${esc(t.desc)}</div>
+            <div class="pc-body">
+              <div class="pc-title">${esc(t.title)}</div>
+              <div class="pc-desc">${esc(t.desc)}</div>
             </div>
           </div>`).join('')}
       </div>
-      <div class="tip-card">🔒 Vazifalar va hisob-kitoblaringiz faqat ushbu qurilmada saqlanadi.</div>
     `);
   }
 
