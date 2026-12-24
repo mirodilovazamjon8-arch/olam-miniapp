@@ -20,11 +20,10 @@
   }
 
   function syncTheme() {
-    const scheme = tg?.colorScheme ||
-      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    document.documentElement.dataset.theme = scheme;
+    // Yangi dizayn: doimiy quyuq (playrell uslubi) — Telegram mavzusidan mustaqil
+    document.documentElement.dataset.theme = 'dark';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = tg?.themeParams?.bg_color || (scheme === 'dark' ? '#17212b' : '#ffffff');
+    if (meta) meta.content = '#0f0d0a';
   }
 
   function haptic(type = 'light') {
@@ -56,58 +55,58 @@
   const LOCAL_RECIPES = [
     {
       id: 'osh', title: 'O‘zbek oshi (plov)', emoji: '🍚', category: 'Asosiy', time: 70, level: 'O‘rtacha',
-      color: '#fff3d6', desc: 'Guruch, qo‘y go‘shti, sabzi va ziravorlar bilan klassik bayram taomi.',
+      color: '#1a1512', desc: 'Guruch, qo‘y go‘shti, sabzi va ziravorlar bilan klassik bayram taomi.',
       ingredients: ['500 g guruch (devzira)', '500 g qo‘y go‘shti', '4 ta katta sabzi', '2 ta piyoz', '100 ml o‘simlik moyi', '1 choy qoshiq zira', '1 choy qoshiq qalampir', 'Tuz, sarimsoq — ta’bga qarab'],
       steps: ['Guruchni 2–3 marta yuvib, 30 daqiqa issiq suvda ivitib qo‘ying.', 'Qozonda moy qizdirib, tugralgan piyozni qizarib chiqing, so‘ng go‘shtni qovuring.', 'Sabzini yirik tug‘rab qo‘shing, 10 daqiqa qovurib, 1,5 l suv quying va 25 daqiqa qaynating.', 'Guruchni tekis yoyib, suvi bug‘lanmaguncha qopqoqsiz pishiring.', 'Zira, sarimsoq va tuz sepib, teshiklar oching, qopqoq bilan 20 daqiqa dimlab qo‘ying.', 'Guruchni aralashtirib, go‘sht ustiga torting va achichuk bilan dasturxonga turing.']
     },
     {
       id: 'shurpa', title: 'Shurpa', emoji: '🍲', category: 'Sho‘rva', time: 80, level: 'Oson',
-      color: '#ffe9df', desc: 'Qo‘y go‘shti, sabzi va kartoshka bilan to‘yimli, xushbo‘y sho‘rva.',
+      color: '#1a1512', desc: 'Qo‘y go‘shti, sabzi va kartoshka bilan to‘yimli, xushbo‘y sho‘rva.',
       ingredients: ['600 g qo‘y go‘shti (suyakli)', '3 ta sabzi', '3 ta kartoshka', '1 ta piyoz', '1 ta pomidor', '2 dona quritilgan qalampir', 'Ko‘kat, tuz, qalampir'],
       steps: ['Go‘shtni yuvib, katta bo‘laklarga kesing va 2,5 l sovuq suvda qaynatishga qo‘ying.', 'Paydo bo‘lgan ko‘pikni olib, olovni pasaytirib 45 daqiqa pishiring.', 'Piyoz va sabzini yirik tug‘rab qo‘shing, 15 daqiqa davomida pishiring.', 'Kartoshka, pomidor va quritilgan qalampirni qo‘shib, yana 15 daqiqa qaynating.', 'Tuz va ko‘kat sepib, 10 daqiqa tindirib, non bilan suzing.']
     },
     {
       id: 'lagmon', title: 'Lag‘mon', emoji: '🍜', category: 'Sho‘rva', time: 45, level: 'O‘rtacha',
-      color: '#e8f4ff', desc: 'Qo‘lda yoyilgan ugra, go‘sht va sabzavotlar bilan sevimli taom.',
+      color: '#1a1512', desc: 'Qo‘lda yoyilgan ugra, go‘sht va sabzavotlar bilan sevimli taom.',
       ingredients: ['300 g lag‘mon ugrasi', '300 g mol yoki qo‘y go‘shti', '2 ta sabzi', '1 ta piyoz', '2 ta pomidor', '1 ta bolgar qalampiri', '2 qoshiq soya sottoyi', 'Zira, tuz, ko‘kat'],
       steps: ['Ugrani tuzli qaynoq suvda 3–4 daqiqa pishirib, süzgichdan o‘tkazing.', 'Kovridorada tugralgan go‘shtni qattiq olovda qovuring.', 'Piyoz, sabzi va bolgar qalampirini qo‘shib 5 daqiqa qovurib, pomidor va sousni qo‘shing.', '2 stakan suv quying, ziravorlar bilan 10 daqiqa qaynating.', 'Ugrani qosa va ustiga issiq sousni quyib, ko‘kat bilan bezang.']
     },
     {
       id: 'samsa', title: 'Samsa', emoji: '🥟', category: 'Non mahsuloti', time: 60, level: 'O‘rtacha',
-      color: '#fff0e0', desc: 'Xamir ichida go‘sht, piyoz va ziravorlar — tandirda pishiriladi.',
+      color: '#1a1512', desc: 'Xamir ichida go‘sht, piyoz va ziravorlar — tandirda pishiriladi.',
       ingredients: ['500 g un', '250 ml iliq suv', '1 ta tuxum', '1 choy qoshiq tuz', '400 g qiyma go‘sht', '2 ta piyoz', '1 choy qoshiq zira', 'Qalampir, tuz'],
       steps: ['Un, tuz, tuxum va iliq suvdan yumshoq xamir yoğurib, 30 daqiqa dam oldiring.', 'Qiymaga mayda tugralgan piyoz, zira, tuz va qalampirni aralashtiring.', 'Xamirni 8–10 bo‘lakka bo‘lib, har birini yupqa yoying.', 'O‘rtasiga qiyma solib, uchburchak shaklida mahkam yoping.', 'Sirtini tuxum bilan surtib, 200°C dagi pechda yoki tandirda 25–30 daqiqa qizarib pishiring.']
     },
     {
       id: 'manti', title: 'Manti', emoji: '🥟', category: 'Asosiy', time: 75, level: 'Murakkab',
-      color: '#f0ecff', desc: 'Bug‘da pishirilgan, nozik xamirli va shirali qiymali milliy taom.',
+      color: '#1a1512', desc: 'Bug‘da pishirilgan, nozik xamirli va shirali qiymali milliy taom.',
       ingredients: ['500 g un', '1 ta tuxum', '180 ml suv', '500 g qo‘y qiymasi', '2 ta piyoz', '100 g qo‘y yog‘i (ixtiyoriy)', 'Tuz, qalampir, zira'],
       steps: ['Xamirni un, tuxum va suvdan qattiqroq qilib yoğurib, 20 daqiqa dam oldiring.', 'Qiymaga tugralgan piyoz, ziravorlar va mayda kesilgan yog‘ni qo‘shing.', 'Xamirni yupqa yoyib, 8×8 sm kvadratlarga kesing.', 'Har kvadrat o‘rtasiga 1 qoshiq qiyma solib, quloqchalarini mahkam yoping.', 'Mantini bug‘ qozoniga terib, 35–40 daqiqa bug‘da pishiring.', 'Sirtini smetana yoki sous bilan dasturxonga torting.']
     },
     {
       id: 'achichuk', title: 'Achichuk salat', emoji: '🥗', category: 'Salat', time: 15, level: 'Oson',
-      color: '#e9f9e7', desc: 'Pomidor, piyoz va achchiq qalampir bilan osh va shurpaga eng yaxshi qo‘shimcha.',
+      color: '#1a1512', desc: 'Pomidor, piyoz va achchiq qalampir bilan osh va shurpaga eng yaxshi qo‘shimcha.',
       ingredients: ['3 ta pomidor', '1 ta piyoz', '1 ta achchiq qalampir', '1 qoshiq sirka (ixtiyoriy)', 'Tuz', 'Ko‘kat (kashnich yoki ukrop)'],
       steps: ['Pomidor va piyozni yupqa halqalarga kesing.', 'Achchiq qalampirni mayda tug‘rang (urug‘ini olib tashlasangiz kamroq achchiq bo‘ladi).', 'Barchasini aralashtirib, tuz va bir necha tomchi sirka qo‘shing.', '5 daqiqa tindirib, ustiga ko‘kat sepib torting.']
     },
     {
       id: 'baursak', title: 'Baursak', emoji: '🍩', category: 'Non mahsuloti', time: 35, level: 'Oson',
-      color: '#fff4de', desc: 'Yumshoq, havo kabi yengil qovurilgan noncha — choy bilan ajoyib.',
+      color: '#1a1512', desc: 'Yumshoq, havo kabi yengil qovurilgan noncha — choy bilan ajoyib.',
       ingredients: ['500 g un', '200 ml iliq sut', '2 ta tuxum', '2 qoshiq qand', '1 qoshiq quruq achitqi', '30 g sariyog‘', 'Tuz, qovurish uchun moy'],
       steps: ['Iliq sutda achitqi va qandni eriting, 5 daqiqa kuting.', 'Un, tuxum, yumshoq sariyog‘ va tuzni qo‘shib yumshoq xamir yoğurib, 40 daqiqa ko‘taring.', 'Xamirni 1 sm qalinlikda yoyib, romb shaklida kesing.', 'Qizdirilgan moyda ikki tomonidan oltin rangga kirguncha qovuring.', 'Ortiqcha moyini qog‘ozga singdirib, issiq holda torting.']
     },
     {
       id: 'halva', title: 'Shakar halva', emoji: '🍮', category: 'Desert', time: 40, level: 'O‘rtacha',
-      color: '#fce9f1', desc: 'Sariyog‘li, mayizli va xushbo‘y uyda tayyorlanadigan shirinlik.',
+      color: '#1a1512', desc: 'Sariyog‘li, mayizli va xushbo‘y uyda tayyorlanadigan shirinlik.',
       ingredients: ['200 g sariyog‘', '250 g shakar', '3 ta tuxum', '200 g un', '100 g mayiz', '1 choy qoshiq vanil', '1 choy qoshiq kakao (ixtiyoriy)'],
       steps: ['Sariyog‘ni xona haroratida yumshating, shakar bilan qaymoqsimon holatga choping.', 'Tuxumlarni birma-bir qo‘shib aralashtiring.', 'Un, vanil va yuvilgan mayizni qo‘shib bir xil massa hosil qiling.', 'Massani yog‘langan qolipga solib, tekislang.', '180°C pechda 25–30 daqiqa pishiring, sovigach bo‘laklarga kesing.']
     }
   ];
 
   const GAMES = [
-    { id: 'memory', emoji: '🃏', title: 'Xotira kartalari', desc: '12 ta kartadan 6 juftni toping', color: '#e8f0ff' },
-    { id: 'math', emoji: '⚡', title: 'Tez hisob', desc: '60 soniyada ko‘proq masala yeching', color: '#fff0e0' },
-    { id: 'guess', emoji: '🎯', title: 'Sonni top', desc: '1 dan 100 gacha yashiringan sonni toping', color: '#e9f9e7' }
+    { id: 'memory', emoji: '🃏', title: 'Xotira kartalari', desc: '12 ta kartadan 6 juftni toping', color: '#1a1512' },
+    { id: 'math', emoji: '⚡', title: 'Tez hisob', desc: '60 soniyada ko‘proq masala yeching', color: '#1a1512' },
+    { id: 'guess', emoji: '🎯', title: 'Sonni top', desc: '1 dan 100 gacha yashiringan sonni toping', color: '#1a1512' }
   ];
 
   const TOOLS = [
