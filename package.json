@@ -1,0 +1,10 @@
+{
+  "name": "olam-miniapp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Olam — Telegram Mini App (static HTML/CSS/JS, deployed on Vercel)",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "start": "python3 -m http.server 8000"
+  }
+}
