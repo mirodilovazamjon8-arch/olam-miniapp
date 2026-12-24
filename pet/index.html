@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b0e0a">
+<title>Olam Pet World</title>
+<link rel="icon" type="image/png" href="../assets/one-icon.png">
+<link rel="stylesheet" href="./pet.css?v=4">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="3D hayvon olami"></canvas>
+
+  <div id="loader">
+    <div class="loader-card">
+      <div class="loader-logo"><img src="../assets/one-icon.png" alt=""></div>
+      <h1>Olam <b>Pet World</b></h1>
+      <div class="loader-bar"><span id="loader-fill"></span></div>
+      <p id="loader-text">3D olam yuklanmoqda…</p>
+      <button id="loader-retry" class="btn gold" hidden>Qayta urinish</button>
+    </div>
+  </div>
+
+  <div id="hud" hidden>
+    <header class="topbar">
+      <button class="logo-btn" id="btn-back" aria-label="Olam bosh sahifa"><img src="../assets/one-icon.png" alt=""></button>
+      <div class="brand" aria-hidden="true"><img class="hat" src="./ui/hat.webp" alt=""><b>Olam</b><small>Pet World 🐾</small></div>
+      <button class="coin-pill" id="btn-coins" aria-label="Tanga ishlash"><img src="./ui/coin.webp" alt=""><span id="coins">0</span><img class="plus" src="./ui/plus.webp" alt=""></button>
+    </header>
+    <div class="row2">
+      <button class="pet-card" id="pet-card" aria-label="Hayvonlarim">
+        <span class="avatar"><canvas id="pet-portrait" width="128" height="128"></canvas><span id="pet-emoji">🐱</span><i id="stage-ico">🍼</i></span>
+        <span class="pc-meta">
+          <span class="pc-name"><strong id="pet-name">Mushuk</strong><i id="btn-rename" role="button" aria-label="Ismini o‘zgartirish">✎</i></span>
+          <small id="pet-level">Lv. 1</small>
+          <span class="xp"><span id="xp-fill"></span><em id="xp-text">0 / 70</em></span>
+        </span>
+      </button>
+      <button class="stats4" id="stats" aria-label="Barcha ko‘rsatkichlar"></button>
+    </div>
+    <div class="row3"><span class="chip" id="world-chip" title="Vaqt va ob-havo">☀️</span><button class="chip warn-chip" id="warn-chip" hidden></button></div>
+    <button class="bonus-card" id="btn-bonus"><img src="./ui/gift.webp" alt=""><b>Kunlik<br>Bonus</b><i>›</i><small id="bonus-time">⏱ --:--:--</small></button>
+    <div class="bubble" id="bubble" aria-live="polite"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="bottom">
+      <div class="side-btns">
+        <button class="sign" id="btn-house"><img src="./ui/house.webp" alt=""><span>Mening<br>Uyim</span><b>›</b></button>
+        <button class="sign" id="btn-edit" hidden><i class="sg-ico">✏️</i><span>Uyni<br>bezash</span><b>›</b></button>
+      </div>
+      <nav class="actions" id="actions" aria-label="Parvarish"></nav>
+      <div class="cards">
+        <button class="big-card purple" data-tab="games"><img src="./ui/trophy.webp" alt=""><span><b>Mini O‘yinlar</b><small>Mukofot yutib oling!</small></span><i>›</i></button>
+        <button class="big-card gold" data-tab="tasks"><img src="./ui/star.webp" alt=""><span><b>Vazifalar</b><small id="tasks-sub">Yangi vazifalar!</small></span><i>›</i><em class="badge" id="tasks-dot" hidden>0</em></button>
+      </div>
+      <nav class="tabs" aria-label="Bo‘limlar">
+        <button data-tab="home" class="on"><img src="./ui/n-home.webp" alt="">Bosh sahifa</button>
+        <button data-tab="board"><img src="./ui/n-board.webp" alt="">Reyting</button>
+        <button data-tab="friends"><img src="./ui/n-friends.webp" alt="">Do‘stlar</button>
+        <button data-tab="shop"><img src="./ui/n-shop.webp" alt="">Do‘kon</button>
+        <button data-tab="menu"><img src="./ui/n-menu.webp" alt="">Menyu</button>
+      </nav>
+    </div>
+  </div>
+
+  <div id="adopt" hidden>
+    <div class="adopt-top">
+      <span class="kicker">Olam PET WORLD</span>
+      <h2 id="adopt-title">Do‘stingizni tanlang</h2>
+    </div>
+    <div class="adopt-nav">
+      <button class="round" id="adopt-prev" aria-label="Oldingi">‹</button>
+      <button class="round" id="adopt-next" aria-label="Keyingi">›</button>
+    </div>
+    <div class="adopt-dots" id="adopt-dots"></div>
+    <div class="adopt-card">
+      <div class="adopt-head"><strong id="adopt-name">Mushuk</strong><span id="adopt-badge"></span></div>
+      <p id="adopt-desc"></p>
+      <label class="field"><span>Ism bering</span><input id="adopt-input" maxlength="16" autocomplete="off"></label>
+      <button class="btn gold" id="adopt-go">Asrab olish</button>
+      <button class="btn ghost" id="adopt-cancel" hidden>Bekor qilish</button>
+    </div>
+  </div>
+
+  <div id="mg-hud" hidden>
+    <div class="mg-bar"><button class="icon-btn" id="mg-quit" aria-label="Chiqish">✕</button><span id="mg-score">0</span><span id="mg-time">30</span></div>
+    <p id="mg-hint">Barmog‘ingizni suring — to‘plarni ushlang! ⭐ = 3 ochko, 🪨 dan qoching</p>
+  </div>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <header><h2 id="sheet-title"></h2><button class="icon-btn" id="sheet-close" aria-label="Yopish">✕</button></header>
+      <div class="sheet-body" id="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="modal" class="modal" hidden><div class="modal-card" id="modal-card"></div></div>
+</div>
+<script>
+  window.__petBoot = setTimeout(function () {
+    var t = document.getElementById('loader-text'), r = document.getElementById('loader-retry');
+    if (t) t.textContent = 'Yuklash juda uzoq davom etyapti. Internetni tekshiring.';
+    if (r) { r.hidden = false; r.onclick = function () { location.reload(); }; }
+  }, 25000);
+  window.addEventListener('error', function (e) {
+    if (!document.getElementById('hud').hidden) return;
+    var t = document.getElementById('loader-text'); if (t) t.textContent = 'Xatolik: o‘yinni yuklab bo‘lmadi.' + (/fps/.test(location.search) ? ' ' + e.message + ' @' + e.lineno : '');
+    var r = document.getElementById('loader-retry'); if (r) { r.hidden = false; r.onclick = function () { location.reload(); }; }
+  });
+</script>
+<script type="module" src="./game.js?v=one-1"></script>
+</body>
+</html>

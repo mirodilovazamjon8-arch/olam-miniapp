@@ -1,0 +1,207 @@
+/* Olam Desert Sand: category artwork and carousel visuals. */
+.premium-section-grid .shop-section{--category-art:url("./assets/desert/shop.webp");}
+.premium-section-grid .games-section{--category-art:url("./assets/desert/games.webp");}
+.premium-section-grid .language-section{--category-art:url("./assets/desert/language.webp");}
+.premium-section-grid .books-section{--category-art:url("./assets/desert/books.webp");}
+.premium-section-grid .recipes-section{--category-art:url("./assets/desert/food.webp");}
+.premium-section-grid .films-section{--category-art:url("./assets/desert/movies.webp");}
+.premium-section-grid .stickers-section{--category-art:url("./assets/desert/stickers.webp");}.premium-section-grid .pet-section{--category-art:url("./assets/desert/pet-world.webp");}.premium-section-grid .mars-section{--category-art:url("./assets/desert/mars-world.webp");}
+.premium-section-grid .platform-tile{background-image:linear-gradient(0deg,#1a0e09f5 0%,#1f1109b0 25%,#28160c11 65%),var(--category-art);background-size:cover;background-position:75% center;border-color:#d9a87080;}
+.premium-section-grid .platform-tile:before{display:none;}
+.premium-section-grid .platform-tile:after{background:linear-gradient(0deg,#160e07a0,transparent 65%);}
+.premium-section-grid .shop-tile-art,.premium-section-grid .games-section .section-visual,.premium-section-grid .films-section .section-visual,.premium-section-grid .stickers-section .section-visual,.premium-section-grid .pet-section .section-visual,.premium-section-grid .mars-section .section-visual,.premium-section-grid .mafia-section .section-visual{display:none;}
+.premium-section-grid .platform-tile-content h3{color:#fff8ef;text-shadow:0 2px 8px #000;}
+.premium-section-grid .platform-tile-content p{color:#f4ddca;text-shadow:0 2px 6px #000;}
+.premium-section-grid .platform-tag{background:#f4d9b6;color:#352013;}
+.premium-section-grid a.platform-tile:hover{border-color:#f4d9b6;box-shadow:0 18px 35px #0008,0 0 24px #d9a87044;}
+.section-brand,.card-brand,.news-brand{background:#26150ddc;border-color:#e0b68b77;color:#fff6e8;}
+.section-brand img,.card-brand img,.news-brand img{background:linear-gradient(145deg,#d9a870,#8a512d);box-shadow:0 0 11px #d9864455;}
+.section-brand b,.card-brand b,.news-brand b{color:#f4d9b6;}
+.language-tile-art{filter:drop-shadow(0 5px 9px #160a08b8);}
+.age-card.age-adults{background-image:linear-gradient(0deg,#1b0c08f2 0%,#2c180ba0 38%,#24130916 100%),url("./assets/desert/adults.webp");}
+.age-card.age-kids{background-image:linear-gradient(0deg,#1b0c08f2 0%,#2c180ba0 38%,#24130916 100%),url("./assets/desert/kids.webp");}
+.age-label{background:#29180eeb;color:#fff6e8;border-color:#e3ba8b77;}
+.news-adults{--banner-image:url("./assets/desert/adults.webp");}
+.news-kids{--banner-image:url("./assets/desert/kids.webp");}
+.news-films{--banner-image:url("./assets/desert/movies.webp");}
+.news-book-library,.news-book-layli,.news-book-audio{--banner-image:url("./assets/desert/books.webp");}
+.news-shop-soon,.news-shop-premium,.news-shop-stars,.news-shop-gift{--banner-image:url("./assets/desert/shop.webp");}
+.news-slide:not(.news-channel){background-image:linear-gradient(90deg,#21160df8 0%,#29180fe8 28%,#39231695 56%,#25130a05 90%),var(--banner-image);background-position:center;background-size:cover;}
+.news-channel{background-image:linear-gradient(90deg,#21160df8 0%,#29180fe8 35%,#39231655 75%,#25130a00 100%),url("./assets/desert/news.webp");background-size:cover;background-position:center;}
+.news-slide .news-copy h2,.news-slide .news-copy p{text-shadow:0 2px 10px #170900;}
+.news-slide .news-copy p{color:#fff0e1;}
+.news-slide .news-tag{background:#29180fdb;color:#ffe7d1;border-color:#e1b58080;}
+.news-slide .news-link{background:#f4d9b6;color:#352013;border-color:#fff3e4;}
+.news-category .shop-banner-art{filter:drop-shadow(0 3px 10px #1d0a05);mix-blend-mode:normal;}
+.contest-entry{background:linear-gradient(90deg,#2b190ff5 0%,#3c2413e8 53%,#2c190c55 100%),url("./assets/desert/contest.webp") right 49%/cover;}
+.contest-hero-slide,.contest-slide-premium,.contest-slide-coins{background:linear-gradient(90deg,#20160ef7 0%,#2d180fe3 40%,#2f1a0c25 100%),url("./assets/desert/contest.webp") right center/cover;}
+.contest-slide-gifts{background:linear-gradient(90deg,#20160ef7 0%,#2d180fe3 40%,#2f1a0c25 100%),url("./assets/desert/shop.webp") right center/cover;}
+.contest-carousel .contest-trophy{display:none;}
+@media(max-width:700px){.premium-section-grid .platform-tile{background-position:75% center;}.news-slide:not(.news-channel),.news-channel{background-position:68% center;}.contest-hero-slide{background-position:70% center;}}
+/* Warm, clearly visible product art while keeping the original product illustrations. */
+.tg-product-art{background:linear-gradient(145deg,#412719,#211109);}
+.tg-product-art img,.news-category .shop-banner-art{filter:sepia(.88) saturate(1.05) brightness(1.08) drop-shadow(0 4px 10px #160b06);}
+/* Yangi o‘yin rasmlari — har bir kartada o‘ziga xos belgi. */
+.water-tile .tile-art{--game-art:url("./assets/desert/game-water.webp");}
+.penalty-tile .tile-art{--game-art:url("./assets/desert/game-penalty.webp");}
+.crazy-tile .tile-art{--game-art:url("./assets/desert/game-crazy.webp");}
+.rps-tile .tile-art{--game-art:url("./assets/desert/game-rps.webp");}
+.hockey-tile .tile-art{--game-art:url("./assets/desert/game-hockey.webp");}
+.basketball-tile .tile-art{--game-art:url("./assets/desert/game-basket.webp");}
+.shashka-tile .tile-art{--game-art:url("./assets/desert/game-checkers.webp");}
+.numbers-tile .tile-art{--game-art:url("./assets/desert/game-numbers.webp");}
+.blocks-tile .tile-art{--game-art:url("./assets/desert/game-blocks.webp");}
+.rope-tile .tile-art{--game-art:url("./assets/desert/game-rope.webp");}
+.store-card:is(.water-tile,.penalty-tile,.crazy-tile,.rps-tile,.hockey-tile,.basketball-tile,.shashka-tile,.numbers-tile,.blocks-tile,.rope-tile) .tile-art{background:linear-gradient(0deg,#20100675,transparent 55%),var(--game-art) center 52%/cover!important;}
+.store-card :is(.water-mini,.penalty-card-ball,.rps-card-art>img,.basketball-card-ball,.sh-mini,.number-art,.blocks-card-art,.rope-card-illustration){display:none;}
+.store-card .tile-tag{background:#2b190fed;color:#fff1e2;border-color:#dfb58799;}
+.news-shashka{--banner-image:url("./assets/desert/game-checkers.webp");}
+.news-2048{--banner-image:url("./assets/desert/game-numbers.webp");}
+.news-blocks{--banner-image:url("./assets/desert/game-blocks.webp");}
+.news-rope{--banner-image:url("./assets/desert/game-rope.webp");}
+/* Qolgan o‘yin kartalari va bolalar o‘yinlari. */
+.arrows-tile .tile-art{--game-art:url("./assets/desert/game-arrows.webp");}
+.fifteen-card .tile-art{--game-art:url("./assets/desert/game-fifteen.webp");}
+.mafia-tile .tile-art{--game-art:url("./assets/desert/game-mafia.webp");}
+.store-card:is(.arrows-tile,.fifteen-card,.mafia-tile) .tile-art{background:linear-gradient(0deg,#20100675,transparent 55%),var(--game-art) center 52%/cover!important;}
+.store-card :is(.water-mini,.penalty-card-ball,.rps-card-art>img,.basketball-card-ball,.sh-mini,.number-art,.blocks-card-art,.rope-card-illustration,.arrows-mini,.fifteen-mini,.mafia-art>img,.tile-spark){display:none!important;}
+.kids-paint-card:not(.kids-fruit-card):not(.kids-sort-card){background-image:linear-gradient(0deg,#1b0c08f2 0%,#2c180b99 39%,transparent 75%),url("./assets/desert/game-paint.webp");}
+.kids-paint-card.kids-fruit-card{background-image:linear-gradient(0deg,#1b0c08f2 0%,#2c180b99 39%,transparent 75%),url("./assets/desert/game-fruit.webp");}
+.kids-paint-card.kids-sort-card{background-image:linear-gradient(0deg,#1b0c08f2 0%,#2c180b99 39%,transparent 75%),url("./assets/desert/game-balls.webp");}
+.kids-paint-card{border-color:#d9a87099;background-position:center!important;}
+.kids-paint-tag{background:#2b190feb;color:#fff2df;border-color:#d9a87090;}
+.kids-paint-card h3,.kids-paint-card p,.kids-paint-card strong{text-shadow:0 2px 8px #170900;}
+.news-arrows{--banner-image:url("./assets/desert/game-arrows.webp");}
+.news-fifteen{--banner-image:url("./assets/desert/game-fifteen.webp");}
+.news-paint{--banner-image:url("./assets/desert/game-paint.webp");}
+.news-fruit{--banner-image:url("./assets/desert/game-fruit.webp");}
+.news-food-palov{--banner-image:url("./assets/desert/recipes/palov.webp");}
+.news-food-manti{--banner-image:url("./assets/desert/recipes/manti.webp");}
+.news-food-baklava{--banner-image:url("./assets/desert/recipes/baklava.webp");}
+/* O‘z rasmlari aniq tanilishi uchun do‘kon tasvirlari va kitob yozuvlari saqlanadi. */
+.tg-product-art img,.news-category .shop-banner-art{filter:drop-shadow(0 4px 10px #160b06);mix-blend-mode:normal;}
+.book-cover{background:linear-gradient(0deg,#1c0d08ea,#21110988 75%),url("./assets/desert/book-cover.webp") center/cover!important;border-color:#d9a87099;}
+.book-cover strong,.book-cover span,.book-cover small{text-shadow:0 2px 5px #100702;color:#fff6e8;}
+.book-card,.book-info,.recipes-controls,.recipe-card{background-color:#2b1b14;border-color:#a0673a70;color:#fff3e5;}
+.book-actions a,.book-actions button,.books-filters button.on{background:#d9a870;color:#29170d;}
+.recipe-logo{background:#29180fe8!important;border-color:#d9a87077!important;}
+.recipe-logo img{background:linear-gradient(135deg,#d9a870,#8a512d)!important;}.recipe-logo b{color:#f4d9b6!important;}
+.cinema-banner{background:linear-gradient(90deg,#25190ff7,#382114bf),url("./assets/desert/movies.webp") right center/cover;border-color:#d9a87077;}
+.cinema-tile-art,.cinema-poster{box-shadow:0 12px 30px #0007;border:1px solid #d9a87055;}
+/* Controls and miniature banner covers carry the same sand palette. */
+.recipes-search,.cinema-search{background:#26160fed;border-color:#b9855d88;color:#f4d9b6;}
+.recipes-filters button,.books-filters button{background:#3b2519;color:#f4dfcc;border-color:#a97855;}
+.recipes-filters button[aria-pressed=true],.books-filters button.on{background:#d9a870;color:#21120d;border-color:#f4d9b6;}
+.cinema-nav-item span,.cinema-nav-item:nth-child(2) span,.cinema-nav-item:nth-child(3) span,.cinema-header-icon{background:linear-gradient(145deg,#be8451,#55321c);color:#fff6e8;border-color:#ffcb68;}
+.cinema-nav-item.active span{outline-color:#f4d9b6;}
+.category-cover,.cover-layli-banner,.cover-audio-banner{background:linear-gradient(145deg,#79513b,#3b2114);color:#fff0d6;border-color:#ffcb68;}
+.learn-module-heading,.learn-dialogue,.learn-grammar,.dialogue-quiz{background:#342015;border-color:#a97855;color:#fff5e9;}
+.learn-module-heading small,.learn-dialogue>p,.learn-grammar p,.dialogue-line span,.dialogue-quiz span{color:#e3c6af;}
+/* Ingliz va rus tili: bosh sahifa, dars, alifbo va mashqlar. */
+.language-course .learn-hero{background:linear-gradient(90deg,#23120df7 0%,#352014eb 42%,#3d251984 75%,#2b180e44 100%),url("./assets/desert/language.webp") center/cover;border-color:#d9a87088;}
+.language-course .learn-hero h1,.language-course .learn-progress strong,.language-course .learn-card h1{color:#fff8ee;}
+.language-course .learn-hero p,.language-course .learn-intro,.language-course .learn-sub{color:#ffe4ba;}
+.language-course .learn-hero span,.language-course .learn-kicker{color:#e3c6af;}
+.language-course .learn-hero-meta b{background:#2b190ed9;color:#fff2df;border-color:#d9a87088;}
+.language-course .learn-hero-art{color:#ffe2b9dd;text-shadow:0 4px 14px #1d0a05;}
+.language-course .learn-progress,.language-course .learn-card{background:linear-gradient(145deg,#392318,#21160c);border-color:#a9785588;}
+.language-course .learn-progress span,.language-course .learn-section-head p,.language-course .learn-note,.language-course .learn-audio-note{color:#ffda85;}
+.language-course .learn-progress-bar{background:#61412c;}
+.language-course .learn-progress-bar i{background:linear-gradient(90deg,#d39861,#f4d9b6);}
+.language-course .learn-alphabet-link,.language-course .learn-lesson,.language-course .word-row,.language-course .learn-choices button,.language-course .sentence-tiles button,.language-course .learn-alphabet button{background:#3d2619;color:#fff5e9;border-color:#bd895f88;}
+.language-course .learn-alphabet-link:hover,.language-course .learn-lesson:hover:not(:disabled),.language-course .learn-choices button:hover:not(:disabled),.language-course .learn-alphabet button:hover{background:#553421;border-color:#f4d9b6;}
+.language-course .learn-alphabet-link span,.language-course .lesson-arrow,.language-course .learn-back,.language-course .learn-top small{color:#ffda85;}
+.language-course .lesson-icon{background:#c58a5738;}
+.language-course .lesson-info small,.language-course .learn-module-heading small{color:#ffca78;}
+.language-course .lesson-info em,.language-course .word-row span,.language-course .learn-result p,.language-course .learn-card form label{color:#fce38f;}
+.language-course .word-row button,.language-course .learn-example button,.language-course .dialogue-line button{background:#8d4e20;border-color:#d8b69b;color:#fff;}
+.language-course .learn-example,.language-course .learn-dialogue,.language-course .learn-grammar,.language-course .dialogue-quiz,.language-course .learn-module-heading{background:#3c2619;border-color:#ac79558c;}
+.language-course .learn-primary{background:linear-gradient(110deg,#ad713f,#e3b17f);box-shadow:0 4px 0 #5b4b3d;color:#21160c;}
+.language-course .learn-secondary{background:#3d2619;border-color:#c28c65;color:#fff5e9;}
+.language-course .sentence-built,.language-course .learn-card form input{background:#21120d;border-color:#c59970;color:#fff;}
+.language-course .dialogue-line>b{background:#a77249;color:#fff;}
+
+/* Shop quantities, kept separate from checkout until payment is available. */
+.tg-product-body .tg-options-label{margin:13px 0 8px;color:#f3dcb3;font-weight:700;font-size:13px;}
+.tg-product-body .tg-options{display:flex;flex-wrap:wrap;gap:7px;}
+.tg-product-body .tg-options span,.tg-product-body .tg-options .tg-option{width:auto;min-width:50px;margin:0;padding:8px 11px;border:1px solid #a37954;border-radius:10px;background:#342218;color:#f8e8cf;font-size:13px;font-weight:700;line-height:1.2;box-shadow:none;}
+.tg-product-body .tg-options .tg-option{cursor:pointer;}
+.tg-product-body .tg-options .tg-option[aria-pressed=true]{background:#d9ae77;color:#29170d;border-color:#ead0b1;}
+.tg-custom-stars{margin-top:12px;}.tg-custom-stars[hidden]{display:none;}.tg-custom-stars label{display:block;color:#e9ddd2;font-size:12px;margin-bottom:6px;}.tg-custom-stars input{width:100%;box-sizing:border-box;border:1px solid #a37954;border-radius:10px;background:#1e120d;color:#fff3e4;padding:11px;font-size:16px;}
+.tg-product-body .tg-stars-selection{min-height:0;margin:8px 0 0;color:#f1d09f;font-size:12px;}
+/* Shop: category cards first, details only after selection. */
+.shop-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.shop-category{padding:0;text-align:left;overflow:hidden;border:1px solid #75523a;border-radius:18px;background:#342015;color:#fff0dc;cursor:pointer;box-shadow:0 10px 24px #10080344;}
+.shop-category-image{display:block;position:relative;aspect-ratio:1.45/1;overflow:hidden;background:#26150d;}
+.shop-category-image img{width:100%;height:100%;object-fit:cover;display:block;}
+.shop-category-image span,.shop-detail-image span{position:absolute;top:12px;left:12px;border-radius:8px;background:#1e130deb;color:#fae4c5;font-size:10px;font-weight:800;letter-spacing:.12em;padding:6px 9px;}
+.shop-category-name{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:17px;font-size:17px;font-weight:800;}.shop-category-name b{color:#ffc354;}
+#shop-list[hidden],#shop-detail[hidden],.shop-detail-card[hidden]{display:none!important;}
+#shop-detail{scroll-margin-top:90px;}.shop-detail-back{background:none;border:0;color:#e2ba88;font-weight:700;padding:8px 0 16px;cursor:pointer;}
+.shop-detail-card{display:grid;grid-template-columns:minmax(170px,1fr) minmax(0,1.5fr);overflow:hidden;background:#342015;border:1px solid #75523a;border-radius:20px;box-shadow:0 12px 30px #120b0644;}
+.shop-detail-image{position:relative;min-height:260px;background:#21120d;}.shop-detail-image img{width:100%;height:100%;position:absolute;object-fit:cover;}
+.shop-detail-body{padding:24px;}.shop-detail-kicker{color:#dbad77;letter-spacing:.14em;font-size:10px;font-weight:800;}.shop-detail-body h2{font-size:25px;margin:7px 0 9px;}.shop-detail-body p{color:#e3c6af;font-size:14px;line-height:1.5;}.shop-detail-body h3{font-size:14px;color:#f3dcb3;margin:20px 0 10px;}
+.shop-choice-list{display:grid;gap:8px;}.shop-choice{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;width:100%;padding:12px;border:1px solid #876345;border-radius:11px;background:#25180f;color:#fff2df;cursor:pointer;font-weight:700;}.shop-choice small{font-size:11px;color:#f4c78a;text-align:right;font-weight:500;}.shop-choice[aria-pressed=true]{border-color:#e9c18c;background:#5a3a23;}.shop-choice:focus-visible,.shop-category:focus-visible{outline:3px solid #f3cc96;outline-offset:2px;}
+.shop-detail-body .tg-custom-stars small{display:block;color:#ffc458;margin-top:5px;}.shop-detail-body .shop-selection{min-height:0;color:#f1d09f;font-size:12px;}.shop-checkout{width:100%;margin-top:12px;border:1px solid #ffffff25;border-radius:11px;padding:12px;background:#493c31;color:#ccc2b9;font-weight:800;cursor:not-allowed;}.shop-detail-note{display:block;color:#ffd181;line-height:1.4;margin-top:10px;}.shop-coming{padding:14px;border:1px dashed #906b4b;border-radius:10px;color:#ead1ba;}
+@media(max-width:600px){.shop-category-grid{grid-template-columns:1fr;gap:12px;}.shop-category{display:grid;grid-template-columns:115px 1fr;align-items:stretch;}.shop-category-image{aspect-ratio:1/1;min-height:115px;}.shop-category-name{align-self:center;padding:16px;font-size:16px;}.shop-detail-card{grid-template-columns:1fr;}.shop-detail-image{min-height:175px;height:190px;}.shop-detail-body{padding:18px;}.shop-choice small{max-width:115px;}}
+
+.smm-catalog label{display:block;color:#f3dcb3;font-weight:700;font-size:13px;margin:16px 0 8px;}.smm-catalog select{width:100%;padding:11px;border:1px solid #a37954;border-radius:10px;background:#1e120d;color:#fff3e4;font-size:14px;}.smm-service-list{display:grid;gap:8px;max-height:410px;overflow:auto;margin-top:12px;}.smm-service{display:grid;gap:6px;padding:12px;border:1px solid #876345;border-radius:10px;background:#25180f;color:#fff2df;font-size:13px;}.smm-service span{color:#ffdc82;font-weight:700;}.smm-service small{color:#cbb39d;}.smm-retry{padding:9px 14px;border-radius:9px;background:#d9ae77;color:#29170d;border:0;cursor:pointer;}
+
+.smm-networks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}.smm-networks[hidden],.smm-network-details[hidden]{display:none;}.smm-network{padding:14px;text-align:left;border:1px solid #876345;border-radius:11px;background:#25180f;color:#fff2df;font-weight:700;cursor:pointer;}.smm-network:hover{border-color:#e9c18c;background:#5a3a23;}.smm-network-back{margin-top:14px;padding:0;border:0;background:none;color:#e2ba88;font-weight:700;cursor:pointer;}.smm-network:focus-visible,.smm-network-back:focus-visible{outline:3px solid #f3cc96;outline-offset:2px;}
+
+/* Telegram Gifts: selectable gifts and prices, without enabling checkout. */
+.gift-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}.gift-choice{display:flex;min-width:0;min-height:125px;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 6px;border:1px solid #876345;border-radius:13px;background:#25180f;color:#fff2df;cursor:pointer;}.gift-choice .gift-icon{font-size:38px;line-height:1.1;}.gift-choice strong{font-size:12px;line-height:1.2;text-align:center;}.gift-choice small{color:#ffdc82;font-size:11px;font-weight:700;white-space:nowrap;}.gift-choice[aria-pressed=true]{border-color:#e9c18c;background:#5a3a23;}.gift-choice:focus-visible{outline:3px solid #f3cc96;outline-offset:2px;}@media(max-width:390px){.gift-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* Do‘kon hisobi */
+.shop-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;}.shop-topbar .back{margin:0;}.shop-account-button{cursor:pointer;color:inherit;font-family:inherit;text-align:left;}.shop-account-button .coin-symbol{font-size:17px;}.shop-account-dialog{width:min(420px,calc(100% - 32px));box-sizing:border-box;padding:24px;border:1px solid #bb855b;border-radius:20px;background:#392318;color:#fff3e4;box-shadow:0 18px 60px #000a;}.shop-account-dialog::backdrop{background:#120b08ba;}.shop-account-head{display:flex;align-items:center;justify-content:space-between;}.shop-account-head h2{margin:0;color:#fff3e4;}.shop-account-head button{background:transparent;border:0;color:#f4d9b6;font-size:21px;cursor:pointer;}.shop-account-dialog p{color:#fce38f;font-size:13px;}.shop-account-balance{display:block;color:#fff3e4;font-size:27px;margin:12px 0;}.shop-account-dialog .shop-checkout{width:100%;margin-top:8px;}.shop-account-dialog small{display:block;margin-top:10px;color:#d8b69b;}.shop-account-dialog:not([open]){display:none;}
+
+/* Mafia: honest coming-soon promotion, while gameplay is still in testing. */
+.news-slide.news-mafia{background:linear-gradient(90deg,#26150ff2 0%,#342017e8 48%,#282019a0 100%),url("./assets/mafia-scene.webp") center 56%/cover;border:1px solid #c99565;isolation:isolate;}.news-mafia .news-copy{position:relative;z-index:2;}.news-mafia .news-tag{background:#a96b42;color:#fff5e9;}.news-mafia .news-copy h2{color:#fff0dc;text-shadow:0 2px 12px #1b1007;}.news-mafia .news-copy p{color:#ead1ba;}.news-mafia .news-link{background:#ffcf65;color:#2b1a12;}.news-mafia-art{position:absolute;z-index:1;right:2%;bottom:-8%;height:100%;width:43%;display:flex;align-items:end;justify-content:center;pointer-events:none;}.news-mafia-art img{height:96%;max-width:57%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 14px #160b0b99);}.news-mafia-art img+img{margin-left:-12%;height:83%;}@media(max-width:600px){.news-mafia .news-copy{max-width:63%;}.news-mafia-art{right:-7%;width:52%;height:85%;}.news-mafia-art img+img{margin-left:-20%;}}
+
+.mafia-test-frame{width:100%;height:900px;display:block;border:1px solid #b98c6755;border-radius:20px;background:#291708;}@media(max-width:600px){.mafia-test-frame{height:820px;border-radius:15px;}}
+
+/* Mafia uses the entire viewport, not a small panel inside the site. */
+body:has(.mafia-test-frame){overflow:hidden;}
+.mafia-test-frame{position:fixed;inset:0;z-index:10000;width:100%;height:100vh;height:100dvh;border:0;border-radius:0;background:#1c120d;}
+@media(max-width:600px){.mafia-test-frame{height:100vh;height:100dvh;border-radius:0;}}
+
+/* Sharp Mafia banner: landscape artwork instead of an enlarged portrait. */
+.news-slide.news-mafia{background-image:linear-gradient(90deg,#251609f5 0%,#251609d6 31%,#25160914 66%,transparent 100%),url("./assets/desert/mafia-banner-sharp.webp");background-size:cover;background-position:center 38%;}
+.news-mafia .news-mafia-art{display:none;}
+@media(max-width:600px){.news-slide.news-mafia{background-image:linear-gradient(90deg,#251609fa 0%,#251609de 41%,#2516091f 75%,transparent 100%),url("./assets/desert/mafia-banner-sharp.webp");background-position:66% center;}.news-mafia .news-copy{max-width:65%;}}
+/* Linked slides must be block-level: inline anchors cannot fill the banner. */
+a.news-slide{display:block;color:inherit;text-decoration:none;}
+a.news-slide[hidden]{display:none;}
+.news-mafia .news-soon{background:#f1d2ad;color:#2b2217;border-color:#f1d2ad;}
+/* O‘yin kartochkalaridagi ortiqcha belgilar olib tashlandi. */
+.store-card .tile-tag,.kids-paint-card .kids-paint-tag{display:none}
+
+/* Do'kon: buyurtma va to'lov (shop-ulash-1) */
+.shop-checkout:not(:disabled){background:linear-gradient(90deg,#f0b26e,#d27f41);color:#2a1408;border-color:transparent;cursor:pointer;}
+.shop-recipient{display:block;margin-top:14px;}
+.shop-recipient span{display:block;font-size:13px;color:#d8b69b;margin-bottom:6px;}
+.shop-recipient input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:11px;border:1px solid #79513b;background:#1f110b;color:#fff6e8;font-size:16px;outline:none;}
+.shop-recipient input:focus{border-color:#e8a060;}
+.shop-pay-dialog{width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box;padding:20px;border:1px solid #bb855b;border-radius:20px;background:#392318;color:#fff3e4;box-shadow:0 18px 60px #000a;}
+.shop-pay-dialog::backdrop{background:#120b08ba;}
+.shop-pay-dialog:not([open]){display:none;}
+.shop-pay-dialog .shop-account-head{display:flex;justify-content:space-between;align-items:center;}
+.shop-pay-dialog .shop-account-head h2{margin:0;font-size:20px;}
+.shop-pay-dialog .shop-account-head button{background:none;border:0;color:#fff3e4;font-size:18px;cursor:pointer;}
+.shop-pay-summary,.shop-pay-amount,.shop-pay-card{display:flex;flex-direction:column;gap:4px;margin-top:12px;padding:12px 14px;border-radius:14px;background:#2a160e;border:1px solid #79513b88;}
+.shop-pay-summary span,.shop-pay-amount small,.shop-pay-card small,.shop-pay-summary small{color:#d8b69b;font-size:12px;}
+.shop-pay-amount strong{font-size:26px;color:#f4d9b6;}
+.shop-pay-card strong{font-size:20px;letter-spacing:1px;font-variant-numeric:tabular-nums;}
+.shop-pay-card span{color:#fff3e4;font-size:14px;}
+.shop-pay-copy{align-self:flex-start;margin-top:6px;padding:8px 12px;border-radius:10px;border:1px solid #d9a870;background:transparent;color:#f4d9b6;font-weight:700;cursor:pointer;}
+.shop-pay-steps{margin:12px 0 0;padding-left:20px;color:#e9d3bf;font-size:13px;line-height:1.5;}
+.shop-pay-msg,.shop-pay-error{color:#ffb4a0;font-size:14px;}
+.shop-pay-wait{color:#d8b69b;}
+.shop-pay-note{display:block;margin-top:10px;color:#d8b69b;font-size:12px;}
+.shop-pay-done{font-size:44px;text-align:center;margin-top:10px;}
+.shop-pay-dialog h3{text-align:center;margin:6px 0;}
+.shop-pay-body>p{color:#e9d3bf;font-size:14px;text-align:center;}
+
+.premium-section-grid .mafia-section{--category-art:url("./assets/desert/mafia-banner-sharp.webp");}
+@media(max-width:700px){.premium-section-grid .mars-section,.premium-section-grid .pet-section,.premium-section-grid .stickers-section,.premium-section-grid .mafia-section{grid-column:1/-1;min-height:175px}}
+.premium-section-grid .films-section{grid-column:1/-1;min-height:160px}

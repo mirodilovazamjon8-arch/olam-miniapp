@@ -1,0 +1,209 @@
+.sidebar .one-logo{display:flex;}.one-logo{align-items:center;gap:8px;text-decoration:none}
+.one-logo .one-mark{width:38px;height:38px;object-fit:contain;border-radius:10px}
+.one-logo .one-word{height:26px;width:auto;object-fit:contain}
+.mobile-brand.one-logo .one-mark{width:32px;height:32px}.mobile-brand.one-logo .one-word{height:22px}
+.one-badge span{font-weight:800;letter-spacing:.5px}
+.one-badge img{background:none!important;padding:0!important;border-radius:6px!important;box-shadow:none!important}
+.one-logo .one-mark{border-radius:0;background:none}
+@media(max-width:700px){.mobile-brand.one-logo{display:flex}}
+/* Mars katta; ostida 2 tadan karta */
+.platform-home .premium-section-grid.one-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.platform-home .one-grid .mars-section{grid-column:1/-1;min-height:220px}
+.platform-home .one-grid .platform-tile:not(.mars-section){grid-column:auto;min-height:0!important;aspect-ratio:1/1;border-radius:20px}
+.platform-home .one-grid .platform-tile:not(.mars-section) .platform-tile-content{left:14px;right:12px;bottom:13px}
+.platform-home .one-grid .platform-tile:not(.mars-section) h3{font-size:20px;letter-spacing:-.4px;margin:0 0 4px;line-height:1.1}
+.platform-home .one-grid .platform-tile:not(.mars-section) p{font-size:11px;line-height:1.3;margin:0}
+.platform-home .one-grid .platform-tile:not(.mars-section) .section-number{display:none}
+.platform-home .one-grid .platform-tile:not(.mars-section) .platform-tag{font-size:9px;top:12px;left:12px}
+/* Olam belgisi: faqat toza icon, ramkasiz */
+.platform-home .one-grid .section-brand.one-badge{background:#1b0e0acc;border:1px solid #ffffff22;padding:4px 10px 4px 4px;gap:6px;border-radius:12px;backdrop-filter:blur(6px)}
+.platform-home .one-grid .section-brand.one-badge img{width:24px!important;height:24px!important;border-radius:7px!important}
+.platform-home .one-grid .platform-tile:not(.mars-section) .section-brand.one-badge{top:10px;right:10px;padding:0;border:0;background:none;backdrop-filter:none}
+.platform-home .one-grid .platform-tile:not(.mars-section) .section-brand.one-badge span{display:none}
+.platform-home .one-grid .platform-tile:not(.mars-section) .section-brand.one-badge img{width:28px!important;height:28px!important;border-radius:8px!important;box-shadow:0 4px 12px #0007!important}
+@media(min-width:701px){.platform-home .one-grid .platform-tile:not(.mars-section){aspect-ratio:16/10}.platform-home .one-grid .platform-tile:not(.mars-section) h3{font-size:24px}.platform-home .one-grid .platform-tile:not(.mars-section) p{font-size:12px}}
+.recipe-card-art .recipe-emoji{width:100%;height:100%;display:grid;place-items:center;font-size:72px;line-height:1;filter:drop-shadow(0 8px 18px #0008)}
+.recipes-filters.one-scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.recipes-filters.one-scroll::-webkit-scrollbar{display:none}
+.recipes-filters.one-scroll button{flex:0 0 auto;white-space:nowrap}
+.recipe-logo img{background:none!important;padding:0!important}
+
+/* Retseptlar: 3 ustunli kartalar + ochiladigan oyna */
+.recipes-grid.rc-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+.rc-card{position:relative;display:block;aspect-ratio:3/4;border:1px solid #ffffff1f;border-radius:16px;overflow:hidden;padding:0;background:#1b0e0a;cursor:pointer;text-align:left;font:inherit;color:#fff;box-shadow:0 8px 20px #0006;transition:transform .2s}
+.rc-card:active{transform:scale(.97)}
+.rc-card .rc-art,.rc-card .rc-art>*{position:absolute;inset:0;width:100%;height:100%}
+.rc-card .rc-art img{object-fit:cover}
+.rc-card .rc-art .recipe-emoji{font-size:44px}
+.rc-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 40%,#120806e6 100%);pointer-events:none}
+.rc-card .rc-name{position:absolute;left:9px;right:8px;bottom:9px;z-index:1;font-weight:800;font-size:13px;line-height:1.15;letter-spacing:-.2px;text-shadow:0 2px 6px #000a}
+.rc-card .rc-country{position:absolute;top:7px;left:7px;z-index:1;font-size:9px;font-weight:700;padding:3px 7px;border-radius:999px;background:#1b0e0acc;color:#f3c99a;backdrop-filter:blur(4px);max-width:calc(100% - 14px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:701px){.recipes-grid.rc-grid{gap:16px!important}.rc-card .rc-name{font-size:17px;left:14px;bottom:14px}.rc-card .rc-country{font-size:11px;top:10px;left:10px}}
+.rc-modal{position:fixed;inset:0;z-index:9999;background:#000b;display:flex;align-items:flex-end;justify-content:center;animation:rcFade .2s}
+.rc-sheet{position:relative;width:min(640px,100%);max-height:92vh;overflow:auto;background:#1e110c;border:1px solid #ffffff1f;border-radius:22px 22px 0 0;color:#f7e8d8;animation:rcUp .25s ease-out}
+@media(min-width:701px){.rc-modal{align-items:center}.rc-sheet{border-radius:22px}}
+.rc-hero{position:relative;aspect-ratio:16/10;overflow:hidden}.rc-hero>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rc-hero .recipe-emoji{font-size:90px}
+.rc-close{position:absolute;top:10px;right:10px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:16px;cursor:pointer}
+.rc-body{padding:16px 18px 28px}.rc-body h2{margin:8px 0 6px;font-size:24px;color:#fff}.rc-body p{margin:0 0 10px;color:#e3cbb3;line-height:1.45}
+.rc-meta{display:flex;flex-wrap:wrap;gap:6px}.rc-meta span{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:#ffffff14;color:#f3c99a}
+.rc-body h4{margin:16px 0 6px;color:#f3c99a;font-size:15px}.rc-body ul,.rc-body ol{margin:0;padding-left:20px;line-height:1.55}.rc-body li{margin:3px 0}
+@keyframes rcFade{from{opacity:0}}@keyframes rcUp{from{transform:translateY(40px);opacity:.5}}
+
+.one-name-btn{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;position:relative}
+.one-name-btn .one-name-edit{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:#f3c99a;background:#ffffff12;border:1px solid #ffffff1f;border-radius:999px;padding:6px 10px;white-space:nowrap}
+@media(max-width:400px){.one-name-btn .one-name-edit{font-size:10px;padding:5px 8px}}
+
+/* Majburiy obuna */
+.sub-overlay{z-index:60}
+.sub-actions{display:grid;gap:10px;margin-top:18px}
+.sub-actions button{width:100%;padding:14px;border-radius:13px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.sub-join{border:0;color:#24130a;background:linear-gradient(135deg,#f3c99a,#d98b4a)}
+.sub-check{border:1px solid #e6bc9a69;color:#f7e8d8;background:#ffffff10}
+.sub-check:disabled{opacity:.6}
+.sub-msg{min-height:20px;margin:12px 0 0;font-weight:700;color:#ffcb86!important}
+.sub-loading .sub-actions,.sub-loading .name-explain{visibility:hidden}
+
+/* Olam SNAKE kartasi */
+.premium-section-grid .snake-section{--category-art:url("./assets/desert/snake.webp");border-color:#a66bff99!important;box-shadow:0 10px 30px #0006,0 0 22px #8b4dff40!important}
+.premium-section-grid .snake-section .section-visual{display:none}
+.premium-section-grid .snake-section .platform-tag{background:#7c3aed;color:#fff}
+.premium-section-grid .platform-tile.snake-section{background-image:linear-gradient(0deg,#0b0614f2 0%,#120a22a8 28%,#1a0d3000 65%),var(--category-art)}
+/* Olam BOWLING kartasi */
+.premium-section-grid .bowling-section{--category-art:url("./assets/desert/bowling.webp");border-color:#f5c54299!important;box-shadow:0 10px 30px #0006,0 0 22px #a855f740!important}
+.premium-section-grid .bowling-section .section-visual{display:none}
+.premium-section-grid .bowling-section .platform-tag{background:#f5c542;color:#1b0f00}
+.premium-section-grid .platform-tile.bowling-section{background-image:linear-gradient(0deg,#0b0614f2 0%,#120a22a8 28%,#1a0d3000 65%),var(--category-art)}
+/* Yangi yil: rangli yonib-o‘chadigan girlyanda */
+.topbar:after{display:none!important}
+.xmas-garland{position:absolute;top:0;left:0;right:0;height:22px;pointer-events:none;z-index:2;overflow:hidden}
+.xmas-garland svg{position:absolute;top:0;left:0;display:block}
+.xmas-garland .xb{position:absolute;width:7px;height:11px;margin-left:-3.5px;transform:rotate(var(--r));transform-origin:50% 0;border-radius:45% 45% 50% 50%/35% 35% 65% 65%;background:radial-gradient(circle at 35% 35%,#fff 0 12%,var(--c) 45%);box-shadow:0 0 7px 2px var(--c),0 0 16px var(--c);animation:xb-blink 2.4s ease-in-out var(--d) infinite}
+.xmas-garland .xb:before{content:"";position:absolute;top:-2px;left:1.5px;width:4px;height:3px;border-radius:1px;background:#3b2a1d}
+.xmas-garland .xb1{animation-name:xb-blink2;animation-duration:1.8s}
+.xmas-garland .xb2{animation-name:xb-blink3;animation-duration:3s}
+@keyframes xb-blink{0%,45%{opacity:1;filter:brightness(1.15)}55%,95%{opacity:.28;filter:brightness(.6);box-shadow:none}100%{opacity:1}}
+@keyframes xb-blink2{0%,30%{opacity:.3;filter:brightness(.6);box-shadow:none}40%,90%{opacity:1;filter:brightness(1.2)}100%{opacity:.3;box-shadow:none}}
+@keyframes xb-blink3{0%,20%,60%,80%{opacity:1;filter:brightness(1.2)}30%,50%,90%,100%{opacity:.3;filter:brightness(.6);box-shadow:none}}
+/* Sanagich ham bayramona yonadi */
+.new-year-countdown{animation:ny-glow 4s ease-in-out infinite}
+@keyframes ny-glow{0%,100%{border-color:#ff3b4e99;box-shadow:0 0 14px #ff3b4e40}33%{border-color:#2bd96b99;box-shadow:0 0 14px #2bd96b40}66%{border-color:#ffd34d99;box-shadow:0 0 14px #ffd34d40}}
+/* Qor */
+.one-snow{z-index:60}
+.one-snow .snow-fall i{box-shadow:0 0 4px #fff,0 0 8px #ffffffa0}
+.one-snow .snow-fall i.snow-crystal{text-shadow:0 0 4px #fff,0 0 8px #cfe8ff}
+@media(prefers-reduced-motion:reduce){.one-snow{display:block}}
+
+/* tartib: O‘yinlar kartasi keng (Mars ostida), Stiker va Retseptlar yonma-yon */
+.platform-home .one-grid .platform-tile.one-games-wide{grid-column:1/-1;aspect-ratio:16/7!important;--category-art:url("./assets/desert/mafia-banner-sharp.webp")}
+.platform-home .one-grid .platform-tile.one-games-wide h3{font-size:26px}
+
+/* Olam HOME plitkasi */
+.platform-home .one-grid .platform-tile.one-home-wide{grid-column:1/-1;aspect-ratio:16/7!important;--category-art:url("./assets/desert/home.webp")}
+.platform-home .one-grid .platform-tile.one-home-wide h3{font-size:26px}
+.premium-section-grid .home-section .section-visual{display:none}
+
+.platform-home .one-grid .platform-tile.one-til-wide{grid-column:1/-1;aspect-ratio:16/7!important;--category-art:url("./assets/desert/til.webp")}
+.platform-home .one-grid .platform-tile.one-til-wide h3{font-size:26px}
+.premium-section-grid .til-section .section-visual{display:none}
+
+/* ===== v26: bosh sahifa kartalari — bir xil radius, masofa, qora gradient, kichik logo ===== */
+.platform-home .premium-section-grid.one-grid.one-grid{gap:14px!important;margin-top:0}
+.platform-home .one-grid.one-grid .platform-tile{border-radius:20px!important;margin:0!important;min-height:0!important;border:1px solid #f3d6b42e!important;box-shadow:0 10px 26px #0007!important;background-color:#140b07!important;background-size:cover!important;background-repeat:no-repeat!important;background-position:right center!important;background-image:linear-gradient(0deg,#0c0604f5 0%,#0c0604c2 28%,#0c060440 55%,#0c060400 72%),linear-gradient(90deg,#0c0604b8 0%,#0c060455 34%,#0c060400 58%),var(--category-art)!important;transition:transform .2s ease,border-color .2s ease}
+.platform-home .one-grid.one-grid .platform-tile::before,.platform-home .one-grid.one-grid .platform-tile::after{display:none!important}
+.platform-home .one-grid.one-grid .section-visual{display:none!important}
+.platform-home .one-grid.one-grid .mars-section,.platform-home .one-grid.one-grid .one-games-wide,.platform-home .one-grid.one-grid .one-home-wide,.platform-home .one-grid.one-grid .one-til-wide{grid-column:1/-1;aspect-ratio:16/8!important}
+.platform-home .one-grid.one-grid .stickers-section,.platform-home .one-grid.one-grid .recipes-section{aspect-ratio:1/1!important}
+.platform-home .one-grid.one-grid .mars-section{--category-art:url("./assets/desert/c-mars.webp")!important}
+.platform-home .one-grid.one-grid .games-section{--category-art:url("./assets/desert/c-games.webp")!important}
+.platform-home .one-grid.one-grid .jobs-section{--category-art:url("./assets/desert/c-jobs.webp")!important;grid-column:1/-1;aspect-ratio:16/8!important}
+@media(min-width:701px){.platform-home .one-grid.one-grid .jobs-section{aspect-ratio:16/6!important}}
+.platform-home .one-grid.one-grid .stickers-section{--category-art:url("./assets/desert/c-stickers.webp")!important}
+.platform-home .one-grid.one-grid .recipes-section{--category-art:url("./assets/desert/c-recipes.webp")!important}
+.platform-home .one-grid.one-grid .home-section{--category-art:url("./assets/desert/c-home.webp")!important}
+.platform-home .one-grid.one-grid .til-section{--category-art:url("./assets/desert/c-til.webp")!important}
+.platform-home .one-grid.one-grid .platform-tile .platform-tile-content{left:16px!important;right:16px!important;bottom:14px!important;top:auto!important;max-width:70%}
+.platform-home .one-grid.one-grid .stickers-section .platform-tile-content,.platform-home .one-grid.one-grid .recipes-section .platform-tile-content{max-width:none}
+.platform-home .one-grid.one-grid .platform-tile h3{font-size:24px!important;line-height:1.08!important;margin:0 0 5px!important;letter-spacing:-.4px;color:#fff;text-shadow:0 2px 12px #000a}
+.platform-home .one-grid.one-grid .stickers-section h3,.platform-home .one-grid.one-grid .recipes-section h3{font-size:19px!important}
+.platform-home .one-grid.one-grid .platform-tile p{font-size:12px!important;line-height:1.35!important;margin:0!important;color:#eadfd2!important;text-shadow:0 1px 8px #000c}
+.platform-home .one-grid.one-grid .platform-tile .section-number{display:none!important}
+.platform-home .one-grid.one-grid .platform-tile .platform-tag{top:12px!important;left:12px!important;font-size:9.5px!important;padding:4px 8px!important;border-radius:8px!important;background:#120a06b3!important;color:#f3e3cf!important;border:1px solid #ffffff26!important;backdrop-filter:blur(6px);letter-spacing:.06em}
+.platform-home .one-grid.one-grid .platform-tile .platform-tag.is-new{background:#f5c542!important;color:#1b0f00!important;border-color:transparent!important}
+.platform-home .one-grid.one-grid .platform-tile .section-brand.one-badge{top:12px!important;right:12px!important;padding:0!important;border:0!important;background:none!important;backdrop-filter:none!important;opacity:.92}
+.platform-home .one-grid.one-grid .platform-tile .section-brand.one-badge span{display:none!important}
+.platform-home .one-grid.one-grid .platform-tile .section-brand.one-badge img{width:20px!important;height:20px!important;border-radius:6px!important;box-shadow:0 2px 8px #0008!important}
+@media(hover:hover){.platform-home .one-grid.one-grid .platform-tile:hover{transform:translateY(-2px);border-color:#f3d6b466!important}}
+@media(min-width:701px){.platform-home .premium-section-grid.one-grid.one-grid{gap:16px!important}.platform-home .one-grid.one-grid .mars-section,.platform-home .one-grid.one-grid .one-games-wide,.platform-home .one-grid.one-grid .one-home-wide,.platform-home .one-grid.one-grid .one-til-wide{aspect-ratio:16/6!important}.platform-home .one-grid.one-grid .stickers-section,.platform-home .one-grid.one-grid .recipes-section{aspect-ratio:16/10!important}.platform-home .one-grid.one-grid .platform-tile h3{font-size:28px!important}.platform-home .one-grid.one-grid .stickers-section h3,.platform-home .one-grid.one-grid .recipes-section h3{font-size:24px!important}.platform-home .one-grid.one-grid .platform-tile p{font-size:13px!important}.platform-home .one-grid.one-grid .platform-tile .section-brand.one-badge img{width:22px!important;height:22px!important}}
+.one-snow .snow-fall i{box-shadow:none!important}
+
+.platform-home .one-grid.one-grid .one-qr-wide{grid-column:1/-1;aspect-ratio:16/8!important}
+.platform-home .one-grid.one-grid .qr-section{--category-art:url("./assets/desert/c-qr.webp")!important}
+.premium-section-grid .qr-section .section-visual{display:none}
+@media(min-width:701px){.platform-home .one-grid.one-grid .one-qr-wide{aspect-ratio:16/6!important}}
+/* v28: Bo‘limlar — O‘yinlar / Foydali bo‘limlar / Retseptlar */
+.platform-home .one-grid.one-grid .tools-section{--category-art:url("./assets/desert/c-tools.webp")!important}
+.premium-section-grid .tools-section .section-visual{display:none}
+.platform-home .one-grid.one-grid .one-tools-wide,.platform-home .one-grid.one-grid .one-recipes-wide{grid-column:1/-1;aspect-ratio:16/8!important}
+.platform-home .one-grid.one-grid .one-tools-wide h3,.platform-home .one-grid.one-grid .one-recipes-wide h3{font-size:26px!important}
+.platform-home .one-grid.one-grid .one-tools-wide .platform-tile-content,.platform-home .one-grid.one-grid .one-recipes-wide .platform-tile-content{max-width:70%}
+@media(min-width:701px){.platform-home .one-grid.one-grid .one-tools-wide,.platform-home .one-grid.one-grid .one-recipes-wide{aspect-ratio:16/6!important}}
+/* Foydali bo‘limlar sahifasi */
+.tools-hero{background:linear-gradient(90deg,#140b07f2 0%,#140b07b0 45%,#140b0720 100%),url("./assets/desert/c-tools.webp") center right/cover!important}
+.tl-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media(min-width:760px){.tl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tl-card{position:relative;display:flex;align-items:flex-end;aspect-ratio:16/8;padding:16px;border-radius:20px;overflow:hidden;color:#fff;text-decoration:none;border:1px solid #ffffff1f;background:linear-gradient(0deg,#0b0705f2 0%,#0b070599 34%,#0b070500 66%),var(--tl-img) center/cover,#2a1a10;box-shadow:0 12px 30px #0006;transition:transform .15s,border-color .15s}
+.tl-card:hover{border-color:#e3b48d66}.tl-card:active{transform:scale(.98)}
+.tl-card .tl-txt{flex:1;min-width:0}
+.tl-card strong{display:block;font-size:22px;line-height:1.1;text-shadow:0 2px 8px #000a}
+.tl-card small{display:block;margin-top:4px;color:#ffffffcc;font-size:13px;line-height:1.35}
+.tl-card em{position:absolute;top:12px;left:12px;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;padding:5px 9px;border-radius:99px;background:#0008;border:1px solid #ffffff2a}
+.tl-card em.is-new{background:#e8a06a;color:#2a1608;border-color:transparent}
+.tl-card .tl-num{position:absolute;top:12px;right:14px;font-size:12px;font-weight:800;color:#ffffffa0}
+.tl-card .tl-go{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#ffffff1f;border:1px solid #ffffff33;font-size:18px;margin-left:10px}
+@media(min-width:760px){.tl-card{aspect-ratio:16/10}.tl-card strong{font-size:21px}}
+/* v29: Olam CV — toq sonli oxirgi karta keng */
+@media(min-width:760px){.tl-grid .tl-card:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:16/6}}
+/* v30: Yangi yil — ikki burchakda archa shoxi va o‘yinchoq (z-index:-1: logo va taymer ustida qoladi, topbar foni ustida ko‘rinadi) */
+.xmas-corner{position:absolute;top:-6px;width:clamp(82px,22vw,128px);aspect-ratio:355/360;background:url("./assets/xmas-corner.webp?v=1") 0 0/100% 100% no-repeat;pointer-events:none;z-index:-1;filter:drop-shadow(0 4px 6px #0008);transform-origin:12% 4%;animation:xc-swing 5s ease-in-out infinite}
+.xmas-corner-l{left:-18px}
+.xmas-corner-r{right:-18px;transform:scaleX(-1);animation-name:xc-swing-r;animation-delay:-2.5s}
+@keyframes xc-swing{0%,100%{rotate:0deg}50%{rotate:2.2deg}}
+@keyframes xc-swing-r{0%,100%{rotate:0deg}50%{rotate:-2.2deg}}
+@media(prefers-reduced-motion:reduce){.xmas-corner{animation:none}}
+.xmas-side-l{top:-8px;left:-18px;width:118px}
+@media(min-width:701px){.xmas-top-l{display:none}}
+/* v35: bosh sahifa — MARS katta qoladi, qolgan kartalar kichik, bir qatorda ikkita */
+.platform-home .one-grid.one-grid.one-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.platform-home .one-grid.one-grid.one-grid .platform-tile:not(.mars-section){grid-column:auto!important;aspect-ratio:1/1!important;border-radius:20px!important}
+.platform-home .one-grid.one-grid.one-grid .platform-tile:not(.mars-section) .platform-tile-content{left:12px!important;right:12px!important;bottom:11px!important;max-width:none!important}
+.platform-home .one-grid.one-grid.one-grid .platform-tile:not(.mars-section) h3{font-size:17px!important;margin:0!important;line-height:1.12!important;letter-spacing:-.2px}
+.platform-home .one-grid.one-grid.one-grid .platform-tile:not(.mars-section) .platform-tag{top:10px!important;left:10px!important;font-size:8.5px!important;padding:3px 7px!important}
+.platform-home .one-grid.one-grid.one-grid .platform-tile:not(.mars-section) .section-brand.one-badge{top:10px!important;right:10px!important}
+.platform-home .one-grid.one-grid.one-grid .platform-tile:not(.mars-section) .section-brand.one-badge img{width:18px!important;height:18px!important}
+@media(min-width:701px){.platform-home .one-grid.one-grid.one-grid{gap:14px!important}.platform-home .one-grid.one-grid.one-grid .platform-tile:not(.mars-section){aspect-ratio:16/10!important}.platform-home .one-grid.one-grid.one-grid .platform-tile:not(.mars-section) h3{font-size:22px!important}}
+/* v36: Ramazon 2027 — MARS ostida keng mavsumiy karta */
+.platform-home .one-grid.one-grid.one-grid .platform-tile.ramazon-section{grid-column:1/-1!important;aspect-ratio:16/8!important;--category-art:url("./assets/desert/c-ramazon.webp?v=1")!important}
+.platform-home .one-grid.one-grid.one-grid .platform-tile.ramazon-section .platform-tile-content{left:16px!important;right:16px!important;bottom:14px!important;max-width:70%!important}
+.platform-home .one-grid.one-grid.one-grid .platform-tile.ramazon-section h3{font-size:24px!important;margin:0 0 5px!important}
+.platform-home .one-grid.one-grid.one-grid .platform-tile.ramazon-section .platform-tag{top:12px!important;left:12px!important;font-size:9.5px!important;padding:4px 8px!important}
+.platform-home .one-grid.one-grid.one-grid .platform-tile.ramazon-section .section-brand.one-badge{top:12px!important;right:12px!important}
+.platform-home .one-grid.one-grid.one-grid .platform-tile.ramazon-section .section-brand.one-badge img{width:20px!important;height:20px!important}
+@media(min-width:701px){.platform-home .one-grid.one-grid.one-grid .platform-tile.ramazon-section{aspect-ratio:16/6!important}.platform-home .one-grid.one-grid.one-grid .platform-tile.ramazon-section h3{font-size:28px!important}}
+/* v37 Ramazon retsept to‘plami */
+.recipes-pick-d{margin:6px 0 0;font-size:13px;line-height:1.45;opacity:.72;max-width:520px}
+/* 2026-12-19: Yangi yil bezagi olib tashlandi; tepada Qo‘llab-quvvatlash, til yonida Ruletka g‘ildiragi */
+.xmas-garland,.xmas-corner,.site-snow,.new-year-countdown{display:none!important}
+.top-support{margin-left:auto;display:flex;align-items:center;gap:9px;padding:6px 12px 6px 7px;border:1px solid #e9c4a65c;border-radius:14px;background:linear-gradient(110deg,#4a2c1d,#29170d);box-shadow:0 3px 18px #a0673a30;color:#fff;font:inherit;cursor:pointer;white-space:nowrap;line-height:1.1;text-align:left;transition:transform .15s}
+.top-support:active{transform:scale(.96)}
+.top-support .ts-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#dda47530;border:1px solid #e6bc9a55;font-size:17px}
+.top-support .ts-tx{display:grid;gap:2px}.top-support b{font-size:13.5px;font-weight:800;letter-spacing:-.1px}.top-support small{font-size:10.5px;color:#dfcfc2}
+@media(max-width:380px){.top-support small{display:none}.top-support{padding-right:10px}}
+.home-tools .home-wheel{display:flex;align-items:center;gap:9px;margin-left:auto;padding:5px 12px 5px 5px;border:1px solid #e9c4a670;border-radius:16px;background:radial-gradient(90% 120% at 0% 50%,#6b4320,#2a1a10 70%);box-shadow:0 6px 18px #0005,0 0 0 1px #f0b86014 inset;color:#fff;text-decoration:none;line-height:1.1;white-space:nowrap;transition:transform .15s}
+.home-tools .home-wheel:active{transform:scale(.96)}
+.home-wheel .hw-ic{position:relative;width:38px;height:38px;flex:none;filter:drop-shadow(0 3px 6px #0008)}
+.home-wheel .hw-ic svg{position:absolute;inset:0;width:100%;height:100%}
+.home-wheel .hw-rot{animation:hw-spin 7s linear infinite}
+.home-wheel .hw-pin{z-index:1}
+.home-wheel span:not(.hw-ic){display:grid;gap:2px}.home-wheel b{font-size:14px;font-weight:800}.home-wheel small{font-size:10.5px;color:#f0c88a;font-weight:600}
+@keyframes hw-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.home-wheel .hw-rot{animation:none}}

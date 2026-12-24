@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#1b0e0a"><title>Olam — Stiker va emoji yaratish</title><link rel="icon" type="image/png" href="../assets/one-icon.png"><link rel="stylesheet" href="./stiker.css?v=one-3"><script src="https://telegram.org/js/telegram-web-app.js"></script></head>
+<body>
+<header class="top"><a class="back" href="../">← Bosh sahifa</a><a class="brand" href="../"><span class="brand-icon"><img src="../assets/one-icon.png" alt=""></span><img src="../assets/one-text.png" alt="Olam" style="height:20px;width:auto;margin-left:4px"></a></header>
+<main class="wrap">
+  <section class="hero"><span class="kicker">YANGI · TELEGRAM</span><h1>Stiker va emoji<br><em>o‘zingiz yarating</em></h1><p>Rasm yuklang yoki faqat matn yozing — fonni avtomatik olamiz, matn rangi, chegarasi, shrifti va joyini o‘zingiz tanlaysiz. Paketni @onesuperapp boti yuboradi.</p></section>
+
+  <div id="tg-warning" class="notice" hidden>Bu bo‘lim Telegram ichida ishlaydi. <a href="https://t.me/onesuperapp" target="_blank" rel="noopener">@onesuperapp</a> botini oching va Olam ilovasidan kiring.</div>
+
+  <section class="step" id="step-type"><div class="step-head"><span>01</span><h2>Nima yaratamiz?</h2></div>
+    <div class="types">
+      <button class="type" data-type="regular"><span class="type-ico">🖼</span><strong>Stiker paket</strong><small>Hamma uchun · 20 tagacha rasm</small></button>
+      <button class="type" data-type="custom_emoji"><span class="type-ico">✨</span><strong>Emoji paket</strong><small>Telegram Premium bilan ishlaydi · 40 tagacha</small></button>
+    </div>
+  </section>
+
+  <section class="step" id="step-form" hidden><div class="step-head"><span>02</span><h2 id="form-title">Paket ma’lumotlari</h2></div>
+    <label class="field"><span>Paket nomi</span><input id="title" maxlength="50" placeholder="Masalan: Mening mushugim" autocomplete="off"></label>
+    <label class="upload" id="upload"><input id="files" type="file" accept="image/png,image/jpeg,image/webp" multiple><span class="up-ico">⬆</span><strong>Rasmlarni tanlang</strong><small id="upload-hint">PNG, JPG yoki WEBP — fon avtomatik olib tashlanadi.</small></label>
+    <button type="button" class="addtxt" id="add-text"><span>Aa</span><div><strong>Matnli stiker qo‘shish</strong><small>Rasm shart emas — faqat yozuv</small></div></button>
+    <div class="opts"><label class="opt"><input type="checkbox" id="opt-cut" checked><span>✂️ Fonni avtomatik olib tashlash</span></label><label class="opt" id="opt-outline-wrap"><input type="checkbox" id="opt-outline" checked><span>⚪ Oq chegara</span></label></div>
+    <div id="ai-note" class="ai-note" hidden></div>
+    <div id="grid" class="grid"></div>
+    <p class="hint"><b>Aa</b> — rasmga matn yozish. Har bir rasm uchun mos emojini tanlang — Telegram stikerni shu emoji orqali taklif qiladi.</p>
+    <button id="create" class="cta" disabled>Paketni yaratish</button>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="step result" id="step-done" hidden><div class="done-ico">🎉</div><h2 id="done-title">Paket tayyor!</h2><p id="done-text">Havolani @onesuperapp boti ham yubordi.</p><a id="done-link" class="cta" href="#" target="_blank" rel="noopener">Paketni ochish</a><button id="again" class="ghost">Yana yaratish</button></section>
+
+  <section class="promo"><div class="promo-head"><span>Olam TAVSIYA QILADI</span></div>
+    <div class="promo-grid">
+      <a class="promo-card" href="../mars/"><span>🚀</span><div><strong>Olam MARS</strong><small>3D Mars shahri</small></div></a>
+      <a class="promo-card" href="/mafia-lobby/index.html?v=one-3"><span>🎭</span><div><strong>Mafia o‘ynang</strong><small>Do‘stlar bilan onlayn</small></div></a>
+      <a class="promo-card" href="../pet/"><span>🐾</span><div><strong>Pet World</strong><small>3D uy hayvoni</small></div></a>
+      <a class="promo-card" href="https://t.me/onesuperapp" target="_blank" rel="noopener"><span>👥</span><div><strong>Mafia guruhimiz</strong><small>O‘yinchilar shu yerda</small></div></a>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="premium-modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+  <div class="sheet-ico">✨</div><h2 id="pm-title">Telegram Premium bormi?</h2><p>Maxsus emojilardan foydalanish uchun Telegram Premium kerak.</p>
+  <div class="sheet-actions"><button class="cta" id="pm-yes">Ha, bor</button><button class="ghost" id="pm-no">Yo‘q</button></div>
+  <div id="pm-offer" hidden class="offer"><p>Premium’ni <b>Olam do‘konidan</b> qulay narxda oling 👇</p><button class="link" id="pm-continue">Baribir emoji yaratish</button></div>
+</div></div>
+<div class="modal" id="txt-modal" hidden><div class="sheet tsheet" role="dialog" aria-modal="true" aria-labelledby="tx-title">
+  <div class="tx-head"><button type="button" class="tx-x" id="tx-cancel" aria-label="Bekor">✕</button><h2 id="tx-title">Matn</h2><button type="button" class="tx-ok" id="tx-done">Tayyor</button></div>
+  <div class="tx-prev"><img id="tx-img" alt=""></div><div class="tx-kind" id="tx-kind"></div><div class="tx-err" id="tx-err"></div>
+  <textarea id="tx-text" rows="2" maxlength="60" placeholder="Matn yozing…"></textarea>
+  <div class="tx-row"><span>Rang</span><div class="sws" data-row="color" id="tx-color"></div></div>
+  <div class="tx-row"><span>Chegara</span><div class="sws" data-row="stroke" id="tx-stroke"></div></div>
+  <div class="tx-row"><span>Fon</span><div class="sws" data-row="bg" id="tx-bg"></div></div>
+  <div class="tx-row"><span>Shrift</span><div class="fonts" data-row="font" id="tx-font"></div></div>
+  <div class="tx-row" id="tx-pos-row"><span>Joyi</span><div class="seg" data-row="pos" id="tx-pos"><button type="button" data-v="top">⬆ Tepada</button><button type="button" data-v="mid">⏺ O‘rtada</button><button type="button" data-v="bottom">⬇ Pastda</button></div></div>
+  <div class="tx-row"><span>O‘lcham</span><div class="szr"><input type="range" id="tx-size" min="50" max="150" step="5" value="100"><b id="tx-size-v">Avto</b></div></div>
+  <label class="opt tx-up"><input type="checkbox" id="tx-upper"><span>KATTA HARFLAR</span></label>
+  <button type="button" class="ghost" id="tx-all">Bu uslubni hammasiga qo‘llash</button>
+</div></div>
+<script src="./stiker.js?v=one-2"></script>
+</body></html>

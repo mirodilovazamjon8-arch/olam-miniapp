@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#06030c">
+<title>Olam SNAKE</title>
+<link rel="icon" href="../assets/one-icon.png">
+<link rel="stylesheet" href="snake.css?v=2">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script type="importmap">{"imports":{"three":"../pet/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="vignette"></div>
+
+<!-- Olam maskoti (qora mushuk, oq oval ko‘zlar) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="cat" viewBox="0 0 100 100">
+      <path d="M18 30 L22 6 L42 22 Q50 20 58 22 L78 6 L82 30 Q92 44 90 60 Q86 90 50 92 Q14 90 10 60 Q8 44 18 30Z" fill="#0b0712" stroke="currentColor" stroke-width="3"/>
+      <ellipse cx="36" cy="54" rx="8" ry="12" fill="#fff"/><ellipse cx="64" cy="54" rx="8" ry="12" fill="#fff"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Yuklanish -->
+<section id="loader" class="screen show">
+  <div class="load-box">
+    <div class="logo-ring"><img src="../assets/one-icon.png" alt="Olam"></div>
+    <h1 class="brand">Olam <b>SNAKE</b></h1>
+    <div class="bar"><i id="loadBar"></i></div>
+    <p id="loadText" class="muted">3D arena tayyorlanmoqda…</p>
+  </div>
+</section>
+
+<!-- BOSH SAHIFA -->
+<section id="home" class="screen">
+  <div class="home-wrap">
+    <header class="topbar">
+      <a class="logo" href="../#games" title="Olam bosh sahifasi"><img src="../assets/one-icon.png" alt=""><img class="logo-txt" src="../assets/one-text.png" alt="Olam"></a>
+      <div class="top-r">
+        <button class="pill coins" data-go="market" data-sfx aria-label="Olam Coin"><span class="coin"></span><b data-coins>0</b><i class="plus">+</i></button>
+        <button class="round-btn sm" data-go="settings" data-sfx aria-label="Sozlamalar">⚙</button>
+      </div>
+    </header>
+
+    <button class="profile-card" data-go="profile" data-sfx>
+      <span class="ava" id="homeAva">O</span>
+      <span class="pc-txt">
+        <b id="homeName">O‘yinchi</b>
+        <span class="pc-lvl"><em class="lvl-badge" id="homeLvl">1</em><small id="homeTitle">Yangi ilon</small><small class="muted" id="homeXp">0 / 100 XP</small></span>
+        <span class="pbar"><i id="homeXpBar"></i></span>
+      </span>
+      <span class="pc-best"><small>Rekord</small><b id="homeBest">0</b></span>
+    </button>
+
+    <div class="hero">
+      <div id="heroStage" class="hero-stage"></div>
+      <h1 class="brand xl">Olam <b>SNAKE</b></h1>
+    </div>
+
+    <div class="play-row">
+      <button id="quickBtn" class="btn-primary big" data-sfx><span>▶ TEZKOR O‘YIN</span><small>Arena · 14 raqib</small></button>
+      <button id="soloBtn" class="solo-btn" data-sfx aria-label="Mashq"><span>🎯</span><small>Mashq</small></button>
+    </div>
+
+    <div class="wide-tiles">
+      <button class="tile wide" data-go="friends" data-sfx><i class="ti">👥</i><span><b>Do‘stlar bilan</b><small>Chaqiruv yuboring</small></span></button>
+      <button class="tile wide" data-go="tournaments" data-sfx><i class="ti gold">🏆</i><span><b>Turnirlar</b><small id="tourSub">3 ta faol</small></span></button>
+    </div>
+    <nav class="tiles">
+      <button class="tile" data-go="mysnake" data-sfx><i class="ti cat-ti"><svg><use href="#cat"/></svg></i><b>Ilonim</b></button>
+      <button class="tile" data-go="market" data-sfx><i class="ti">🛒</i><b>Market</b></button>
+      <button class="tile" data-go="rating" data-sfx><i class="ti">📊</i><b>Reyting</b></button>
+      <button class="tile" data-go="missions" data-sfx><i class="ti">🎯</i><b>Vazifalar</b><em class="badge-dot" id="missionBadge">0</em></button>
+      <button class="tile" data-go="inventory" data-sfx><i class="ti">🎒</i><b>Inventar</b><small id="invSub"></small></button>
+      <button class="tile" data-go="help" data-sfx><i class="ti">📖</i><b>Qoidalar</b></button>
+    </nav>
+  </div>
+</section>
+
+<!-- O‘yin HUD -->
+<section id="hud" class="screen">
+  <div id="touch"></div>
+  <div class="hud-top">
+    <div class="hud-stats">
+      <div class="stat"><small>Ochko</small><b id="hScore">0</b></div>
+      <div class="stat"><small>O‘rin</small><b id="hRank">–</b></div>
+      <div class="stat"><small>Yengildi</small><b id="hKills">0</b></div>
+      <div class="stat time" id="hTimeBox"><small>Vaqt</small><b id="hTime">1:30</b></div>
+    </div>
+    <button id="pauseBtn" class="round-btn" aria-label="Pauza" data-sfx><i class="ic ic-pause"></i></button>
+  </div>
+  <div class="hud-ctx"><span id="hCtx">Arena</span><span id="hBoosts" class="hboosts"></span></div>
+  <ol id="board" class="board"></ol>
+  <div id="feed" class="feed"></div>
+  <canvas id="minimap" width="120" height="120"></canvas>
+  <div id="stick" class="stick"><i id="knob"></i></div>
+  <button id="boostBtn" class="boost" aria-label="Tezlanish"><span>⚡</span><small>Tezlik</small></button>
+  <div id="countdown" class="countdown"></div>
+  <div id="hint" class="hint">Barmog‘ingizni suring — ilon shu tomonga buriladi</div>
+</section>
+
+<!-- Pauza -->
+<section id="pause" class="screen modal">
+  <div class="sheet">
+    <h2>Pauza</h2>
+    <div class="mini-stats"><span>Ochko <b id="pScore">0</b></span><span>Yengildi <b id="pKills">0</b></span></div>
+    <button class="btn-primary" id="resumeBtn" data-sfx>Davom etish</button>
+    <button class="btn-sec" id="restartBtn" data-sfx>Qaytadan boshlash</button>
+    <button class="btn-sec" data-go="settings" data-sfx>Sozlamalar</button>
+    <button class="btn-ghost" id="quitBtn" data-sfx>Menyuga chiqish</button>
+  </div>
+</section>
+
+<!-- Natija -->
+<section id="over" class="screen modal">
+  <div class="sheet over-sheet">
+    <h2 id="overTitle">O‘yin tugadi</h2>
+    <p id="overBy" class="muted"></p>
+    <div class="badges"><div id="newBest" class="badge">★ Yangi rekord!</div><div id="lvlUp" class="badge lvl"></div></div>
+    <div class="result-grid four">
+      <div><small>Ochko</small><b id="oScore">0</b></div>
+      <div><small>O‘rin</small><b id="oRank">–</b></div>
+      <div><small>Yengildi</small><b id="oKills">0</b></div>
+      <div><small>Vaqt</small><b id="oTime">0:00</b></div>
+    </div>
+    <div class="rewards"><span class="earn"><span class="coin"></span>+<b id="oCoins">0</b></span><span class="xp">+<b id="oXp">0</b> XP</span></div>
+    <div class="lvl-line"><small id="oLvl">1-daraja</small><span class="pbar"><i id="oXpBar"></i></span></div>
+    <div id="oMissions" class="o-missions"></div>
+    <div id="oCtx" class="o-ctx"></div>
+    <button class="btn-primary" id="againBtn" data-sfx>Yana o‘ynash</button>
+    <button class="btn-sec" id="shareBtn" data-sfx>Ulashish</button>
+    <button class="btn-ghost" id="overMenuBtn" data-sfx>Bosh sahifa</button>
+  </div>
+</section>
+
+<!-- Sahifalar (JS yaratadi): Do‘stlar, Turnirlar, Ilonim, Market, Reyting, Vazifalar, Inventar, Sozlamalar, Profil, Qoidalar -->
+<div id="pages"></div>
+
+<div id="toast" class="toast" role="status"></div>
+<div id="confirm" class="screen modal">
+  <div class="sheet"><h2 id="cfTitle">Ishonchingiz komilmi?</h2><p id="cfText" class="muted"></p>
+    <button class="btn-danger" id="cfYes">Ha</button><button class="btn-ghost" id="cfNo">Bekor qilish</button></div>
+</div>
+<noscript>JavaScript yoqilgan bo‘lishi kerak.</noscript>
+<script type="module" src="js/main.js?v=2"></script>
+</body>
+</html>

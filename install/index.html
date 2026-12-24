@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="uz" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Olam’ni bosh ekranga qo‘shish</title>
+<link rel="icon" type="image/png" href="/assets/pwa/icon-192.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--ink:#0e0b14;--sub:#5b5566;--dim:#9a94a6;--line:#ece8f3;--soft:#f6f3fb;--pri:#7c3aed;--pri2:#6d28d9;--ps:#f1eafe;--oks:#e9f8ef;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,a.btn{font:inherit;cursor:pointer}
+svg{display:block}
+.w{max-width:560px;margin:0 auto;padding:0 18px calc(40px + var(--safe))}
+.top{display:flex;align-items:center;justify-content:space-between;height:58px}
+.top a{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:800;letter-spacing:.02em}
+.top a img{width:30px;height:30px;border-radius:9px}
+.top small{font-size:12px;font-weight:700;color:var(--pri);background:var(--ps);padding:4px 10px;border-radius:999px}
+.hero{text-align:center;padding:10px 0 4px}
+.app{width:108px;height:108px;border-radius:26px;box-shadow:0 10px 30px rgba(109,40,217,.35),0 0 0 1px rgba(0,0,0,.04);display:block;margin:0 auto 16px}
+.hero h1{font-size:26px;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
+.hero p{margin:0 auto;color:var(--sub);max-width:420px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:5px;border-radius:16px;margin:20px 0 14px}
+.seg button{height:48px;border:0;border-radius:12px;background:none;font-weight:750;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:8px}
+.seg button svg{width:20px;height:20px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,10,40,.12)}
+.card{border:1.5px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px}
+.card.pri{border-color:transparent;background:var(--ink);color:#fff}
+.card.pri p{color:#c9c1d8}
+.card.ok{border-color:#c7ecd4;background:var(--oks)}
+.card h2{font-size:18px;margin:0 0 6px}
+.card p{margin:0 0 14px;color:var(--sub);font-size:15px}
+.btn{width:100%;min-height:56px;border:0;border-radius:16px;font-weight:800;font-size:16.5px;background:var(--pri);color:#fff;box-shadow:0 4px 0 var(--pri2);display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;padding:0 16px}
+.btn.g{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none;margin-top:10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.steps li{display:flex;gap:14px;align-items:flex-start}
+.steps .n{width:32px;height:32px;border-radius:10px;background:var(--ps);color:var(--pri);font-weight:800;display:grid;place-items:center;flex:none;font-size:15px}
+.steps b{display:block;font-size:16px}
+.steps small{display:block;color:var(--sub);font-size:14px;margin-top:2px}
+.ui{display:inline-flex;align-items:center;gap:5px;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:1px 8px;font-weight:700;font-size:14px;white-space:nowrap;color:var(--ink)}
+.ui svg{width:16px;height:16px;color:#0a84ff}
+.res{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.res img{width:52px;height:52px;border-radius:13px}
+.res span{color:var(--sub);font-size:14px}
+.res b{display:block;color:var(--ink);font-size:15px}
+.hide{display:none!important}
+.note{font-size:13.5px;color:var(--dim);text-align:center;margin:16px 0 0}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:60;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top"><a href="/" id="homeLink"><img src="/assets/pwa/icon-192.png" alt="">Olam</a><small>MINI APP</small></div>
+  <section class="hero">
+    <img class="app" src="/assets/pwa/icon-512.png" alt="Olam ikonkasi" width="108" height="108">
+    <h1>Olam’ni bosh ekranga qo‘shing</h1>
+    <p>Ikonkani bossangiz, Olam Telegram ichida mini ilova bo‘lib darhol ochiladi.</p>
+  </section>
+
+  <!-- Telegram ichida -->
+  <div id="tgMain">
+    <div id="done" class="card ok hide"><h2>Telegram ikonkani qo‘shdi</h2><p style="margin:0">Bosh ekranning barcha sahifalarini tekshiring. Ko‘rinmasa — pastdagi «Ikonka chiqmadimi?» bo‘limiga qarang.</p></div>
+    <div class="card pri">
+      <h2 id="mainT">Bir bosishda qo‘shish</h2>
+      <p id="mainP">Tugmani bosing va Telegram oynasida tasdiqlang.</p>
+      <button class="btn" id="add"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M12 8v7M8.5 11.5h7"/></svg>Bosh ekranga qo‘shish</button>
+    </div>
+
+    <div class="seg" role="tablist">
+      <button id="tabA" role="tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22A11.4 11.4 0 0 0 12 8.1c-1.78 0-3.46.39-4.92 1.04L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>Android</button>
+      <button id="tabI" role="tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46a4.22 4.22 0 0 0-3.32-1.8c-1.4-.14-2.75.83-3.46.83-.72 0-1.82-.81-3-.79a4.43 4.43 0 0 0-3.74 2.27c-1.6 2.77-.41 6.86 1.15 9.1.76 1.1 1.67 2.33 2.86 2.29 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.24-.02 2.02-1.12 2.77-2.22a9.8 9.8 0 0 0 1.26-2.58 3.98 3.98 0 0 1-2.43-3.62zM14.1 5.86A4 4 0 0 0 15.03 3a4.1 4.1 0 0 0-2.66 1.37 3.83 3.83 0 0 0-.95 2.78 3.4 3.4 0 0 0 2.68-1.3z"/></svg>iPhone</button>
+    </div>
+
+    <section id="pA" class="card">
+      <h2>Android</h2>
+      <ol class="steps">
+        <li><span class="n">1</span><span><b>«Bosh ekranga qo‘shish» ni bosing</b><small>Yuqoridagi binafsha tugma</small></span></li>
+        <li><span class="n">2</span><span><b>«Qo‘shish» ni tasdiqlang</b><small>Telegram oynasida: «Добавить» / «Add». Ikonkani bosib turib, kerakli joyga sudrab qo‘yish ham mumkin</small></span></li>
+        <li><span class="n">3</span><span><b>Ruxsat so‘ralsa — bering</b><small>Xiaomi, Huawei, Honor va boshqalarda: Sozlamalar → Ilovalar → Telegram → Ruxsatlar → «Ярлыки на рабочем столе» (Home screen shortcuts) ni yoqing va qayta urining</small></span></li>
+      </ol>
+      <div class="res"><img src="/assets/pwa/icon-192.png" alt=""><span><b>Olam</b>Bosh ekrandagi ikonka Olam mini ilovasini Telegram’da ochadi</span></div>
+    </section>
+
+    <section id="pI" class="card hide">
+      <h2>iPhone</h2>
+      <ol class="steps">
+        <li><span class="n">1</span><span><b>«Bosh ekranga qo‘shish» ni bosing</b><small>Telegram sahifani Safari’da ochadi</small></span></li>
+        <li><span class="n">2</span><span><b>Safari’da «Ulashish» ni bosing</b><small>Pastdagi <span class="ui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg> Share</span> tugmasi. Ko‘rinmasa, avval <span class="ui"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span> ni bosing</small></span></li>
+        <li><span class="n">3</span><span><b>«Add to Home Screen» → «Add»</b><small>Ruscha: «На экран «Домой»» → «Добавить»</small></span></li>
+      </ol>
+      <div class="res"><img src="/assets/pwa/apple-180.png" alt=""><span><b>Olam</b>Ikonka bosilganda Telegram ochiladi va Olam mini ilovasi ishga tushadi</span></div>
+    </section>
+    <section class="card" id="fix">
+      <h2>Ikonka chiqmadimi?</h2>
+      <p id="fixA">Ko‘p Android telefonlarda (Xiaomi, Redmi, POCO, Huawei, Honor, Vivo, Oppo) Telegram’ga ikonka qo‘yish ruxsati o‘chiq bo‘ladi. Telegram «qo‘shildi» deydi, lekin telefon ikonkani qo‘ymaydi.</p>
+      <ol class="steps" id="fixSteps">
+        <li><span class="n">1</span><span><b>Telegram ruxsatini yoqing</b><small>Sozlamalar → Ilovalar → Telegram → Ruxsatlar (Boshqa ruxsatlar) → «Ярлыки на рабочем столе» / «Home screen shortcuts» → Ruxsat berish</small></span></li>
+        <li><span class="n">2</span><span><b>Qayta qo‘shing</b><small>Yuqoridagi «Bosh ekranga qo‘shish» tugmasini yana bosing</small></span></li>
+      </ol>
+      <p style="margin:16px 0 12px">Yoki boshqa usul — Olam’ni ilova sifatida o‘rnating. Ikonka bosilganda baribir Telegram’dagi Olam mini ilovasi ochiladi.</p>
+      <button class="btn" id="alt">Olam ilovasini o‘rnatish</button>
+    </section>
+    <button class="btn g" id="back">Olam’ga qaytish</button>
+  </div>
+
+  <!-- Telegram’dan tashqarida -->
+  <div id="outMain" class="hide">
+    <div class="card pri">
+      <h2>Telegram’da oching</h2>
+      <p>Olam — Telegram mini ilovasi. Bosh ekranga qo‘shish uchun uni @onesuperapp botida oching.</p>
+      <a class="btn" id="openTg" href="https://t.me/onesuperapp?startapp=install">Telegram’da ochish</a>
+    </div>
+  </div>
+  <p class="note">Olam bepul. Ikonka telefoningizda joy egallamaydi.</p>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const BOT_LINK = 'https://t.me/onesuperapp?startapp=install';
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const inTg = !!(tg && tg.initData);
+  const toast = t => { document.querySelector('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3000); };
+  if (!inTg) { $('tgMain').classList.add('hide'); $('outMain').classList.remove('hide'); return; }
+
+  try { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor('#ffffff'); tg.setBackgroundColor && tg.setBackgroundColor('#ffffff'); } catch (e) {}
+  const ua = navigator.userAgent || '';
+  const isIOS = tg.platform === 'ios' || /iPhone|iPad|iPod/.test(ua);
+  const show = o => { $('tabA').classList.toggle('on', o === 'a'); $('tabI').classList.toggle('on', o === 'i'); $('pA').classList.toggle('hide', o !== 'a'); $('pI').classList.toggle('hide', o !== 'i'); };
+  $('tabA').onclick = () => show('a'); $('tabI').onclick = () => show('i');
+  show(isIOS ? 'i' : 'a');
+
+  const sp = (tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
+  const fromMain = /^install/.test(sp);
+  const supported = tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && typeof tg.addToHomeScreen === 'function';
+  const back = () => { try { tg.BackButton.hide(); } catch (e) {} location.href = '/'; };
+  $('back').onclick = back; $('homeLink').onclick = e => { e.preventDefault(); back(); };
+  try { tg.BackButton.onClick(back); tg.BackButton.show(); } catch (e) {}
+
+  const reopenMain = () => { try { tg.openTelegramLink(BOT_LINK); setTimeout(() => { try { tg.close(); } catch (e) {} }, 400); } catch (e) { location.href = BOT_LINK; } };
+  const markDone = () => { $('done').classList.remove('hide'); $('mainT').textContent = 'Yana qo‘shish'; $('mainP').textContent = 'Ikonka allaqachon bor. Kerak bo‘lsa, yana bir marta qo‘shishingiz mumkin.'; };
+  const add = () => {
+    if (!supported) { toast('Telegram’ni yangilang — bu funksiya eski versiyada ishlamaydi'); try { tg.openLink(isIOS ? 'https://apps.apple.com/app/telegram-messenger/id686449807' : 'https://play.google.com/store/apps/details?id=org.telegram.messenger'); } catch (e) {} return; }
+    try { tg.addToHomeScreen(); } catch (e) { toast('Qayta urinib ko‘ring'); }
+  };
+  $('add').onclick = add;
+  if (isIOS) { $('fixA').textContent = 'iPhone’da Telegram Safari’ni ochadi: u yerda Ulashish (Share) → «Add to Home Screen» → «Add» ni bosish kerak. Safari ochilmagan bo‘lsa, boshqa usuldan foydalaning.'; $('fixSteps').classList.add('hide'); }
+  $('alt').onclick = () => { const u = location.origin + '/go/?os=' + (isIOS ? 'ios' : 'android'); try { tg.openLink(u, { try_instant_view: false, try_browser: isIOS ? 'safari' : 'chrome' }); } catch (e) { location.href = u; } };
+  if (!supported) { $('mainP').textContent = 'Bu Telegram versiyasi bosh ekranga qo‘shishni qo‘llamaydi. Telegram’ni yangilang va qayta oching.'; $('add').lastChild.textContent = 'Telegram’ni yangilash'; return; }
+
+  try { tg.onEvent('homeScreenAdded', () => { markDone(); toast('✅ Olam bosh ekranga qo‘shildi'); try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {} }); } catch (e) {}
+  let auto = false;
+  try {
+    tg.checkHomeScreenStatus(s => {
+      if (s === 'added') { markDone(); return; }
+      if (s === 'unsupported') {
+        // tugmali oynada ochilgan bo‘lsa — asosiy Mini App orqali qayta ochamiz
+        if (!fromMain) { $('mainP').textContent = 'Asosiy Olam mini ilovasi ochilmoqda…'; $('add').onclick = reopenMain; setTimeout(reopenMain, 600); }
+        else { $('mainP').textContent = 'Bu qurilmada Telegram bosh ekranga qo‘shishni qo‘llamaydi. Telegram’ni yangilab, qayta urinib ko‘ring.'; }
+        return;
+      }
+      if (fromMain && !auto) { auto = true; setTimeout(add, 450); }   // botdan kelganda oyna avtomatik chiqadi
+    });
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+/* Olam — O‘yinlar */
+.recipes-hero.games-hero{background:linear-gradient(90deg,#17130ff2 0%,#251609c4 45%,#1c100730 100%),url("./assets/desert/games.webp") 70% center/cover}
+.gm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(min-width:760px){.gm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gm-card{position:relative;display:flex;flex-direction:column;gap:6px;min-height:150px;padding:16px;border-radius:20px;border:1px solid #ffffff22;background:var(--gm-bg);color:#fff;text-decoration:none;box-shadow:0 12px 30px #0006;overflow:hidden;transition:transform .15s}
+.gm-card:active{transform:scale(.97)}
+.gm-card strong{font-size:20px;margin-top:auto}
+.gm-card small{color:#ffffffc8;font-size:12px;line-height:1.4}
+.gm-card em{position:absolute;top:12px;right:12px;font-style:normal;font-size:11px;font-weight:800;padding:4px 8px;border-radius:99px;background:#0006}
+.gm-icon{font-size:38px;line-height:1;filter:drop-shadow(0 4px 8px #0007)}
+.gm-icon.sm{font-size:28px}
+.gm-play{max-width:540px}
+.gm-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px}
+.gm-head h1{margin:0;font-size:26px;letter-spacing:-.02em}
+.gm-stats{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.gm-stats span{padding:6px 10px;border-radius:12px;background:#ffffff12;border:1px solid #ffffff1c;font-size:12px;color:#e9d6c3}
+.gm-stats b{color:#fff;font-size:14px;margin-left:3px}
+.gm-area{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.gm-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.gm-btn{padding:12px 18px;border:0;border-radius:13px;font:inherit;font-weight:800;color:#24130a;background:linear-gradient(135deg,#f3c99a,#d98b4a);cursor:pointer}
+.gm-btn.ghost{color:#f7e8d8;background:#ffffff12;border:1px solid #ffffff26}
+.gm-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:18px;background:#120a07d9;backdrop-filter:blur(3px);text-align:center;z-index:2}
+.gm-over[hidden]{display:none}
+.gm-over b{font-size:24px}
+.gm-over span{color:#e9d6c3}
+/* Ilon */
+.gm-canvas{display:block;width:100%;aspect-ratio:1;border-radius:18px;border:1px solid #ffffff22;box-shadow:0 14px 34px #0007}
+.gm-pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:8px;touch-action:none}
+.gm-pad button{border:1px solid #ffffff26;border-radius:14px;background:#ffffff14;color:#fff;font-size:20px;cursor:pointer}
+.gm-pad button:active{background:#ffffff30}
+.gm-pad [data-d="U"]{grid-column:2}
+.gm-pad [data-d="L"]{grid-column:1;grid-row:2}.gm-pad [data-d="D"]{grid-column:2;grid-row:2}.gm-pad [data-d="R"]{grid-column:3;grid-row:2}
+/* 2048 */
+.t48{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:10px;padding:10px;border-radius:18px;background:#3a2516;border:1px solid #ffffff1c;aspect-ratio:1}
+.t48c{display:grid;place-items:center;border-radius:12px;background:#ffffff10;font-weight:900;font-size:clamp(20px,7vw,34px);color:#3b2412}
+.t48c.v2{background:#f4e4cf}.t48c.v4{background:#f0d7b3}.t48c.v8{background:#f2b179;color:#fff}.t48c.v16{background:#f59563;color:#fff}
+.t48c.v32{background:#f67c5f;color:#fff}.t48c.v64{background:#f65e3b;color:#fff}.t48c.v128{background:#edcf72;color:#fff;font-size:clamp(18px,6vw,30px)}
+.t48c.v256{background:#edcc61;color:#fff;font-size:clamp(18px,6vw,30px)}.t48c.v512{background:#edc850;color:#fff;font-size:clamp(18px,6vw,30px)}
+.t48c.v1024,.t48c.v2048,.t48c.v4096{background:#edc22e;color:#fff;font-size:clamp(15px,5vw,24px);box-shadow:0 0 20px #edc22e88}
+.t48c.new{animation:t48n .18s ease-out}.t48c.pop{animation:t48p .18s ease-out}
+@keyframes t48n{from{transform:scale(.3);opacity:0}}@keyframes t48p{50%{transform:scale(1.15)}}
+/* X-O */
+.xo-msg{text-align:center;font-weight:800;color:#ffcb86;min-height:22px;margin:4px 0 12px}
+.xo{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10px;aspect-ratio:1;max-width:420px;margin:0 auto}
+.xo button{border-radius:18px;border:1px solid #ffffff22;background:#ffffff10;font-size:clamp(40px,14vw,72px);font-weight:900;color:#fff;cursor:pointer;line-height:1}
+.xo button:disabled{cursor:default}
+.xo .x-X{color:#ff9a7a}.xo .x-O{color:#8fd3ff}
+.xo .win{background:#f3c99a33;border-color:#f3c99a;animation:t48p .3s}
+.gm-seg{display:flex;padding:4px;border-radius:14px;background:#ffffff10;border:1px solid #ffffff1c}
+.gm-seg button{padding:10px 12px;border:0;border-radius:10px;background:none;color:#e9d6c3;font:inherit;font-weight:700;cursor:pointer}
+.gm-seg button.on{background:#f3c99a;color:#24130a}
+/* Xotira */
+.mem{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:9px;aspect-ratio:1}
+.mem button{position:relative;border:0;padding:0;background:none;cursor:pointer;perspective:600px}
+.mem span{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;backface-visibility:hidden;transition:transform .3s;font-size:clamp(26px,9vw,42px)}
+.mem .b{background:linear-gradient(135deg,#d98b4a,#7a4520);color:#ffffffaa;font-weight:900;border:1px solid #ffffff2a}
+.mem .f{background:#f7ecdf;transform:rotateY(180deg)}
+.mem .up .b{transform:rotateY(180deg)}.mem .up .f{transform:rotateY(360deg)}
+.mem .ok .f{background:#d5f2c4;box-shadow:0 0 0 2px #7fcf4f inset}
+
+.gm-card.has-img{background:linear-gradient(0deg,#0b0705f0 0%,#0b070599 30%,#0b070500 62%),var(--gm-img) center/cover,var(--gm-bg);aspect-ratio:1/1;min-height:0;justify-content:flex-end}
+.gm-card.has-img strong{margin-top:0;text-shadow:0 2px 8px #000a}
+@media(max-width:759px){.gm-card.has-img:first-child{grid-column:1/-1;aspect-ratio:16/9;background-position:center 30%}}
+
+/* tartib: raqam nishoni */
+.gm-num{position:absolute;top:10px;left:10px;min-width:26px;height:26px;padding:0 7px;display:flex;align-items:center;justify-content:center;border-radius:99px;font-size:13px;font-weight:900;color:#1b0f00;background:linear-gradient(180deg,#ffe9a3,#f5c542);box-shadow:0 3px 10px #0007}
+/* Foydali bo‘limlar — o‘yinlar bilan bir xil kartalar (rasmlar keng, mavzu o‘ngda) */
+.tl-gm .gm-card.has-img{background:linear-gradient(0deg,#0b0705f0 0%,#0b070599 30%,#0b070500 62%),var(--gm-img) 72% center/cover,var(--gm-bg)}
+.gm-card em.gm-new,.tl-gm .gm-card em.gm-new{background:#e8a06a;color:#2a1608}
+@media(max-width:759px){.tl-gm .gm-card.has-img:first-child{background-position:center,center,center}}

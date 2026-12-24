@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="uz" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b0e0a">
+<title>Olam MARS</title>
+<link rel="icon" type="image/png" href="../assets/one-icon.png">
+<link rel="stylesheet" href="./mars.css?v=21">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script type="importmap">{"imports":{"three":"../pet/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="3D Mars dunyosi"></canvas>
+
+  <div id="loader">
+    <div class="loader-card">
+      <div class="loader-logo"><img src="../assets/one-icon.png" alt=""></div>
+      <h1>Olam <b>MARS</b></h1>
+      <p id="loader-text">Marsga uchyapmiz…</p>
+      <div class="loader-bar"><span id="loader-fill"></span></div>
+      <button id="loader-retry" class="btn" hidden>Qayta urinish</button>
+      <a class="loader-back" href="../">← Olam</a>
+    </div>
+  </div>
+
+  <header id="hud" hidden>
+    <a class="hud-back" href="../" aria-label="Orqaga">‹</a>
+    <div class="pill coins" id="coins">🪙 0</div>
+    <button class="pill lvl" id="lvl" aria-label="Daraja va topshiriqlar">⭐ 1</button>
+    <div class="pill online" id="online"><i class="bdot"></i>1</div>
+    <div class="hud-spacer"></div>
+    <button class="hud-btn" data-open="map" aria-label="Xarita">🗺️</button>
+    <button class="hud-btn" data-open="home" aria-label="Mulkim">🏠</button>
+    <button class="hud-btn" data-open="market" aria-label="Mars Market">🛒</button>
+    <button class="hud-btn" data-open="people" aria-label="Do‘stlar va onlayn o‘yinchilar">👥<b class="onb" id="on-badge" hidden>1</b></button>
+    <button class="hud-btn" data-open="chat" aria-label="Chat">💬<i id="chat-dot" hidden></i></button>
+    <button class="hud-btn" data-open="me" aria-label="Profil">👨‍🚀</button>
+  </header>
+
+  <canvas id="minimap" width="220" height="220" hidden></canvas>
+  <div id="where" hidden></div>
+  <div id="vit" hidden role="button" aria-label="Qorin va energiya"><div><span>🍽️</span><i><b id="vh"></b></i></div><div><span>⚡</span><i><b id="ve"></b></i></div></div>
+  <div id="ridebar" hidden></div>
+  <div id="tut" hidden></div>
+  <div id="jobbar" hidden></div>
+  <div id="racehud" hidden></div>
+  <div id="rsbar" hidden></div>
+  <div id="evbar" hidden></div>
+  <div id="hcard" hidden></div>
+  <div id="chatfeed"></div>
+
+  <div id="joy" hidden><div id="joy-knob"></div></div>
+  <div id="actions" hidden>
+    <button id="act" class="act" hidden></button>
+    <button id="jobs-btn" class="round" aria-label="Kasblar">💼</button>
+    <button id="veh" class="round" aria-label="Transport" hidden>🚗</button>
+    <button id="drone-btn" class="round" aria-label="Dron" hidden>🛸</button>
+    <button id="taxi-btn" class="round" aria-label="Taksi" hidden>🚕</button>
+  </div>
+  <div id="roombar" hidden>
+    <div id="roomtabs"></div>
+    <div class="rb-row">
+      <button id="room-edit" class="btn">🛋️ Bezash</button>
+      <button id="room-inv" class="btn ghost">📨 Taklif</button>
+      <button id="room-exit" class="btn ghost">🚪 Chiqish</button>
+      <span id="rb-life" hidden><button id="room-cook" class="btn ghost rb-ic" aria-label="Ovqat pishirish" title="Ovqat pishirish">🍳</button><button id="room-rest" class="btn ghost rb-ic" aria-label="Dam olish" title="Dam olish">😴</button></span>
+    </div>
+  </div>
+  <div id="editbar" hidden></div>
+  <div id="dronebar" hidden></div>
+
+  <div id="toasts"></div>
+
+  <div id="sheet" hidden>
+    <div class="sheet-card">
+      <div class="sheet-head"><h2 id="sheet-title"></h2><button id="sheet-close" aria-label="Yopish">✕</button></div>
+      <div id="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="modal" hidden><div class="modal-card" id="modal-card"></div></div>
+</div>
+<script type="module" src="./js/main.js?v=21"></script>
+</body>
+</html>
