@@ -393,7 +393,6 @@ function playView() {
   }></button><span>${esc(t.demo)}</span></div>
   <button class="go" id="go"></button>
   <p class="hint" id="hint"></p>
-  ${!S.online ? `<div class="info" style="margin-top:12px">${esc(t.openTg)}</div>` : ''}
   ${me?.frozen ? `<div class="info" style="margin-top:12px">${esc(t.frozen)}</div>` : ''}
   <h2>${esc(t.canWin)}</h2>
   <div class="box">${list}</div>
@@ -551,7 +550,7 @@ function showWin(item, gift, demo) {
 
 function shopView() {
   const sh = S.shop;
-  if (!S.online) return `${header()}<div class="info">${esc(t.openTg)}</div>${shopCards(null)}`;
+  if (!S.online) return `${header()}<div class="info">${esc(t.demoHint)}</div>${shopCards(null)}`;
   if (!sh) return `${header()}<div class="skel"></div>`;
   return `${header()}
   <div class="info">${esc(t.shopInfo)}<br><b>${esc(sh.mineLeft ? t.mineLeft : t.weekLimit)}: ${sh.mineLeft}/${sh.perUser}</b> · ${esc(
