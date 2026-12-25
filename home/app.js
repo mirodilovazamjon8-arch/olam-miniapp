@@ -74,7 +74,7 @@ function render() {
   const groups = { house: TEMPLATES.filter(t => t.group === 'house'), interior: TEMPLATES.filter(t => t.group === 'interior'), exterior: TEMPLATES.filter(t => t.group === 'exterior') };
   let body = '';
   if (tab === 'home') {
-    body += `<section class="hero"><div class="hero-t"><span class="kicker">One HOME</span><h1>Uyingizni 2D va 3D’da loyihalang</h1><p>Devor, xona, eshik, deraza va mebellar — barchasi bitta modelda. 2D rejadan 3D avtomatik quriladi.</p></div><img src="../assets/one-icon.png" alt="" class="hero-cat"></section>`;
+    body += `<section class="hero"><div class="hero-t"><span class="kicker">One HOME</span><h1>Uyingizni 2D va 3D’da loyihalang</h1><p>Devor, xona, eshik, deraza va mebellar — barchasi bitta modelda. 2D rejadan 3D avtomatik quriladi.</p></div></section>`;
     body += section('Yangi loyiha', `<div class="types">${TYPES.map(([id, n, d, ic]) => `<button class="type" data-new="${id}"><span class="ti">${ic}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>`);
     body += section('Oxirgi loyihalar', recent.length ? `<div class="row">${recent.map(card).join('')}</div>` : `<div class="empty">${IC.folder}<p>Hali loyiha yo‘q. Yuqoridan yangi loyiha yarating yoki shablonni oching.</p></div>`, projects.length ? 'projects' : '');
     if (favs.length) body += section('Sevimlilar', `<div class="row">${favs.map(card).join('')}</div>`, 'favs');
@@ -106,10 +106,10 @@ function render() {
       </div>`;
   }
   app.innerHTML = `<div class="home">
-    <aside class="side"><a class="brand" href="#/"><img src="../assets/one-icon.png" alt=""><span><b>One</b> HOME</span></a>
+    <aside class="side"><a class="brand" href="#/"><span><b>One</b> HOME</span></a>
       <nav>${[['home', 'Bosh sahifa', IC.home, 'Asosiy'], ['projects', 'Loyihalarim', IC.folder, 'Loyihalar'], ['templates', 'Shablonlar', IC.grid, 'Shablonlar'], ['favs', 'Sevimlilar', IC.star, 'Sevimli'], ['settings', 'Sozlamalar', IC.gear, 'Sozlama']].map(([id, n, ic, sh]) => `<button class="nv ${tab === id ? 'on' : ''}" data-tab="${id}">${ic}<span class="nl">${n}</span><span class="ns">${sh}</span></button>`).join('')}</nav>
       <a class="back-one" href="../">${IC.back}<span>One ga qaytish</span></a></aside>
-    <main class="main"><header class="mtop"><a class="brand" href="#/"><img src="../assets/one-icon.png" alt=""><span><b>One</b> HOME</span></a><a class="ib" href="../" title="One ga qaytish">${IC.back}</a></header>${body}</main>
+    <main class="main"><header class="mtop"><a class="brand" href="#/"><span><b>One</b> HOME</span></a><a class="ib" href="../" title="One ga qaytish">${IC.back}</a></header>${body}</main>
   </div>`;
   if (tab === 'settings') storageKind().then(k => { const e = document.getElementById('sk'); if (e) e.textContent = `Qurilmada · ${k} · avtomatik saqlash`; });
 }

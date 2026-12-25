@@ -31,7 +31,7 @@ async function boot() {
   if (!S.st.profile) return onboarding();
   shell(); route();
 }
-const logo = () => `<div class="logo"><img src="../assets/one-icon.png" alt="" width="44" height="44"><span>One <b>Finance</b></span></div>`;
+const logo = () => `<div class="logo"><span>One <b>Finance</b></span></div>`;
 window.addEventListener('fin:locked', () => { pinToken.set(''); if (S.st?.profile) S.st.locked = true; lockScreen(); });
 
 // ---------- PIN ekrani
@@ -125,7 +125,7 @@ export async function route() {
 }
 function setTop(title, sub) {
   const l = app.querySelector('.top-l'); if (!l) return;
-  l.innerHTML = sub ? `<button class="ib" data-act="back" aria-label="${t('Orqaga')}">${icon('left', 22)}</button><h1>${esc(title)}</h1>` : `<a class="brand" href="#/"><img src="../assets/one-icon.png" alt="" width="30" height="30"><span>One <b>Finance</b></span></a>`;
+  l.innerHTML = sub ? `<button class="ib" data-act="back" aria-label="${t('Orqaga')}">${icon('left', 22)}</button><h1>${esc(title)}</h1>` : `<a class="brand" href="#/"><span>One <b>Finance</b></span></a>`;
 }
 const goBack = () => { if (sheetOpen()) return closeSheet(); if (history.length > 1) history.back(); else location.hash = '#/more'; };
 try { tg?.BackButton?.onClick(() => { if (sheetOpen()) closeSheet(); else goBack(); }); } catch {}

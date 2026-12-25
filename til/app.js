@@ -163,7 +163,7 @@ async function viewHome() {
     }
     rows.push(`<button class="lc" ${C.ready.length ? `data-go="#/c/${C.id}"` : 'disabled'}><span class="fl">${C.flag}</span><span class="tx"><b>${C.name}</b>${C.ready.length ? pr : `<small>${C.native} · A1–B2</small>`}</span>${C.ready.length ? `<span class="go">${IC.next}</span>` : '<span class="soon">Tez orada</span>'}</button>`);
   }
-  app.innerHTML = `<header class="top"><div class="wrap"><a class="brand" href="../"><img class="m" src="../assets/one-icon.png" alt=""><img class="w" src="../assets/one-text.png" alt="One"></a><h1></h1><span class="tag">TA’LIM</span></div></header>
+  app.innerHTML = `<header class="top"><div class="wrap"><a class="brand" href="../"><img class="w" src="../assets/one-text.png" alt="One"></a><h1></h1><span class="tag">TA’LIM</span></div></header>
   <main class="wrap"><section class="hero"><h2>Tillarni mashq qilib o‘rganing</h2><p>Qisqa darslar, darhol tekshiruv va o‘zbekcha izohlar. Har bir so‘z talaffuzi bilan.</p></section>
   <section class="langs">${rows.join('')}</section>
   <section class="how"><div><i>1</i><span><b>Yangi so‘zlar</b><small>So‘z, tarjima, talaffuz va misol gap bilan tanishasiz.</small></span></div>

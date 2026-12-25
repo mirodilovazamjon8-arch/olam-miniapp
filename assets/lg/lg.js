@@ -19,6 +19,25 @@
   }
   tg();
 
+  // Sahifa o'z matni to'q (yorug' fon kutilgan) bo'lsa — fonning yorug' variantini beramiz
+  function lum(rgbStr) {
+    var m = rgbStr && rgbStr.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/);
+    if (!m) return null;
+    return (0.2126 * +m[1] + 0.7152 * +m[2] + 0.0722 * +m[3]) / 255;
+  }
+  function pickBgVariant() {
+    var body = doc.body;
+    if (!body) return;
+    var L = lum(getComputedStyle(body).color);
+    if (L === null) return;
+    html.classList.toggle('lgb-lightbg', L < 0.5);   // sahifa yorug' fon kutadi
+    html.classList.toggle('lgb-darkbg', L >= 0.5);   // sahifa to'q fon kutadi
+  }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', pickBgVariant);
+  else pickBgVariant();
+  window.addEventListener('load', function () { setTimeout(pickBgVariant, 400); });
+  window.addEventListener('hashchange', function () { setTimeout(pickBgVariant, 400); });
+
   // yorqinroq variant: ?lg=light  (referens rasmga yaqinroq, ochroq slate)
   try { if (/[?&]lg=light/.test(location.search)) html.classList.add('lgb-light'); } catch (e) {}
 

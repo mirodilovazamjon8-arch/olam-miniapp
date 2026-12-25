@@ -153,7 +153,7 @@ try { tg?.BackButton?.onClick(goBack); } catch {}
 function tt(d) { const t = d?.title || ''; if (d?.kind === 'cv' && (!t || t === 'Mening CV')) { const p = d.data?.p || {}; const n = [p.first, p.last].filter(Boolean).join(' ').trim(); if (n) return (n + (p.headline ? ' — ' + p.headline : '')).slice(0, 80); } return t || 'CV'; }
 function shell(title, body, opt = {}) {
   const sync = opt.sync ? `<span class="sync" id="sync"></span>` : '';
-  app.innerHTML = `<header class="bar">${opt.home ? `<a class="brand" href="#/"><img src="../assets/one-icon.png" alt=""><b>One</b><span>CV</span></a>` : `<button class="ib" id="back" aria-label="Orqaga">${I.back}</button><h1>${esc(title)}</h1>`}${sync}${opt.right || ''}</header><main class="${opt.cls || ''}">${body}</main>`;
+  app.innerHTML = `<header class="bar">${opt.home ? `<a class="brand" href="#/"><b>One</b><span>CV</span></a>` : `<button class="ib" id="back" aria-label="Orqaga">${I.back}</button><h1>${esc(title)}</h1>`}${sync}${opt.right || ''}</header><main class="${opt.cls || ''}">${body}</main>`;
   $('#back')?.addEventListener('click', goBack);
   setBack(!opt.home);
   if (opt.sync) paintSync();

@@ -338,7 +338,7 @@ async function onboard() {
   return () => (view.onclick = null);
 }
 export const jobsLogo = big =>
-  `<span class="jlogo ${big ? 'big' : ''}"><img src="../assets/one-icon.png" alt=""><b>One</b><i>JOBS</i></span>`;
+  `<span class="jlogo ${big ? 'big' : ''}"><b>One</b><i>JOBS</i></span>`;
 
 // ---------- BOSH SAHIFA (ish qidiruvchi)
 async function home({ alive }) {

@@ -82,7 +82,7 @@ const busy = async (btn, fn) => { if (!btn || btn.disabled) return; const t = bt
 // ------------------------------------------------------------ qobiq va marshrut
 let cleanup = null;
 function shell(title, body, { back = true, foot = '' } = {}) {
-  app.innerHTML = `<header class="top"><div class="wrap">${back ? `<button class="ib" data-back aria-label="Orqaga">${SV.back}</button>` : `<a class="brand" href="../"><img class="m" src="../assets/one-icon.png" alt=""><img class="w" src="../assets/one-text.png" alt="One"></a>`}<h1>${esc(title)}</h1><span class="tag">QR</span></div></header><main class="wrap page">${body}</main>${foot ? `<footer class="foot"><div class="wrap">${foot}</div></footer>` : ''}`;
+  app.innerHTML = `<header class="top"><div class="wrap">${back ? `<button class="ib" data-back aria-label="Orqaga">${SV.back}</button>` : `<a class="brand" href="../"><img class="w" src="../assets/one-text.png" alt="One"></a>`}<h1>${esc(title)}</h1><span class="tag">QR</span></div></header><main class="wrap page">${body}</main>${foot ? `<footer class="foot"><div class="wrap">${foot}</div></footer>` : ''}`;
   $('[data-back]')?.addEventListener('click', goBack);
   try { if (back) { tg?.BackButton?.show(); } else tg?.BackButton?.hide(); } catch {}
 }
@@ -247,7 +247,7 @@ function editor(src) {
       <h4>Nuqtalar shakli</h4>${chips('dot', DOTS)}
       <h4>Burchak ramkasi</h4>${chips('cs', CORNERS)}
       <h4>Burchak markazi</h4>${chips('cd', CDOTS)}
-      <h4>Markazdagi logo</h4><div class="chips"><button type="button" data-logo="none" class="${d.logo === 'none' ? 'on' : ''}">Yo‘q</button><button type="button" data-logo="one" class="${d.logo === 'one' ? 'on' : ''}"><img src="../assets/one-icon.png" alt="">One</button><button type="button" data-logo="pick" class="${d.logo === 'custom' ? 'on' : ''}">${SV.img}${d.logo === 'custom' ? 'Rasm ✓' : 'Rasm yuklash'}</button></div>
+      <h4>Markazdagi logo</h4><div class="chips"><button type="button" data-logo="none" class="${d.logo === 'none' ? 'on' : ''}">Yo‘q</button><button type="button" data-logo="pick" class="${d.logo === 'custom' ? 'on' : ''}">${SV.img}${d.logo === 'custom' ? 'Rasm ✓' : 'Rasm yuklash'}</button></div>
       <input type="file" accept="image/*" id="logo-file" class="vh" aria-label="Rasm fayli">
       ${d.logo !== 'none' ? `<label class="rng"><span>Logo o‘lchami</span><input type="range" min="0.15" max="0.4" step="0.01" value="${d.logoSize}" data-dr="logoSize"><b>${Math.round(d.logoSize * 100)}%</b></label><p class="hint">Logo QR ma’lumotini yopmasligi uchun xatoga chidamlilik avtomatik “H” (30%) darajaga oshiriladi va logo ostidagi nuqtalar olib tashlanadi.</p>` : ''}
       <h4>Chet bo‘shlig‘i</h4>${chips('margin', MARGINS.map(([k, l]) => [k, l]))}

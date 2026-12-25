@@ -74,3 +74,72 @@ html#lgx.lgb-light body {
 html#lgx.lgb-light .topbar,
 html#lgx.lgb-light .top,
 html#lgx.lgb-light .om-top { background: rgba(16, 30, 39, 0.5) !important; }
+
+/* Mafia: gfx "low" rejimida hero fon (ilgari olmos rasmi edi) */
+html#lgx .om-hero-flat {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background:
+    radial-gradient(60% 70% at 50% 40%, rgba(116, 69, 255, 0.55), rgba(8, 11, 45, 0) 70%),
+    linear-gradient(160deg, #241a4d, #0c1030 70%);
+}
+html#lgx .om-hero-flat .om-hero-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 62%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(183, 162, 255, 0.5), rgba(116, 69, 255, 0) 70%);
+  filter: blur(6px);
+}
+
+/* Ikonka rasmlari olib tashlangani uchun ortiqcha bo'shliqlar */
+html#lgx .om-logo,
+html#lgx .jlogo { gap: 8px; }
+
+/* Olmos ikonkasi olib tashlangach: wordmark to'q fonda ham ko'rinadi */
+html#lgx .brand img.w,
+html#lgx .brand img,
+html#lgx .jlogo img,
+html#lgx .logo img { filter: none !important; }
+
+/* One PET: orqaga tugmasi (ilgari olmos rasmi edi) */
+html#lgx .logo-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f2f5ff !important;
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 600;
+}
+
+/* ===== Sahifa yorug' fon kutadigan bo'lsa (matni to'q) — yorug' slate variant ===== */
+html#lgx.lgb-lightbg body {
+  background-color: #a9b8bd;
+  background-image:
+    radial-gradient(120% 90% at 10% 100%, #cfd9dc 0%, rgba(207, 217, 220, 0) 60%),
+    radial-gradient(110% 80% at 92% -6%, #6c8087 0%, rgba(108, 128, 135, 0) 62%),
+    linear-gradient(180deg, #9aacb2 0%, #adbcc1 28%, #c2d0d4 58%, #d6e0e3 100%);
+  background-attachment: fixed, fixed, fixed;
+  color-scheme: light;
+}
+html#lgx.lgb-lightbg .topbar,
+html#lgx.lgb-lightbg .top,
+html#lgx.lgb-lightbg .om-top,
+html#lgx.lgb-lightbg header:not([class*="hero"]) {
+  background: rgba(250, 252, 253, 0.66) !important;
+  border-bottom: 1px solid rgba(20, 35, 42, 0.12) !important;
+}
+html#lgx.lgb-lightbg .sidebar {
+  background: rgba(248, 251, 252, 0.72) !important;
+  border-right: 1px solid rgba(20, 35, 42, 0.12) !important;
+}
+html#lgx.lgb-lightbg .footer,
+html#lgx.lgb-lightbg .footer span,
+html#lgx.lgb-lightbg .footer b { color: rgba(20, 35, 42, 0.65) !important; }
+/* yorug' fonda qorong'i wordmark ko'rinadi */
+html#lgx.lgb-lightbg .brand img.w { filter: brightness(0) !important; }

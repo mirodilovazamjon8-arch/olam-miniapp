@@ -72,7 +72,7 @@ function shell() {
   const el = document.createElement('div'); el.id = 'om-home';
   el.innerHTML = `<header class="om-top">
       <button class="om-me" data-go="profile" aria-label="Profil"><img id="om-ava" alt=""><span><b id="om-name"></b><small id="om-level">1-daraja</small></span></button>
-      <div class="om-logo"><img src="/assets/one-icon.png" alt=""><span>One <em>MAFIA</em></span></div>
+      <div class="om-logo"><span>One <em>MAFIA</em></span></div>
       <button class="om-coin" data-go="market" aria-label="Coin balansi"><i>◎</i><b id="om-bal">—</b></button>
       <button class="om-gear" data-go="settings" aria-label="Sozlamalar">⚙</button></header>
     <main id="om-page"></main>
@@ -99,7 +99,7 @@ async function loadMe() {
 const PAGES = {
   home() {
     const s = settings();
-    return `<section class="om-hero">${s.gfx === 'high' ? '<canvas id="om-3d"></canvas>' : '<div class="om-hero-flat"><img src="/assets/one-icon.png" alt=""></div>'}
+    return `<section class="om-hero">${s.gfx === 'high' ? '<canvas id="om-3d"></canvas>' : '<div class="om-hero-flat"><span class="om-hero-glow"></span></div>'}
       <div class="om-hero-copy"><span class="om-kicker">🌙 Shahar uxlamoqda…</span><h1>Kim <em>mafia</em>?</h1><p>Rolingizni yashiring, do‘stlaringizni aldang, shaharni qutqaring.</p></div></section>
     <div class="om-actions">
       <button class="om-play" data-act="quick"><span>▶</span>O‘YNASH<small>Tezkor xonaga kirish</small></button>
@@ -199,7 +199,7 @@ function render(p, push = true, arg) {
   document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === p));
   if (push) history.pushState(null, '', p === 'home' ? location.pathname + location.search : '#/' + p);
   try { p === 'home' ? tg?.BackButton?.hide() : tg?.BackButton?.show() } catch { }
-  if (p === 'home' && $('#om-3d')) import('./hero3d.js?v=om-3').then(m => { if (page === 'home' && $('#om-3d')) hero = m.startHero($('#om-3d'), { seats: 8, quality: settings().gfx }) }).catch(() => { const c = $('#om-3d'); if (c) c.outerHTML = '<div class="om-hero-flat"><img src="/assets/one-icon.png" alt=""></div>' });
+  if (p === 'home' && $('#om-3d')) import('./hero3d.js?v=om-3').then(m => { if (page === 'home' && $('#om-3d')) hero = m.startHero($('#om-3d'), { seats: 8, quality: settings().gfx }) }).catch(() => { const c = $('#om-3d'); if (c) c.outerHTML = '<div class="om-hero-flat"><span class="om-hero-glow"></span></div>' });
 }
 
 async function loadRooms() {
@@ -217,7 +217,7 @@ async function loadTop(period) {
   try {
     const r = await api('/api/top?period=' + period);
     if (!r.ok) throw 0;
-    box.innerHTML = r.rows.length ? r.rows.map((x, i) => `<article class="om-rank ${x.me ? 'me' : ''}"><em>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</em><img src="${x.avatar ? avatarUrl(safe(x.avatar)) : '/assets/one-icon.png'}" alt=""><div><b>${safe(x.name)}${x.me ? ' · siz' : ''}</b><small>${x.level}-daraja · ${x.games} o‘yin · ${x.rate}%</small></div><strong>${x.wins} 🏆</strong></article>`).join('')
+    box.innerHTML = r.rows.length ? r.rows.map((x, i) => `<article class="om-rank ${x.me ? 'me' : ''}"><em>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</em><div><b>${safe(x.name)}${x.me ? ' · siz' : ''}</b><small>${x.level}-daraja · ${x.games} o‘yin · ${x.rate}%</small></div><strong>${x.wins} 🏆</strong></article>`).join('')
       : `<div class="om-card om-center"><p class="om-big">🏅</p><b>Bu davrda hali natija yo‘q</b><p class="om-muted">Telegram orqali o‘ynang — g‘alabalar shu yerga yoziladi.</p></div>`;
   } catch { box.innerHTML = '<div class="om-card om-center">Reytingni yuklab bo‘lmadi.</div>' }
 }

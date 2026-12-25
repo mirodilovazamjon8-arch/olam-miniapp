@@ -177,7 +177,7 @@ function render() {
 
 const head = (title, backBtn = true) => `<header class="top"><div class="wrap">
   ${backBtn ? `<button class="ib" data-a="back" aria-label="Orqaga">${ic('back')}</button>` : ''}
-  <div class="brand"><img src="../assets/one-icon.png" alt="">One</div><h1>${esc(title)}</h1>
+  <div class="brand">One</div><h1>${esc(title)}</h1>
   ${S.me?.tg ? `<span class="coin" title="One Coin"><i></i>${S.profile?.coins ?? 0}</span>` : ''}</div></header>`;
 
 function miniMap() {
@@ -356,7 +356,7 @@ function toast(t, kind = '') {
 function showFull(title, text, btn, fn) {
   $('.full')?.remove();
   const d = document.createElement('div'); d.className = 'full';
-  d.innerHTML = `<div><img src="../assets/one-icon.png" alt="" style="width:64px;height:64px;border-radius:18px"><h2>${esc(title)}</h2><p>${esc(text)}</p><button class="btn pri">${esc(btn)}</button></div>`;
+  d.innerHTML = `<div><h2>${esc(title)}</h2><p>${esc(text)}</p><button class="btn pri">${esc(btn)}</button></div>`;
   d.querySelector('button').onclick = fn; document.body.appendChild(d);
 }
 function openSheet(name) { S.sheet = name; if (name === 'chat') { S.unread = 0; badge(); } drawSheet(); }

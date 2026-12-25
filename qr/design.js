@@ -10,7 +10,7 @@ const base = { fg: '#0e0b14', fg2: '', eye: '', bg: '#ffffff', dot: 'square', cs
 // premium:true bo‘lgan shablonlar kelajakda Premium uchun (hozir hammasi bepul).
 export const TEMPLATES = [
   { id: 'classic', name: 'Klassik', d: { fg: '#000000' } },
-  { id: 'one', name: 'One', d: { fg: '#7c3aed', eye: '#0e0b14', dot: 'rounded', cs: 'extra-rounded', cd: 'dot', logo: 'one' } },
+  { id: 'one', name: 'One', d: { fg: '#7c3aed', eye: '#0e0b14', dot: 'rounded', cs: 'extra-rounded', cd: 'dot', logo: 'none' } },
   { id: 'dots', name: 'Nuqtali', d: { fg: '#0e0b14', dot: 'dots', cs: 'extra-rounded', cd: 'dot' } },
   { id: 'smooth', name: 'Silliq', d: { fg: '#1f1b2e', dot: 'extra-rounded', cs: 'extra-rounded', cd: 'square' } },
   { id: 'grad', name: 'Gradient', d: { fg: '#7c3aed', fg2: '#14051f', dot: 'rounded', cs: 'extra-rounded', cd: 'dot' } },
@@ -18,10 +18,10 @@ export const TEMPLATES = [
   { id: 'gold', name: 'Oltin', d: { fg: '#5a3a12', eye: '#9a5b14', bg: '#fff8ec', dot: 'rounded', cs: 'extra-rounded', cd: 'dot' } },
   { id: 'ocean', name: 'Okean', d: { fg: '#0b4f6c', fg2: '#0a6f96', dot: 'classy', cs: 'square', cd: 'square' } },
   { id: 'ruby', name: 'Yoqut', d: { fg: '#8f1d3a', dot: 'extra-rounded', cs: 'dot', cd: 'dot' } },
-  { id: 'mono', name: 'Mono', d: { fg: '#111111', bg: '#f7f7f7', dot: 'square', cs: 'extra-rounded', cd: 'square', logo: 'one' } },
+  { id: 'mono', name: 'Mono', d: { fg: '#111111', bg: '#f7f7f7', dot: 'square', cs: 'extra-rounded', cd: 'square', logo: 'none' } },
 ].map(t => ({ premium: false, ...t, d: { ...base, ...t.d } }));
 export const defaultDesign = () => ({ ...TEMPLATES[1].d, tpl: 'one' });
-export const fromTemplate = (id, cur = {}) => { const t = TEMPLATES.find(x => x.id === id) || TEMPLATES[0]; return { ...t.d, logoData: cur.logoData || '', logo: t.d.logo === 'one' ? 'one' : (cur.logo === 'custom' && cur.logoData ? 'custom' : t.d.logo), size: cur.size || 1024, tpl: t.id }; };
+export const fromTemplate = (id, cur = {}) => { const t = TEMPLATES.find(x => x.id === id) || TEMPLATES[0]; return { ...t.d, logoData: cur.logoData || '', logo: (cur.logo === 'custom' && cur.logoData ? 'custom' : t.d.logo), size: cur.size || 1024, tpl: t.id }; };
 export const ONE_LOGO = '../assets/one-icon.png';
 
 const lum = hex => { const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
@@ -43,7 +43,7 @@ export const ecLevel = d => (d.logo === 'one' || (d.logo === 'custom' && d.logoD
 export function capacity(content, d) { const n = enc.encode(content || '').length, cap = CAP[ecLevel(d)]; return { n, cap, ok: n <= cap }; }
 
 export function options(content, d, size = 300, type = 'svg') {
-  const logo = d.logo === 'one' ? ONE_LOGO : d.logo === 'custom' && d.logoData ? d.logoData : '';
+  const logo = d.logo === 'custom' && d.logoData ? d.logoData : '';
   const m = (MARGINS.find(x => x[0] === d.margin) || MARGINS[1])[2];
   const grad = d.fg2 ? { type: 'linear', rotation: Math.PI / 4, colorStops: [{ offset: 0, color: d.fg }, { offset: 1, color: d.fg2 }] } : undefined;
   return {

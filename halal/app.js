@@ -66,7 +66,7 @@ const boy = s => BOY[s] || BOY.no_data;
 const pill = (m, small) =>
   `<span class="pill ${m[0]}${small ? ' sm' : ''}">${icon(m[2], small ? 12 : 14, 2.6)}${t(m[1])}</span>`;
 const logo = (sub = 'HALAL') =>
-  `<div class="logo"><img src="../assets/one-icon.png" alt="" width="34" height="34"><span>One <b>${sub}</b></span></div>`;
+  `<div class="logo"><span>One <b>${sub}</b></span></div>`;
 const spinner = () => `<div class="loading"><span class="spin"></span></div>`;
 const PTYPES = ['food', 'cosmetic', 'medicine', 'hygiene', 'household', 'clothing', 'other'];
 

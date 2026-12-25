@@ -157,7 +157,7 @@ function goHome() { S.stack = []; S.page = 'home'; render(); }
 function refreshPage() { render(); }
 function topbar(title) {
   const p = S.profile; const lvl = p ? p.level : 1;
-  return `<div class="top">${title ? `<button class="ibtn" data-act="back">‹</button><b style="font-size:17px">${title}</b>` : `<a class="logo" href="/" target="_top"><img class="i" src="/assets/one-icon.png" alt=""><img class="t" src="/assets/one-text.png" alt="One"><b>BOWLING</b></a>`}
+  return `<div class="top">${title ? `<button class="ibtn" data-act="back">‹</button><b style="font-size:17px">${title}</b>` : `<a class="logo" href="/" target="_top"><img class="t" src="/assets/one-text.png" alt="One"><b>BOWLING</b></a>`}
   <span class="sp"></span><span class="net"></span>
   ${title ? '' : `<span class="pill coin" title="One Coin — bozor 6-bosqichda ulanadi"><i>O</i>—</span>`}
   <button class="pill" data-go="profile"><img src="${img(S.avatar)}" alt=""><span><span class="lv">LV ${lvl}</span></span></button>

@@ -50,8 +50,7 @@ async function makePdf(o, d) {
   const b = d.base;
   // sarlavha
   doc.setFillColor(17, 17, 22); doc.rect(0, 0, W, 34, 'F');
-  try { logoP ||= fetch(new URL('../assets/one-icon.png', import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(buf => 'data:image/png;base64,' + b64(new Uint8Array(buf))); doc.addImage(await logoP, 'PNG', M, 10, 14, 14); }
-  catch { logoP = null; doc.setFillColor(...ACC); doc.roundedRect(M, 10, 14, 14, 3, 3, 'F'); }
+  doc.setFillColor(...ACC); doc.roundedRect(M, 10, 14, 14, 3, 3, 'F');
   font('bold', 16, [255, 255, 255]); txt('One', M + 18, 17.5); const ow = doc.getTextWidth('One '); font('normal', 16, [169, 139, 255]); txt('Finance', M + 18 + ow, 17.5);
   font('normal', 9, [190, 190, 205]); txt(o.title, M + 18, 23.5);
   font('normal', 8.5, [190, 190, 205]); txt(`${dateLong(d.from)} — ${dateLong(d.to)}`, W - M, 17.5, { align: 'right' }); txt(`${t('Tuzilgan')}: ${stamp()}`, W - M, 23.5, { align: 'right' });
