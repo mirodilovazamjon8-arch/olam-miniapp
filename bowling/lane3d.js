@@ -480,9 +480,9 @@ export function createClub(canvas, opts = {}) {
     const deckGlow = new THREE.PointLight(0xffd9a0, 25, 12, 1.7);
     deckGlow.position.set(0, 1.5, -20.4); envGroup.add(deckGlow);
     // dark pit behind the pins so the white pins read clearly
-    const pitMat = new THREE.MeshStandardMaterial({ color: '#6b4c22', roughness: 1 });
-    const pitWall = new THREE.Mesh(new THREE.BoxGeometry(3.05, 1.15, 0.22), pitMat);
-    pitWall.position.set(0, 0.57, -19.75); envGroup.add(pitWall);
+    const pitMat = new THREE.MeshStandardMaterial({ color: '#573d18', roughness: 1 });
+    const pitWall = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.95, 0.22), pitMat);
+    pitWall.position.set(0, 0.47, -19.75); envGroup.add(pitWall);
     const pitFloor = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.04, 2.5), new THREE.MeshStandardMaterial({ color: '#5c3f1c', roughness: 1 }));
     pitFloor.position.set(0, 0.02, -21.0); envGroup.add(pitFloor);
     const arch = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.18, 8, 24, Math.PI), gold);
@@ -1048,8 +1048,8 @@ export function createClub(canvas, opts = {}) {
       tgtPos.set(bp.x * 0.40, 0.78 + Math.max(0, 0.9 - Math.abs(bp.z) * 0.036), bp.z + 2.95);
       tgtLook.set(bp.x * 0.9, 0.20, bp.z - 8.5);
     } else if (camState === 'impact') {
-      tgtPos.set(0.92, 0.98, DECK_Z + 2.75);
-      tgtLook.set(0, 0.30, DECK_Z - 0.55);
+      tgtPos.set(0.82, 1.22, DECK_Z + 3.30);
+      tgtLook.set(0, 0.34, DECK_Z - 0.60);
     } else if (camState === 'hero') {
       const a = camT * 0.16;
       tgtPos.set(Math.sin(a) * 3.0, 2.05 + Math.sin(camT * 0.3) * 0.06, 5.4 + Math.cos(a) * 0.8);
