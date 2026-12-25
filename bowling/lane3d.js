@@ -992,10 +992,10 @@ function sparks(pos, n, color, power = 1) {
   function simulateThrow(params) {
     const ball = BALLS[ballId] || BALLS.purple;
     const speed = (7.2 + params.power * 4.6) * ball.speed;
-    const ang = params.angle;                      // radians, + = right
+    const ang = params.angle + (params.noWobble ? 0 : (Math.random() - 0.5) * 0.006); // radians, + = right
     const spin = params.spin * ball.spin;          // -1..1
     const b = {
-      pos: new THREE.Vector3(params.x, BALL_R, 0.2),
+      pos: new THREE.Vector3(params.x + (params.noWobble ? 0 : (Math.random() - 0.5) * 0.03), BALL_R, 0.2),
       vel: new THREE.Vector3(Math.sin(ang) * speed, 0, -Math.cos(ang) * speed),
       rot: new THREE.Quaternion(), spin: spin, live: true, gutter: false, hitPins: []
     };
