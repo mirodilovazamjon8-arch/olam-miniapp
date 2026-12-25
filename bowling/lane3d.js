@@ -1035,7 +1035,7 @@ function sparks(pos, n, color, power = 1) {
           const closing = b.vel.x * nx + b.vel.z * nz;
           if (closing > 0.4) {
             const power = Math.min(1.7, closing / 8);
-            const kick = Math.min(2.6, closing * 0.30);
+            const kick = Math.min(2.3, closing * 0.27);
             p.vel.x += nx * kick;
             p.vel.z += nz * kick;
             p.vel.y += 0.03 + Math.random() * 0.07;      // real pins barely leave the deck
@@ -1083,17 +1083,17 @@ function sparks(pos, n, color, power = 1) {
           if (p.tilt >= TIP) { p.tilt = TIP; p.tiltVel = 0; p.down = true; p.fallen = true; }
         }
         // momentum transfer to neighbours
-        if (sp > 0.55) {
+        if (sp > 0.42) {
           for (const q of pinMeshes) {
             if (q === p || q.down || !q.mesh.visible) continue;
             const dx = q.pos.x - p.pos.x, dz = q.pos.z - p.pos.z;
             const d = Math.hypot(dx, dz);
-            if (d < 0.19) {
+            if (d < 0.30) {
               const nx = dx / (d || 1), nz = dz / (d || 1);
-              q.vel.x += nx * sp * 0.62; q.vel.z += nz * sp * 0.62;
+              q.vel.x += nx * sp * 0.55; q.vel.z += nz * sp * 0.55;
               q.vel.y += 0.02;
               q.tiltAxis.set(nz, 0, -nx).normalize();
-              q.tiltVel += Math.min(5.2, sp * 0.85);
+              q.tiltVel += Math.min(5.0, sp * 0.85);
               q.spinY += (Math.random() - 0.5) * 4;
               p.vel.multiplyScalar(0.9);
             }
