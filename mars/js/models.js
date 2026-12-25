@@ -50,28 +50,48 @@ const ico = r => g(`i${r}`, () => new THREE.IcosahedronGeometry(r, 0));
 export const G = { box, cyl, sph, cap, tor, cone: (r, h, s) => cone(r, h, s), ico };
 
 // ---------------------------------------------------------------- matn yorlig'i
-export function label(text, opt = {}) {
+// ---------------------------------------------------------------- yorliqlar (bitta standart: makeLabel)
+// Matn HECH QACHON kesilmaydi: canvas kengligi matn o'lchamidan hisoblanadi.
+const FONT_FAM = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+export function makeLabel(text, icon = '', opt = {}) {
+  const fs = Math.max(12, Math.round(opt.size || 44));
+  const weight = opt.weight || 600;
+  const font = `${weight} ${fs}px ${FONT_FAM}`;
+  const raw = String(text ?? '');
+  const lines = raw.split('\n').map((l, i) => (i === 0 && icon ? `${icon}  ${l}` : l));
   const c = document.createElement('canvas');
-  const fs = opt.size || 40, pad = 18;
-  const ctx = c.getContext('2d');
-  ctx.font = `700 ${fs}px system-ui, sans-serif`;
-  const lines = String(text).split('\n');
-  const w = Math.min(900, Math.max(...lines.map(l => ctx.measureText(l).width)) + pad * 2);
-  const h = lines.length * fs * 1.25 + pad * 1.2;
-  c.width = Math.ceil(w); c.height = Math.ceil(h);
-  ctx.font = `700 ${fs}px system-ui, sans-serif`;
-  ctx.fillStyle = opt.bg || 'rgba(27,14,10,.72)';
-  const r = Math.min(26, h / 2);
-  ctx.beginPath(); ctx.roundRect(0, 0, c.width, c.height, r); ctx.fill();
-  if (opt.border) { ctx.strokeStyle = opt.border; ctx.lineWidth = 4; ctx.stroke(); }
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  lines.forEach((l, i) => { ctx.fillStyle = i === 0 ? (opt.color || '#fff6e8') : (opt.sub || '#e8c9a8'); ctx.font = `${i === 0 ? 700 : 500} ${i === 0 ? fs : fs * 0.78}px system-ui, sans-serif`; ctx.fillText(l, c.width / 2, pad * 0.6 + fs * 0.62 + i * fs * 1.25); });
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 2;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true }));
-  const sc = (opt.scale || 0.012);
-  sp.scale.set(c.width * sc, c.height * sc, 1);
+  const x = c.getContext('2d');
+  x.font = font;
+  const padX = Math.round(fs * 0.72), lineH = Math.round(fs * 1.2);
+  const w = Math.ceil(Math.max(1, ...lines.map(l => x.measureText(l).width)) + padX * 2);
+  const h = Math.ceil(lineH * lines.length + fs * 0.5);
+  c.width = w; c.height = h;
+  x.font = font;
+  const r = Math.min((h - 6) / 2, fs * 0.9);
+  x.beginPath(); x.roundRect(3, 3, w - 6, h - 6, r);
+  x.fillStyle = opt.bg || 'rgba(20,10,8,0.72)';
+  x.fill();
+  x.lineWidth = 3; x.strokeStyle = opt.border || '#ffb070'; x.stroke();
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  lines.forEach((l, i) => {
+    const first = i === 0;
+    x.fillStyle = first ? (opt.color || '#fff4ea') : (opt.sub || 'rgba(255,244,234,.84)');
+    x.font = first ? font : `${Math.max(400, weight - 100)} ${Math.round(fs * 0.8)}px ${FONT_FAM}`;
+    x.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * lineH);
+  });
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, fog: false }));
+  const sc = opt.scale || 0.00625;              // 96px = 0.6 dunyo birligi
+  sp.scale.set(w * sc, h * sc, 1);
   sp.renderOrder = 10;
+  sp.userData.px = { w, h };
   return sp;
+}
+/** eski chaqiruvlar uchun moslik: label(text, {size, scale, bg, color, sub, border, icon}) */
+export function label(text, opt = {}) {
+  return makeLabel(text, opt.icon || '', opt);
 }
 export function disposeLabel(sp) { if (!sp) return; sp.material.map?.dispose(); sp.material.dispose(); sp.parent?.remove(sp); }
 

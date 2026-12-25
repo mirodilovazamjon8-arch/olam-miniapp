@@ -1,6 +1,6 @@
 // One MARS — asosiy o'yin: tarmoq, boshqaruv, kamera, menyular, uy ichi
 import * as THREE from 'three';
-import { avatar, animateAvatar, vehicle, preloadAvatar, preloadCar, isRealCarKind, label, disposeLabel, furniture, exterior, product, mat, mesh, G, piece, chest, pet, animatePet, drone, busModel, foodMesh } from './models.js?v=22';
+import { avatar, animateAvatar, vehicle, preloadAvatar, preloadCar, isRealCarKind, makeLabel, label, disposeLabel, furniture, exterior, product, mat, mesh, G, piece, chest, pet, animatePet, drone, busModel, foodMesh } from './models.js?v=23';
 import { buildDistricts, drawDistricts, districtAt, DIST, DANCE, TRACK, CAFE_SEATS } from './districts.js?v=22';
 import { buildWorld, heightAt, Plots, Nodes, shops as buildShops, CELL, PLOT, LIMIT, atmos, stormLevel, CROP_UI } from './world.js?v=22';
 import { tex, texReady } from './assets.js?v=2';
@@ -98,13 +98,21 @@ class Body {
       if (!u.real && isRealCarKind(kind) && this.isMe) {
         // haqiqiy GLB yuklangach avtomobilni qayta qurish
         const k2 = kind, c2 = color, d2 = decal;
-        import('./models.js?v=22').then(M => M.wantRealCar(() => { this.vk = null; this.setVehicle(k2, c2, d2); })).catch(() => {});
+        import('./models.js?v=23').then(M => M.wantRealCar(() => { this.vk = null; this.setVehicle(k2, c2, d2); })).catch(() => {});
       }
     } else { this.av.visible = true; this.root.add(this.av); this.av.position.set(0, 0, 0); this.lbl.position.y = 2.75; }
   }
   bubble(text) {
     disposeLabel(this.bub);
-    this.bub = label(text.length > 60 ? text.slice(0, 58) + '…' : text, { size: 32, scale: 0.012, bg: 'rgba(255,246,232,.95)', color: '#2a140b' });
+    const full = String(text ?? '').trim();
+    const lines = full.split('\n');
+    // uzun matn kesilmaydi — 48 belgidan bo'lib yoziladi
+    if (lines.length === 1 && full.length > 48) {
+      const out = [];
+      for (let i = 0; i < full.length; i += 48) out.push(full.slice(i, i + 48));
+      lines.length = 0; lines.push(...out);
+    }
+    this.bub = label(lines.join('\n'), { size: 32, scale: 0.008 });
     this.bub.position.y = (this.kind ? 3.4 : 2.75) + 0.75; this.root.add(this.bub);
     clearTimeout(this.bubT); this.bubT = setTimeout(() => { disposeLabel(this.bub); this.bub = null; }, 6000);
   }

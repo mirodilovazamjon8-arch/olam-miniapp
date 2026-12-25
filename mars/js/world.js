@@ -1,6 +1,6 @@
 // One MARS — sayyora: relyef, osmon, shahar, uchastkalar, kristallar
 import * as THREE from 'three';
-import { mat, mesh, G, label, disposeLabel, house, exterior, shopBuilding, EXT_POS, HOUSE_R, PIECE_H, pet, animatePet, crate } from './models.js?v=22';
+import { mat, mesh, G, label, makeLabel, disposeLabel, house, exterior, shopBuilding, EXT_POS, HOUSE_R, PIECE_H, pet, animatePet, crate } from './models.js?v=23';
 import { initAssets, tex, pbr, QUALITY } from './assets.js?v=2';
 export const CROP_UI = { lettuce: ['🥬', 'Salat'], potato: ['🥔', 'Kartoshka'], cucumber: ['🥒', 'Bodring'], tomato: ['🍅', 'Pomidor'], strawberry: ['🍓', 'Qulupnay'], melon: ['🍈', 'Qovun'] };
 
@@ -215,6 +215,9 @@ export function buildWorld(scene, renderer) {
 }
 
 // ---------------------------------------------------------------- uchastkalar
+const cleanName = v => String(v ?? '').replace(/^@+/, '').trim();
+// uy tepasida: egasi o'zi qo'ygan nom (aynan), @username emas
+const plotOwnerName = d => cleanName(d.house?.name) || cleanName(d.ownerName) || cleanName(d.onick) || cleanName(d.oname) || 'Marslik';
 const hash = s => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 export class Plots {
   constructor(scene, meId) {
@@ -255,7 +258,7 @@ export class Plots {
     mesh(G.box(0.5, 0.085, PLOT - 2.4), tileM, eP, 0.05, 0, p.grp);
     mesh(G.box(0.5, 0.085, PLOT - 2.4), tileM, -eP, 0.05, 0, p.grp);
     if (d.mt) { // katta yerning ikkinchi qismi
-      const lb = label('🧩 Katta yerning qismi\n' + (mine ? 'Sizning yeringiz' : (d.oname || 'Marslik')), { size: 30, scale: 0.012 }); lb.position.set(0, 2.2, 0); p.grp.add(lb);
+      const lb = label('🧩 Katta yerning qismi\n' + (mine ? 'Sizning yeringiz' : cleanName(d.oname)), { size: 30, scale: 0.012 }); lb.position.set(0, 2.2, 0); p.grp.add(lb);
       p.r = 0; return;
     }
     for (const g of d.mg || []) { // ikki yer orasidagi yo'lni ham qoplaymiz
@@ -285,13 +288,13 @@ export class Plots {
       const top = new THREE.Box3().setFromObject(h).max.y;
       const hz = st === 'custom' ? 0 : -3;
       for (const sx of [-2.2, 2.2]) mesh(G.box(0.2, 2.4, 0.2), this.stakeM, sx, top + 1.05, hz, p.grp);
-      const sign = label('@' + (d.oname || 'marslik'), { size: 58, scale: 0.022, bg: 'rgba(246,243,234,.96)', color: '#c0353a', border: '#e0442a' });
-      sign.position.set(0, top + 2.55, hz); p.grp.add(sign);
-      // eshik oldidagi nom taxtachasi
-      const plate = label('🏠 ' + d.house.name, { size: 30, scale: 0.011, bg: 'rgba(240,196,107,.92)', color: '#1b0e0a', sub: '#3a2a24' }); plate.position.set(2.6, 1.6, PLOT / 2 - 1); p.grp.add(plate);
+      const sign = makeLabel(plotOwnerName(d), '', { size: 50, scale: 0.012 });
+      sign.position.set(0, top + 2.35, hz); p.grp.add(sign);
+      // eshik oldidagi taxtacha: uchastka raqami (nom takrorlanmaydi)
+      const plate = makeLabel(`🏠 №${d.no || ''}`, '', { size: 30, scale: 0.008 }); plate.position.set(2.6, 1.6, PLOT / 2 - 1); p.grp.add(plate);
       mesh(G.box(0.12, 1.1, 0.12), this.stakeM, 2.6, 0.55, PLOT / 2 - 1, p.grp);
     } else {
-      const lb = label((mine ? 'Sizning yeringiz' : (d.oname || 'Marslik') + ' yeri') + '\nHali uy qurilmagan', { size: 34, scale: 0.016 });
+      const lb = label((mine ? 'Sizning yeringiz' : cleanName(d.oname) + ' yeri') + '\nHali uy qurilmagan', { size: 34, scale: 0.016 });
       lb.position.set(0, 3.5, 0); p.grp.add(lb);
       mesh(G.box(3, 1, 3), mat('#8a5a3c'), -4, 0.5, -3, p.grp); mesh(G.box(2, 0.7, 2), mat('#c9b39a'), -4, 1.35, -3, p.grp);
       p.r = 0;
