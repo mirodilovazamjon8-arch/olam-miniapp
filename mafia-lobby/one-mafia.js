@@ -1,6 +1,6 @@
 // One MAFIA — bosh sahifa, menyular va sahifalar. O'yin xonasi lobby.js da (window.OneMafiaGame).
 const tg = window.Telegram?.WebApp;
-const API = location.hostname === 'olam-miniapp.vercel.app' ? 'https://6vnc258d2lfe-production-t30kq1q4.us-central1.suga.run' : '';
+const API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? '' : 'https://playrell-mars.timaau90.workers.dev';
 const $ = (s, r = document) => r.querySelector(s);
 const safe = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ls = { get: (k, d = '') => { try { return localStorage.getItem(k) ?? d } catch { return d } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch { } } };
