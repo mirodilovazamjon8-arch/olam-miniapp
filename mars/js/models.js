@@ -97,7 +97,11 @@ function applyRealAvatar(root, av) {
   let inst;
   try { inst = skClone(AV_PROTO.scene); } catch (e) { console.warn('skelet nusxasi xato', e); return; }
   inst.scale.setScalar(0.98);
-  const suit = av.suit || '#e8e2d8';
+  let suit = av.suit || '#e8e2d8';
+  { // juda to'q ranglar tunda butunlay qorayib ketadi — minimal yorqinlik
+    const c = new THREE.Color(suit), lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+    if (lum < 0.18) suit = '#' + c.clone().lerp(new THREE.Color('#6a6f7a'), 0.65).getHexString();
+  }
   inst.traverse(o => {
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
