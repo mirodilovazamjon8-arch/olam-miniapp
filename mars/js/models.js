@@ -50,48 +50,79 @@ const ico = r => g(`i${r}`, () => new THREE.IcosahedronGeometry(r, 0));
 export const G = { box, cyl, sph, cap, tor, cone: (r, h, s) => cone(r, h, s), ico };
 
 // ---------------------------------------------------------------- matn yorlig'i
-// ---------------------------------------------------------------- yorliqlar (bitta standart: makeLabel)
-// Matn HECH QACHON kesilmaydi: canvas kengligi matn o'lchamidan hisoblanadi.
+// ---------------------------------------------------------------- yorliqlar (YAGONA: makeLabel)
+// Tartib muhim: 1) matn o'lchanadi -> 2) canvas.width/height -> 3) ctx holati QAYTA o'rnatiladi
+// -> 4) matn canvas o'rtasiga ink-box bo'yicha aniq qo'yiladi. Matn kesilmaydi, emoji siljimaydi.
 const FONT_FAM = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 export function makeLabel(text, icon = '', opt = {}) {
+  if (icon && typeof icon === 'object') { opt = icon; icon = opt.icon || ''; }
+  opt = opt || {};
   const fs = Math.max(12, Math.round(opt.size || 44));
   const weight = opt.weight || 600;
   const font = `${weight} ${fs}px ${FONT_FAM}`;
-  const raw = String(text ?? '');
-  const lines = raw.split('\n').map((l, i) => (i === 0 && icon ? `${icon}  ${l}` : l));
+  const lines = String(text ?? '').split('\n').map((l, i) => (i === 0 && icon ? `${icon}  ${l}` : l));
+
+  // 1) o'lchash (canvas hali o'z o'lchamida)
   const c = document.createElement('canvas');
+  const m0 = c.getContext('2d');
+  m0.font = font;
+  const lineW = lines.map(l => {
+    const m = m0.measureText(l);
+    // emoji ba'zan advance'dan kengroq chiziladi — ink (ko'rinadigan) kenglikni ham hisobga olamiz
+    const ink = Math.abs(m.actualBoundingBoxLeft || 0) + Math.abs(m.actualBoundingBoxRight || 0);
+    return Math.max(m.width, ink);
+  });
+  const padX = Math.round(fs * 1.25);                 // dumaloq uchlar matnni kesmaydi
+  const padY = Math.round(fs * 0.34);
+  const lineH = Math.ceil(fs * 1.24);
+  const w = Math.max(Math.ceil(fs * 2.1), Math.ceil(Math.max(1, ...lineW) + padX * 2));
+  const h = Math.max(Math.ceil(fs * 1.9), lineH * lines.length + padY * 2);
+
+  // 2) o'lcham berish (bu ctx holatini nolga tushiradi)
+  c.width = w; c.height = h;
+
+  // 3) holatni QAYTA o'rnatish
   const x = c.getContext('2d');
   x.font = font;
-  const padX = Math.round(fs * 0.72), lineH = Math.round(fs * 1.2);
-  const w = Math.ceil(Math.max(1, ...lines.map(l => x.measureText(l).width)) + padX * 2);
-  const h = Math.ceil(lineH * lines.length + fs * 0.5);
-  c.width = w; c.height = h;
-  x.font = font;
-  const r = Math.min((h - 6) / 2, fs * 0.9);
-  x.beginPath(); x.roundRect(3, 3, w - 6, h - 6, r);
+  x.textAlign = 'left';              // aniq markazlash uchun ink (ko'rinadigan) qutidan foydalanamiz
+  x.textBaseline = 'alphabetic';
+  x.clearRect(0, 0, w, h);
+
+  // fon — to'liq pill (matn ustidan hech narsa o'tmaydi)
+  const r = Math.min((h - 6) / 2, fs * 1.1);
+  x.beginPath();
+  if (x.roundRect) x.roundRect(3, 3, w - 6, h - 6, r); else x.rect(3, 3, w - 6, h - 6);
   x.fillStyle = opt.bg || 'rgba(20,10,8,0.72)';
   x.fill();
   x.lineWidth = 3; x.strokeStyle = opt.border || '#ffb070'; x.stroke();
-  x.textAlign = 'center'; x.textBaseline = 'middle';
-  lines.forEach((l, i) => {
+
+  // 4) matn: har bir qator ink-box bo'yicha markazga
+  lines.forEach((line, i) => {
     const first = i === 0;
-    x.fillStyle = first ? (opt.color || '#fff4ea') : (opt.sub || 'rgba(255,244,234,.84)');
     x.font = first ? font : `${Math.max(400, weight - 100)} ${Math.round(fs * 0.8)}px ${FONT_FAM}`;
-    x.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * lineH);
+    x.fillStyle = first ? (opt.color || '#fff4ea') : (opt.sub || 'rgba(255,244,234,.84)');
+    const m = x.measureText(line);
+    const ok = v => Number.isFinite(v);
+    const asc = ok(m.actualBoundingBoxAscent) ? m.actualBoundingBoxAscent : fs * 0.72;
+    const desc = ok(m.actualBoundingBoxDescent) ? m.actualBoundingBoxDescent : fs * 0.22;
+    const inkL = ok(m.actualBoundingBoxLeft) ? m.actualBoundingBoxLeft : m.width / 2;
+    const inkR = ok(m.actualBoundingBoxRight) ? m.actualBoundingBoxRight : m.width / 2;
+    const cy = h / 2 + (i - (lines.length - 1) / 2) * lineH;
+    // ko'rinadigan matnning o'rtasi canvas o'rtasiga tushadi (emoji ham)
+    x.fillText(line, w / 2 - (inkR - inkL) / 2, cy + (asc - desc) / 2);
   });
+
+  // sprite: masshtab canvas nisbati bilan bir xil (cho'zilmaydi)
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
+  map.needsUpdate = true;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, fog: false }));
-  const sc = opt.scale || 0.00625;              // 96px = 0.6 dunyo birligi
+  const sc = opt.scale || 0.00625;                    // 96px = 0.6 dunyo birligi
   sp.scale.set(w * sc, h * sc, 1);
   sp.renderOrder = 10;
-  sp.userData.px = { w, h };
+  sp.userData.label = { w, h, scale: sc };
   return sp;
-}
-/** eski chaqiruvlar uchun moslik: label(text, {size, scale, bg, color, sub, border, icon}) */
-export function label(text, opt = {}) {
-  return makeLabel(text, opt.icon || '', opt);
 }
 export function disposeLabel(sp) { if (!sp) return; sp.material.map?.dispose(); sp.material.dispose(); sp.parent?.remove(sp); }
 
@@ -633,7 +664,7 @@ export function busModel() {
   mesh(box(0.05, 1.9, 1.2), mat('#3a2a24'), 1.39, 1.55, 3.2, v);
   for (const [x, z] of [[-1.3, 3], [1.3, 3], [-1.3, -3], [1.3, -3]]) { const w = mesh(cyl(0.55, 0.55, 0.4, 14), black, x, 0.55, z, v); w.rotation.z = Math.PI / 2; mesh(cyl(0.25, 0.25, 0.42, 10), metal, x, 0.55, z, v).rotation.z = Math.PI / 2; }
   for (const x of [-0.9, 0.9]) mesh(box(0.4, 0.18, 0.05), mat('#fff3c4', { e: '#ffd27a' }), x, 1.0, 4.53, v);
-  const sp = label('🚌 Mars avtobusi', { size: 38, scale: 0.015, border: '#e8a060' }); sp.position.set(0, 4.1, 0); v.add(sp);
+  const sp = makeLabel('🚌 Mars avtobusi', { size: 38, scale: 0.015, border: '#e8a060' }); sp.position.set(0, 4.1, 0); v.add(sp);
   v.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return v;
 }
@@ -836,7 +867,7 @@ export function shopBuilding(kind, labelText) {
   for (const px of [-3.9, 2.1]) mesh(cyl(0.09, 0.09, 3.3, 8), white, px, 1.7, 5, b);
   mesh(box(3.4, 0.8, 0.14), am, 3.2, 3.6, 3.6, b);
   const icon = { land: '🗺️', garage: '🚗', furniture: '🛒', jobs: '💼' }[kind] || '★';
-  const sp = label(icon + ' ' + labelText, { size: 44, scale: 0.02, border: accent });
+  const sp = makeLabel(icon + ' ' + labelText, { size: 44, scale: 0.02, border: accent });
   sp.position.set(0, 7.4, 0); b.add(sp);
   return b;
 }
@@ -894,7 +925,7 @@ export function policeStation() {
   mesh(box(7, 0.5, 7), blue, 0, 21.5, 0, b);
   mesh(box(2.2, 1.2, 2.2), dark, 0, 22.4, 0, b);
   mesh(sph(0.5, 12, 8), mat('#4a7aff', { e: '#2a5aff', ei: 2 }), 0, 23.4, 0, b);
-  const sp = label('🚓 Politsiya', { size: 44, scale: 0.02, border: '#2e5a9e' });
+  const sp = makeLabel('🚓 Politsiya', { size: 44, scale: 0.02, border: '#2e5a9e' });
   sp.position.set(0, 25.5, 0); b.add(sp);
   b.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return b;
@@ -919,7 +950,7 @@ export function hospitalBuilding() {
   // toj va signal chirog'i
   mesh(box(7, 0.5, 7), red, 0, 21.5, 0, b);
   mesh(sph(0.4, 12, 8), mat('#ff5a4a', { e: '#ff2a2a', ei: 2 }), 0, 22.4, 0, b);
-  const sp = label('🏥 Shifoxona', { size: 44, scale: 0.02, border: '#e0442a' });
+  const sp = makeLabel('🏥 Shifoxona', { size: 44, scale: 0.02, border: '#e0442a' });
   sp.position.set(0, 24.6, 0); b.add(sp);
   b.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return b;

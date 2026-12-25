@@ -1,6 +1,6 @@
 // One MARS — sayyora: relyef, osmon, shahar, uchastkalar, kristallar
 import * as THREE from 'three';
-import { mat, mesh, G, label, makeLabel, disposeLabel, house, exterior, shopBuilding, EXT_POS, HOUSE_R, PIECE_H, pet, animatePet, crate } from './models.js?v=26';
+import { mat, mesh, G, makeLabel, disposeLabel, house, exterior, shopBuilding, EXT_POS, HOUSE_R, PIECE_H, pet, animatePet, crate } from './models.js?v=30';
 import { initAssets, tex, pbr, QUALITY } from './assets.js?v=2';
 export const CROP_UI = { lettuce: ['🥬', 'Salat'], potato: ['🥔', 'Kartoshka'], cucumber: ['🥒', 'Bodring'], tomato: ['🍅', 'Pomidor'], strawberry: ['🍓', 'Qulupnay'], melon: ['🍈', 'Qovun'] };
 
@@ -176,7 +176,7 @@ export function buildWorld(scene, renderer) {
   mesh(new THREE.CylinderGeometry(1.2, 1.8, 9, 16), mat('#e8a060', { m: 0.3, r: 0.4 }), 0, 5, 0, domeGrp);
   mesh(new THREE.SphereGeometry(1.6, 18, 12), mat('#fff0c8', { e: '#ffc777', ei: 1.2 }), 0, 10.3, 0, domeGrp);
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; mesh(new THREE.SphereGeometry(0.9, 8, 6), mat('#5fbf4a', { flat: true }), Math.cos(a) * 6, 1.6, Math.sin(a) * 6, domeGrp); }
-  const welcome = label('🏢 One MARS HQ\nMarkaziy shtab · umumiy Mars shahri', { size: 56, scale: 0.024, border: '#e8a060' }); welcome.position.set(0, 35.5, 0); scene.add(welcome);
+  const welcome = makeLabel('🏢 One MARS HQ\nMarkaziy shtab · umumiy Mars shahri', { size: 56, scale: 0.024, border: '#e8a060' }); welcome.position.set(0, 35.5, 0); scene.add(welcome);
   // qo'nish maydoni
   mesh(new THREE.CylinderGeometry(4, 4, 0.08, 24), mat('#c9b39a'), 0, 0.14, 12, scene);
   mesh(new THREE.TorusGeometry(3.2, 0.12, 6, 24), mat('#e8a060', { e: '#e8a060', ei: 0.4 }), 0, 0.2, 12, scene).rotation.x = Math.PI / 2;
@@ -243,7 +243,7 @@ export class Plots {
       mesh(G.box(0.18, 1.6, 0.18), this.stakeM, PLOT / 2 - 2, 0.8, PLOT / 2 - 2, p.grp);
       mesh(G.box(1.6, 0.9, 0.08), this.signM, PLOT / 2 - 2, 1.55, PLOT / 2 - 1.95, p.grp);
       for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) mesh(G.box(0.3, 0.5, 0.3), this.stakeM, x * (PLOT / 2 - 0.3), 0.25, z * (PLOT / 2 - 0.3), p.grp);
-      const lb = label(`№${d.no || ''} · Sotuvda\n🪙 ${d.price}`, { size: 30, scale: 0.012 }); lb.position.set(PLOT / 2 - 2, 2.9, PLOT / 2 - 2); p.grp.add(lb);
+      const lb = makeLabel(`№${d.no || ''} · Sotuvda\n🪙 ${d.price}`, { size: 30, scale: 0.012 }); lb.position.set(PLOT / 2 - 2, 2.9, PLOT / 2 - 2); p.grp.add(lb);
       p.r = 0;
       return;
     }
@@ -258,7 +258,7 @@ export class Plots {
     mesh(G.box(0.5, 0.085, PLOT - 2.4), tileM, eP, 0.05, 0, p.grp);
     mesh(G.box(0.5, 0.085, PLOT - 2.4), tileM, -eP, 0.05, 0, p.grp);
     if (d.mt) { // katta yerning ikkinchi qismi
-      const lb = label('🧩 Katta yerning qismi\n' + (mine ? 'Sizning yeringiz' : cleanName(d.oname)), { size: 30, scale: 0.012 }); lb.position.set(0, 2.2, 0); p.grp.add(lb);
+      const lb = makeLabel('🧩 Katta yerning qismi\n' + (mine ? 'Sizning yeringiz' : cleanName(d.oname)), { size: 30, scale: 0.012 }); lb.position.set(0, 2.2, 0); p.grp.add(lb);
       p.r = 0; return;
     }
     for (const g of d.mg || []) { // ikki yer orasidagi yo'lni ham qoplaymiz
@@ -270,7 +270,7 @@ export class Plots {
     mesh(G.box(4, 0.06, PLOT / 2 - 1), mat('#efe6da', { r: 0.8 }), 0, 0.05, PLOT / 4 + 0.5, p.grp);
     if (d.sale) {
       mesh(G.box(0.18, 1.8, 0.18), this.stakeM, PLOT / 2 - 2, 0.9, PLOT / 2 - 2, p.grp);
-      const sl = label(`💰 Sotuvda · №${d.no || ''}\n🪙 ${d.sale}`, { size: 32, scale: 0.013, border: '#f0c46b' }); sl.position.set(PLOT / 2 - 2, 2.9, PLOT / 2 - 2); p.grp.add(sl);
+      const sl = makeLabel(`💰 Sotuvda · №${d.no || ''}\n🪙 ${d.sale}`, { size: 32, scale: 0.013, border: '#f0c46b' }); sl.position.set(PLOT / 2 - 2, 2.9, PLOT / 2 - 2); p.grp.add(sl);
     }
     if (d.house) {
       const h = house(d.house.style === 'custom' ? { ...d.house, _build: d.build || [] } : d.house); h.position.set(0, 0, d.house.style === 'custom' ? 0 : -3);
@@ -282,19 +282,17 @@ export class Plots {
         p.box = { x0: bb.min.x, x1: bb.max.x, z0: bb.min.z, z1: bb.max.z };
       } catch { p.box = null; }
       p.r = (HOUSE_R[d.house.style] ?? 7) * ([1, 1.12, 1.24][(d.house.level || 1) - 1] || 1);
-      // uy tepasidagi taxta: ustunlar + egasi nomi (@username) — boshqa suzuvchi yorliqlar yo'q (toza ko'rinish)
-      // balandlik uyning HAQIQIY o'lchovidan hisoblanadi (qavatli uylarda ham to'g'ri turadi)
+      // uy tepasidagi taxta: FAQAT yozuv — ustunlar yo'q, tomdan sal yuqorida turadi
       const st = d.house.style;
       const top = new THREE.Box3().setFromObject(h).max.y;
       const hz = st === 'custom' ? 0 : -3;
-      for (const sx of [-2.2, 2.2]) mesh(G.box(0.2, 2.4, 0.2), this.stakeM, sx, top + 1.05, hz, p.grp);
       const sign = makeLabel(plotOwnerName(d), '', { size: 50, scale: 0.012 });
-      sign.position.set(0, top + 2.35, hz); p.grp.add(sign);
+      sign.position.set(0, top + 1.75, hz); p.grp.add(sign);
       // eshik oldidagi taxtacha: uchastka raqami (nom takrorlanmaydi)
       const plate = makeLabel(`🏠 №${d.no || ''}`, '', { size: 30, scale: 0.008 }); plate.position.set(2.6, 1.6, PLOT / 2 - 1); p.grp.add(plate);
       mesh(G.box(0.12, 1.1, 0.12), this.stakeM, 2.6, 0.55, PLOT / 2 - 1, p.grp);
     } else {
-      const lb = label((mine ? 'Sizning yeringiz' : cleanName(d.oname) + ' yeri') + '\nHali uy qurilmagan', { size: 34, scale: 0.016 });
+      const lb = makeLabel((mine ? 'Sizning yeringiz' : cleanName(d.oname) + ' yeri') + '\nHali uy qurilmagan', { size: 34, scale: 0.016 });
       lb.position.set(0, 3.5, 0); p.grp.add(lb);
       mesh(G.box(3, 1, 3), mat('#8a5a3c'), -4, 0.5, -3, p.grp); mesh(G.box(2, 0.7, 2), mat('#c9b39a'), -4, 1.35, -3, p.grp);
       p.r = 0;
@@ -306,10 +304,10 @@ export class Plots {
     if (d.shop && ki >= 0) {
       const e = p.yard[ki], S = d.shop, items = Object.entries(S.it || {}).filter(([, v]) => v[0] > 0);
       items.slice(0, 9).forEach(([k, v], i) => { const c = crate(k, v[0]); if (i < 3) c.position.set(-1.2 + i * 1.2, 1.32, 0.9); else c.position.set(-1.2 + ((i - 3) % 3) * 1.2, (i < 6 ? 1.94 : 2.54), -1.0); e.add(c); });
-      const nm = label((S.cr ? '👑 ' : '🏪 ') + S.n + '\n' + (mine ? 'Sizning do‘koningiz' : (d.oname || 'Marslik')) + (S.rb ? ' · 24/7 ochiq' : ''), { size: 36, scale: 0.014, border: S.cr ? '#f0c46b' : '#e8a060' });
+      const nm = makeLabel((S.cr ? '👑 ' : '🏪 ') + S.n + '\n' + (mine ? 'Sizning do‘koningiz' : (d.oname || 'Marslik')) + (S.rb ? ' · 24/7 ochiq' : ''), { size: 36, scale: 0.014, border: S.cr ? '#f0c46b' : '#e8a060' });
       nm.position.set(0, 4.6, 0); e.add(nm);
       const lines = items.length ? items.slice(0, 8).map(([k, v]) => `${(CROP_UI[k] || ['📦'])[0]} ${(CROP_UI[k] || ['', k])[1]} — ${v[1]} 🪙  (${v[0]} ta)`) : ['Hozircha bo‘sh'];
-      const bd = label('🛒 Narxlar\n' + lines.join('\n'), { size: 30, scale: 0.011, bg: 'rgba(255,246,232,.95)', color: '#2a140b', sub: '#3a2a24' });
+      const bd = makeLabel('🛒 Narxlar\n' + lines.join('\n'), { size: 30, scale: 0.011, bg: 'rgba(255,246,232,.95)', color: '#2a140b', sub: '#3a2a24' });
       bd.position.set(0, 3.2, 2.4); bd.visible = false; e.add(bd);
       p.shopFx = { e, bd, wx: d.x + d.yard[ki][1], wz: d.z + d.yard[ki][2] };
     }

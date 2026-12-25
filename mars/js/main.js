@@ -1,7 +1,7 @@
 // One MARS — asosiy o'yin: tarmoq, boshqaruv, kamera, menyular, uy ichi
 import * as THREE from 'three';
-import { avatar, animateAvatar, vehicle, preloadAvatar, preloadPeople, preloadCar, isRealCarKind, makeLabel, label, disposeLabel, furniture, exterior, product, mat, mesh, G, piece, chest, pet, animatePet, drone, busModel, foodMesh } from './models.js?v=26';
-import { buildDistricts, drawDistricts, districtAt, DIST, DANCE, TRACK, CAFE_SEATS } from './districts.js?v=22';
+import { avatar, animateAvatar, vehicle, preloadAvatar, preloadPeople, preloadCar, isRealCarKind, makeLabel, disposeLabel, furniture, exterior, product, mat, mesh, G, piece, chest, pet, animatePet, drone, busModel, foodMesh } from './models.js?v=30';
+import { buildDistricts, drawDistricts, districtAt, DIST, DANCE, TRACK, CAFE_SEATS } from './districts.js?v=23';
 import { buildWorld, heightAt, Plots, Nodes, shops as buildShops, CELL, PLOT, LIMIT, atmos, stormLevel, CROP_UI } from './world.js?v=22';
 import { tex, texReady } from './assets.js?v=2';
 
@@ -60,7 +60,7 @@ const S = {
   camYaw: 0, camPitch: 0.5, camDist: 15, room: null, editing: false, editSel: null, chatUnread: 0,
   lastSend: 0, sentX: 0, sentZ: 0, chatLog: [], guest: false, act: null, mining: null, fatal: false, welcomed: false,
 };
-if (new URLSearchParams(location.search).has('debug')) { window.__S = S; window.__W = W; window.__cam = camera; window.__scene = scene; window.__renderer = renderer; window.__meBody = () => meBody; window.__npcList = () => NPC.list; }
+if (new URLSearchParams(location.search).has('debug')) { window.__S = S; window.__W = W; window.__cam = camera; window.__scene = scene; window.__renderer = renderer; window.__meBody = () => meBody; window.__npcList = () => NPC.list; window.__openPanel = (n) => openPanel(n); window.__refresh = () => refreshPanel(); }
 S.plots = new Plots(scene, null);
 S.nodes = new Nodes(scene);
 
@@ -81,7 +81,7 @@ class Body {
   setName(name) {
     if (name === this.name) return; this.name = name;
     disposeLabel(this.lbl);
-    this.lbl = label(name || 'Marslik', { size: 34, scale: 0.0078, bg: this.isMe ? 'rgba(232,160,96,.85)' : 'rgba(27,14,10,.7)', color: this.isMe ? '#2a140b' : '#fff6e8' });
+    this.lbl = makeLabel(name || 'Marslik', { size: 34, scale: 0.0078, bg: this.isMe ? 'rgba(232,160,96,.85)' : 'rgba(27,14,10,.7)', color: this.isMe ? '#2a140b' : '#fff6e8' });
     this.lbl.position.y = 2.35; this.root.add(this.lbl);
   }
   seatAv() { const u = this.vehMesh.userData; this.av.position.set(u.drv[0], u.seat - 0.55, u.drv[1]); }
@@ -99,7 +99,7 @@ class Body {
       if (!u.real && isRealCarKind(kind) && this.isMe) {
         // haqiqiy GLB yuklangach avtomobilni qayta qurish
         const k2 = kind, c2 = color, d2 = decal;
-        import('./models.js?v=26').then(M => M.wantRealCar(() => { this.vk = null; this.setVehicle(k2, c2, d2); })).catch(() => {});
+        import('./models.js?v=30').then(M => M.wantRealCar(() => { this.vk = null; this.setVehicle(k2, c2, d2); })).catch(() => {});
       }
     } else { this.av.visible = true; this.root.add(this.av); this.av.position.set(0, 0, 0); this.lbl.position.y = 2.75; }
   }
@@ -113,7 +113,7 @@ class Body {
       for (let i = 0; i < full.length; i += 48) out.push(full.slice(i, i + 48));
       lines.length = 0; lines.push(...out);
     }
-    this.bub = label(lines.join('\n'), { size: 32, scale: 0.008 });
+    this.bub = makeLabel(lines.join('\n'), { size: 32, scale: 0.008 });
     this.bub.position.y = (this.kind ? 3.4 : 2.75) + 0.75; this.root.add(this.bub);
     clearTimeout(this.bubT); this.bubT = setTimeout(() => { disposeLabel(this.bub); this.bub = null; }, 6000);
   }
@@ -307,7 +307,6 @@ function onMsg(m) {
     case 'ride': if (m.s === 'on') { if (S.room) leaveRoom(true); setVeh(null); S.ride = { drv: m.drv, seat: m.seat }; haptic('medium'); } else { S.ride = null; if (meBody) meBody.riding = false; } $('#veh').hidden = !S.me?.veh.length || !!S.ride; S.act = null; break;
     case 'quiz': if (m.ok) closeModal(); else { haptic('heavy'); const q = $('#dz-err'); if (q) q.hidden = false; } break;
     case 'jobfx': haptic(m.done ? 'heavy' : 'medium'); if (m.done) fxBurst(); break;
-    case 'ev': haptic('medium'); evbar(true); break;
     case 'trade_in': tradeIncoming(m); break;
     case 'board': S.board = m; if (openName === 'board') refreshPanel(); break;
     case 'race_top': S.raceTop = m; if (openName === 'race') refreshPanel(); break;
@@ -474,7 +473,7 @@ function setAct(key, text, fn) {
 function checkContext() {
   if (!S.me || S.room || S.mining || S.holding) return;
   if (S.drone) { setAct(null); if (hcardKey) { $('#hcard').hidden = true; hcardKey = ''; } return; }
-  houseCard(); evbar();
+  houseCard();
   if (S.builder) return setAct(null);
   if (S.ride) return setAct('ride-off', '🚪 Tushish', () => send({ t: 'ride_off' }));
   if (S.npcRide) return setAct(null);
@@ -603,7 +602,7 @@ function buildRoom(h, ri = 0) {
   for (let i = 0; i < 4; i++) mesh(new THREE.ConeGeometry(0.9 + i * 0.2, 0.7 + (i % 2) * 0.4, 5), mat('#a24f30', { flat: true }), -1.8 + i * 1.2, 1.95, -ROOM / 2 + 0.24, roomGrp).scale.z = 0.1;
   mesh(G.box(2.2, 0.04, 1.2), mat('#3a2a24'), 0, 0.02, ROOM / 2 - 0.6, roomGrp); mesh(G.box(2.4, 0.06, 0.15), mat('#e8a060'), 0, 0.04, ROOM / 2 - 0.05, roomGrp);
   back.receiveShadow = true;
-  const sign = label(R0.icon + ' ' + R0.name + '\n' + h.name, { size: 40, scale: 0.016, border: '#e8a060' }); sign.position.set(0, 4.6, -ROOM / 2 + 0.4); roomGrp.add(sign);
+  const sign = makeLabel(R0.icon + ' ' + R0.name + '\n' + h.name, { size: 40, scale: 0.016, border: '#e8a060' }); sign.position.set(0, 4.6, -ROOM / 2 + 0.4); roomGrp.add(sign);
 }
 const cellPos = c => -ROOM / 2 + c * 2 + 1;
 const roomItems = () => S.room.items.filter(i => (i[4] || 0) === S.room.cur);
@@ -626,7 +625,7 @@ function enterRoom(m) {
   roomBody = avatar(S.me.av || {}); roomBody.traverse(o => { if (o.isMesh) o.castShadow = true; }); roomScene.add(roomBody);
   setAct(null); S.editing = false; S.editSel = null;
   $('#roombar').hidden = false; $('#room-edit').hidden = !m.mine; $('#room-inv').hidden = !m.mine; $('#rb-life').hidden = !m.mine; $('#taxi-btn').hidden = true; $('#vit').hidden = true; document.body.classList.add('inroom'); $('#veh').hidden = true; $('#minimap').hidden = true; $('#where').hidden = true; $('#hcard').hidden = true; hcardKey = '';
-  beacon.visible = false; $('#evbar').hidden = true; evKey = ''; if (!same) closePanel();
+  beacon.visible = false; if (!same) closePanel();
   if (!same) toast(m.mine ? `Uyingizga xush kelibsiz! Xonani tanlang va “Bezash” orqali mebel qo‘ying.` : `${m.oname} uyidasiz — “${m.house.name}”. Xonalarni aylanib chiqing!`);
 }
 function renderRoomTabs() {
@@ -648,7 +647,7 @@ function roomOthers(list) {
     if (!o) {
       const info = S.players.get(pid)?.info || { name: 'Mehmon', av: {} };
       const grp = new THREE.Group(); const av = avatar(info.av || {}); av.traverse(q => { if (q.isMesh) q.castShadow = true; }); grp.add(av);
-      const lb = label(info.name || 'Mehmon', { size: 32, scale: 0.0078, bg: 'rgba(27,14,10,.7)' }); lb.position.y = 2.35; grp.add(lb);
+      const lb = makeLabel(info.name || 'Mehmon', { size: 32, scale: 0.0078, bg: 'rgba(27,14,10,.7)' }); lb.position.y = 2.35; grp.add(lb);
       if (info.pet) { const pg = pet(info.pet); pg.position.set(0.8, 0, -0.7); grp.add(pg); }
       grp.position.set(x, 0, z); guestGrp.add(grp); o = { grp, av, tx: x, tz: z, ry, room, a }; O.set(pid, o);
     }
@@ -776,23 +775,6 @@ function wearPicker(av) {
   return h + `<p></p><button class="btn small ghost" id="w-shop">🛒 Ko‘proq kiyim</button>`;
 }
 const jobLevel = xp => { const L = C().job_lv || [0]; let l = 1; for (let i = 1; i < L.length; i++) if (xp >= L[i]) l = i + 1; return l; };
-function evNow() {
-  const c = C(), t = Date.now() / 1000 + S.skew, slot = Math.floor(t / c.ev_slot), into = t - slot * c.ev_slot, E = c.events || [];
-  const ny = sl => { const m = new Date((t + 5 * 3600) * 1000); return c.ev_ny && (m.getUTCMonth() === 11 || (m.getUTCMonth() === 0 && m.getUTCDate() <= 10)) && sl % 3 === 0; };
-  const pick = sl => ny(sl) ? c.ev_ny : E[sl % E.length];
-  return { e: pick(slot), active: into < c.ev_len, left: c.ev_len - into, next: pick(slot + 1), wait: c.ev_slot - into };
-}
-let evKey = '';
-function evbar(force) {
-  const el = $('#evbar'); if (!el || !C()?.events) return;
-  const E = evNow(), show = E.active && !S.room && !S.builder;
-  if (!show) { if (!el.hidden) el.hidden = true; evKey = ''; return; }
-  const k = E.e.k + Math.floor(E.left / 60);
-  if (k === evKey && !force) return; evKey = k;
-  const roam = !E.e.r;
-  el.innerHTML = `🎉 <b>${esc(E.e.name)}</b> · ${Math.ceil(E.left / 60)} daq ${roam ? `<button class="btn small" id="ev-go">ℹ️</button>` : `<button class="btn small" id="ev-go">Borish</button>`}`;
-  el.hidden = false; el.querySelector('#ev-go').onclick = () => { haptic(); if (roam) toast(E.e.about || E.e.where); else goTo('ev'); };
-}
 function fxBurst() {
   const g = new THREE.Group(); const c = ['#f0c46b', '#e8a060', '#6cc58a', '#5fe3ff'];
   for (let i = 0; i < 18; i++) { const m = mesh(G.box(0.18, 0.18, 0.18), mat(c[i % 4], { e: c[i % 4], ei: 0.6 }), 0, 0, 0, g); m.userData.v = new THREE.Vector3((Math.random() - 0.5) * 6, 5 + Math.random() * 4, (Math.random() - 0.5) * 6); }
@@ -1029,7 +1011,7 @@ function startYard(id) {
   closePanel(); setVeh(null);
   S.builder = { mode: 'yard', plot: id, px: p.x, pz: p.z, ghost: null, sel: -1 };
   S.camPitch = 0.95; S.camYaw = 0;
-  ['#joy', '#actions', '#minimap', '#where', '#hcard', '#evbar'].forEach(q => $(q).hidden = true);
+  ['#joy', '#actions', '#minimap', '#where', '#hcard'].forEach(q => $(q).hidden = true);
   renderBuilder();
 }
 function renderYardBar() {
@@ -1058,7 +1040,7 @@ function renderYardBar() {
 }
 
 
-// ---------------------------------------------------------------- 16–29: daraja, topshiriq, bozor, bank, qarz, garaj, poyga, tadbirlar
+// ---------------------------------------------------------------- 16–29: daraja, topshiriq, bozor, bank, qarz, garaj, poyga
 const KIND_CAT = { house: 'houses', vehicle: 'vehicles', furniture: 'furniture', exterior: 'exterior', wear: 'wear' };
 function lockLv(it) { const lv = (C()[KIND_CAT[it.kind]] || {})[it.k]?.lv; return lv && !S.me.owner && (S.me.lv?.l || 1) < lv ? lv : 0; }
 function lvPill() {
@@ -1141,7 +1123,7 @@ const PANELS16 = {
     html: () => {
       const c = C(), L = S.me.lv, q = S.me.q || { l: [] }, nextT = c.levels.find(([a]) => a > L.l);
       let h = `<div class="card sel"><h3>⭐ ${L.l}-daraja · ${esc(titleOf(L.l))}</h3><div class="xpbar"><b style="width:${L.need ? Math.round(L.in / L.need * 100) : 100}%"></b></div><p>${L.need ? `${L.in}/${L.need} XP` : 'Maksimal daraja!'}${nextT ? ` · ${nextT[0]}-darajada: <b>${esc(nextT[1])}</b>` : ''}</p>
-        <p style="font-size:12px;color:var(--muted)">XP: uy qurish, topshiriqlar, poyga, yangi joylarni kashf qilish, ishlar va tadbirlar.</p></div>`;
+        <p style="font-size:12px;color:var(--muted)">XP: uy qurish, topshiriqlar, poyga, yangi joylarni kashf qilish, ishlar.</p></div>`;
       h += `<div class="sec">📋 Bugungi topshiriqlar</div>`;
       for (const [k, pr, cl] of q.l) { const Q = c.quests[k]; if (!Q) continue; const done = pr >= Q.goal;
         h += `<div class="row"><div class="grow"><b style="font-weight:700">${esc(Q.name)}</b><small>${Math.min(pr, Q.goal)}/${Q.goal} · 🪙${Q.coins} · ${Q.xp} XP</small><div class="xpbar"><b style="width:${Math.round(Math.min(1, pr / Q.goal) * 100)}%"></b></div></div>${cl ? '<span class="chip ok">✓ Olindi</span>' : done ? `<button class="btn small gold" data-qc="${k}">Olish</button>` : ''}</div>`; }
@@ -1478,13 +1460,11 @@ const PANELS = {
   board: {
     title: () => '📋 E’lonlar taxtasi',
     html: () => { const B = S.board; if (!B) { send({ t: 'board' }); return '<div class="note">Yuklanmoqda…</div>'; }
-      const E = evNow();
       return `<div class="facts"><span>● Onlayn: <b>${B.online}</b></span><span>🏷️ Sotuvdagi yerlar: <b>${B.sale}</b></span></div>
-      <div class="note">${E.active ? `🎉 Hozir: <b>${esc(E.e.name)}</b> — ${esc(E.e.where)}. Qatnashganlarga har daqiqada +${C().ev_pay} tanga. <button class="btn small" id="bd-ev">Borish</button>` : `⏳ Keyingi tadbir: <b>${esc(E.next.name)}</b> — ${Math.ceil(E.wait / 60)} daqiqadan so‘ng (${esc(E.next.where)})`}</div>
       <div class="sec">So‘nggi yangiliklar</div>${B.events.length ? B.events.map(e => `<div class="row"><div class="grow"><b style="font-weight:600">${esc(e.text)}</b><small>${ago(e.at)}</small></div></div>`).join('') : '<div class="note">Hali yangilik yo‘q — birinchi bo‘lib yer oling!</div>'}
       <div class="sec">🏁 Poyga yetakchilari</div>${raceRows(B.top)}
       <p></p><button class="btn small ghost" id="bd-map">🗺️ Sotuvdagi yerlarni ko‘rish</button>`; },
-    bind: b => { b.querySelector('#bd-ev')?.addEventListener('click', () => goTo('ev')); b.querySelector('#bd-map')?.addEventListener('click', () => { mapMode = 'city'; openPanel('map'); }); if (S.board && !S.boardAsked) { S.boardAsked = true; send({ t: 'board' }); setTimeout(() => { S.boardAsked = false; }, 4000); } },
+    bind: b => { b.querySelector('#bd-map')?.addEventListener('click', () => { mapMode = 'city'; openPanel('map'); }); if (S.board && !S.boardAsked) { S.boardAsked = true; send({ t: 'board' }); setTimeout(() => { S.boardAsked = false; }, 4000); } },
   },
   race: {
     title: () => '🏆 Poyga reytingi',
@@ -1580,7 +1560,6 @@ function drawMap(cv) {
   for (const [k, P] of Object.entries(C().places || {})) if (k !== 'jobs') ctx.fillText({ service: '🔧', company: '🏗️', studio: '🎨', bazaar: '🧺', bank: '🏦' }[k], X(P.x), X(P.z) + 1);
   for (const [gx, gz] of C().greenhouses || []) ctx.fillText('🌱', X(gx), X(gz) + 1);
   for (const ch of S.chests.values()) ctx.fillText('💎', X(ch.x), X(ch.z) + 1);
-  { const E = evNow(); if (E.active) ctx.fillText('🎉', X(E.e.x), X(E.e.z)); }
   // raqam va egasi ismi
   const fs = Math.max(9, Math.round(5.2 * k));
   for (const { data: p } of S.plots.map.values()) {
@@ -1731,12 +1710,11 @@ function houseCard() {
   let best = null, bd = 19;
   if (!S.builder) for (const { data: p } of S.plots.map.values()) { if (!p.house) continue; const d = Math.hypot(p.x - S.pos.x, p.z - S.pos.z); if (d < bd) { bd = d; best = p; } }
   if (!best) { if (hcardKey) { el.hidden = true; hcardKey = ''; } return; }
-  const mine = best.owner === S.me.id, E0 = evNow(), voting = E0.active && E0.e.vote && !mine && bd < 28, key = JSON.stringify([best.id, best.house, best.oname, mine, voting, S.voted]);
+  const mine = best.owner === S.me.id, key = JSON.stringify([best.id, best.house, best.oname, mine]);
   if (key === hcardKey) return; hcardKey = key;
   const lv = best.house.level || 1;
-  el.innerHTML = `<div class="hc-t">🏠 ${esc(best.house.name)}</div><div class="hc-s">${mine ? 'Sizning uyingiz' : 'Egasi: <b>' + esc(best.oname || 'Marslik') + '</b>'} · 🏢 ${lv} qavatli</div><button class="btn small" id="hc-go">${mine ? '🚪 Kirish' : '👋 Tashrif'}</button>${voting ? (S.voted === E0.slot ? ' <span class="chip ok">🗳️ Ovoz berdingiz</span>' : ' <button class="btn small gold" id="hc-vote">🗳️ Ovoz</button>') : ''}`;
+  el.innerHTML = `<div class="hc-t">🏠 ${esc(best.house.name)}</div><div class="hc-s">${mine ? 'Sizning uyingiz' : 'Egasi: <b>' + esc(best.oname || 'Marslik') + '</b>'} · 🏢 ${lv} qavatli</div><button class="btn small" id="hc-go">${mine ? '🚪 Kirish' : '👋 Tashrif'}</button>`;
   el.hidden = false;
-  el.querySelector('#hc-vote')?.addEventListener('click', () => { haptic('medium'); send({ t: 'vote', plot: best.id }); S.voted = evNow().slot; hcardKey = ''; });
   el.querySelector('#hc-go').onclick = () => { haptic(); setVeh(null); send({ t: 'mv', x: S.pos.x, z: S.pos.z, ry: S.ry, v: null, a: 0 }); send({ t: 'visit', plot: best.id }); };
 }
 function takePhoto() { if (S.photoReq) return; S.photoReq = true; }
@@ -1762,7 +1740,7 @@ function startBuilder(id) {
   closePanel(); setVeh(null);
   S.builder = { plot: id, px: p.x, pz: p.z, ghost: null, sel: -1 };
   S.camPitch = 0.85; S.camYaw = 0;
-  ['#joy', '#actions', '#minimap', '#where', '#hcard', '#evbar'].forEach(q => $(q).hidden = true);
+  ['#joy', '#actions', '#minimap', '#where', '#hcard'].forEach(q => $(q).hidden = true);
   const hp = S.plots.map.get(id); if (hp?.hlbl) hp.hlbl.visible = false;
   renderBuilder();
 }
@@ -1770,7 +1748,7 @@ function stopBuilder() {
   const hp = S.builder && S.plots.map.get(S.builder.plot); if (hp?.hlbl) hp.hlbl.visible = true;
   clearGhost(); S.builder = null; unhidePieces();
   ['#joy', '#actions', '#minimap', '#where'].forEach(q => $(q).hidden = false);
-  $('#editbar').hidden = true; S.camPitch = 0.5; hcardKey = ''; evKey = '';
+  $('#editbar').hidden = true; S.camPitch = 0.5; hcardKey = '';
 }
 function clearGhost() { ghostGrp.clear(); ghostBox = null; const B = S.builder; if (B) { B.ghost = null; B.sel = -1; } unhidePieces(); }
 function unhidePieces() { for (const p of S.plots.map.values()) p.yard?.forEach(e => { e.visible = true; }); if (!S.builder) { for (const p of S.plots.map.values()) p.house?.children.forEach(c => { c.visible = true; }); return; } const ph = S.plots.map.get(S.builder.plot)?.house; ph?.children.forEach(c => { c.visible = true; }); }
@@ -2219,7 +2197,7 @@ function npcModel(role, tint) {
 }
 function npcAdd(role, x, z, ry, name, act, fn) {
   const g = npcModel(role); g.position.set(x, heightAt(x, z), z); g.rotation.y = ry; scene.add(g);
-  const lb = label(name, { size: 30, scale: 0.011, bg: 'rgba(27,14,10,.72)', color: '#cfe6ff' }); lb.position.y = 2.45; g.add(lb);
+  const lb = makeLabel(name, { size: 30, scale: 0.011, bg: 'rgba(27,14,10,.72)', color: '#cfe6ff' }); lb.position.y = 2.45; g.add(lb);
   const n = { i: NPC.list.length, g, x, z, ry, role, name, act, fn, bub: null, bubT: 0 }; NPC.list.push(n); return n;
 }
 const face = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
@@ -2246,12 +2224,12 @@ function npcBuild() {
   for (let i = 0; i < 4; i++) {
     let gx, gz; do { gx = Math.floor(Math.random() * 5) - 2; gz = Math.floor(Math.random() * 5) - 2; } while (gx === 0 && gz === 0);
     const g = npcModel('police'); g.position.set(gx * CELL, 0, gz * CELL); scene.add(g);
-    const lb = label('🚓 Politsiya', { size: 28, scale: 0.01, bg: 'rgba(27,14,10,.72)', color: '#cfe6ff' }); lb.position.y = 2.5; g.add(lb);
+    const lb = makeLabel('🚓 Politsiya', { size: 28, scale: 0.01, bg: 'rgba(27,14,10,.72)', color: '#cfe6ff' }); lb.position.y = 2.5; g.add(lb);
     NPC.walk.push({ g, gx, gz, tx: gx, tz: gz, off: (i % 2 ? 1 : -1) * 3, pause: Math.random() * 3, bub: null, bubT: performance.now() + 12000 + Math.random() * 20000, police: 1 });
   }
 }
 function npcSay(n, text, ms = 4500) {
-  disposeLabel(n.bub); n.bub = label(text, { size: 30, scale: 0.011, bg: 'rgba(255,246,232,.95)', color: '#2a140b' }); n.bub.position.y = 3.0; n.g.add(n.bub);
+  disposeLabel(n.bub); n.bub = makeLabel(text, { size: 30, scale: 0.011, bg: 'rgba(255,246,232,.95)', color: '#2a140b' }); n.bub.position.y = 3.0; n.g.add(n.bub);
   clearTimeout(n.bubTo); n.bubTo = setTimeout(() => { disposeLabel(n.bub); n.bub = null; }, ms);
 }
 function npcTalk(n) { haptic(); if (n.fn.length) n.fn(n); else { npcSay(n, n.role === 'seller' ? 'Xush kelibsiz! Marhamat 🛒' : 'Salom! 👋', 2500); n.fn(); } }
@@ -2384,7 +2362,7 @@ function guardsFrame(dt, t) {
       const n = p.house && !p.mt ? Math.min(4, p.guards || 0) : 0; if (!n) continue; seen.add(p.id);
       let L = GUARDS.get(p.id); if (!L) { L = []; GUARDS.set(p.id, L); }
       const slots = guardSlots(p);
-      while (L.length < n) { const [hx, hz] = slots[L.length], g = npcModel('guard'); g.position.set(hx, 0, hz); scene.add(g); const lb = label('🛡️ Qorovul', { size: 28, scale: 0.01, bg: 'rgba(27,14,10,.72)', color: '#cfe6ff' }); lb.position.y = 2.4; g.add(lb); L.push({ g, hx, hz, bub: null, chase: 0 }); }
+      while (L.length < n) { const [hx, hz] = slots[L.length], g = npcModel('guard'); g.position.set(hx, 0, hz); scene.add(g); const lb = makeLabel('🛡️ Qorovul', { size: 28, scale: 0.01, bg: 'rgba(27,14,10,.72)', color: '#cfe6ff' }); lb.position.y = 2.4; g.add(lb); L.push({ g, hx, hz, bub: null, chase: 0 }); }
       while (L.length > n) { const q = L.pop(); disposeLabel(q.bub); scene.remove(q.g); }
     }
     for (const [id, L] of GUARDS) if (!seen.has(id)) { for (const q of L) scene.remove(q.g); GUARDS.delete(id); }

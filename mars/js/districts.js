@@ -1,14 +1,14 @@
 // One MARS — tumanlar: markaz (HQ, kafe, favvora, bog', e'lonlar taxtasi, bekatlar),
 // Hashamat, Yashil vodiy, Biznes, Poyga, Ijtimoiy markaz
 import * as THREE from 'three';
-import { mat, mesh, G, label, house, sportsCar, bankTower, policeStation, hospitalBuilding } from './models.js?v=26';
+import { mat, mesh, G, makeLabel, house, sportsCar, bankTower, policeStation, hospitalBuilding } from './models.js?v=30';
 
 export const DIST = {
   hub: { name: 'Markaz', icon: '🏛️', color: '#e6b18a' },
   lux: { name: 'Hashamat tumani', icon: '💎', color: '#f0c46b' },
   green: { name: 'Yashil vodiy', icon: '🌿', color: '#6cc58a' },
   biz: { name: 'Biznes tumani', icon: '💼', color: '#5d9bd8' },
-  social: { name: 'Ijtimoiy markaz', icon: '🎉', color: '#d070c0' },
+  social: { name: 'Ijtimoiy markaz', icon: '💃', color: '#d070c0' },
   race: { name: 'Poyga tumani', icon: '🏁', color: '#c0443a' },
 };
 // shahar tashqarisidagi tuman hududlari (xarita uchun)
@@ -22,7 +22,6 @@ export const ZONES = [
 export const TRACK = { cx: 0, cz: -235, L: 90, R: 42, w: 12 };
 export const LAKE = { x: -240, z: -110, rx: 26, rz: 16 };
 export const DANCE = { x: -225, z: 95, h: 9 };
-export const STAGE = { x: -262, z: 95 };
 export const STOPS = [[7, -27], [27, 7], [-7, 27], [-27, -7], [176, -18], [176, 18], [-176, -18], [-176, 18], [6, -168]];
 export const PHOTOS = [[-205, 140], [-238, 152], [-205, 38], [-15, 11]];
 export const BOARD = { x: 0, z: -16 };
@@ -47,7 +46,7 @@ const glassM = () => mat('#7fc8dc', { r: 0.08, m: 0.6, op: 0.78 });
 const waterM = () => mat('#4fb8d8', { r: 0.1, m: 0.3, e: '#1a6d8a', ei: 0.45 });
 const sign = (scene, text, x, z, h = 7, border = '#e8a060', scale = 0.02) => {
   mesh(G.cyl(0.18, 0.22, h, 8), mat('#3a2a24'), x, h / 2, z, scene);
-  const sp = label(text, { size: 46, scale, border }); sp.position.set(x, h + 1.4, z); scene.add(sp); return sp;
+  const sp = makeLabel(text, { size: 46, scale, border }); sp.position.set(x, h + 1.4, z); scene.add(sp); return sp;
 };
 
 export function buildDistricts(scene) {
@@ -81,7 +80,7 @@ export function buildDistricts(scene) {
     mesh(G.box(4.2, 2.4, 0.15), mat('#8a5a3c'), 0, 2.2, 0, b);
     mesh(G.box(3.8, 2.0, 0.05), mat('#efe6da'), 0, 2.2, 0.1, b);
     for (let i = 0; i < 5; i++) mesh(G.box(0.9, 0.7, 0.02), mat(['#f0c46b', '#9ad7e8', '#e8a060', '#6cc58a', '#d070c0'][i]), -1.3 + (i % 3) * 1.3, 2.6 - Math.floor(i / 3) * 0.8, 0.14, b);
-    const sp = label('📋 E’lonlar taxtasi', { size: 40, scale: 0.016, border: '#f0c46b' }); sp.position.set(0, 4.3, 0); b.add(sp);
+    const sp = makeLabel('📋 E’lonlar taxtasi', { size: 40, scale: 0.016, border: '#f0c46b' }); sp.position.set(0, 4.3, 0); b.add(sp);
     add(BOARD.x, BOARD.z, 1.4); spots.push({ type: 'board', x: BOARD.x, z: BOARD.z + 1.5, r: 4.5 }); }
   // kafelar
   for (const [x, z] of [[CAFE.x, CAFE.z]]) {
@@ -94,7 +93,7 @@ export function buildDistricts(scene) {
     for (let i = 0; i < 6; i++) mesh(G.box(0.56, 0.45, 0.7), mat(i % 2 ? '#f6f3ea' : '#c0443a', { r: 0.55 }), -1.4 + i * 0.56, 2.42, 1.5, c); // qizil-oq soyabonchalar
     mesh(G.box(2.6, 0.9, 0.1), mat('#fff0c8', { e: '#ffc777', ei: 0.6 }), 0, 1.6, 1.22, c);
     for (const sx of [-1, 1]) { const tx = sx * 3, tz = 2.6; mesh(G.cyl(0.6, 0.6, 0.06, 14), white(), tx, 0.8, tz, c); mesh(G.cyl(0.05, 0.05, 0.8, 6), mat('#3a2a24'), tx, 0.4, tz, c); mesh(G.cyl(0.05, 0.05, 2.4, 6), white(), tx, 1.2, tz, c); mesh(G.cone(1.4, 0.6, 12), mat(sx > 0 ? '#f0c46b' : '#e8a060'), tx, 2.5, tz, c); }
-    const sp = label('🍔 Burger Kafe\nO‘tirib ovqatlaning', { size: 40, scale: 0.015, border: '#c0443a' }); sp.position.set(0, 3.9, 0); c.add(sp);
+    const sp = makeLabel('🍔 Burger Kafe\nO‘tirib ovqatlaning', { size: 40, scale: 0.015, border: '#c0443a' }); sp.position.set(0, 3.9, 0); c.add(sp);
     add(x, z, 2.2);
   }
   // politsiya va shifoxona (markazning shimoldagi tomonlari)
@@ -112,7 +111,7 @@ export function buildDistricts(scene) {
     mesh(G.box(3.2, 1.8, 0.06), mat('#9ad7e8', { op: 0.35 }), 0, 1.5, -0.7, s);
     mesh(G.box(2.6, 0.12, 0.5), mat('#8a5a3c'), 0, 0.5, -0.4, s);
     mesh(G.cyl(0.06, 0.06, 3.4, 6), mat('#3a2a24'), 2.1, 1.7, 0.4, s);
-    const sp = label('🚏 Bekat', { size: 36, scale: 0.014, border: '#5fe3ff' }); sp.position.set(2.1, 3.9, 0.4); s.add(sp);
+    const sp = makeLabel('🚏 Bekat', { size: 36, scale: 0.014, border: '#5fe3ff' }); sp.position.set(2.1, 3.9, 0.4); s.add(sp);
     spots.push({ type: 'stop', x, z, r: 4.5 });
   }
 
@@ -133,18 +132,18 @@ export function buildDistricts(scene) {
     for (let i = 0; i < 6; i++) mesh(G.box(0.8, 0.11, 1), mat('#1b0e0a'), (i % 2) * 0.8 - 0.4, 0.1, T.R - T.w / 2 + 1 + i * 2, g);
     for (const e of [-1, 1]) mesh(G.box(0.6, 7, 0.6), mat('#c0443a'), 0, 3.5, T.R + e * (T.w / 2 + 0.8), g);
     mesh(G.box(0.8, 1.4, T.w + 2.2), mat('#1b0e0a'), 0, 7.2, T.R, g);
-    const st = label('🏁 START · FINISH', { size: 44, scale: 0.02, border: '#c0443a' }); st.position.set(0, 9.2, T.R); g.add(st);
+    const st = makeLabel('🏁 START · FINISH', { size: 44, scale: 0.02, border: '#c0443a' }); st.position.set(0, 9.2, T.R); g.add(st);
     // tribunalar
     for (const sx of [-1, 1]) { const tb = new THREE.Group(); tb.position.set(sx * 47, 0, T.R + T.w / 2 + 6); g.add(tb); for (let r = 0; r < 4; r++) mesh(G.box(50, 0.8, 1.4), mat(r % 2 ? '#efe6da' : '#d8b99a'), 0, 0.4 + r * 0.8, 1.6 - r * 1.2 + 0.0, tb).position.y = 0.4 + r * 0.8; mesh(G.box(50, 0.15, 6), mat('#c0443a'), 0, 4.6, 0, tb); }
     // sinov maydoni (konuslar)
     for (let i = 0; i < 8; i++) mesh(G.cone(0.35, 0.9, 10), mat('#ff8a3a', { e: '#c05010', ei: 0.3 }), -70 + i * 7, 0.45, (i % 2 ? 4 : -4), g);
-    const tz = label('🚗 Sinov maydoni', { size: 34, scale: 0.016 }); tz.position.set(-45, 3, 0); g.add(tz);
+    const tz = makeLabel('🚗 Sinov maydoni', { size: 34, scale: 0.016 }); tz.position.set(-45, 3, 0); g.add(tz);
     // reyting taxtasi va podium
     { const b = new THREE.Group(); b.position.set(RACEBOARD.x, 0, RACEBOARD.z - T.cz); g.add(b);
       for (const sx of [-1, 1]) mesh(G.box(0.3, 5, 0.3), mat('#3a2a24'), sx * 3, 2.5, 0, b);
       mesh(G.box(6.6, 3.6, 0.2), mat('#1b0e0a'), 0, 3.4, 0, b);
       mesh(G.box(6.2, 3.2, 0.05), mat('#2b3f6b', { e: '#1a2a5a', ei: 0.6 }), 0, 3.4, 0.12, b);
-      const sp = label('🏆 Poyga reytingi', { size: 40, scale: 0.017, border: '#f0c46b' }); sp.position.set(0, 6.2, 0); b.add(sp);
+      const sp = makeLabel('🏆 Poyga reytingi', { size: 40, scale: 0.017, border: '#f0c46b' }); sp.position.set(0, 6.2, 0); b.add(sp);
       for (const [x, h, c] of [[10, 2.2, '#f0c46b'], [13, 1.5, '#c9c2b8'], [7, 1, '#c98a4a']]) mesh(G.box(3, h, 3), mat(c, { m: 0.5, r: 0.3 }), x, h / 2, 0, b);
       const cup = new THREE.Group(); cup.position.set(10, 2.2, 0); b.add(cup);
       mesh(G.cyl(0.5, 0.25, 1, 14), mat('#f0c46b', { m: 0.9, r: 0.2 }), 0, 1.3, 0, cup); mesh(G.cyl(0.12, 0.12, 0.5, 8), mat('#f0c46b', { m: 0.9, r: 0.2 }), 0, 0.55, 0, cup); mesh(G.box(0.8, 0.2, 0.8), mat('#3a2a24'), 0, 0.1, 0, cup);
@@ -170,14 +169,14 @@ export function buildDistricts(scene) {
     for (let i = 0; i < 7; i++) mesh(G.box(0.2, 0.02, 46), mat('#efe6da'), 252 + i * 4.2, 0.08, -140, scene);
     const cols = ['#c0443a', '#f0c46b', '#1b0e0a', '#5d7dbb', '#efe6da', '#9a6bd1'];
     cols.forEach((c, i) => { const car = sportsCar(c); car.position.set(254.1 + i * 4.2, 0.05, -150 + (i % 2) * 18); car.rotation.y = i % 2 ? Math.PI : 0; car.traverse(o => { if (o.isMesh) o.castShadow = true; }); scene.add(car); add(car.position.x, car.position.z, 2.2); });
-    const sp = label('🅿️ Qimmat mashinalar parkovkasi', { size: 36, scale: 0.016 }); sp.position.set(264, 4, -114); scene.add(sp);
+    const sp = makeLabel('🅿️ Qimmat mashinalar parkovkasi', { size: 36, scale: 0.016 }); sp.position.set(264, 4, -114); scene.add(sp);
   }
   { // katta garaj
     const gg = new THREE.Group(); gg.position.set(266, 0, -44); gg.rotation.y = -Math.PI / 2; scene.add(gg);
     mesh(G.box(22, 6, 12), mat('#2b2b33', { r: 0.4, m: 0.4 }), 0, 3, 0, gg);
     mesh(G.box(22.6, 0.4, 12.6), mat('#f0c46b', { m: 0.7, r: 0.3 }), 0, 6.2, 0, gg);
     for (let i = -1; i <= 1; i++) { mesh(G.box(5.4, 4, 0.1), white(), i * 7, 2.1, 6.02, gg); for (let k = 0; k < 6; k++) mesh(G.box(5.4, 0.05, 0.12), mat('#c9c2b8'), i * 7, 0.4 + k * 0.65, 6.07, gg); }
-    const sp = label('🚗 Katta garaj', { size: 40, scale: 0.018, border: '#f0c46b' }); sp.position.set(0, 8.4, 0); gg.add(sp);
+    const sp = makeLabel('🚗 Katta garaj', { size: 40, scale: 0.018, border: '#f0c46b' }); sp.position.set(0, 8.4, 0); gg.add(sp);
     add(266, -50, 7); add(266, -38, 7);
   }
 
@@ -191,13 +190,13 @@ export function buildDistricts(scene) {
     mesh(G.box(w + 0.4, 0.4, d + 0.4), white(), 0, h + 0.2, 0, b);
     for (let y = 1.2; y < h - 1; y += 3) mesh(G.box(w - 2, 1.4, 0.1), glassM(), 0, y + 0.6, d / 2 + 0.02, b);
     mesh(G.box(2.2, 2.6, 0.12), mat('#fff0c8', { e: '#ffc777', ei: 0.7 }), 0, 1.3, d / 2 + 0.05, b);
-    const open = /servis|Qurilish|Dizayn/.test(t); const sp = label(t + (open ? '\nOchiq · ishchi kerak' : '\nTez orada'), { size: 38, scale: 0.017, border: '#5d9bd8' }); sp.position.set(0, h + 2.4, 0); b.add(sp);
+    const open = /servis|Qurilish|Dizayn/.test(t); const sp = makeLabel(t + (open ? '\nOchiq · ishchi kerak' : '\nTez orada'), { size: 38, scale: 0.017, border: '#5d9bd8' }); sp.position.set(0, h + 2.4, 0); b.add(sp);
     add(x, z - w / 4, Math.min(w, d) / 2 + 0.6); add(x, z + w / 4, Math.min(w, d) / 2 + 0.6);
   }
 
   // One Bank — Burj Xalifaga o'xshash osmono'par (kredit beriladi)
   { const bk = bankTower(); bk.position.set(263, 0, 148); bk.rotation.y = -Math.PI / 2; bk.traverse(o => { if (o.isMesh) o.castShadow = true; }); scene.add(bk);
-    const sp = label('🏦 One Bank\nKredit: 500–3000 tanga', { size: 44, scale: 0.02, border: '#f0c46b' }); sp.position.set(253, 9, 148); scene.add(sp);
+    const sp = makeLabel('🏦 One Bank\nKredit: 500–3000 tanga', { size: 44, scale: 0.02, border: '#f0c46b' }); sp.position.set(253, 9, 148); scene.add(sp);
     const tip = bk.userData.tip; anim.push(t => { tip.material.emissiveIntensity = 1.2 + Math.sin(t * 3) * 0.8; });
     add(263, 148, 10.5); add(253, 148, 3.6); spots.push({ type: 'bank', x: 248, z: 148, r: 8 }); }
 
@@ -213,7 +212,7 @@ export function buildDistricts(scene) {
     mesh(G.cyl(4, 4, 0.3, 8), white(), 0, 0.15, 0, gz);
     for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; mesh(G.cyl(0.15, 0.15, 3, 6), white(), Math.cos(a) * 3.4, 1.6, Math.sin(a) * 3.4, gz); }
     mesh(G.cone(4.6, 2, 8), mat('#3f8f6b'), 0, 4.1, 0, gz);
-    const sp = label('🌳 Dam olish maskani', { size: 34, scale: 0.015 }); sp.position.set(0, 6.4, 0); gz.add(sp);
+    const sp = makeLabel('🌳 Dam olish maskani', { size: 34, scale: 0.015 }); sp.position.set(0, 6.4, 0); gz.add(sp);
     for (let i = 0; i < 3; i++) { const b = bench(); const a = i * 2.1; b.position.set(-205 + Math.cos(a) * 7, 0, -112 + Math.sin(a) * 7); b.rotation.y = -a + Math.PI / 2; scene.add(b); }
   }
   for (const [x, z] of [[-206, -152], [-262, -152], [-232, -160]]) {
@@ -224,15 +223,15 @@ export function buildDistricts(scene) {
     for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; trees.push([x + Math.cos(a) * 3.2, z + Math.sin(a) * 3.2, 0.55, i]); }
     add(x, z, 6.2);
   }
-  { const sp = label('🌱 Issiqxonalar', { size: 34, scale: 0.016 }); sp.position.set(-232, 9, -152); scene.add(sp); }
+  { const sp = makeLabel('🌱 Issiqxonalar', { size: 34, scale: 0.016 }); sp.position.set(-232, 9, -152); scene.add(sp); }
   // dalalar
   for (let f = 0; f < 4; f++) {
     const fx = -266 + f * 14, fz = -46;
     mesh(G.box(12, 0.1, 26), mat('#8a4a2e', { r: 1 }), fx, 0.05, fz, scene);
     for (let r = 0; r < 5; r++) mesh(G.box(1.2, 0.5, 24), mat(['#6fae5f', '#a6c85a', '#5c9a5a', '#d8c060'][f], { flat: true }), fx - 4.8 + r * 2.4, 0.3, fz, scene);
   }
-  { const sp = label('🧺 Ferma bozori', { size: 34, scale: 0.016, border: '#6cc58a' }); sp.position.set(-199, 7.4, -40); scene.add(sp); }
-  { const sp = label('🌾 Ferma dalalari', { size: 34, scale: 0.016 }); sp.position.set(-245, 3.4, -46); scene.add(sp);
+  { const sp = makeLabel('🧺 Ferma bozori', { size: 34, scale: 0.016, border: '#6cc58a' }); sp.position.set(-199, 7.4, -40); scene.add(sp); }
+  { const sp = makeLabel('🌾 Ferma dalalari', { size: 34, scale: 0.016 }); sp.position.set(-245, 3.4, -46); scene.add(sp);
     const barn = new THREE.Group(); barn.position.set(-204, 0, -40); barn.rotation.y = Math.PI / 2; scene.add(barn);
     mesh(G.box(8, 4.4, 6), mat('#c0443a'), 0, 2.2, 0, barn);
     for (const sx of [-1, 1]) { const r = mesh(G.box(4.6, 0.25, 6.4), mat('#3a2a24'), sx * 2, 5.2, 0, barn); r.rotation.z = -sx * 0.5; }
@@ -250,33 +249,22 @@ export function buildDistricts(scene) {
     } }
 
   // ======================================================= IJTIMOIY MARKAZ
-  sign(scene, '🎉 Ijtimoiy markaz\nKonsert · raqs · foto', -190, 64, 7, '#d070c0');
+  // (tadbirlar/sahna olib tashlandi — faqat raqs maydonchasi va foto nuqta qoldi)
   let lights = [], screen = null, tiles = null;
-  { const S = STAGE, st = new THREE.Group(); st.position.set(S.x, 0, S.z); st.rotation.y = Math.PI / 2; scene.add(st);
-    mesh(G.box(26, 1.4, 12), mat('#2b2b33', { r: 0.6 }), 0, 0.7, 0, st);
-    mesh(G.box(26.4, 0.1, 12.4), mat('#d070c0', { e: '#a03090', ei: 0.5 }), 0, 1.42, 0, st);
-    screen = mesh(G.box(18, 8, 0.3), mat('#5d2a6b', { e: '#d070c0', ei: 0.8 }), 0, 6.4, -5.6, st);
-    screen.material = screen.material.clone();
-    for (const sx of [-1, 1]) { mesh(G.box(0.5, 11, 0.5), mat('#c9c2b8', { m: 0.6, r: 0.4 }), sx * 12.5, 5.5, 5.5, st); mesh(G.box(0.5, 11, 0.5), mat('#c9c2b8', { m: 0.6, r: 0.4 }), sx * 12.5, 5.5, -5.5, st); mesh(G.box(2.2, 4, 2), mat('#1b0e0a'), sx * 10.5, 3.4, 4, st); }
-    mesh(G.box(25.6, 0.5, 0.5), mat('#c9c2b8', { m: 0.6, r: 0.4 }), 0, 11, 5.5, st);
-    for (let i = 0; i < 8; i++) { const l = mesh(G.sph(0.45, 10, 8), new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 1.4 }), -10.5 + i * 3, 10.4, 5.5, st); lights.push(l); }
-    const sp = label('🎤 Konsert sahnasi\nTadbirlar shu yerda o‘tadi', { size: 42, scale: 0.02, border: '#d070c0' }); sp.position.set(0, 13.4, 0); st.add(sp);
-    for (const dz of [-9, -3, 3, 9]) add(S.x, S.z + dz, 4.6);
-  }
   { const D = DANCE, n = 6, sz = D.h * 2 / n;
     mesh(G.box(D.h * 2 + 1, 0.2, D.h * 2 + 1), mat('#1b0e0a'), D.x, 0.1, D.z, scene);
     tiles = new THREE.InstancedMesh(G.box(sz - 0.15, 0.1, sz - 0.15), new THREE.MeshBasicMaterial({ color: '#ffffff' }), n * n);
     const m4 = new THREE.Matrix4(); let i = 0;
     for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) { m4.makeTranslation(D.x - D.h + sz / 2 + a * sz, 0.24, D.z - D.h + sz / 2 + b * sz); tiles.setMatrixAt(i, m4); tiles.setColorAt(i++, new THREE.Color('#d070c0')); }
     scene.add(tiles);
-    const sp = label('💃 Raqs maydonchasi\nTo‘xtab turing — raqsga tushasiz', { size: 36, scale: 0.016 }); sp.position.set(D.x, 4.4, D.z + D.h + 1); scene.add(sp);
+    const sp = makeLabel('💃 Raqs maydonchasi\nTo‘xtab turing — raqsga tushasiz', { size: 36, scale: 0.016 }); sp.position.set(D.x, 4.4, D.z + D.h + 1); scene.add(sp);
   }
   for (const [x, z] of PHOTOS) {
     const p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = Math.PI / 2; scene.add(p);
     mesh(G.box(5, 4, 0.2), mat('#1d2f55', { e: '#2a3f7a', ei: 0.4 }), 0, 2.6, -0.6, p);
     for (let k = 0; k < 12; k++) mesh(G.sph(0.12, 6, 4), mat('#fff0c8', { e: '#ffd98a', ei: 1.2 }), -2.2 + (k * 37 % 44) / 10, 1 + (k * 53 % 31) / 10, -0.45, p);
     mesh(G.tor(1.6, 0.14), mat('#f0c46b', { m: 0.8, r: 0.3 }), 0, 2.4, -0.4, p);
-    const sp = label('📸 Foto nuqta', { size: 34, scale: 0.015, border: '#f0c46b' }); sp.position.set(0, 5.2, -0.6); p.add(sp);
+    const sp = makeLabel('📸 Foto nuqta', { size: 34, scale: 0.015, border: '#f0c46b' }); sp.position.set(0, 5.2, -0.6); p.add(sp);
     add(x, z, 1.2); spots.push({ type: 'photo', x, z, r: 4.5 });
   }
 
@@ -288,7 +276,7 @@ export function buildDistricts(scene) {
     mesh(G.cone(1.8, 4, 18), mat('#c0443a'), 0, 17, 0, k);
     for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; const f = mesh(G.box(0.3, 4, 2.4), mat('#c0443a'), Math.cos(a) * 2.2, 2.6, Math.sin(a) * 2.2, k); f.rotation.y = -a; }
     mesh(G.cyl(0.8, 0.8, 0.3, 14), mat('#7fc8dc', { m: 0.6, r: 0.1 }), 0, 11, 1.85, k).rotation.x = Math.PI / 2;
-    const sp = label('🚀 Kosmoport\nMarsga xush kelibsiz', { size: 40, scale: 0.018, border: '#e8a060' }); sp.position.set(0, 22, 0); k.add(sp);
+    const sp = makeLabel('🚀 Kosmoport\nMarsga xush kelibsiz', { size: 40, scale: 0.018, border: '#e8a060' }); sp.position.set(0, 22, 0); k.add(sp);
     add(0, 240, 3.5);
   }
 
@@ -344,7 +332,6 @@ export function drawDistricts(ctx, opts = {}) {
   ctx.fillStyle = '#4fb8d8'; ctx.beginPath(); ctx.ellipse(LAKE.x, LAKE.z, LAKE.rx, LAKE.rz, 0, 0, 7); ctx.fill();
   ctx.fillStyle = '#6fae5f'; for (let f = 0; f < 4; f++) ctx.fillRect(-272 + f * 14, -59, 12, 26);
   ctx.fillStyle = '#5c9a5a'; for (const [x, z] of [[-206, -152], [-262, -152], [-232, -160]]) { ctx.beginPath(); ctx.arc(x, z, 6, 0, 7); ctx.fill(); }
-  ctx.fillStyle = '#2b2b33'; ctx.fillRect(STAGE.x - 6, STAGE.z - 13, 12, 26);
   ctx.fillStyle = '#d070c0'; ctx.fillRect(DANCE.x - DANCE.h, DANCE.z - DANCE.h, DANCE.h * 2, DANCE.h * 2);
   ctx.fillStyle = '#efe6da'; for (const [x, z] of [[226, -140], [226, -62]]) ctx.fillRect(x - 7, z - 8, 14, 16);
   ctx.fillStyle = '#3d2a24'; ctx.fillRect(249, -163, 30, 46);

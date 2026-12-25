@@ -128,8 +128,6 @@ input,select{font:inherit;user-select:text;-webkit-user-select:text}
 #editbar .eb-items::-webkit-scrollbar,#editbar .bctl::-webkit-scrollbar{display:none}
 
 /* 8–15 */
-#evbar{position:absolute;left:10px;top:calc(56px + var(--safe-t));background:rgba(42,23,18,.94);box-shadow:0 0 0 1px var(--gold) inset,0 6px 18px rgba(0,0,0,.35);border-radius:14px;padding:6px 8px 6px 11px;font-size:12.5px;z-index:9;display:flex;gap:8px;align-items:center;max-width:calc(100% - 140px);animation:pop .25s}
-#evbar b{color:var(--gold)}#evbar .btn{padding:5px 9px;font-size:12px}
 #hcard{top:calc(100px + var(--safe-t))}
 .mtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:4px;scrollbar-width:none;touch-action:pan-x}.mtabs::-webkit-scrollbar{display:none}
 .pcard{text-align:left;border:0;color:inherit;font:inherit}
@@ -192,3 +190,7 @@ input,select{font:inherit;user-select:text;-webkit-user-select:text}
 .rb-row .rb-ic{padding-left:12px;padding-right:12px;font-size:18px}
 body.inroom #joy{bottom:calc(132px + var(--safe-b));width:112px;height:112px;z-index:12}
 @media (max-width:420px){.rb-row{gap:6px}.rb-row .btn{padding-left:10px;padding-right:10px;font-size:14px}}
+
+/* uzun sarlavhalar bir qatorda, kesilsa … (tadbir ro'yxatlari uchun ham) */
+.event-title,.event-time{white-space:nowrap}
+.event-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px}
