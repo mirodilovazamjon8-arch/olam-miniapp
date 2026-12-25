@@ -90,7 +90,7 @@ export function preloadAvatar() {
   glb('glb/Soldier.glb').then(g => {
     AV_PROTO = g; AV_LOADING = false;
     while (AV_WAIT.length) AV_WAIT.shift()(g);
-  }).catch(e => { AV_LOADING = false; window.__glbErr = String(e && (e.message||e.type||e)); console.warn('Soldier.glb yuklanmadi:', e?.message || e); });
+  }).catch(e => { AV_LOADING = false; console.warn('Soldier.glb yuklanmadi:', e?.message || e); });
 }
 function applyRealAvatar(root, av) {
   if (root.userData.glb || !AV_PROTO) return;

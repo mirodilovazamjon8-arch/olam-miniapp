@@ -36,7 +36,7 @@ addEventListener('resize', resize); resize();
 const setLoad = (p, t) => { $('#loader-fill').style.width = p + '%'; if (t) $('#loader-text').textContent = t; };
 setLoad(20, 'Sayyora yaratilmoqda…');
 const W = buildWorld(scene, renderer);
-preloadAvatar(); preloadCar();
+preloadAvatar();   // ferrari.glb faqat transport kerak bo'lganda yuklanadi (lazy)
 const DW = buildDistricts(scene);
 setLoad(45, 'Mars shahriga ulanmoqda…');
 
@@ -82,6 +82,7 @@ class Body {
       if (u.hideAvatar) { this.av.visible = false; this.av.position.set(0, 0, 0); }
       else { this.vehMesh.add(this.av); this.seatAv(); }
       this.lbl.position.y = u.real ? 2.15 : 3.4;
+      if (!u.real && isRealCarKind(kind)) preloadCar();
       if (!u.real && isRealCarKind(kind) && this.isMe) {
         // haqiqiy GLB yuklangach avtomobilni qayta qurish
         const k2 = kind, c2 = color, d2 = decal;
