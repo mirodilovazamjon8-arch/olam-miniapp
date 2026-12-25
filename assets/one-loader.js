@@ -5,16 +5,15 @@
   var s = document.currentScript;
   var game = (s && s.dataset.game) || (document.title || 'One').replace(/^One\s*/i, '');
   var base = (s && s.dataset.base) || (s ? s.src.replace(/assets\/one-loader\.js.*$/, '') : './');
-  var icon = base + 'assets/one-icon.png';
+  var icon = base + 'assets/one-text.png';
   var css = ''
     + '#one-loader{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;'
     + 'background:radial-gradient(circle at 50% 38%,#2a1408,#150a05 70%);transition:opacity .45s ease;color:#fff6e8;'
     + 'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}'
     + '#one-loader.hide{opacity:0;pointer-events:none}'
     + '#one-loader .olc{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px}'
-    + '#one-loader .oll{width:96px;height:96px;border-radius:26px;background:#120a06;display:flex;align-items:center;justify-content:center;'
-    + 'box-shadow:0 12px 40px rgba(232,160,96,.35),0 0 0 1px rgba(232,160,96,.25);animation:olp 2.2s ease-in-out infinite}'
-    + '#one-loader .oll img{width:76px;height:76px;object-fit:contain;display:block}'
+    + '#one-loader .oll{display:flex;align-items:center;justify-content:center;animation:olp 2.2s ease-in-out infinite}'
+    + '#one-loader .oll img{height:46px;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 6px 22px rgba(232,160,96,.45))}'
     + '@keyframes olp{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}'
     + '#one-loader h1{margin:20px 0 6px;font-size:30px;letter-spacing:.6px;font-weight:800}'
     + '#one-loader h1 b{color:#f0b860}'
@@ -28,7 +27,7 @@
   var el = document.createElement('div');
   el.id = 'one-loader';
   el.innerHTML = '<div class="olc"><div class="oll"><img src="' + icon + '" alt="One"></div>'
-    + '<h1>One <b>' + String(game).toUpperCase() + '</b></h1>'
+    + '<h1><b>' + String(game).toUpperCase() + '</b></h1>'
     + '<div class="olb"><span id="one-loader-bar"></span></div>'
     + '<p id="one-loader-txt">Yuklanmoqda…</p></div>';
   function mount() { document.body.appendChild(el); tick(); }

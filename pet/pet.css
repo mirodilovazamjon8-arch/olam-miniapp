@@ -9,8 +9,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* loader */
 #loader{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#4a2a1a,#1b0e0a 70%)}
 .loader-card{width:min(320px,86vw);text-align:center}
-.loader-logo{width:92px;height:92px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f0c46b,#a65a29);box-shadow:0 10px 40px #c98a2e55;animation:pulse 1.6s ease-in-out infinite}
-.loader-logo img{width:64px;height:64px}
+.loader-logo{margin:0 auto 14px;display:grid;place-items:center;animation:pulse 1.6s ease-in-out infinite}
+.loader-logo img{height:44px;width:auto;filter:drop-shadow(0 6px 22px rgba(232,160,96,.5))}
 .loader-card h1{margin:0 0 18px;font-size:26px;letter-spacing:-.5px}.loader-card h1 b{color:var(--gold)}
 .loader-bar{height:10px;border-radius:99px;background:#ffffff14;overflow:hidden;border:1px solid #79513b88}
 .loader-bar span{display:block;height:100%;width:8%;border-radius:99px;background:linear-gradient(90deg,#f0c46b,#d27f41);transition:width .3s}
