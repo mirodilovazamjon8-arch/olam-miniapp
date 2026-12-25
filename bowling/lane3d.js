@@ -46,7 +46,7 @@ export const THEMES = {
     sky: ['#2f8fd0', '#a9dcf2', '#ffe9c0'], fog: ['#cfe6f2', 0.007],
     stone: '#e2bd88', stone2: '#c49a61', gold: '#f2c94c', accent: '#38d46e', accent2: '#2f7fd0', floor: '#d3ad7c',
     light: 0xfff4dd, lane: 'sand', wallTex: 'hieroglyph', ceiling: 'none', backdrop: 'temple', torches: false, columns: false,
-    hemi: 1.05, key: 2.5, rim: 0.5, deck: 16, spot: 70
+    hemi: 1.05, key: 2.5, rim: 0.5, deck: 11, spot: 30
   },
   neon: {
     label: 'Neon Cyber', sub: 'Neon kibersiti', sky: ['#06010f', '#12002b'], fog: ['#0a0118', 0.03],
@@ -217,6 +217,57 @@ function skyTexture(c1, c2, c3) {
   });
 }
 
+function shadeTexture() {
+  return tex(64, 64, (g, W, H) => {
+    const gr = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
+    gr.addColorStop(0, 'rgba(0,0,0,.85)');
+    gr.addColorStop(0.55, 'rgba(0,0,0,.35)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  });
+}
+
+function deckTexture(th) {
+  const lane = (th && th.lane) || 'wood';
+  return tex(256, 256, (g, W, H) => {
+    const base = lane === 'ice' ? '#dfe9f3' : lane === 'neon' ? '#2a1a4c' : '#e8cba4';
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 9; i++) {
+      g.fillStyle = i % 2 ? 'rgba(0,0,0,.045)' : 'rgba(255,255,255,.14)';
+      g.fillRect(0, i * H / 9, W, H / 9 - 1);
+    }
+    g.strokeStyle = 'rgba(90,60,30,.28)'; g.lineWidth = 1.5;
+    for (let i = 1; i < 9; i++) { g.beginPath(); g.moveTo(0, i * H / 9); g.lineTo(W, i * H / 9); g.stroke(); }
+    g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, H * 0.30, W, 3); g.fillRect(0, H * 0.70, W, 3);
+  });
+}
+
+function blockTexture() {
+  return tex(256, 256, (g, W, H) => {
+    g.fillStyle = '#4a3418'; g.fillRect(0, 0, W, H);
+    const rows = 6, rh = H / rows;
+    for (let r = 0; r < rows; r++) {
+      const off = (r % 2) * 40;
+      for (let x = -40; x < W; x += 80) {
+        const l = 0.85 + Math.random() * 0.3;
+        g.fillStyle = `rgba(${Math.round(74 * l)},${Math.round(52 * l)},${Math.round(24 * l)},1)`;
+        g.fillRect(x + off + 2, r * rh + 2, 76, rh - 4);
+      }
+    }
+    g.fillStyle = 'rgba(214,170,90,.16)'; g.fillRect(0, 0, W, 8);
+  });
+}
+
+function dotTexture() {
+  return tex(64, 64, (g, W, H) => {
+    const gr = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.45, 'rgba(255,255,255,.55)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  });
+}
+
 function pinTexture() {
   return tex(128, 512, (g, W, H) => {
     const gr = g.createLinearGradient(0, 0, W, 0);
@@ -307,7 +358,7 @@ export function createClub(canvas, opts = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality === 'high' ? 2 : 1.4));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.16;
+  renderer.toneMappingExposure = 1.04;
   renderer.shadowMap.enabled = quality === 'high';
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -480,11 +531,13 @@ export function createClub(canvas, opts = {}) {
     const deckGlow = new THREE.PointLight(0xffd9a0, 25, 12, 1.7);
     deckGlow.position.set(0, 1.5, -20.4); envGroup.add(deckGlow);
     // dark pit behind the pins so the white pins read clearly
-    const pitMat = new THREE.MeshStandardMaterial({ color: '#573d18', roughness: 1 });
-    const pitWall = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.95, 0.22), pitMat);
-    pitWall.position.set(0, 0.47, -19.75); envGroup.add(pitWall);
-    const pitFloor = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.04, 2.5), new THREE.MeshStandardMaterial({ color: '#5c3f1c', roughness: 1 }));
+    const pitMat = new THREE.MeshStandardMaterial({ map: blockTexture(), color: '#8a6a3c', roughness: 0.95 });
+    const pitWall = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.78, 0.22), pitMat);
+    pitWall.position.set(0, 0.39, -19.75); envGroup.add(pitWall);
+    const pitFloor = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.04, 2.5), new THREE.MeshStandardMaterial({ color: '#5a431f', roughness: 1 }));
     pitFloor.position.set(0, 0.02, -21.0); envGroup.add(pitFloor);
+    const pitCap = new THREE.Mesh(new THREE.BoxGeometry(3.12, 0.06, 0.28), gold);
+    pitCap.position.set(0, 0.80, -19.75); envGroup.add(pitCap);
     const arch = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.18, 8, 24, Math.PI), gold);
     arch.position.set(0, 2.6, -22.2); envGroup.add(arch);
     [-1, 1].forEach(sgn => {
@@ -701,7 +754,7 @@ export function createClub(canvas, opts = {}) {
     });
 
     // pin deck surface + spot markers
-    const deckMat = new THREE.MeshStandardMaterial({ color: theme.lane === 'ice' ? '#dbe7f2' : theme.lane === 'neon' ? '#241442' : '#e0bd8c', roughness: 0.35 });
+    const deckMat = new THREE.MeshStandardMaterial({ map: deckTexture(theme), color: theme.lane === 'ice' ? '#dbe7f2' : theme.lane === 'neon' ? '#241442' : '#ffffff', roughness: 0.4 });
     const deck = new THREE.Mesh(new THREE.BoxGeometry(LANE_W, 0.02, 1.7), deckMat);
     deck.position.set(0, 0.012, DECK_Z + 0.3); laneGroup.add(deck);
 
@@ -741,6 +794,11 @@ export function createClub(canvas, opts = {}) {
   // ---------------- ball
   function buildBall() {
     if (ballMesh) { world.remove(ballMesh); disposeTree(ballMesh); }
+    if (ballShadow) { world.remove(ballShadow); disposeTree(ballShadow); }
+    ballShadow = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34),
+      new THREE.MeshBasicMaterial({ map: shadeTexture(), transparent: true, opacity: 0.5, depthWrite: false }));
+    ballShadow.rotation.x = -Math.PI / 2; ballShadow.position.y = 0.021; ballShadow.renderOrder = 2;
+    world.add(ballShadow);
     const t = ballTexture(ballId);
     ballMat = new THREE.MeshPhysicalMaterial({
       map: t, roughness: 0.14, metalness: BALLS[ballId]?.pat === 'metal' ? 0.95 : 0.15,
@@ -778,10 +836,15 @@ export function createClub(canvas, opts = {}) {
       mesh.scale.setScalar(1.22);
       mesh.position.set(s.x, 0, s.z);
       world.add(mesh);
+      pinShadowTex ||= shadeTexture();
+      const psh = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2),
+        new THREE.MeshBasicMaterial({ map: pinShadowTex, transparent: true, opacity: 0.42, depthWrite: false }));
+      psh.rotation.x = -Math.PI / 2; psh.position.set(s.x, 0.019, s.z); psh.renderOrder = 2;
+      world.add(psh);
       pinMeshes.push({
-        id: i + 1, mesh, home: new THREE.Vector3(s.x, 0, s.z),
+        id: i + 1, mesh, shadow: psh, home: new THREE.Vector3(s.x, 0, s.z),
         pos: new THREE.Vector3(s.x, 0, s.z), vel: new THREE.Vector3(),
-        tilt: 0, tiltVel: 0, tiltAxis: new THREE.Vector3(1, 0, 0), fallen: false, down: false, spin: 0
+        tilt: 0, tiltVel: 0, tiltAxis: new THREE.Vector3(1, 0, 0), fallen: false, down: false, spinY: 0
       });
     });
   }
@@ -790,8 +853,9 @@ export function createClub(canvas, opts = {}) {
     pinMeshes.forEach(p => {
       const keep = !standingIdx || standingIdx.includes(p.id);
       p.mesh.visible = keep;
-      p.pos.copy(p.home); p.vel.set(0, 0, 0); p.tilt = 0; p.tiltVel = 0; p.fallen = false; p.down = false; p.spin = 0;
+      p.pos.copy(p.home); p.vel.set(0, 0, 0); p.tilt = 0; p.tiltVel = 0; p.fallen = false; p.down = false; p.spinY = 0;
       p.mesh.position.copy(p.home); p.mesh.rotation.set(0, 0, 0); p.mesh.quaternion.identity();
+      if (p.shadow) { p.shadow.visible = keep; p.shadow.position.set(p.home.x, 0.019, p.home.z); p.shadow.scale.setScalar(1); p.shadow.material.opacity = 0.42; }
     });
   }
   function standingIds() { return pinMeshes.filter(p => !p.down && p.mesh.visible).map(p => p.id); }
@@ -799,7 +863,7 @@ export function createClub(canvas, opts = {}) {
   // ---------------- state
   let ballId = 'purple', bowlerId = 'bowler-erkak-1', laneNo = 7;
   const aim = { x: 0, angle: 0, spin: 0, power: 0.62 };
-  let camState = 'aim', camT = 0, camShake = 0;
+  let camState = 'aim', camT = 0, camShake = 0, slowMo = 0, ballShadow = null, pinShadowTex = null;
   const camPos = new THREE.Vector3(0, 1.0, 4.4), camLook = new THREE.Vector3(0, 0.4, -18);
   const tgtPos = new THREE.Vector3(0, 1.0, 4.4), tgtLook = new THREE.Vector3(0, 0.4, -18);
   let anim = null, lastT = performance.now(), raf = 0, idle = true;
@@ -891,29 +955,32 @@ export function createClub(canvas, opts = {}) {
   }
 
   // ---------------- effects
-  function sparks(pos, n, color, power = 1) {
+  let _sparkTex = null;
+function sparkTex() { return _sparkTex || (_sparkTex = dotTexture()); }
+
+function sparks(pos, n, color, power = 1) {
     if (!sparkGroup) { sparkGroup = new THREE.Group(); world.add(sparkGroup); }
     const geo = new THREE.BufferGeometry();
     const arr = new Float32Array(n * 3);
     const vel = [];
     for (let i = 0; i < n; i++) {
       arr[i * 3] = pos.x; arr[i * 3 + 1] = pos.y; arr[i * 3 + 2] = pos.z;
-      vel.push(new THREE.Vector3((Math.random() - 0.5) * 3.4 * power, Math.random() * 3.2 * power + 0.6, (Math.random() - 0.5) * 3.4 * power));
+      vel.push(new THREE.Vector3((Math.random() - 0.5) * 2.0 * power, Math.random() * 1.7 + 0.35, (Math.random() - 0.5) * 2.0 * power));
     }
     geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-    const mat = new THREE.PointsMaterial({ color, size: 0.055, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending });
+    const mat = new THREE.PointsMaterial({ color, size: 0.052, map: sparkTex(), transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending });
     const pts = new THREE.Points(geo, mat); sparkGroup.add(pts);
     const t0 = performance.now();
     const tick = () => {
       const dt = 1 / 60, a = geo.attributes.position.array;
       for (let i = 0; i < n; i++) {
-        vel[i].y -= 9.8 * dt * 0.5;
+        vel[i].y -= 9.8 * dt * 0.45;
         a[i * 3] += vel[i].x * dt; a[i * 3 + 1] += vel[i].y * dt; a[i * 3 + 2] += vel[i].z * dt;
         if (a[i * 3 + 1] < 0.02) { a[i * 3 + 1] = 0.02; vel[i].set(0, 0, 0); }
       }
       geo.attributes.position.needsUpdate = true;
       const age = (performance.now() - t0) / 1000;
-      mat.opacity = Math.max(0, 1 - age / 1.4);
+      mat.opacity = Math.max(0, 1 - age / 0.95);
       if (age < 1.4) requestAnimationFrame(tick);
       else { sparkGroup.remove(pts); geo.dispose(); mat.dispose(); }
     };
@@ -968,15 +1035,16 @@ export function createClub(canvas, opts = {}) {
           const closing = b.vel.x * nx + b.vel.z * nz;
           if (closing > 0.4) {
             const power = Math.min(1.7, closing / 8);
-            p.vel.x += nx * closing * 0.86 * (0.85 + power * 0.55);
-            p.vel.z += nz * closing * 0.86 * (0.85 + power * 0.55);
-            p.vel.y += 0.42 + power * 0.55;
-            // sideways scuff: real pins fly apart, not straight back
-            p.vel.x += (Math.random() - 0.5) * closing * 0.45;
-            p.vel.z += (Math.random() - 0.5) * closing * 0.18;
-            p.tiltAxis.set(-nz, 0, nx).normalize();
-            p.tiltVel += closing * (1.6 + power * 1.5);
-            p.spin += (Math.random() - 0.5) * 5;
+            const kick = Math.min(2.6, closing * 0.30);
+            p.vel.x += nx * kick;
+            p.vel.z += nz * kick;
+            p.vel.y += 0.03 + Math.random() * 0.07;      // real pins barely leave the deck
+            p.vel.x += (Math.random() - 0.5) * kick * 0.35;
+            p.vel.z += (Math.random() - 0.5) * kick * 0.2;
+            // topple in the direction of the push (axis is perpendicular to it)
+            p.tiltAxis.set(nz, 0, -nx).normalize();
+            p.tiltVel += Math.min(6.5, 2.2 + closing * 0.75);
+            p.spinY += (Math.random() - 0.5) * 4;
             b.vel.x -= nx * closing * 0.10; b.vel.z -= nz * closing * 0.06; b.vel.multiplyScalar(0.94);
             if (!b.hitPins.includes(p.id)) { b.hitPins.push(p.id); onHit?.(p, power); }
           }
@@ -987,51 +1055,60 @@ export function createClub(canvas, opts = {}) {
     if (b.vel.lengthSq() < 0.25 && b.pos.z < 0.4) b.live = false;
   }
   function stepPins(dt) {
+    const TIP = 1.5;                                   // ~86°: lying on the deck
     for (const p of pinMeshes) {
-      if (p.down) {
-        // fallen pins keep sliding then stop
+      if (!p.mesh.visible) continue;
+      // --- translation
+      if (p.vel.lengthSq() > 1e-5 || p.pos.y > 0.0005) {
         p.pos.addScaledVector(p.vel, dt);
-        p.vel.multiplyScalar(1 - 3.2 * dt);
-        p.pos.x = THREE.MathUtils.clamp(p.pos.x, -1.9, 1.9);
-        p.mesh.position.copy(p.pos);
-        p.spin *= 1 - 2 * dt;
-        p.mesh.rotateY(p.spin * dt);
-        continue;
+        p.vel.y -= 7.6 * dt;
+        if (p.pos.y <= 0) {
+          p.pos.y = 0;
+          if (p.vel.y < 0) p.vel.y = Math.abs(p.vel.y) > 0.35 ? -p.vel.y * 0.16 : 0;
+        }
+        const g = p.pos.y <= 0.001 ? 3.6 : 0.5;
+        p.vel.x *= 1 - g * dt; p.vel.z *= 1 - g * dt;
+        if (p.vel.lengthSq() < 0.0012) { p.vel.set(0, 0, 0); p.pos.y = 0; }
+        p.pos.x = THREE.MathUtils.clamp(p.pos.x, -1.7, 1.7);
+        p.pos.z = THREE.MathUtils.clamp(p.pos.z, -21.6, -17.4);
       }
-      if (p.vel.lengthSq() > 0.0004 || p.pos.y > 0.001) {
-        p.pos.addScaledVector(p.vel, dt);
-        p.vel.y -= 9.81 * dt;
-        if (p.pos.y < 0) { p.pos.y = 0; p.vel.y = Math.max(0, -p.vel.y * 0.12); }
-        const groundF = p.pos.y <= 0.001 ? 1.9 : 0.4;
-        p.vel.x *= 1 - groundF * dt; p.vel.z *= 1 - groundF * dt;
-        // tipping
-        p.tiltVel += p.vel.length() * 2.6 * dt * 4;
-        p.tiltVel *= 1 - 0.9 * dt;
-        p.tilt += p.tiltVel * dt;
-        if (p.tilt > 1.05) { p.tilt = Math.min(1.44, p.tilt); p.down = true; p.vel.multiplyScalar(0.6); }
-        // transfer momentum to neighbours
-        if (p.vel.lengthSq() > 0.35) {
+      // --- toppling
+      if (!p.down) {
+        const sp = Math.hypot(p.vel.x, p.vel.z);
+        if (sp > 0.12) p.tiltVel += (sp * 3.6 + 2.2) * dt;
+        if (p.tilt > 0.34) p.tiltVel += 6.4 * dt;      // past the tipping point gravity wins
+        if (p.tilt > 0.0001 || p.tiltVel > 0.0001) {
+          p.tilt += p.tiltVel * dt;
+          p.tiltVel *= 1 - 0.45 * dt;
+          if (p.tilt >= TIP) { p.tilt = TIP; p.tiltVel = 0; p.down = true; p.fallen = true; }
+        }
+        // momentum transfer to neighbours
+        if (sp > 0.55) {
           for (const q of pinMeshes) {
             if (q === p || q.down || !q.mesh.visible) continue;
             const dx = q.pos.x - p.pos.x, dz = q.pos.z - p.pos.z;
             const d = Math.hypot(dx, dz);
-            const rr = 0.185;
-            if (d < rr) {
+            if (d < 0.19) {
               const nx = dx / (d || 1), nz = dz / (d || 1);
-              const e = 0.72;
-              q.vel.x += nx * p.vel.length() * e; q.vel.z += nz * p.vel.length() * e;
-              q.vel.y += 0.25;
-              q.tiltAxis.set(-nz, 0, nx).normalize();
-              q.tiltVel += p.vel.length() * 1.7;
-              q.spin += (Math.random() - 0.5) * 4;
-              p.vel.multiplyScalar(0.88);
+              q.vel.x += nx * sp * 0.62; q.vel.z += nz * sp * 0.62;
+              q.vel.y += 0.02;
+              q.tiltAxis.set(nz, 0, -nx).normalize();
+              q.tiltVel += Math.min(5.2, sp * 0.85);
+              q.spinY += (Math.random() - 0.5) * 4;
+              p.vel.multiplyScalar(0.9);
             }
           }
         }
-        p.mesh.position.copy(p.pos);
-        // visual tilt around the tip axis
-        const q = new THREE.Quaternion().setFromAxisAngle(p.tiltAxis, Math.min(p.tilt, Math.PI / 2));
-        p.mesh.quaternion.copy(q);
+      }
+      p.mesh.position.set(p.pos.x, p.pos.y + Math.sin(Math.min(p.tilt, TIP)) * 0.045, p.pos.z);
+      p.mesh.quaternion.setFromAxisAngle(p.tiltAxis, Math.min(p.tilt, TIP));
+      if (Math.abs(p.spinY) > 0.001) { p.mesh.rotateY(p.spinY * dt); p.spinY *= 1 - 2.2 * dt; }
+      if (p.shadow) {
+        p.shadow.visible = p.mesh.visible;
+        const f = Math.min(1, p.tilt / 1.5);
+        p.shadow.position.set(p.pos.x + Math.sin(p.tilt) * 0.14 * (p.tiltAxis.z || 0), 0.019, p.pos.z - Math.sin(p.tilt) * 0.14 * (p.tiltAxis.x || 0));
+        p.shadow.scale.setScalar(1 + f * 0.9);
+        p.shadow.material.opacity = 0.42 * (1 - f * 0.35);
       }
     }
   }
@@ -1048,15 +1125,15 @@ export function createClub(canvas, opts = {}) {
       tgtPos.set(bp.x * 0.40, 0.78 + Math.max(0, 0.9 - Math.abs(bp.z) * 0.036), bp.z + 2.95);
       tgtLook.set(bp.x * 0.9, 0.20, bp.z - 8.5);
     } else if (camState === 'impact') {
-      tgtPos.set(0.82, 1.22, DECK_Z + 3.30);
-      tgtLook.set(0, 0.34, DECK_Z - 0.60);
+      tgtPos.set(0.58, 1.18, DECK_Z + 3.95);
+      tgtLook.set(0, 0.20, DECK_Z + 0.85);
     } else if (camState === 'hero') {
       const a = camT * 0.16;
       tgtPos.set(Math.sin(a) * 3.0, 2.05 + Math.sin(camT * 0.3) * 0.06, 5.4 + Math.cos(a) * 0.8);
       tgtLook.set(0, 0.5, -17);
     } else if (camState === 'deck') {
-      tgtPos.set(0.0, 0.8, DECK_Z + 3.1);
-      tgtLook.set(0, 0.2, DECK_Z - 0.6);
+      tgtPos.set(0.42, 1.14, DECK_Z + 4.10);
+      tgtLook.set(0, 0.20, DECK_Z + 0.85);
     }
     const snap = camState === 'aim' ? 0.00005 : 0.0025;
     const k = 1 - Math.pow(snap, dt);
@@ -1075,9 +1152,11 @@ export function createClub(canvas, opts = {}) {
     const raw = Math.min(0.25, (now - lastT) / 1000); lastT = now;
     const dt = Math.min(0.05, raw || 0.016);
     if (anim) {
-      anim.t += raw;
-      const steps = Math.max(2, Math.min(24, Math.round(raw / (1 / 120))));
-      const h = raw / steps;
+      if (slowMo > 0) slowMo = Math.max(0, slowMo - raw);
+      const sim = raw * (slowMo > 0 ? 0.36 : 1);
+      anim.t += sim;
+      const steps = Math.max(2, Math.min(24, Math.round(sim / (1 / 120))));
+      const h = sim / steps;
       for (let i = 0; i < steps; i++) {
         stepBall(anim.ball, h, anim.onHit);
         stepPins(h);
@@ -1096,13 +1175,23 @@ export function createClub(canvas, opts = {}) {
         rollGain.gain.value = sound.muted ? 0 : Math.min(0.22, sp * 0.022);
         if (rollFilter) rollFilter.frequency.value = 300 + sp * 90;
       }
-      if (anim.ball.pos.z < -14 && camState === 'roll') { camState = 'impact'; anim.impactAt ??= anim.t; }
+      if (anim.ball.pos.z < -14 && camState === 'roll') { camState = 'impact'; anim.impactAt ??= anim.t; slowMo = 0.6; camShake = Math.max(camShake, 0.02); }
       if (anim.t > 5.2 || (!anim.ball.live && anim.t > 2.0)) finishAnim();
     }
     // torches flicker
     for (const f of flickerObjs) {
       const n = 0.82 + Math.sin(performance.now() * 0.006 + f.seed) * 0.1 + Math.random() * 0.09;
       f.light.intensity = f.base * n; f.mesh.scale.setScalar(0.9 + n * 0.15);
+    }
+    if (ballShadow && ballMesh) {
+      const vis = ballMesh.visible && ballMesh.position.z > -18;
+      ballShadow.visible = vis;
+      if (vis) {
+        const h = Math.max(0, ballMesh.position.y - BALL_R);
+        ballShadow.position.set(ballMesh.position.x, 0.021, ballMesh.position.z);
+        ballShadow.scale.setScalar(1 + h * 2.2);
+        ballShadow.material.opacity = Math.max(0.12, 0.52 - h * 1.1);
+      }
     }
     updateCamera(dt);
     renderer.render(scene, camera);
@@ -1182,7 +1271,7 @@ export function createClub(canvas, opts = {}) {
     camera(state) { camState = state; },
     hero() { camState = 'hero'; idle = true; ballMesh.visible = false; },
     idle() {
-      camState = 'aim'; idle = true;
+      camState = 'aim'; idle = true; slowMo = 0;
       if (aimGuide) aimGuide.visible = true;
       if (aimArc) aimArc.visible = true;
       if (aimRing) aimRing.visible = true;
@@ -1238,7 +1327,7 @@ export function createClub(canvas, opts = {}) {
     click() { sfx('click'); },
     setBowler(id) { bowlerId = id; },
     setQuality() { },
-    _dbg() { return { scene, world, laneGroup, aimGuide, aimArc, aimRing, ballMesh, THREE }; },
+    _dbg() { return { scene, world, laneGroup, aimGuide, aimArc, aimRing, ballMesh, THREE, cam: () => ({ state: camState, pos: camera.position.toArray().map(v => +v.toFixed(2)), look: camLook.toArray().map(v => +v.toFixed(2)), slow: slowMo }) }; },
     resize(w, h) {
       const W = w || canvas.clientWidth || 390, H = h || canvas.clientHeight || 844;
       renderer.setSize(W, H, false);

@@ -1,6 +1,6 @@
 // One BOWLING — app: lobby, HUD, scoring, modes, bots, shop, profile, ratings, sound.
 // Everything runs on-device: real 3D physics decides every pin.
-import { createClub, BALLS, RARITY, THEMES, PIN_SPOTS } from './lane3d.js?v=ob-21';
+import { createClub, BALLS, RARITY, THEMES, PIN_SPOTS } from './lane3d.js?v=ob-22';
 
 const tw = window.Telegram?.WebApp;
 try { tw?.ready(); tw?.expand(); tw?.disableVerticalSwipes?.(); tw?.setHeaderColor?.('#0b0f11'); tw?.setBackgroundColor?.('#0b0f11'); } catch { }
@@ -135,26 +135,22 @@ function viewLobby() {
   <div class="lobby">
     <div class="lobby-shade"></div>
     <div class="lobby-head">
-      <span class="chip gold">${t.label}</span>
-      <button class="chip" data-go="themes">🎨 Mavzu</button>
+      <button class="chip ghost" data-go="themes">🎨 ${t.label}</button>
     </div>
-    <div class="hero-title"><h1>ONE <b>BOWLING</b></h1><p>${t.sub} · 3D fizika · 10 freym</p></div>
+    <div class="hero-title"><h1>ONE <b>BOWLING</b></h1></div>
     <div class="lobby-actions">
-      <button class="btn-play" data-mode="duel"><span>▶</span><b>O‘YNASH</b><small>1 vs 1 · botga qarshi</small></button>
-      <div class="two">
-        <button class="btn-glass" data-mode="hotseat"><i>👥</i><b>2 kishi</b><small>bir qurilmada</small></button>
-        <button class="btn-glass" data-mode="tournament"><i>🏆</i><b>Turnir</b><small>3 bosqich</small></button>
+      <button class="btn-play" data-mode="duel"><span>▶</span><b>O‘YNASH</b></button>
+      <div class="mode-grid">
+        <button class="mode-t" data-mode="hotseat"><i>👥</i><b>2 kishi</b></button>
+        <button class="mode-t" data-mode="tournament"><i>🏆</i><b>Turnir</b></button>
+        <button class="mode-t" data-mode="team"><i>🤝</i><b>2v2</b></button>
+        <button class="mode-t" data-mode="ffa4"><i>4️⃣</i><b>4P</b></button>
+        <button class="mode-t" data-mode="ffa6"><i>6️⃣</i><b>6P</b></button>
+        <button class="mode-t" data-mode="practice"><i>🎯</i><b>Mashq</b></button>
       </div>
-      <div class="three">
-        <button class="btn-glass sm" data-mode="team"><i>🤝</i><b>2v2</b></button>
-        <button class="btn-glass sm" data-mode="ffa4"><i>4️⃣</i><b>4P</b></button>
-        <button class="btn-glass sm" data-mode="ffa6"><i>6️⃣</i><b>6P</b></button>
-      </div>
-      <button class="btn-glass wide" data-mode="practice"><i>🎯</i><b>Mashq rejimi</b><small>cheksiz zarbalar</small></button>
     </div>
     <div class="lobby-foot">
-      <button class="ballchip" data-go="shop"><span class="mini-ball" style="--c1:${BALLS[S.ball].c1};--c2:${BALLS[S.ball].c2}"></span><b>${BALLS[S.ball].name}</b><em>${RARITY[BALLS[S.ball].rarity].label}</em></button>
-      <div class="lvl"><span>LV ${level()}</span><div class="xp"><i style="width:${(xpInLevel() / 600 * 100).toFixed(0)}%"></i></div></div>
+      <button class="ballchip" data-go="shop"><span class="mini-ball" style="--c1:${BALLS[S.ball].c1};--c2:${BALLS[S.ball].c2}"></span><b>${BALLS[S.ball].name}</b><em>LV ${level()}</em></button>
     </div>
   </div>${dock('lobby')}`);
 }
