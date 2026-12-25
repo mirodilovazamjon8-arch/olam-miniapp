@@ -1045,8 +1045,8 @@ export function createClub(canvas, opts = {}) {
       tgtLook.set(aim.x * 0.55 - aim.angle * 4.0, 0.26, -9.5);
     } else if (camState === 'roll' && ballMesh) {
       const bp = ballMesh.position;
-      tgtPos.set(bp.x * 0.42, 0.66 + Math.max(0, 0.8 - Math.abs(bp.z) * 0.034), bp.z + 2.45);
-      tgtLook.set(bp.x * 0.9, 0.22, bp.z - 8);
+      tgtPos.set(bp.x * 0.40, 0.78 + Math.max(0, 0.9 - Math.abs(bp.z) * 0.036), bp.z + 2.95);
+      tgtLook.set(bp.x * 0.9, 0.20, bp.z - 8.5);
     } else if (camState === 'impact') {
       tgtPos.set(0.92, 0.98, DECK_Z + 2.75);
       tgtLook.set(0, 0.30, DECK_Z - 0.55);
