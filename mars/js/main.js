@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { avatar, animateAvatar, vehicle, preloadAvatar, preloadCar, isRealCarKind, label, disposeLabel, furniture, exterior, product, mat, mesh, G, piece, chest, pet, animatePet, drone, busModel, foodMesh } from './models.js?v=22';
 import { buildDistricts, drawDistricts, districtAt, DIST, DANCE, TRACK, CAFE_SEATS } from './districts.js?v=22';
 import { buildWorld, heightAt, Plots, Nodes, shops as buildShops, CELL, PLOT, LIMIT, atmos, stormLevel, CROP_UI } from './world.js?v=22';
+import { tex, texReady } from './assets.js?v=2';
 
 const $ = s => document.querySelector(s);
 const DEBUG = new URLSearchParams(location.search).has('ws');
@@ -36,7 +37,18 @@ addEventListener('resize', resize); resize();
 const setLoad = (p, t) => { $('#loader-fill').style.width = p + '%'; if (t) $('#loader-text').textContent = t; };
 setLoad(20, 'Sayyora yaratilmoqda…');
 const W = buildWorld(scene, renderer);
-preloadAvatar();   // ferrari.glb faqat transport kerak bo'lganda yuklanadi (lazy)
+// --- yuklanish progressi: haqiqiy assetlar bo'yicha (45% → 92%)
+{
+  const jobs = [];
+  for (const n of ['regolith', 'dune', 'dust']) for (const k of ['color', 'normal', 'rough']) jobs.push(texReady(tex(n, k)));
+  const total = jobs.length + 1; let done = 0;
+  const step = txt => {
+    done++; setLoad(Math.min(92, 45 + Math.round((done / total) * 47)), txt);
+    if (done >= total) { setLoad(96, 'Mars shahriga ulanmoqda…'); $('#loader').hidden = true; }  // dunyo darhol ko'rinadi
+  };
+  jobs.forEach(j => j.then(() => step('Mars yuzasi yuklanmoqda…')));
+  preloadAvatar(() => step('Skafandr tayyorlanmoqda…'));
+}
 const DW = buildDistricts(scene);
 setLoad(45, 'Mars shahriga ulanmoqda…');
 
@@ -196,6 +208,7 @@ async function connect() {
 }
 function failed() {
   if (S.welcomed) return setTimeout(connect, 3000);
+  $('#loader').hidden = false;
   setLoad(100, 'Mars serveriga ulanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.');
   $('#loader-retry').hidden = false;
 }

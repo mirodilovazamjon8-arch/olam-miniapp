@@ -15,8 +15,11 @@ input,select{font:inherit;user-select:text;-webkit-user-select:text}
 
 #loader{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#5a2a18,#1b0e0a 70%);z-index:50}
 .loader-card{text-align:center;padding:28px;max-width:320px}
-.loader-logo img{width:76px;height:76px;border-radius:22px;box-shadow:0 8px 30px rgba(232,160,96,.35)}
-.loader-card h1{margin:14px 0 4px;font-size:28px;letter-spacing:.5px}.loader-card h1 b{color:var(--cu)}
+/* barcha o'yinlarda bir xil: olmos logotip qutisi (assets/one-loader.js bilan mos) */
+.loader-logo{width:96px;height:96px;margin:0 auto;border-radius:26px;background:#120a06;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 40px rgba(232,160,96,.35),0 0 0 1px rgba(232,160,96,.25);animation:loaderPulse 2.2s ease-in-out infinite}
+.loader-logo img{width:76px;height:76px;border-radius:0;box-shadow:none;object-fit:contain;display:block}
+@keyframes loaderPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.loader-card h1{margin:20px 0 6px;font-size:30px;letter-spacing:.5px}.loader-card h1 b{color:var(--cu)}
 .loader-card p{color:var(--muted);margin:6px 0 16px;font-size:14px;line-height:1.45}
 .loader-bar{height:8px;background:#3a2219;border-radius:9px;overflow:hidden;width:220px;margin:0 auto 16px}
 .loader-bar span{display:block;height:100%;width:8%;background:linear-gradient(90deg,var(--cu),var(--gold));transition:width .4s}

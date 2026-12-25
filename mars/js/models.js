@@ -84,7 +84,8 @@ export const WEAR_LOOK = {
 // ---------------------------------------------------------------- haqiqiy 3D personaj (Soldier.glb, skelet + animatsiya)
 let AV_PROTO = null, AV_LOADING = false;
 const AV_WAIT = [];
-export function preloadAvatar() {
+export function preloadAvatar(cb) {
+  if (cb) { if (AV_PROTO) cb(AV_PROTO); else AV_WAIT.push(cb); }
   if (AV_PROTO || AV_LOADING) return;
   AV_LOADING = true;
   glb('glb/Soldier.glb').then(g => {
