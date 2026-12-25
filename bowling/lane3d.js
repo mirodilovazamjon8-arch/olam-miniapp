@@ -223,7 +223,9 @@ function pinTexture() {
     gr.addColorStop(0, '#d8d8dc'); gr.addColorStop(0.35, '#ffffff'); gr.addColorStop(0.7, '#f2f2f4'); gr.addColorStop(1, '#cfcfd6');
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     // two red bands (v ~0.66 and 0.74 from bottom)
-    g.fillStyle = '#d3252b'; g.fillRect(0, H * 0.245, W, H * 0.045); g.fillRect(0, H * 0.315, W, H * 0.035);
+    g.fillStyle = '#d3252b'; g.fillRect(0, H * 0.235, W, H * 0.055);
+    g.fillStyle = '#1f5fae'; g.fillRect(0, H * 0.30, W, H * 0.045);
+    g.fillStyle = '#d3252b'; g.fillRect(0, H * 0.355, W, H * 0.028);
     g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(W * 0.72, 0, W * 0.28, H);
   });
 }
@@ -283,9 +285,9 @@ function signTexture(theme, lane) {
     const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, t.stone2); gr.addColorStop(.5, t.stone); gr.addColorStop(1, t.stone2);
     g.fillStyle = gr; g.fillRect(6, 6, W - 12, H - 12);
     g.strokeStyle = t.gold; g.lineWidth = 6; g.strokeRect(14, 14, W - 28, H - 28);
-    g.fillStyle = t.gold; g.font = 'bold 88px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#2a1c05'; g.font = 'bold 92px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('ONE BOWLING', W / 2, H * 0.42);
-    g.fillStyle = 'rgba(255,255,255,.75)'; g.font = 'bold 40px system-ui, sans-serif';
+    g.fillStyle = 'rgba(42,28,5,.62)'; g.font = 'bold 40px system-ui, sans-serif';
     g.fillText(`${t.label.toUpperCase()}  ·  LANE ${lane}`, W / 2, H * 0.74);
   });
 }
@@ -477,6 +479,12 @@ export function createClub(canvas, opts = {}) {
     door.position.set(0, 1.3, -22.3); envGroup.add(door);
     const deckGlow = new THREE.PointLight(0xffd9a0, 25, 12, 1.7);
     deckGlow.position.set(0, 1.5, -20.4); envGroup.add(deckGlow);
+    // dark pit behind the pins so the white pins read clearly
+    const pitMat = new THREE.MeshStandardMaterial({ color: '#6b4c22', roughness: 1 });
+    const pitWall = new THREE.Mesh(new THREE.BoxGeometry(3.05, 1.15, 0.22), pitMat);
+    pitWall.position.set(0, 0.57, -19.75); envGroup.add(pitWall);
+    const pitFloor = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.04, 2.5), new THREE.MeshStandardMaterial({ color: '#5c3f1c', roughness: 1 }));
+    pitFloor.position.set(0, 0.02, -21.0); envGroup.add(pitFloor);
     const arch = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.18, 8, 24, Math.PI), gold);
     arch.position.set(0, 2.6, -22.2); envGroup.add(arch);
     [-1, 1].forEach(sgn => {
