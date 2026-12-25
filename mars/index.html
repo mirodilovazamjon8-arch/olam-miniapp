@@ -12,6 +12,27 @@
 <script type="importmap">{"imports":{"three":"../pet/three.module.min.js","three/addons/":"../pet/addons/"}}</script>
 <link rel="stylesheet" href="../assets/nozoom.css">
 <script src="../assets/nozoom.js"></script>
+<script>
+// ---- versiya nazorati: yangi deploy bo'lsa mini-app o'zini yangilaydi
+(function () {
+  var V = '2026-12-25-2';
+  function check() {
+    fetch('/mars/version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.v && j.v !== V) {
+          try { sessionStorage.setItem('mars-auto-reload', j.v); } catch (e) {}
+          location.replace(location.pathname + '?fresh=' + encodeURIComponent(j.v));
+        }
+      })
+      .catch(function () {});
+  }
+  check();
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') check();
+  });
+})();
+</script>
 </head>
 <body>
 <div id="app">
@@ -84,6 +105,6 @@
 
   <div id="modal" hidden><div class="modal-card" id="modal-card"></div></div>
 </div>
-<script type="module" src="./js/main.js?v=36"></script>
+<script type="module" src="./js/main.js?v=37"></script>
 </body>
 </html>

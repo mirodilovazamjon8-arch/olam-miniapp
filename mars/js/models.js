@@ -1,6 +1,6 @@
 // One MARS — protsedural 3D modellar (avatar, uylar, bezaklar, mebel, transport)
 import * as THREE from 'three';
-import { glb, tex } from './assets.js?v=2';
+import { glb, tex } from './assets.js?v=3';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 
 const geoCache = new Map();
