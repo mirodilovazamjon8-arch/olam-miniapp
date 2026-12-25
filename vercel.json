@@ -168,5 +168,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/mapi/:path*",
+      "destination": "https://playrell-mars.timaau90.workers.dev/api/:path*"
+    }
   ]
 }

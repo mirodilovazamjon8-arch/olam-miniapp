@@ -1,6 +1,7 @@
 // One MAFIA — bosh sahifa, menyular va sahifalar. O'yin xonasi lobby.js da (window.OneMafiaGame).
 const tg = window.Telegram?.WebApp;
-const API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? '' : 'https://playrell-mars.timaau90.workers.dev';
+const LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+const API = LOCAL ? 'https://playrell-mars.timaau90.workers.dev' : '';
 const $ = (s, r = document) => r.querySelector(s);
 const safe = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ls = { get: (k, d = '') => { try { return localStorage.getItem(k) ?? d } catch { return d } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch { } } };
@@ -38,10 +39,22 @@ function toast(text, bad) {
   const t = $('#om-toast'); if (!t) return; t.textContent = text; t.className = 'om-toast show' + (bad ? ' bad' : '');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = 'om-toast', 3200);
 }
+// REST so'rovlari Vercel proksisi (/mapi/*) orqali ketadi — brauzer CORS'ga urilmaydi.
+const apiUrl = path => LOCAL ? API + path : '/mapi/' + path.replace(/^\/api\//, '');
 async function api(path, body) {
-  const r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { 'X-Init-Data': tg?.initData || '', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
-  let data = {}; try { data = await r.json() } catch { }
-  return { status: r.status, ...data };
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch(apiUrl(path), {
+      method: body ? 'POST' : 'GET',
+      headers: { 'X-Init-Data': tg?.initData || '', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store', signal: ctl.signal
+    });
+    let data = {}; try { data = await r.json() } catch { }
+    return { status: r.status, ...data };
+  } catch {
+    return { status: 0, ok: false, error: 'Server bilan aloqa yo‘q' };
+  } finally { clearTimeout(timer) }
 }
 const tgUser = () => tg?.initDataUnsafe?.user || null;
 const myName = () => ls.get('olam-display-name') || tgUser()?.first_name || 'O‘yinchi';
@@ -216,8 +229,9 @@ async function loadTop(period) {
   const box = $('#om-top'); if (!box) return;
   try {
     const r = await api('/api/top?period=' + period);
+    const rows = r.rows || r.top || [];
     if (!r.ok) throw 0;
-    box.innerHTML = r.rows.length ? r.rows.map((x, i) => `<article class="om-rank ${x.me ? 'me' : ''}"><em>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</em><div><b>${safe(x.name)}${x.me ? ' · siz' : ''}</b><small>${x.level}-daraja · ${x.games} o‘yin · ${x.rate}%</small></div><strong>${x.wins} 🏆</strong></article>`).join('')
+    box.innerHTML = rows.length ? rows.map((x, i) => `<article class="om-rank ${x.me ? 'me' : ''}"><em>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</em><div><b>${safe(x.name)}${x.me ? ' · siz' : ''}</b><small>${x.level}-daraja · ${x.games} o‘yin · ${x.rate}%</small></div><strong>${x.wins} 🏆</strong></article>`).join('')
       : `<div class="om-card om-center"><p class="om-big">🏅</p><b>Bu davrda hali natija yo‘q</b><p class="om-muted">Telegram orqali o‘ynang — g‘alabalar shu yerga yoziladi.</p></div>`;
   } catch { box.innerHTML = '<div class="om-card om-center">Reytingni yuklab bo‘lmadi.</div>' }
 }
@@ -226,6 +240,7 @@ async function loadMissions() {
   try {
     const r = await api('/api/missions');
     if (!r.ok) { box.innerHTML = `<div class="om-card om-center"><p class="om-big">🔐</p><b>${safe(r.error || 'Vazifalar yuklanmadi')}</b></div>`; return }
+    if (!r.missions || !r.missions.length) { box.innerHTML = '<div class="om-card om-center"><p class="om-big">🎯</p><b>Bugun uchun vazifalar hali yo‘q</b><p class="om-muted">Kunlik vazifalar Toshkent vaqti bilan yangilanadi. O‘yin o‘ynab turing.</p></div>'; return }
     box.innerHTML = r.missions.map(m => `<article class="om-mission ${m.claimed ? 'done' : ''}"><div><b>${safe(m.name)}</b><div class="om-xp"><i style="width:${Math.round(100 * m.progress / m.need)}%"></i></div><small>${m.progress}/${m.need} · ◎ ${m.reward}</small></div>
       <button class="om-btn" data-claim="${m.id}" ${m.claimed || m.progress < m.need ? 'disabled' : ''}>${m.claimed ? '✓ Olindi' : m.progress < m.need ? 'Jarayonda' : 'Olish'}</button></article>`).join('');
   } catch { box.innerHTML = '<div class="om-card om-center">Server bilan aloqa yo‘q.</div>' }
