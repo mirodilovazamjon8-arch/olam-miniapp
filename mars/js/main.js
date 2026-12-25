@@ -1,6 +1,6 @@
 // One MARS — asosiy o'yin: tarmoq, boshqaruv, kamera, menyular, uy ichi
 import * as THREE from 'three';
-import { avatar, animateAvatar, vehicle, preloadAvatar, preloadPeople, preloadCar, isRealCarKind, makeLabel, disposeLabel, furniture, exterior, product, mat, mesh, G, piece, chest, pet, animatePet, drone, busModel, foodMesh } from './models.js?v=30';
+import { avatar, animateAvatar, vehicle, preloadAvatar, preloadPeople, preloadCar, isRealCarKind, makeLabel, disposeLabel, furniture, exterior, product, mat, mesh, G, piece, chest, pet, animatePet, drone, busModel, foodMesh } from './models.js?v=33';
 import { buildDistricts, drawDistricts, districtAt, DIST, DANCE, TRACK, CAFE_SEATS } from './districts.js?v=23';
 import { buildWorld, heightAt, Plots, Nodes, shops as buildShops, CELL, PLOT, LIMIT, atmos, stormLevel, CROP_UI } from './world.js?v=22';
 import { tex, texReady } from './assets.js?v=2';
@@ -99,7 +99,7 @@ class Body {
       if (!u.real && isRealCarKind(kind) && this.isMe) {
         // haqiqiy GLB yuklangach avtomobilni qayta qurish
         const k2 = kind, c2 = color, d2 = decal;
-        import('./models.js?v=30').then(M => M.wantRealCar(() => { this.vk = null; this.setVehicle(k2, c2, d2); })).catch(() => {});
+        import('./models.js?v=33').then(M => M.wantRealCar(() => { this.vk = null; this.setVehicle(k2, c2, d2); })).catch(() => {});
       }
     } else { this.av.visible = true; this.root.add(this.av); this.av.position.set(0, 0, 0); this.lbl.position.y = 2.75; }
   }

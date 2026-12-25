@@ -19,7 +19,8 @@ Repo (Vercel) faqat brauzer qismi — **uylarni shu yerdan o'chirib bo'lmaydi**,
   **tangasi, XP, transporti, do'stlari saqlanadi**.
 - `/mars/health` — `{online, owned}` (nechta yer egali).
 
-`ADMIN_KEY` worker kodida (`onemars-reset-2026`) turadi va **public repo'ga yozilmaydi**.
+`ADMIN_KEY` qiymati worker kodida (`qr-main.js`, `const ADMIN_KEY = "…"`) turadi va **public repo'ga yozilmaydi**.
+Admin kalitni bilgan odam dunyoni o'chira oladi — ish tugagach `__admin` marshrutlarini butunlay olib tashlab, workerni qayta deploy qiling.
 Almashtirish: worker kodida shu satrni o'zgartirib Deploy qilish kifoya. Kerak bo'lmasa — ikkala
 `__admin` yo'lini o'chirib tashlash mumkin.
 

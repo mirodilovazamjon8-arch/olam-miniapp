@@ -1,6 +1,6 @@
 // One MARS — sayyora: relyef, osmon, shahar, uchastkalar, kristallar
 import * as THREE from 'three';
-import { mat, mesh, G, makeLabel, disposeLabel, house, exterior, shopBuilding, EXT_POS, HOUSE_R, PIECE_H, pet, animatePet, crate } from './models.js?v=30';
+import { mat, mesh, G, makeLabel, disposeLabel, house, exterior, shopBuilding, EXT_POS, HOUSE_R, PIECE_H, pet, animatePet, crate } from './models.js?v=33';
 import { initAssets, tex, pbr, QUALITY } from './assets.js?v=2';
 export const CROP_UI = { lettuce: ['🥬', 'Salat'], potato: ['🥔', 'Kartoshka'], cucumber: ['🥒', 'Bodring'], tomato: ['🍅', 'Pomidor'], strawberry: ['🍓', 'Qulupnay'], melon: ['🍈', 'Qovun'] };
 
@@ -224,6 +224,28 @@ export class Plots {
     this.scene = scene; this.meId = meId; this.map = new Map();
     this.stakeM = mat('#c9b39a'); this.signM = mat('#f0c46b', { e: '#c98a2e', ei: 0.25 });
   }
+  // ---- Mars egasining qasri atrofidagi panjara (old tomonda darvoza)
+  qasrFence(p, d) {
+    const F = PLOT / 2 - 1.5, H = 1.7, gap = 3.2;
+    const stone = mat('#e6ddc9', { r: 0.62 }), gold = mat('#e8c07a', { m: 0.7, r: 0.3 }), bar = mat('#cfc4ab', { r: 0.5, m: 0.35 });
+    const post = (x, z, h = H, cap = false) => {
+      mesh(G.box(0.42, h, 0.42), stone, x, h / 2, z, p.grp);
+      mesh(G.box(0.58, 0.16, 0.58), cap ? gold : stone, x, h + 0.06, z, p.grp);
+      if (cap) mesh(G.sph(0.3, 10, 8), gold, x, h + 0.38, z, p.grp);
+    };
+    const rail = (x0, z0, x1, z1) => {
+      const len = Math.hypot(x1 - x0, z1 - z0), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, rot = Math.atan2(z1 - z0, x1 - x0);
+      for (const y of [0.55, 1.25]) { const b = mesh(G.box(len, 0.11, 0.09), bar, mx, y, mz, p.grp); b.rotation.y = -rot; }
+      const n = Math.max(2, Math.round(len / 3.1));
+      for (let i = 1; i < n; i++) { const t = i / n; post(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t); }
+    };
+    rail(-F, -F, F, -F); rail(-F, -F, -F, F); rail(F, -F, F, F);
+    rail(-F, F, -gap, F); rail(gap, F, F, F);
+    post(-gap, F, 2.5, true); post(gap, F, 2.5, true);
+    mesh(G.box(gap * 2, 0.22, 0.24), gold, 0, 2.62, F, p.grp);
+    mesh(G.sph(0.42, 12, 10), gold, 0, 3.05, F, p.grp);
+    for (const [x, z] of [[-F, -F], [F, -F], [-F, F], [F, F]]) post(x, z, 2.2, true);
+  }
   setMe(id) { this.meId = id; for (const p of this.map.values()) this.render(p.data); }
   update(data) { this.render(data); if (data.mt) { const pp = this.map.get(data.mt); if (pp?.data) { pp.key = ''; this.render(pp.data); } } }
   render(d) {
@@ -286,10 +308,14 @@ export class Plots {
       const st = d.house.style;
       const top = new THREE.Box3().setFromObject(h).max.y;
       const hz = st === 'custom' ? 0 : -3;
-      const sign = makeLabel(plotOwnerName(d), '', { size: 50, scale: 0.012 });
+      const qasr = d.house.style === 'palace';   // Mars egasining qasri
+      const sign = qasr
+        ? makeLabel('👑 ' + plotOwnerName(d) + '\nMars egasi', '', { size: 50, scale: 0.012, border: '#f0c46b', bg: 'rgba(28,16,8,.86)' })
+        : makeLabel(plotOwnerName(d), '', { size: 50, scale: 0.012 });
       sign.position.set(0, top + 1.75, hz); p.grp.add(sign);
       // eshik oldidagi taxtacha: uchastka raqami (nom takrorlanmaydi)
-      const plate = makeLabel(`🏠 №${d.no || ''}`, '', { size: 30, scale: 0.008 }); plate.position.set(2.6, 1.6, PLOT / 2 - 1); p.grp.add(plate);
+      const plate = makeLabel(qasr ? `👑 №${d.no || ''}` : `🏠 №${d.no || ''}`, '', { size: 30, scale: 0.008, border: qasr ? '#f0c46b' : undefined }); plate.position.set(2.6, 1.6, PLOT / 2 - 1); p.grp.add(plate);
+      if (qasr) this.qasrFence(p, d);
       mesh(G.box(0.12, 1.1, 0.12), this.stakeM, 2.6, 0.55, PLOT / 2 - 1, p.grp);
     } else {
       const lb = makeLabel((mine ? 'Sizning yeringiz' : cleanName(d.oname) + ' yeri') + '\nHali uy qurilmagan', { size: 34, scale: 0.016 });

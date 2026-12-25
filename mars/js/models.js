@@ -548,19 +548,65 @@ export function house(h) {
     mesh(cyl(0.07, 0.07, 2.6, 6), white, 0, H + 3.6, 0, grp); mesh(sph(0.2, 8, 6), mat('#ff6b4a', { e: '#ff3a1a' }), 0, H + 5, 0, grp);
     door(0, 2.55);
   } else if (h.style === 'palace') {
-    // saroy: oq portiko ustunlari, yashil yog'och karniz, shisha ustki qavat
-    const marble = mat('#f6f3ea', { r: 0.35 });
-    mesh(box(17, 0.5, 13), marble, 0, 0.25, -1, grp);
-    mesh(box(12, 6.4, 9), col, 0, 3.7, -2, grp);
-    mesh(box(12.6, 0.35, 9.6), wood, 0, 7.08, -2, grp);
-    mesh(box(12.2, 0.12, 9.2), white, 0, 7.32, -2, grp);
-    mesh(box(8.6, 3, 6.4), glass, 0, 8.9, -2.6, grp);
-    mesh(box(9.2, 0.22, 7), white, 0, 10.5, -2.6, grp);
-    mesh(box(7, 0.4, 2.6), marble, 0, 6.2, 3.4, grp);
-    for (let i = 0; i < 4; i++) mesh(cyl(0.3, 0.34, 5.6, 12), white, -2.7 + i * 1.8, 3.3, 4.3, grp);
-    for (let i = 0; i < 3; i++) mesh(box(5 - i * 0.6, 0.2, 0.8), marble, 0, 0.1 + i * 0.2, 5.4 - i * 0.5, grp);
-    mesh(box(2.4, 3.4, 0.24), wood, 0, 2.2, 2.35, grp); mesh(box(2.8, 0.25, 0.34), white, 0, 4.0, 2.4, grp);
-    for (const sx of [-1, 1]) mesh(box(1.5, 1.8, 0.12), glass, sx * 4.2, 2.8, 2.52, grp);
+    // QASR — markaziy qo'rg'on, 4 burchak minorasi, tishli devor, oltin darvoza va bayroqlar
+    const marble = mat('#f7f4ec', { r: 0.34 });
+    const stone = wallMat('#efe8da', { r: 0.58, repeat: 3 });   // qasr — oq marmar (rang tanlanmaydi)
+    const gold = mat('#e8c07a', { m: 0.72, r: 0.26 });
+    const roofM = mat('#7a3a3a', { r: 0.55, m: 0.15 });
+    const flagM = mat('#c0443a', { side: THREE.DoubleSide });
+    const merlon = (x0, z0, w, d, y) => {           // tishli devor (krenel)
+      const nx = Math.max(2, Math.round(w / 1.15)), nz = Math.max(2, Math.round(d / 1.15));
+      for (let i = 0; i < nx; i++) {
+        const t = nx === 1 ? 0.5 : i / (nx - 1);
+        mesh(box(0.62, 0.85, 0.42), marble, x0 + (t - 0.5) * w, y, z0 + d / 2, grp);
+        mesh(box(0.62, 0.85, 0.42), marble, x0 + (t - 0.5) * w, y, z0 - d / 2, grp);
+      }
+      for (let i = 0; i < nz; i++) {
+        const t = nz === 1 ? 0.5 : i / (nz - 1);
+        mesh(box(0.42, 0.85, 0.62), marble, x0 - w / 2, y, z0 + (t - 0.5) * d, grp);
+        mesh(box(0.42, 0.85, 0.62), marble, x0 + w / 2, y, z0 + (t - 0.5) * d, grp);
+      }
+    };
+    // poydevor (zinapoya bilan)
+    mesh(box(19, 0.7, 15), marble, 0, 0.35, -1, grp);
+    mesh(box(21, 0.3, 17), mat('#ded5c2', { r: 0.7 }), 0, 0.15, -1, grp);
+    for (let i = 0; i < 3; i++) mesh(box(7 - i * 1.2, 0.28, 0.9), marble, 0, 0.75 + i * 0.26, 6.4 - i * 0.85, grp);
+    // markaziy qo'rg'on
+    mesh(box(9.6, 8.6, 8.2), stone, 0, 5, -2.4, grp);
+    mesh(box(10.4, 0.4, 9), marble, 0, 9.5, -2.4, grp);
+    merlon(0, -2.4, 10.4, 9, 10.1);
+    mesh(box(11.2, 0.5, 10.2), gold, 0, 9.28, -2.4, grp);
+    // yuqori qavat (shisha galereya)
+    mesh(box(6.4, 2.6, 5.4), glass, 0, 11, -2.6, grp);
+    mesh(box(7.2, 0.35, 6.2), marble, 0, 12.4, -2.6, grp);
+    mesh(cyl(0.12, 0.12, 2.2, 8), gold, 0, 13.6, -2.6, grp);
+    mesh(cone(0.5, 0.9, 8), gold, 0, 14.9, -2.6, grp);
+    // 4 burchak minorasi
+    for (const [tx, tz] of [[-7.6, 4.4], [7.6, 4.4], [-7.6, -8.6], [7.6, -8.6]]) {
+      mesh(cyl(2.05, 2.3, 12.4, 14), stone, tx, 6.2, tz, grp);
+      mesh(cyl(2.42, 2.42, 0.5, 14), marble, tx, 12.6, tz, grp);
+      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; mesh(box(0.5, 0.8, 0.5), marble, tx + Math.cos(a) * 2.1, 13.2, tz + Math.sin(a) * 2.1, grp); }
+      mesh(cone(2.6, 3.1, 14), roofM, tx, 15.1, tz, grp);
+      mesh(sph(0.34, 10, 8), gold, tx, 16.9, tz, grp);
+      mesh(cyl(0.08, 0.08, 2.4, 6), gold, tx, 18.1, tz, grp);
+      mesh(box(1.5, 0.7, 0.06), flagM, tx + 0.78, 18.7, tz, grp);
+      for (const wy of [4.2, 8.2]) mesh(box(0.34, 1.5, 1.1), glow, tx + (tx > 0 ? -2.1 : 2.1), wy, tz, grp);
+    }
+    // darvoza (ark) va derazalar
+    const gate = new THREE.Group(); gate.position.set(0, 0.7, 2.4); grp.add(gate);
+    for (const gx of [-1.9, 1.9]) mesh(box(0.8, 4.6, 0.9), marble, gx, 2.3, 0, gate);
+    mesh(box(4.8, 0.9, 1), gold, 0, 4.85, 0, gate);
+    mesh(box(3.4, 3.6, 0.35), wood, 0, 1.8, 0.1, gate);
+    mesh(box(3.8, 0.35, 0.6), white, 0, 0.15, 0.2, gate);
+    for (const wx of [-3.1, 3.1]) { mesh(box(1.5, 2.2, 0.12), glass, wx, 4.2, 1.75, grp); mesh(box(1.8, 0.22, 0.3), gold, wx, 5.4, 1.78, grp); }
+    // old tomonidagi oltin sher haykalchalari
+    for (const sx of [-1, 1]) {
+      mesh(box(1.4, 0.5, 1.2), marble, sx * 4.6, 1.0, 6.6, grp);
+      mesh(sph(0.42, 10, 8), gold, sx * 4.6, 1.62, 6.6, grp);
+      mesh(box(0.5, 0.7, 0.5), gold, sx * 4.6, 2.05, 6.5, grp);
+    }
+    flowers(-4.4, 0.85, 5.4, 3.2); flowers(4.4, 0.85, 5.4, 3.2);
+
   } else if (h.style === 'duplex') {
     // 4-uy: pushti qulay uy — kulrang napelli tom, oq piket to'siq, garaj, gul oynalari
     mesh(box(8.4, 3.2, 6.8), col, -0.8, 1.6, 0, grp);
