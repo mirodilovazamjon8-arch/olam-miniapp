@@ -2,7 +2,7 @@
 import * as E from './engine.js?v=c1';
 import * as P from './pdf.js?v=c1';
 import { SAMPLES, COLORS, FREE_COLORS, LETTERS, LETTER_ORDER, letterText, fromCv } from './data.js?v=c1';
-import * as st from './store.js?v=c2';
+import * as st from './store.js?v=c3';
 const { S, tg } = st;
 
 try { tg?.ready(); tg?.expand(); tg?.setHeaderColor?.('#ffffff'); tg?.setBackgroundColor?.('#f5f4f9'); tg?.disableVerticalSwipes?.(); } catch {}
@@ -237,7 +237,7 @@ function viewNew(lang) {
     <button class="choice" id="blank"><i>${I.plus}</i><div><b>Bo‘sh CV</b><small>Ma’lumotlarni bosqichma-bosqich kiritasiz</small></div></button>
     <a class="choice" href="#/samples"><i>${I.eye}</i><div><b>Namunadan boshlash</b><small>10 ta kasb namunasi — o‘zingizniki bilan almashtirasiz</small></div></a>
     <a class="choice" href="#/templates"><i>${I.grid}</i><div><b>Avval shablon tanlash</b><small>Dizaynni ko‘rib, keyin to‘ldirish</small></div></a>
-    <p class="muted small">Bepul: ${st.limit('cv')} ta CV · Hozir: ${st.cvs().length}</p>
+    <p class="muted small">Cheklovsiz CV · Hozir: ${st.cvs().length}</p>
   </div>`);
   $('#blank').onclick = () => startCv({ lang: L, tpl: 'modern', title: '' });
 }
@@ -527,7 +527,7 @@ function viewLetters() {
   const L = st.letters();
   shell('Cover Letter', `<div class="pad">
     <div class="hero sm"><div class="hero-txt"><span class="kicker">MOTIVATSION XAT</span><h2>Ishga murojaat xati</h2><p>Kompaniya, lavozim va o‘zingiz haqingizda yozing — tayyor shablon asosida xat tuziladi, keyin xohlagancha tahrirlaysiz va PDF olasiz.</p><a class="btn pri" href="#/letter/new">${I.plus} Yangi xat</a></div></div>
-    <div class="lim"><span>${L.length} / ${st.limit('letter')} xat</span>${st.premium() ? '' : '<a href="#/premium">Premium →</a>'}</div>
+    <div class="lim"><span>${L.length} xat · cheklovsiz</span></div>
     ${L.map(d => docCard(d)).join('') || '<p class="muted small">Hali xat yo‘q.</p>'}
     <h3 class="h3">Xat shablonlari</h3><div class="lt-list">${LETTER_ORDER.map(k => `<div class="lt"><b>${LETTERS[k].name}</b><small>${LETTERS[k].desc}</small>${LETTERS[k].free ? '<em class="free">Bepul</em>' : `<em class="pro">${st.premium() ? '' : I.lock} Premium</em>`}</div>`).join('')}</div>
   </div>`);
