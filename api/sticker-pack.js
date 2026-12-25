@@ -47,12 +47,13 @@ const LIMIT = { regular: 20, custom_emoji: 40 };
 const MAX_BYTES = { regular: 512 * 1024, custom_emoji: 64 * 1024 };
 
 function randName() {
+  // Qoida: bosh harf, ketma-ket "_" yo'q, "_by_<botusername>" bilan tugaydi
   const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
   let s = "";
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 12; i++) {
     s += alphabet[crypto.randomInt(alphabet.length)];
   }
-  return `${BOT_USERNAME}_${s}`;
+  return `one_${s}_by_${BOT_USERNAME}`;
 }
 
 module.exports = async (req, res) => {
@@ -117,8 +118,9 @@ module.exports = async (req, res) => {
       bufs.push({ buf, emoji: String((im && im.emoji) || "😀").slice(0, 4) || "😀" });
     }
 
-    // Telegram: createNewStickerSet (pakеt bot orqali yaratiladi)
-    const format = type === "custom_emoji" ? "custom_emoji" : "static";
+    // Telegram: createNewStickerSet (paket bot orqali yaratiladi)
+    // format — fayl turi (PNG=static); emoji/paket turi alohida sticker_type
+    const format = "static";
     const name = randName();
     const stickers = bufs.map((b, i) => ({
       sticker: `attach://s${i}`,
@@ -131,6 +133,7 @@ module.exports = async (req, res) => {
     fd.append("name", name);
     fd.append("title", title);
     fd.append("stickers", JSON.stringify(stickers));
+    if (type === "custom_emoji") fd.append("sticker_type", "custom_emoji");
     bufs.forEach((b, i) => {
       fd.append(`s${i}`, new Blob([b.buf], { type: "image/png" }), `s${i}.png`);
     });
