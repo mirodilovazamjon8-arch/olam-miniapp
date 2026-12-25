@@ -84,7 +84,6 @@ async function dash({ alive }) {
   <section class="block"><div class="bh"><h3>${t('So‘nggi arizalar')}</h3><a class="more" href="#/hire/apps">${t('Barchasi')}</a></div>
     <div class="list">${j.recent.length ? j.recent.map(appRow).join('') : empty('inbox', t('Hali arizalar yo‘q'), t('Vakansiya joylashtiring — nomzodlar arizalari shu yerda chiqadi.'))}</div></section>
   <section class="block"><a class="catalog-card" href="#/cands">${ic('users')}<div><b>${t('Ishchilar katalogi')}</b><small>${t('Nomzodlarni o‘zingiz toping va suhbatga taklif qiling')}</small></div>${ic('chev')}</a></section>
-  <section class="block"><a class="glass tip" href="#/pricing">${ic('crown')}<span>${t('VIP, ko‘tarish va Kompaniya Premium — tez kunda (hozir test rejimi)')}</span>${ic('chev')}</a></section>
   <p class="footnote">${t('Ko‘rishlar: {n} marta', { n: money(s.views) })}</p>`;
   view.querySelector('[data-verify-c]')?.addEventListener('click', async () => {
     if (!S.me.phoneVerified) {
@@ -129,7 +128,7 @@ async function vacs({ alive }) {
   view.onclick = async e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.boost) return (location.hash = '#/pricing');
+    if (b.dataset.boost) return toast(t('Ko‘tarish bepul'));
     if (!b.dataset.act) return;
     if (
       b.dataset.act === 'delete' &&

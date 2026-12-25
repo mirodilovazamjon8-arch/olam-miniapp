@@ -2,7 +2,7 @@
 import * as E from './engine.js?v=c1';
 import * as P from './pdf.js?v=c1';
 import { SAMPLES, COLORS, FREE_COLORS, LETTERS, LETTER_ORDER, letterText, fromCv } from './data.js?v=c1';
-import * as st from './store.js?v=c1';
+import * as st from './store.js?v=c2';
 const { S, tg } = st;
 
 try { tg?.ready(); tg?.expand(); tg?.setHeaderColor?.('#ffffff'); tg?.setBackgroundColor?.('#f5f4f9'); tg?.disableVerticalSwipes?.(); } catch {}
@@ -181,7 +181,7 @@ function route() {
   if (r === 'sample') return viewSample(a);
   if (r === 'letters') return viewLetters();
   if (r === 'letter') return a === 'new' ? newLetter() : viewLetter(a, Number(b) || 1);
-  if (r === 'premium') return viewPremium(parts.slice(1).join('/'));
+  if (r === 'premium') return location.replace('#/');
   viewHome();
 }
 
@@ -204,9 +204,7 @@ function viewHome() {
   </section>
   <section class="sec"><div class="sec-h"><h3>Zamonaviy namunalar</h3><a href="#/samples">Barchasi</a></div>
     <div class="hscroll">${show.map(s => `<a class="card-s" href="#/sample/${s.key}"><div class="thumb" data-sample="${s.key}"></div><b>${s.icon} ${esc(s.job)}</b><small>${E.TPL[s.tpl].name}</small></a>`).join('')}</div></section>
-  ${st.premium() ? `<section class="prem-on">${I.star}<div><b>One CV Premium faol</b><small>${new Date(S.plan.until).toLocaleDateString('ru-RU')} gacha</small></div></section>`
-    : `<a class="prem-banner" href="#/premium"><div><span class="kicker">One CV PREMIUM</span><b>10 shablon va 30 tagacha CV</b><small>Oyiga 9 900 so‘m</small></div><i>${I.star}</i></a>`}
-  ${!st.online() ? `<p class="note">ℹ️ Siz brauzerdasiz: CV’lar faqat shu qurilmada saqlanadi. Hisobingizga saqlash va Premium uchun <a href="https://t.me/onesuperapp">@onesuperapp</a> orqali oching.</p>` : S.error ? `<p class="note err">${esc(S.error)}</p>` : ''}
+  ${!st.online() ? `<p class="note">ℹ️ Siz brauzerdasiz: CV’lar faqat shu qurilmada saqlanadi. CV’larni hisobingizga saqlash uchun <a href="https://t.me/onesuperapp">@onesuperapp</a> orqali oching.</p>` : S.error ? `<p class="note err">${esc(S.error)}</p>` : ''}
   <p class="foot">One CV · <a href="../">One bosh sahifa</a></p>`, { home: true });
   thumb($('#hp1'), SAMPLES.find(s => s.key === 'manager').data);
   thumb($('#hp2'), SAMPLES.find(s => s.key === 'design').data);
@@ -446,9 +444,9 @@ function viewPreview(id) {
 
 // ---------- MENING CV’LARIM ----------
 function viewMy() {
-  const L = st.cvs(), lim = st.limit('cv');
+  const L = st.cvs();
   shell('Mening CV’larim', `<div class="pad">
-    <div class="lim"><span>${L.length} / ${lim} CV ${st.premium() ? '· Premium' : '· bepul tarif'}</span>${st.premium() ? '' : '<a href="#/premium">Ko‘proq CV →</a>'}</div>
+    <div class="lim"><span>${L.length} CV · cheklovsiz</span></div>
     ${L.length ? L.map(d => docCard(d)).join('') : `<div class="empty"><b>Hali CV yo‘q</b><p>Birinchi rezyumengizni 5 daqiqada yarating.</p><a class="btn pri" href="#/new">${I.plus} Yangi CV</a></div>`}
     ${L.length ? `<a class="btn add" href="#/new">${I.plus} Yangi CV</a>` : ''}
     <div class="sec-h"><h3>Motivatsion xatlar</h3><a href="#/letters">Barchasi</a></div>

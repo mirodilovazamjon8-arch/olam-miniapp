@@ -9,7 +9,7 @@ if (local && qs.get('devinit')) localStorage.setItem('onecv:dev-init', qs.get('d
 const initData = () => tg?.initData || (local && localStorage.getItem('onecv:dev-init')) || '';
 export const online = () => !!initData();
 const uid = () => { try { return JSON.parse(new URLSearchParams(initData()).get('user') || '{}').id || 'dev'; } catch { return 'dev'; } };
-const LOCAL_PLAN = { id: 'free', cv: 1, letters: 1, premium: false, until: 0 };
+const LOCAL_PLAN = { id: 'free', cv: 9999, letters: 9999, premium: true, until: 0 };
 
 export const S = { docs: [], plan: { ...LOCAL_PLAN }, caps: { translate: false }, loaded: false, error: '', sync: 'idle', listeners: new Set() };
 const emit = () => S.listeners.forEach(f => { try { f(S.sync); } catch {} });
@@ -55,9 +55,9 @@ export async function load() {
 export const cvs = () => S.docs.filter(d => d.kind === 'cv');
 export const letters = () => S.docs.filter(d => d.kind === 'letter');
 export const get = id => S.docs.find(d => d.id === id);
-export const limit = kind => (kind === 'cv' ? S.plan.cv : S.plan.letters);
-export const canCreate = kind => S.docs.filter(d => d.kind === kind).length < limit(kind);
-export const premium = () => !!S.plan.premium;
+export const limit = kind => 9999; // hammasi bepul
+export const canCreate = kind => true; // hammasi bepul
+export const premium = () => true; // hammasi bepul
 const ABC = '23456789abcdefghijkmnpqrstuvwxyz';
 const newId = () => { const a = new Uint8Array(16); crypto.getRandomValues(a); return [...a].map(b => ABC[b % 32]).join(''); };
 

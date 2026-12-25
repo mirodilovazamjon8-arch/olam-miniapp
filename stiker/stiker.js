@@ -120,16 +120,11 @@
 
   document.querySelectorAll('.type').forEach(b => b.addEventListener('click', () => {
     haptic();
-    if (b.dataset.type === 'custom_emoji') { openPremium(); return; }
+    if (b.dataset.type === 'custom_emoji') { chooseType('custom_emoji'); return; }
     chooseType('regular');
   }));
 
-  function openPremium() { $('#pm-offer').hidden = true; $('#premium-modal').hidden = false; }
-  function closePremium() { $('#premium-modal').hidden = true; }
-  $('#pm-yes').addEventListener('click', () => { closePremium(); chooseType('custom_emoji'); });
-  $('#pm-no').addEventListener('click', () => { $('#pm-offer').hidden = false; });
-  $('#pm-continue').addEventListener('click', () => { closePremium(); chooseType('custom_emoji'); });
-  $('#premium-modal').addEventListener('click', e => { if (e.target.id === 'premium-modal') closePremium(); });
+  /* premium modal olib tashlandi — hammasi bepul */
 
   function loadImage(file) {
     return new Promise((resolve, reject) => {

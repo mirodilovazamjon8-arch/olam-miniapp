@@ -55,7 +55,7 @@ import {
   readSkills,
   testBadge
 } from './ui.js?v=j2';
-import { HIRE } from './hire.js?v=j2';
+import { HIRE } from './hire.js?v=j3';
 import { CHAT } from './chat.js?v=j2';
 
 const view = $('#view'),
@@ -92,7 +92,6 @@ const ROUTES = [
   [/^\/myapp\/([a-z0-9]+)$/, p => myApp(p)],
   [/^\/company\/(?!edit$)([a-z0-9]+)$/, p => companyPage(p)],
   [/^\/notif$/, p => notifs(p)],
-  [/^\/pricing$/, p => pricing(p)],
   ...HIRE.routes,
   ...CHAT.routes
 ];
@@ -881,7 +880,6 @@ async function profile({ alive }) {
     ${row('#/profile/edit', 'user', t('Shaxsiy ma’lumotlar'), [phoneFmt(me.phone), REF.regionName(me.region)].filter(Boolean).join(' · '))}
     ${hire ? row('#/company/edit', 'building', t('Kompaniya profili'), S.company ? S.company.name + (S.company.verified ? ' · ' + t('Tasdiqlangan') : '') : t('Hali yaratilmagan')) + row('#/hire/vacs', 'brief', t('Mening vakansiyalarim')) + row('#/hire/apps', 'inbox', t('Kelgan arizalar'), '', S.counts.newApps ? `<b class="badge static">${S.counts.newApps}</b>` : '') + row('#/saved?tab=cands', 'bookmark', t('Saqlangan nomzodlar')) : row('#/profile/card', 'spark', t('Nomzod kartam'), me.visible ? t('Ishchilar katalogida ko‘rinadi') : t('Katalogda yashirin')) + row('#/cv', 'doc', t('Mening CV’larim'), t('One CV bilan bog‘langan')) + row('#/myapps', 'inbox', t('Mening arizalarim'))}
     ${row('#/notif', 'bell', t('Bildirishnomalar'), '', S.counts.notif ? `<b class="badge static">${S.counts.notif}</b>` : '')}
-    ${row('#/pricing', 'crown', t('Pullik xizmatlar'), t('Test rejimi'))}
   </section>
   <section class="menu glass">
     <label class="mrow sw">${ic('send')}<span><b>${t('Telegram xabarnomalari')}</b><small>${t('Arizalar, xabarlar va mos vakansiyalar')}</small></span><span class="switch"><input type="checkbox" data-notify ${me.notify ? 'checked' : ''}><i></i></span></label>
@@ -1308,7 +1306,7 @@ async function boot() {
     Object.assign(S, {
       me: j.me,
       company: j.company,
-      plan: j.plan,
+      plan: { ...(j.plan || {}), premium: true, pro: true },
       ref: j.ref,
       payments: j.payments,
       ready: true

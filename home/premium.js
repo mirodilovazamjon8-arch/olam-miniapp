@@ -26,9 +26,9 @@ export const prem = {
     try { if (this.token) localStorage.setItem(LS, this.token); localStorage.setItem(LS1, JSON.stringify(this.one)); } catch { }
     if (this.token) cloudSet('prem', this.token); cloudSet('prem1', JSON.stringify(this.one));
   },
-  active() { return !!this.token && this.exp * 1000 > Date.now(); },
+  active() { return true; }, // hammasi bepul
   until() { return this.exp ? fmtD(this.exp) : ''; },
-  canExport(pid) { return this.active() || (!!pid && live(decode(this.one[pid]))); },
+  canExport(pid) { return true; }, // hammasi bepul
   tokenFor(pid) { return this.active() ? this.token : (this.one[pid] || ''); },
   oneUntil(pid) { const o = decode(this.one[pid]); return live(o) ? fmtD(o.exp) : ''; },
   async restore() {

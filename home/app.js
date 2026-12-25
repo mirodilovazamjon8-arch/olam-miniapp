@@ -1,7 +1,7 @@
 // One HOME — bosh sahifa: yangi loyiha, loyihalarim, shablonlar, oxirgilar, sevimlilar, sozlamalar.
 import { newProject, PROJECT_TYPES, stats, fmtArea, clone, uid } from './model.js?v=h3';
 import { listProjects, getProject, saveProject, deleteProject, settings, storageKind, hooks } from './store.js?v=h3';
-import { prem, openPremium, activatedText } from './premium.js?v=h3';
+import { prem, openPremium, activatedText } from './premium.js?v=h4';
 import { cloudOK, pushSoon, removeRemote, syncAll, syncState } from './sync.js?v=h3';
 import { sheet, busy, copyText, shareTelegram } from './ui.js?v=h3';
 import { parseProjectJSON, freshCopy, unpackProject, shareLink } from './export.js?v=h3';

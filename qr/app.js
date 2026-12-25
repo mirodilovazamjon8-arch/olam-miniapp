@@ -137,7 +137,6 @@ function home() {
   </nav>
   ${recent.length ? `<h3 class="sec">So‘nggi QR kodlar</h3><div class="rows">${recent.map(row).join('')}</div>` : ''}
   ${st.online() ? (S.error ? `<p class="note bad">${esc(S.error)}</p>` : `<p class="note">${SV.ok}<span>QR kodlaringiz One hisobingizda saqlanadi${st.userName() ? ' · ' + esc(st.userName()) : ''}.</span></p>`) : `<p class="note warnn">${SV.warn}<span>Brauzer rejimi: QR kodlar faqat shu qurilmada saqlanadi. Hisobingizga saqlash uchun @onesuperapp orqali oching.</span></p>`}
-  <div class="prem"><b>Premium — tez orada</b><span>Maxsus shablonlar, kengaytirilgan statistika va biznes imkoniyatlari. Asosiy funksiyalar bepul qoladi.</span></div>
   `, { back: false });
   thumbs(); bindRows();
 }
