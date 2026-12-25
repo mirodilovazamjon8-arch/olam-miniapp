@@ -1005,8 +1005,9 @@ function sparks(pos, n, color, power = 1) {
     if (!b.live) return;
     // hook (curve): lateral acceleration from spin, strongest mid-lane, fades at the deck
     const zProg = THREE.MathUtils.clamp((-b.pos.z - 3) / 13, 0, 1);
-    const hookK = 3.9 * b.spin * (1 - Math.abs(b.spin) * 0.15);
+    const hookK = 1.55 * b.spin * (1 - Math.abs(b.spin) * 0.12);
     b.vel.x += hookK * zProg * (1 - zProg * 0.35) * dt;
+    b.vel.x = THREE.MathUtils.clamp(b.vel.x, -1.15, 1.15);
     // lane friction / rolling resistance
     const fr = b.gutter ? 1.9 : 0.16;
     b.vel.x *= 1 - fr * dt * 0.35;
