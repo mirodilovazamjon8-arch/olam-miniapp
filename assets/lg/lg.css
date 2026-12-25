@@ -1,0 +1,923 @@
+/* ============================================================================
+   ONE | SUPER APP — LIQUID GLASS DESIGN SYSTEM
+   Apple iOS "Liquid Glass" estetikasi: chuqur navy→purple fon, shisha panellar,
+   yorug'lik akslari, yumshoq chuqurlik, silliq animatsiyalar.
+   Bu fayl ilovaning barcha sahifalariga eng oxirida ulanadi (override qatlami).
+   ========================================================================== */
+
+/* -------------------------------------------------------------- 1. TOKENS */
+:root {
+  /* ranglar */
+  --lg-navy: #080b2d;
+  --lg-navy-2: #0a1040;
+  --lg-blue: #164bff;
+  --lg-blue-royal: #2448d8;
+  --lg-purple: #7445ff;
+  --lg-lavender: #b7a2ff;
+  --lg-cyan: #35e6ff;
+
+  --lg-ink: #f2f5ff;
+  --lg-ink-2: rgba(236, 241, 255, 0.72);
+  --lg-ink-3: rgba(226, 233, 255, 0.52);
+
+  --lg-glass: rgba(255, 255, 255, 0.12);
+  --lg-glass-2: rgba(255, 255, 255, 0.07);
+  --lg-glass-strong: rgba(255, 255, 255, 0.18);
+  --lg-border: rgba(255, 255, 255, 0.25);
+  --lg-border-soft: rgba(255, 255, 255, 0.14);
+
+  --lg-shadow: 0 18px 50px -18px rgba(3, 6, 32, 0.85), 0 2px 10px rgba(3, 6, 32, 0.4);
+  --lg-shadow-soft: 0 10px 30px -14px rgba(3, 6, 32, 0.7);
+  --lg-glow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 10px 40px -12px rgba(116, 69, 255, 0.55);
+
+  /* shakl */
+  --lg-r-xs: 12px;
+  --lg-r-sm: 16px;
+  --lg-r-md: 20px;
+  --lg-r-lg: 26px;
+  --lg-r-xl: 34px;
+  --lg-r-pill: 999px;
+
+  --lg-blur: 26px;
+  --lg-sat: 165%;
+
+  --lg-space-1: 4px;
+  --lg-space-2: 8px;
+  --lg-space-3: 12px;
+  --lg-space-4: 16px;
+  --lg-space-5: 20px;
+  --lg-space-6: 26px;
+
+  --lg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lg-ease-in: cubic-bezier(0.4, 0, 0.6, 1);
+  --lg-safe-b: env(safe-area-inset-bottom, 0px);
+  --lg-safe-t: env(safe-area-inset-top, 0px);
+
+  --lg-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ------------------------------------------------------- 2. GLOBAL QATLAM */
+html#lgx {
+  background: var(--lg-navy);
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html#lgx body {
+  font-family: var(--lg-font);
+  color: var(--lg-ink);
+  background: transparent !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  min-height: 100dvh;
+  overscroll-behavior-y: contain;
+}
+
+/* Aurora fon — GPU'da arzon: faqat transform/opacity animatsiyasi */
+#lg-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% -10%, #1a2585 0%, rgba(12, 17, 68, 0) 60%),
+    radial-gradient(100% 80% at 100% 100%, rgba(116, 69, 255, 0.42) 0%, rgba(8, 11, 45, 0) 55%),
+    radial-gradient(90% 70% at 0% 85%, rgba(22, 75, 255, 0.35) 0%, rgba(8, 11, 45, 0) 55%),
+    linear-gradient(180deg, #070a26 0%, #0a0f3a 42%, #0b0a33 72%, #07091f 100%);
+}
+
+#lg-bg::after {
+  /* nozik "grain" — shisha yuzasidagi mayda tekstura */
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 3px 3px;
+  opacity: 0.55;
+  mix-blend-mode: overlay;
+}
+
+.lg-blob {
+  position: absolute;
+  width: 68vmax;
+  height: 68vmax;
+  border-radius: 50%;
+  opacity: 0.7;
+  /* filter: blur() o'rniga gradient yumshoqligi — telefon GPU'si uchun ancha arzon */
+  will-change: transform;
+  animation: lg-drift 46s var(--lg-ease-in) infinite alternate;
+}
+.lg-blob.b1 { top: -26vmax; left: -22vmax; background: radial-gradient(circle closest-side, rgba(22, 75, 255, 0.6), rgba(22, 75, 255, 0.28) 45%, transparent 72%); }
+.lg-blob.b2 { bottom: -30vmax; right: -24vmax; background: radial-gradient(circle closest-side, rgba(116, 69, 255, 0.55), rgba(116, 69, 255, 0.24) 45%, transparent 72%); animation-delay: -14s; }
+.lg-blob.b3 { top: 28%; right: -30vmax; background: radial-gradient(circle closest-side, rgba(53, 230, 255, 0.22), transparent 70%); animation-delay: -26s; }
+
+@keyframes lg-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(4vmax, -3vmax, 0) scale(1.08); }
+  100% { transform: translate3d(-3vmax, 4vmax, 0) scale(1.02); }
+}
+
+/* ---------------------------------------------------------- 3. TIPOGRAFIKA */
+html#lgx h1, html#lgx h2, html#lgx h3, html#lgx h4 {
+  font-family: var(--lg-font);
+  color: #fff;
+  letter-spacing: -0.022em;
+  line-height: 1.18;
+  font-weight: 700;
+  text-wrap: balance;
+}
+html#lgx h1 { font-size: clamp(26px, 7vw, 34px); }
+html#lgx h2 { font-size: clamp(20px, 5.4vw, 26px); }
+html#lgx h3 { font-size: clamp(17px, 4.6vw, 20px); }
+html#lgx p, html#lgx li, html#lgx span, html#lgx label, html#lgx td, html#lgx div { color: inherit; }
+html#lgx small, html#lgx .muted, html#lgx .dim, html#lgx .sub {
+  color: var(--lg-ink-3) !important;
+}
+html#lgx a { color: var(--lg-lavender); text-decoration: none; }
+html#lgx strong, html#lgx b { color: #fff; font-weight: 650; }
+
+/* ------------------------------------------------------- 4. SHISHA QATLAMLAR */
+/* Universal shisha yuzasi */
+.lg-glass,
+html#lgx .lg-glass {
+  position: relative;
+  background:
+    linear-gradient(158deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 46%, rgba(255, 255, 255, 0.09) 100%) !important;
+  border: 1px solid var(--lg-border) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  box-shadow: var(--lg-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  border-radius: var(--lg-r-lg);
+  color: var(--lg-ink);
+  overflow: hidden;
+}
+
+/* yorug'lik aksi (specular sheen) */
+.lg-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.06) 26%,
+    rgba(255, 255, 255, 0) 52%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+  opacity: 0.55;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+html#lgx ::selection { background: rgba(116, 69, 255, 0.5); color: #fff; }
+
+/* -------------------------------------------------------- 5. SAHIFA KARKASI */
+html#lgx #app, html#lgx .shell, html#lgx .wrap, html#lgx main, html#lgx .page, html#lgx .app {
+  position: relative;
+  z-index: 0;
+}
+
+/* Yuqori panel */
+html#lgx .topbar,
+html#lgx .top,
+html#lgx .om-top,
+html#lgx header:not(.lg-hero) {
+  background: linear-gradient(180deg, rgba(12, 18, 58, 0.82), rgba(10, 14, 46, 0.55)) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border-bottom: 1px solid var(--lg-border-soft) !important;
+  box-shadow: 0 10px 30px -22px #000;
+  color: var(--lg-ink);
+}
+
+html#lgx .topbar { position: sticky; top: 0; z-index: 40; }
+html#lgx .topbar.lg-scrolled,
+html#lgx .top.lg-scrolled {
+  background: linear-gradient(180deg, rgba(10, 15, 48, 0.94), rgba(10, 14, 46, 0.72)) !important;
+  border-bottom-color: var(--lg-border) !important;
+}
+
+/* Sidebar / pastki dock */
+html#lgx .sidebar {
+  background: linear-gradient(190deg, rgba(15, 21, 66, 0.72), rgba(9, 12, 40, 0.66)) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  border-right: 1px solid var(--lg-border-soft) !important;
+  color: var(--lg-ink);
+}
+
+html#lgx .side-nav a {
+  position: relative;
+  border-radius: var(--lg-r-sm) !important;
+  color: var(--lg-ink-2) !important;
+  transition: background 0.22s var(--lg-ease), color 0.22s var(--lg-ease), transform 0.18s var(--lg-ease);
+}
+html#lgx .side-nav a.active,
+html#lgx .side-nav a[aria-current="page"] {
+  color: #fff !important;
+  background:
+    linear-gradient(120deg, rgba(116, 69, 255, 0.42), rgba(22, 75, 255, 0.34)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 20px -12px rgba(116, 69, 255, 0.9) !important;
+}
+html#lgx .side-nav a.active::after {
+  content: "";
+  position: absolute;
+  left: 6px; top: 50%;
+  width: 3px; height: 46%;
+  transform: translateY(-50%);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--lg-lavender), var(--lg-cyan));
+  box-shadow: 0 0 12px rgba(183, 162, 255, 0.9);
+}
+
+/* ------------------------------------------------------------- 6. TUGMALAR */
+html#lgx .btn,
+html#lgx .pri,
+html#lgx button.pri,
+html#lgx button.ghost,
+html#lgx .om-btn,
+html#lgx .lg-btn,
+html#lgx button:not([class]):not(.lg-plain) {
+  position: relative;
+  border-radius: var(--lg-r-pill) !important;
+  border: 1px solid var(--lg-border) !important;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.07)) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  color: #fff !important;
+  font-family: var(--lg-font);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+  transition: transform 0.16s var(--lg-ease), box-shadow 0.22s var(--lg-ease),
+    background 0.22s var(--lg-ease), filter 0.2s;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* asosiy (primary) tugma — binafsha→ko'k gradient */
+html#lgx .btn.pri,
+html#lgx .pri,
+html#lgx .lg-btn.lg-primary,
+html#lgx [class*="btn-primary"],
+html#lgx button.primary {
+  background:
+    linear-gradient(135deg, #6b3cff 0%, #3f4bff 48%, #164bff 100%) !important;
+  border-color: rgba(183, 162, 255, 0.55) !important;
+  box-shadow: 0 14px 34px -16px rgba(89, 66, 255, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  color: #fff !important;
+}
+
+html#lgx .btn:active,
+html#lgx .pri:active,
+html#lgx .om-btn:active,
+html#lgx button:active:not(.lg-no-press) {
+  transform: scale(0.965);
+  filter: brightness(1.06);
+}
+
+/* shisha aks — tugma ustidan yorug'lik o'tishi */
+html#lgx .btn::after,
+html#lgx .pri::after,
+html#lgx .om-btn::after,
+html#lgx .lg-btn::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -30%;
+  width: 40%;
+  height: 220%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: rotate(18deg) translateX(-120%);
+  pointer-events: none;
+  transition: transform 0.65s var(--lg-ease);
+}
+html#lgx .btn:hover::after,
+html#lgx .pri:hover::after,
+html#lgx .om-btn:hover::after { transform: rotate(18deg) translateX(360%); }
+
+html#lgx button:disabled,
+html#lgx .btn:disabled,
+html#lgx [aria-disabled="true"] { opacity: 0.45 !important; filter: grayscale(0.4); }
+
+/* --------------------------------------------------------------- 7. KARTALAR */
+html#lgx .card,
+html#lgx .tile,
+html#lgx .panel,
+html#lgx .box,
+html#lgx .row,
+html#lgx .item,
+html#lgx .sheet,
+html#lgx .tc,
+html#lgx .om-row,
+html#lgx .mode,
+html#lgx .mi,
+html#lgx [class~="card"],
+html#lgx [class~="tile"],
+html#lgx [class~="panel"],
+html#lgx [class~="row"],
+html#lgx [class~="item"] {
+  background:
+    linear-gradient(158deg, rgba(255, 255, 255, 0.145) 0%, rgba(255, 255, 255, 0.05) 52%, rgba(255, 255, 255, 0.085) 100%) !important;
+  border: 1px solid var(--lg-border-soft) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: var(--lg-shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+  border-radius: var(--lg-r-md) !important;
+  color: var(--lg-ink) !important;
+}
+
+html#lgx .card, html#lgx [class~="card"] { border-radius: var(--lg-r-lg) !important; }
+
+/* karta ustidagi sheen */
+html#lgx .card::before, html#lgx [class~="card"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(130deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ro'yxat qatorlari */
+html#lgx .row, html#lgx .item, html#lgx .om-row { border-radius: var(--lg-r-md) !important; }
+
+/* Katta bo'lim kartalari (bosh sahifa)
+   MUHIM: kartaning o'z background'iga (suratiga) tegmaymiz —
+   faqat ustidan shisha qatlam (::after) qo'shamiz. */
+html#lgx .platform-tile {
+  position: relative;
+  border-radius: var(--lg-r-xl) !important;
+  border: 1px solid var(--lg-border) !important;
+  box-shadow: var(--lg-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.3s var(--lg-ease), box-shadow 0.3s var(--lg-ease);
+}
+html#lgx .platform-tile::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background:
+    linear-gradient(180deg, rgba(8, 11, 45, 0.55) 0%, rgba(9, 12, 46, 0.34) 38%, rgba(6, 9, 36, 0.82) 100%),
+    linear-gradient(125deg, rgba(116, 69, 255, 0.45) 0%, rgba(22, 75, 255, 0.3) 55%, rgba(53, 230, 255, 0.12) 100%) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+html#lgx .platform-tile:active { transform: scale(0.985); }
+html#lgx .platform-tile .section-visual { opacity: 0.9 !important; }
+
+/* chip / pill / tab */
+html#lgx .chip,
+html#lgx .pill,
+html#lgx .tab,
+html#lgx .tabs button,
+html#lgx .language-selector button,
+html#lgx .modes button,
+html#lgx .nv button,
+html#lgx .om-nav button {
+  border-radius: var(--lg-r-pill) !important;
+  border: 1px solid var(--lg-border-soft) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  color: var(--lg-ink-2) !important;
+  transition: all 0.22s var(--lg-ease);
+}
+html#lgx .chip.on, html#lgx .pill.on, html#lgx .tab.active, html#lgx .tabs button.active,
+html#lgx .language-selector button.active, html#lgx .modes button.active,
+html#lgx .nv button.on, html#lgx .om-nav button.on, html#lgx .language-selector button.active {
+  background: linear-gradient(135deg, rgba(116, 69, 255, 0.85), rgba(22, 75, 255, 0.8)) !important;
+  border-color: rgba(183, 162, 255, 0.65) !important;
+  color: #fff !important;
+  box-shadow: 0 10px 26px -14px rgba(116, 69, 255, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+/* ---------------------------------------------------------- 8. FORMA ELEMENTLARI */
+html#lgx input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+html#lgx textarea,
+html#lgx select {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--lg-border-soft) !important;
+  border-radius: var(--lg-r-md) !important;
+  color: #fff !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  font-family: var(--lg-font);
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+html#lgx input::placeholder, html#lgx textarea::placeholder { color: rgba(226, 233, 255, 0.42) !important; }
+html#lgx input:focus, html#lgx textarea:focus, html#lgx select:focus {
+  outline: none !important;
+  border-color: rgba(183, 162, 255, 0.8) !important;
+  box-shadow: 0 0 0 4px rgba(116, 69, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+html#lgx input[type="range"] { accent-color: var(--lg-purple); }
+
+/* ------------------------------------------------------------ 9. MODAL/SHEET */
+html#lgx .modal,
+html#lgx [class*="modal"],
+html#lgx [class*="dialog"],
+html#lgx [class*="sheet"]:not(.side-nav),
+html#lgx [role="dialog"] {
+  background: linear-gradient(165deg, rgba(26, 32, 92, 0.92), rgba(11, 14, 46, 0.94)) !important;
+  border: 1px solid var(--lg-border) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(180%);
+  backdrop-filter: blur(34px) saturate(180%);
+  border-radius: var(--lg-r-xl) !important;
+  box-shadow: 0 34px 90px -30px #000, inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+  color: var(--lg-ink) !important;
+}
+
+html#lgx .overlay,
+html#lgx [class*="backdrop"],
+html#lgx .name-overlay {
+  background: rgba(4, 6, 26, 0.62) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  backdrop-filter: blur(10px) saturate(120%);
+}
+
+/* paydo bo'lish animatsiyasi */
+html#lgx [role="dialog"],
+html#lgx [class*="modal"],
+html#lgx [class*="dialog"],
+html#lgx .name-dialog {
+  animation: lg-pop 0.42s var(--lg-ease) both;
+}
+@keyframes lg-pop {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ------------------------------------------------------------ 10. LOADER */
+html#lgx [class*="loader"],
+html#lgx [class*="loading"],
+html#lgx [class*="spinner"],
+html#lgx .load {
+  color: var(--lg-ink);
+}
+html#lgx .lg-spinner {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-top-color: var(--lg-lavender);
+  border-right-color: var(--lg-blue);
+  animation: lg-spin 0.9s linear infinite;
+}
+@keyframes lg-spin { to { transform: rotate(360deg); } }
+
+/* progress */
+html#lgx progress, html#lgx [class*="progress"] > i, html#lgx [class*="bar"] > i {
+  accent-color: var(--lg-purple);
+}
+
+/* ------------------------------------------------------------ 11. TOAST */
+html#lgx [class*="toast"],
+html#lgx [class*="notice"]:not(.lg-no-glass),
+html#lgx .om-toast {
+  background: linear-gradient(150deg, rgba(30, 36, 100, 0.92), rgba(14, 18, 56, 0.92)) !important;
+  border: 1px solid var(--lg-border) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border-radius: var(--lg-r-pill) !important;
+  color: #fff !important;
+  box-shadow: var(--lg-shadow) !important;
+}
+
+/* ----------------------------------------------------- 12. ANIMATSIYA/REVEAL */
+html#lgx .lg-in {
+  animation: lg-rise 0.6s var(--lg-ease) both;
+}
+@keyframes lg-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* "suzish" effekti — faqat katta kartalarda, yengil */
+html#lgx .platform-tile,
+html#lgx .lg-float {
+  animation: lg-floaty 7s var(--lg-ease-in) infinite alternate;
+}
+html#lgx .platform-tile:nth-child(even) { animation-delay: -3.2s; }
+@keyframes lg-floaty {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+html#lgx .platform-tile:active { animation-play-state: paused; }
+
+/* ---------------------------------------------------------- 13. SKROLLBAR */
+html#lgx ::-webkit-scrollbar { width: 8px; height: 8px; }
+html#lgx ::-webkit-scrollbar-track { background: transparent; }
+html#lgx ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* --------------------------------------------------- 14. MOBIL: SUZUVCHI DOCK */
+@media (max-width: 900px) {
+  html#lgx .sidebar {
+    position: fixed !important;
+    left: 10px;
+    right: 10px;
+    bottom: calc(8px + var(--lg-safe-b)) !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    display: flex !important;
+    align-items: center;
+    padding: 8px 10px !important;
+    border-radius: var(--lg-r-xl) !important;
+    border: 1px solid var(--lg-border) !important;
+    background: linear-gradient(180deg, rgba(22, 28, 84, 0.78), rgba(10, 13, 44, 0.86)) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    backdrop-filter: blur(28px) saturate(180%);
+    box-shadow: 0 22px 50px -20px #000, inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+    z-index: 90;
+    transform: none !important;
+  }
+  html#lgx .sidebar .brand,
+  html#lgx .sidebar .sidebar-label { display: none !important; }
+
+  html#lgx .side-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 4px !important;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 !important;
+  }
+  html#lgx .side-nav::-webkit-scrollbar { display: none; }
+  html#lgx .side-nav a {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 12px !important;
+    font-size: 10.5px !important;
+    line-height: 1.15;
+    white-space: nowrap;
+    border-radius: var(--lg-r-sm) !important;
+  }
+  html#lgx .side-nav a span { font-size: 17px; line-height: 1; }
+  html#lgx .side-nav a.active::after { display: none; }
+
+  html#lgx .shell { padding-bottom: calc(84px + var(--lg-safe-b)) !important; }
+  html#lgx .footer { display: none !important; }
+}
+
+/* Telegram mini-app: yuqori safe-area */
+html#lgx body { padding-top: 0; }
+html#lgx .topbar, html#lgx .top { padding-top: max(8px, var(--lg-safe-t)); }
+
+/* ---------------------------------------------------------- 15. FALLBACK */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html#lgx .lg-glass,
+  html#lgx .card, html#lgx [class*="-card"], html#lgx .om-btn,
+  html#lgx .btn, html#lgx .pri, html#lgx [role="dialog"], html#lgx [class*="modal"],
+  html#lgx .btn, html#lgx .topbar, html#lgx .sidebar, html#lgx .top, html#lgx .om-top {
+    background: rgba(20, 26, 78, 0.92) !important;
+  }
+}
+
+/* Harakatni kamaytirish */
+@media (prefers-reduced-motion: reduce) {
+  html#lgx *, html#lgx *::before, html#lgx *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  #lg-bg .lg-blob { animation: none !important; }
+}
+
+/* ------------------------------------------------- 16. SAHIFAGA XOS SOZLAMALAR */
+
+/* --- Bosh sahifa (root) --- */
+html#lgx[data-lg-page="/"] .home-greeting {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05)) !important;
+  border: 1px solid var(--lg-border) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  border-radius: var(--lg-r-lg) !important;
+  box-shadow: var(--lg-shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+}
+html#lgx[data-lg-page="/"] .home-wheel {
+  background: linear-gradient(140deg, rgba(116, 69, 255, 0.55), rgba(22, 75, 255, 0.45)) !important;
+  border: 1px solid var(--lg-border) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border-radius: var(--lg-r-md) !important;
+  box-shadow: 0 12px 30px -16px rgba(116, 69, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+}
+html#lgx[data-lg-page="/"] .language-selector {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid var(--lg-border-soft) !important;
+  border-radius: var(--lg-r-pill) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+html#lgx[data-lg-page="/"] .onb-s {
+  border-radius: var(--lg-r-md) !important;
+  border: 1px solid var(--lg-border-soft) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  transition: transform 0.25s var(--lg-ease), box-shadow 0.25s var(--lg-ease);
+}
+html#lgx[data-lg-page="/"] .onb-s.on {
+  background: linear-gradient(140deg, rgba(116, 69, 255, 0.6), rgba(22, 75, 255, 0.5)) !important;
+  box-shadow: 0 16px 34px -18px rgba(116, 69, 255, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+  border-color: rgba(183, 162, 255, 0.6) !important;
+}
+
+/* --- MAFIA lobby --- */
+html#lgx[data-lg-page^="/mafia-lobby"] body,
+html#lgx[data-lg-page^="/mafia-lobby"] #app { background: transparent !important; }
+html#lgx[data-lg-page^="/mafia-lobby"] .om-page,
+html#lgx[data-lg-page^="/mafia-lobby"] .om-hero,
+html#lgx[data-lg-page^="/mafia-lobby"] .om-card,
+html#lgx[data-lg-page^="/mafia-lobby"] .om-center,
+html#lgx[data-lg-page^="/mafia-lobby"] .practice-panel,
+html#lgx[data-lg-page^="/mafia-lobby"] .room-head,
+html#lgx[data-lg-page^="/mafia-lobby"] .player,
+html#lgx[data-lg-page^="/mafia-lobby"] .chat-box,
+html#lgx[data-lg-page^="/mafia-lobby"] .om-nav {
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05)) !important;
+  border: 1px solid var(--lg-border-soft) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  backdrop-filter: blur(24px) saturate(165%);
+  border-radius: var(--lg-r-lg) !important;
+  box-shadow: var(--lg-shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+  color: var(--lg-ink) !important;
+}
+html#lgx[data-lg-page^="/mafia-lobby"] .om-play {
+  background: linear-gradient(135deg, #6b3cff, #164bff) !important;
+  border: 1px solid rgba(183, 162, 255, 0.6) !important;
+  box-shadow: 0 20px 44px -18px rgba(89, 66, 255, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  border-radius: var(--lg-r-pill) !important;
+}
+html#lgx[data-lg-page^="/mafia-lobby"] .om-coin,
+html#lgx[data-lg-page^="/mafia-lobby"] .om-gear,
+html#lgx[data-lg-page^="/mafia-lobby"] .om-me {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid var(--lg-border-soft) !important;
+  border-radius: var(--lg-r-pill) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* --- Mars (o'yin HUD) — 3D sahnaga tegilmaydi --- */
+html#lgx[data-lg-page^="/mars"] .hud-btn,
+html#lgx[data-lg-page^="/mars"] .pill,
+html#lgx[data-lg-page^="/mars"] [class*="btn"] {
+  border-radius: var(--lg-r-pill) !important;
+  border: 1px solid var(--lg-border) !important;
+  background: rgba(14, 20, 66, 0.55) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 26px -18px #000 !important;
+}
+
+/* --- Territory xarita: glass effektlar ma'lumotni berkitmasin --- */
+html#lgx[data-lg-page^="/territory"] .mode,
+html#lgx[data-lg-page^="/territory"] .mi {
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06)) !important;
+  border: 1px solid var(--lg-border-soft) !important;
+  border-radius: var(--lg-r-md) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+html#lgx[data-lg-page^="/territory"] svg,
+html#lgx[data-lg-page^="/territory"] .map { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+
+/* --- HIMOYA: karta ichidagi tarkib bloklari shisha bo'lmasin --- */
+html#lgx .platform-tile-content,
+html#lgx .section-brand,
+html#lgx .section-visual,
+html#lgx .one-badge,
+html#lgx .platform-tile [class*="content"] {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html#lgx .platform-tile-content::before,
+html#lgx .section-brand::before { display: none !important; }
+html#lgx .platform-tile .section-brand { opacity: 0.95; }
+html#lgx .platform-tile .section-number {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: var(--lg-r-pill) !important;
+  color: #fff !important;
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+}
+/* karta sarlavhalari */
+html#lgx .platform-tile-content h2,
+html#lgx .platform-tile-content h3,
+html#lgx .platform-tile-content strong { color: #fff !important; text-shadow: 0 2px 16px rgba(3, 6, 30, 0.75); }
+html#lgx .platform-tile-content p,
+html#lgx .platform-tile-content small { color: rgba(236, 241, 255, 0.78) !important; }
+
+
+/* ============ BOSH SAHIFA (root) — desert ranglarini neytrallash ============ */
+html#lgx .top-support,
+html#lgx[data-lg-page="/"] .top-support {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07)) !important;
+  border: 1px solid var(--lg-border) !important;
+  border-radius: var(--lg-r-pill) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 26px -18px #000 !important;
+  color: #fff !important;
+}
+html#lgx .top-support .ts-ic,
+html#lgx .top-support span { background: transparent !important; color: #fff !important; }
+html#lgx .top-support small { color: rgba(236, 241, 255, 0.6) !important; }
+
+html#lgx .home-wheel,
+html#lgx a.home-wheel {
+  background: linear-gradient(140deg, rgba(116, 69, 255, 0.6), rgba(22, 75, 255, 0.5)) !important;
+  border: 1px solid var(--lg-border) !important;
+  border-radius: var(--lg-r-md) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: 0 14px 32px -18px rgba(116, 69, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+  color: #fff !important;
+}
+html#lgx .home-wheel .hw-ic,
+html#lgx .home-wheel span { background: transparent !important; color: #fff !important; }
+html#lgx .hw-ic > * { background: transparent !important; }
+
+html#lgx .home-greeting {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05)) !important;
+  border: 1px solid var(--lg-border) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  border-radius: var(--lg-r-lg) !important;
+  box-shadow: var(--lg-shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  color: #fff !important;
+}
+html#lgx .home-greeting span,
+html#lgx .home-greeting small { background: transparent !important; color: rgba(236, 241, 255, 0.68) !important; }
+html#lgx .home-greeting strong { color: #fff !important; }
+html#lgx .one-name-edit,
+html#lgx .home-greeting em {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid var(--lg-border-soft) !important;
+  border-radius: var(--lg-r-pill) !important;
+  color: #fff !important;
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+}
+
+html#lgx .language-selector {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid var(--lg-border-soft) !important;
+  border-radius: var(--lg-r-pill) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  color: var(--lg-ink-2) !important;
+}
+html#lgx .language-selector button {
+  background: transparent !important;
+  border: 0 !important;
+  color: rgba(236, 241, 255, 0.65) !important;
+  border-radius: var(--lg-r-pill) !important;
+}
+html#lgx .language-selector button.active {
+  background: linear-gradient(135deg, rgba(116, 69, 255, 0.9), rgba(22, 75, 255, 0.85)) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 20px -12px rgba(116, 69, 255, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+html#lgx .platform-tag.is-new,
+html#lgx .platform-tag {
+  background: linear-gradient(135deg, rgba(183, 162, 255, 0.95), rgba(116, 69, 255, 0.9)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  color: #0b0f38 !important;
+  font-weight: 700;
+  box-shadow: 0 8px 22px -12px rgba(116, 69, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+}
+
+/* hero (onboarding) kartalari */
+html#lgx .onb-s,
+html#lgx .onb {
+  border-radius: var(--lg-r-lg) !important;
+}
+html#lgx .onb-s {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid var(--lg-border-soft) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+html#lgx .onb-s.on {
+  background: linear-gradient(140deg, rgba(116, 69, 255, 0.6), rgba(22, 75, 255, 0.5)) !important;
+  border-color: rgba(183, 162, 255, 0.6) !important;
+  box-shadow: 0 18px 38px -20px rgba(116, 69, 255, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+html#lgx .onb-d button {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid var(--lg-border-soft) !important;
+}
+html#lgx .onb-d button.on {
+  background: linear-gradient(135deg, var(--lg-lavender), var(--lg-blue)) !important;
+  box-shadow: 0 0 14px rgba(183, 162, 255, 0.8) !important;
+}
+html#lgx .platform-section-head h2,
+html#lgx .platform-section-head span { color: #fff !important; }
+
+
+/* ---- ogohlantirish/notice bloklari (cho'l "sariq" kartochkalari) ---- */
+html#lgx .notice,
+html#lgx [class~="notice"],
+html#lgx [class~="warn"],
+html#lgx [class~="hint"],
+html#lgx [class*="warning"] {
+  background: linear-gradient(150deg, rgba(183, 162, 255, 0.2), rgba(116, 69, 255, 0.1)) !important;
+  border: 1px solid rgba(183, 162, 255, 0.45) !important;
+  color: rgba(240, 244, 255, 0.92) !important;
+  border-radius: var(--lg-r-md) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+/* ---- kirish darvozalari (gate) ---- */
+html#lgx .gate,
+html#lgx .gate-card,
+html#lgx #gate,
+html#lgx .gate-inner {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04)) !important;
+  border: 1px solid var(--lg-border) !important;
+  border-radius: var(--lg-r-xl) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  box-shadow: var(--lg-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  padding: clamp(20px, 5vw, 30px) !important;
+  color: var(--lg-ink) !important;
+}
+
+/* ---- bosh sahifa hero surati: sovuq ohang ---- */
+html#lgx .onb-s img {
+  filter: saturate(0.55) hue-rotate(215deg) brightness(0.86) contrast(1.05) !important;
+}
+
+/* ---- ikkilamchi matn minimal kontrasti ---- */
+html#lgx small,
+html#lgx .sub,
+html#lgx [class*="sub"],
+html#lgx [class*="hint"] {
+  color: rgba(236, 241, 255, 0.74) !important;
+}
+
+/* ============================================================================
+   3D SAHIFA (One MARS) — WebGL ustida blur juda qimmat, shuning uchun
+   backdrop-filter butunlay o'chiriladi (telefonda ham silliq ishlashi uchun).
+   ========================================================================== */
+html#lgx[data-lg-page^="/mars"] *,
+html#lgx[data-lg-page^="/mars"] *::before,
+html#lgx[data-lg-page^="/mars"] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html#lgx[data-lg-page^="/mars"] #lg-bg .lg-blob { animation: none !important; }
+html#lgx[data-lg-page^="/mars"] .platform-tile { animation: none !important; }
+html#lgx[data-lg-page^="/mars"] .hud-btn,
+html#lgx[data-lg-page^="/mars"] .pill,
+html#lgx[data-lg-page^="/mars"] [class*="btn"] {
+  background: rgba(12, 16, 52, 0.72) !important;
+}
+
+
+/* One MARS: #lg-bg qatlami yo'q, fon to'g'ridan-to'g'ri html'da */
+html#lgx[data-lg-page^="/mars"],
+html#lgx[data-lg-page^="/mars"] body {
+  background:
+    radial-gradient(120% 90% at 50% -10%, #16206e 0%, rgba(8, 11, 45, 0) 60%),
+    linear-gradient(180deg, #070a26, #0a0f3a) !important;
+}
+html#lgx[data-lg-page^="/mars"] canvas { position: relative !important; z-index: 1 !important; }
