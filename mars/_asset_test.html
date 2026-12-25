@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>asset-test</title>
+<script type="importmap">{"imports":{"three":"../pet/three.module.min.js","three/addons/":"../pet/addons/"}}</script>
+</head><body><pre id="out">…</pre>
+<script type="module">
+const out=document.getElementById('out'); const log=s=>out.textContent+=s+'\n';
+try{
+  const T=await import('three');
+  const A=await import('./js/assets.js');
+  const r=new T.WebGLRenderer({antialias:false});
+  const {gltfLoader,draco,ktx2}=A.initAssets(r);
+  log('loaders: '+!!gltfLoader+' draco:'+!!draco+' ktx2:'+!!ktx2);
+  A.QUALITY.preset('medium');
+  const m=A.pbr('regolith',{repeat:8,color:0xc96a3c});
+  const okC=await A.texReady(m.map);
+  const img=m.map.image;
+  log('regolith color: '+okC+' '+img.naturalWidth+'x'+img.naturalHeight);
+  const n=A.tex('regolith','normal',{repeat:8});
+  const okN=await A.texReady(n);
+  log('regolith normal: '+okN+' '+n.image.naturalWidth+'x'+n.image.naturalHeight);
+  const d=A.tex('dune','color');
+  log('dune color: '+await A.texReady(d));
+  const sk=await import('three/addons/utils/SkeletonUtils.js');
+  log('SkeletonUtils clone='+typeof sk.clone);
+  log('base url='+A.url('tex/regolith_color.jpg'));
+  log('RESULT: PASS'); document.title='PASS';
+}catch(e){ log('RESULT: FAIL '+e.message); document.title='FAIL'; }
+</script></body></html>

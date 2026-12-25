@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>glb-test</title>
+<script type="importmap">{"imports":{"three":"../pet/three.module.min.js","three/addons/":"../pet/addons/"}}</script>
+</head><body><pre id="out">…</pre>
+<script type="module">
+const out = document.getElementById('out');
+const log = s => { out.textContent += s + '\n'; };
+try {
+  const T = await import('three');
+  log('three REVISION=' + T.REVISION);
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  const { DRACOLoader } = await import('three/addons/loaders/DRACOLoader.js');
+  const { KTX2Loader } = await import('three/addons/loaders/KTX2Loader.js');
+  log('GLTFLoader=' + typeof GLTFLoader + ' DRACOLoader=' + typeof DRACOLoader + ' KTX2Loader=' + typeof KTX2Loader);
+  const renderer = new T.WebGLRenderer({ antialias: false });
+  const ktx = new KTX2Loader().setTranscoderPath('../assets/decoders/basis/').detectSupport(renderer);
+  const draco = new DRACOLoader().setDecoderPath('../assets/decoders/draco/');
+  const gl = new GLTFLoader().setDRACOLoader(draco).setKTX2Loader(ktx);
+  log('loaders wired OK, GLTFLoader=' + gl.constructor.name);
+  draco.dispose(); ktx.dispose(); renderer.dispose();
+  log('RESULT: PASS');
+  document.title = 'PASS';
+} catch (e) { log('RESULT: FAIL ' + (e && e.message)); document.title = 'FAIL'; }
+</script></body></html>
