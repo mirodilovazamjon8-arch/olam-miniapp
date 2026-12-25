@@ -1,7 +1,7 @@
 .sidebar .one-logo{display:flex;}.one-logo{align-items:center;gap:8px;text-decoration:none}
 .one-logo .one-mark{width:38px;height:38px;object-fit:contain;border-radius:10px}
-.one-logo .one-word{height:26px;width:auto;object-fit:contain}
-.mobile-brand.one-logo .one-mark{width:32px;height:32px}.mobile-brand.one-logo .one-word{height:22px}
+.one-logo .one-word{height:32px;width:auto;object-fit:contain}
+.mobile-brand.one-logo .one-mark{width:32px;height:32px}.mobile-brand.one-logo .one-word{height:26px}
 .one-badge span{font-weight:800;letter-spacing:.5px}
 .one-badge img{background:none!important;padding:0!important;border-radius:6px!important;box-shadow:none!important}
 .one-logo .one-mark{border-radius:0;background:none}
@@ -131,7 +131,7 @@
 .platform-home .one-grid.one-grid .platform-tile .platform-tag.is-new{background:#f5c542!important;color:#1b0f00!important;border-color:transparent!important}
 .platform-home .one-grid.one-grid .platform-tile .section-brand.one-badge{top:12px!important;right:12px!important;padding:0!important;border:0!important;background:none!important;backdrop-filter:none!important;opacity:.92}
 .platform-home .one-grid.one-grid .platform-tile .section-brand.one-badge span{display:none!important}
-.platform-home .one-grid.one-grid .platform-tile .section-brand.one-badge img{width:20px!important;height:20px!important;border-radius:6px!important;box-shadow:0 2px 8px #0008!important}
+.platform-home .one-grid.one-grid .platform-tile .section-brand.one-badge img{width:auto!important;height:24px!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 0 7px rgba(255,255,255,.75)) drop-shadow(0 1px 2px rgba(255,255,255,.5))}
 @media(hover:hover){.platform-home .one-grid.one-grid .platform-tile:hover{transform:translateY(-2px);border-color:#f3d6b466!important}}
 @media(min-width:701px){.platform-home .premium-section-grid.one-grid.one-grid{gap:16px!important}.platform-home .one-grid.one-grid .mars-section,.platform-home .one-grid.one-grid .one-games-wide,.platform-home .one-grid.one-grid .one-home-wide,.platform-home .one-grid.one-grid .one-til-wide{aspect-ratio:16/6!important}.platform-home .one-grid.one-grid .stickers-section,.platform-home .one-grid.one-grid .recipes-section{aspect-ratio:16/10!important}.platform-home .one-grid.one-grid .platform-tile h3{font-size:28px!important}.platform-home .one-grid.one-grid .stickers-section h3,.platform-home .one-grid.one-grid .recipes-section h3{font-size:24px!important}.platform-home .one-grid.one-grid .platform-tile p{font-size:13px!important}.platform-home .one-grid.one-grid .platform-tile .section-brand.one-badge img{width:22px!important;height:22px!important}}
 .one-snow .snow-fall i{box-shadow:none!important}
@@ -207,3 +207,12 @@
 .home-wheel span:not(.hw-ic){display:grid;gap:2px}.home-wheel b{font-size:14px;font-weight:800}.home-wheel small{font-size:10.5px;color:#f0c88a;font-weight:600}
 @keyframes hw-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.home-wheel .hw-rot{animation:none}}
+
+/* One — kartalardagi qora logotip (bir xil o'lcham, nisbat saqlanadi) */
+.platform-home .one-grid .platform-tile .section-brand.one-badge img,
+.platform-home .one-grid.one-grid .platform-tile .section-brand.one-badge img{
+  width:auto!important;height:24px!important;max-width:none!important;min-width:0!important;
+  object-fit:contain!important;border-radius:0!important;box-shadow:none!important;background:none!important;padding:0!important;
+  filter:drop-shadow(0 0 7px rgba(255,255,255,.75)) drop-shadow(0 1px 2px rgba(255,255,255,.45));
+}
+.platform-home .one-grid.one-grid .platform-tile .section-brand.one-badge img{width:auto!important;height:24px!important;max-width:none!important;object-fit:contain!important;border-radius:0!important;box-shadow:none!important}

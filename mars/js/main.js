@@ -1,7 +1,7 @@
 // One MARS — asosiy o'yin: tarmoq, boshqaruv, kamera, menyular, uy ichi
 import * as THREE from 'three';
-import { avatar, animateAvatar, vehicle, preloadAvatar, preloadCar, isRealCarKind, label, disposeLabel, furniture, exterior, product, mat, mesh, G, piece, chest, pet, animatePet, drone, busModel, foodMesh } from './models.js?v=21';
-import { buildDistricts, drawDistricts, districtAt, DIST, DANCE, TRACK, CAFE_SEATS } from './districts.js?v=21';
+import { avatar, animateAvatar, vehicle, preloadAvatar, preloadCar, isRealCarKind, label, disposeLabel, furniture, exterior, product, mat, mesh, G, piece, chest, pet, animatePet, drone, busModel, foodMesh } from './models.js?v=22';
+import { buildDistricts, drawDistricts, districtAt, DIST, DANCE, TRACK, CAFE_SEATS } from './districts.js?v=22';
 import { buildWorld, heightAt, Plots, Nodes, shops as buildShops, CELL, PLOT, LIMIT, atmos, stormLevel, CROP_UI } from './world.js?v=22';
 
 const $ = s => document.querySelector(s);
@@ -86,7 +86,7 @@ class Body {
       if (!u.real && isRealCarKind(kind) && this.isMe) {
         // haqiqiy GLB yuklangach avtomobilni qayta qurish
         const k2 = kind, c2 = color, d2 = decal;
-        import('./models.js?v=21').then(M => M.wantRealCar(() => { this.vk = null; this.setVehicle(k2, c2, d2); })).catch(() => {});
+        import('./models.js?v=22').then(M => M.wantRealCar(() => { this.vk = null; this.setVehicle(k2, c2, d2); })).catch(() => {});
       }
     } else { this.av.visible = true; this.root.add(this.av); this.av.position.set(0, 0, 0); this.lbl.position.y = 2.75; }
   }
@@ -417,7 +417,18 @@ function stepMe(dt) {
   S.pos.x += mx * speed * dt; S.pos.z += mz * speed * dt;
   }
   if (performance.now() - colT > 500) { colCache = colliders(); colT = performance.now(); }
-  for (const c of colCache) { const dx = S.pos.x - c.x, dz = S.pos.z - c.z, dd = Math.hypot(dx, dz), r = c.r + (S.veh ? 1.4 : 0.5); if (dd < r && dd > 0.001) { S.pos.x = c.x + dx / dd * r; S.pos.z = c.z + dz / dd * r; } }
+  const colPad = S.veh ? 1.3 : 0.45;
+  for (const c of colCache) {
+    if (c.box) {                                   // uy devori: to'rtburchakdan tashqariga surish
+      const x0 = c.x0 - colPad, x1 = c.x1 + colPad, z0 = c.z0 - colPad, z1 = c.z1 + colPad;
+      if (S.pos.x > x0 && S.pos.x < x1 && S.pos.z > z0 && S.pos.z < z1) {
+        const dl = S.pos.x - x0, dr = x1 - S.pos.x, dn = S.pos.z - z0, df = z1 - S.pos.z, mn = Math.min(dl, dr, dn, df);
+        if (mn === dl) S.pos.x = x0; else if (mn === dr) S.pos.x = x1; else if (mn === dn) S.pos.z = z0; else S.pos.z = z1;
+      }
+      continue;
+    }
+    const dx = S.pos.x - c.x, dz = S.pos.z - c.z, dd = Math.hypot(dx, dz), r = c.r + colPad; if (dd < r && dd > 0.001) { S.pos.x = c.x + dx / dd * r; S.pos.z = c.z + dz / dd * r; }
+  }
   S.pos.x = Math.max(-LIMIT + 5, Math.min(LIMIT - 5, S.pos.x)); S.pos.z = Math.max(-LIMIT + 5, Math.min(LIMIT - 5, S.pos.z));
   guardPush();
 }

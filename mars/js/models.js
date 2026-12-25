@@ -1,6 +1,6 @@
 // One MARS — protsedural 3D modellar (avatar, uylar, bezaklar, mebel, transport)
 import * as THREE from 'three';
-import { glb, tex } from './assets.js?v=1';
+import { glb, tex } from './assets.js?v=2';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 
 const geoCache = new Map();
@@ -97,6 +97,7 @@ function applyRealAvatar(root, av) {
   let inst;
   try { inst = skClone(AV_PROTO.scene); } catch (e) { console.warn('skelet nusxasi xato', e); return; }
   inst.scale.setScalar(0.98);
+  inst.rotation.y = Math.PI;            // model -Z ga qaraydi; o'yinda old tomon +Z
   let suit = av.suit || '#e8e2d8';
   { // juda to'q ranglar tunda butunlay qorayib ketadi — minimal yorqinlik
     const c = new THREE.Color(suit), lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;

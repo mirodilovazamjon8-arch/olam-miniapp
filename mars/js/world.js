@@ -1,7 +1,7 @@
 // One MARS — sayyora: relyef, osmon, shahar, uchastkalar, kristallar
 import * as THREE from 'three';
-import { mat, mesh, G, label, disposeLabel, house, exterior, shopBuilding, EXT_POS, HOUSE_R, PIECE_H, pet, animatePet, crate } from './models.js?v=21';
-import { initAssets, tex, pbr, QUALITY } from './assets.js?v=1';
+import { mat, mesh, G, label, disposeLabel, house, exterior, shopBuilding, EXT_POS, HOUSE_R, PIECE_H, pet, animatePet, crate } from './models.js?v=22';
+import { initAssets, tex, pbr, QUALITY } from './assets.js?v=2';
 export const CROP_UI = { lettuce: ['🥬', 'Salat'], potato: ['🥔', 'Kartoshka'], cucumber: ['🥒', 'Bodring'], tomato: ['🍅', 'Pomidor'], strawberry: ['🍓', 'Qulupnay'], melon: ['🍈', 'Qovun'] };
 
 export const CELL = 34, PLOT = 26, LIMIT = 330;
@@ -231,9 +231,10 @@ export class Plots {
     if (p.key === key) return;
     p.key = key;
     const old = []; p.grp.traverse(o => { if (o.isSprite) old.push(o); }); old.forEach(disposeLabel);
-    p.grp.clear(); p.house = null; p.yard = []; p.pets = []; p.shopFx = null;
+    p.grp.clear(); p.house = null; p.yard = []; p.pets = []; p.shopFx = null; p.box = null;
     const mine = d.owner && d.owner === this.meId;
     if (!d.owner) {
+      p.box = null;
       mesh(G.box(PLOT, 0.05, PLOT), mat('#b06f42', { r: 0.98 }), 0, 0.02, 0, p.grp).receiveShadow = true;
       mesh(G.box(PLOT - 2.6, 0.075, PLOT - 2.6), mat('#a95f34', { r: 0.98 }), 0, 0.045, 0, p.grp).receiveShadow = true;
       mesh(G.box(0.18, 1.6, 0.18), this.stakeM, PLOT / 2 - 2, 0.8, PLOT / 2 - 2, p.grp);
@@ -272,6 +273,11 @@ export class Plots {
       const h = house(d.house.style === 'custom' ? { ...d.house, _build: d.build || [] } : d.house); h.position.set(0, 0, d.house.style === 'custom' ? 0 : -3);
       h.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       p.grp.add(h); p.house = h;
+      try {  // uyning haqiqiy o'lchami -> to'rtburchak kolliziya (devordan o'tib ketmaslik)
+        h.updateWorldMatrix(true, true);
+        const bb = new THREE.Box3().setFromObject(h);
+        p.box = { x0: bb.min.x, x1: bb.max.x, z0: bb.min.z, z1: bb.max.z };
+      } catch { p.box = null; }
       p.r = (HOUSE_R[d.house.style] ?? 7) * ([1, 1.12, 1.24][(d.house.level || 1) - 1] || 1);
       // uy tepasidagi taxta: ustunlar + egasi nomi (@username) — boshqa suzuvchi yorliqlar yo'q (toza ko'rinish)
       // balandlik uyning HAQIQIY o'lchovidan hisoblanadi (qavatli uylarda ham to'g'ri turadi)
@@ -320,7 +326,10 @@ export class Plots {
   }
   colliders() {
     const out = [];
-    for (const p of this.map.values()) if (p.r) out.push({ x: p.data.x, z: p.data.z - 3 * ((p.data.house?.level || 1) > 1 ? 1.1 : 1), r: p.r });
+    for (const p of this.map.values()) {
+      if (p.box) out.push({ box: true, ...p.box });
+      else if (p.r) out.push({ x: p.data.x, z: p.data.z - 3 * ((p.data.house?.level || 1) > 1 ? 1.1 : 1), r: p.r });
+    }
     return out;
   }
   shopNear(x, z, r) { let best = null, bd = r; for (const p of this.map.values()) { const F = p.shopFx; if (!F) continue; const dd = Math.hypot(F.wx - x, F.wz - z); if (dd < bd) { bd = dd; best = p.data; } } return best; }
