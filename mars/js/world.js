@@ -1,6 +1,6 @@
 // One MARS — sayyora: relyef, osmon, shahar, uchastkalar, kristallar
 import * as THREE from 'three';
-import { mat, mesh, G, label, makeLabel, disposeLabel, house, exterior, shopBuilding, EXT_POS, HOUSE_R, PIECE_H, pet, animatePet, crate } from './models.js?v=23';
+import { mat, mesh, G, label, makeLabel, disposeLabel, house, exterior, shopBuilding, EXT_POS, HOUSE_R, PIECE_H, pet, animatePet, crate } from './models.js?v=26';
 import { initAssets, tex, pbr, QUALITY } from './assets.js?v=2';
 export const CROP_UI = { lettuce: ['🥬', 'Salat'], potato: ['🥔', 'Kartoshka'], cucumber: ['🥒', 'Bodring'], tomato: ['🍅', 'Pomidor'], strawberry: ['🍓', 'Qulupnay'], melon: ['🍈', 'Qovun'] };
 

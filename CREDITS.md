@@ -34,6 +34,28 @@ lekin minnatdorchilik uchun yozildi). Mualliflar: ambientCG / Lennart Demes va h
 (walk / run / jump / idle). Yuklab olish uchun Adobe akkaunt kerak. Akkaunt bo'lmasa muqobil:
 CC0 skeletli personaj (Quaternius / Poly Haven) + o'zimiz yozgan animatsiya.
 
+
+## 2b. One MARS — odamlar (personajlar)
+
+Manba: **vinish.dev — Free Casual People** · <https://vinish.dev/free-3d-models/casual-people>
+Litsenziya: **CC BY 4.0** · yuklab olish uchun login/akkaunt kerak emas · har bir model ichida
+`asset.copyright` maydonida mualliflik satri saqlanadi.
+
+| Fayl (`mars/assets/glb/people/`) | Model | Uchburchak | Animatsiya |
+|---|---|---|---|
+| `man-in-hoodie.glb` | "Man in Hoodie" by vinish.dev | 16 328 | Idle, Walk, Run |
+| `man-in-flannel-shirt.glb` | "Man in Flannel Shirt" by vinish.dev | 13 928 | Idle, Walk, Run |
+| `woman-in-denim-jacket.glb` | "Woman in Denim Jacket" by vinish.dev | 14 256 | Idle, Walk, Run |
+| `woman-in-tracksuit.glb` | "Woman in Tracksuit" by vinish.dev | 14 412 | Idle, Walk, Run |
+
+Kredit satri (o'yin ichida ko'rsatish uchun):
+"Casual People" by vinish.dev (<https://vinish.dev/free-3d-models/people>), CC BY 4.0
+
+Barcha modellar **20 000 uchburchakdan kam** (telefon uchun), bo'yi o'yinda **1.75** birlikka
+keltiriladi. Kiyim rangi har bir personajda dasturiy (material `color` ko'paytmasi) o'zgartiriladi —
+qo'shimcha fayl yuklanmaydi. Skafandr/dubulg'a modellari (`Soldier.glb`) va multfilm uslubidagi
+`Michelle.glb` o'yindan olib tashlandi.
+
 ## 3. Kod kutubxonalari
 
 | Kutubxona | Versiya | Litsenziya | Fayl |

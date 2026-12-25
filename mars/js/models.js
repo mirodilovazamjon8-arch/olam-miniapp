@@ -101,46 +101,99 @@ export const WEAR_LOOK = {
   o_jacket: { c: '#c0443a', t: '#2b2b33', st: 'jacket' }, o_gala: { c: '#1b1b22', t: '#f0c46b', st: 'gala' },
   s_boot: { c: '#6b3a22', t: '#3a2a24' }, s_sneak: { c: '#f2efe9', t: '#c0443a' }, s_jet: { c: '#2b2b33', t: '#5fe3ff', glow: 1 }, s_gold: { c: '#f0c46b', t: '#c98a2e' },
 };
-// ---------------------------------------------------------------- haqiqiy 3D personaj (Soldier.glb, skelet + animatsiya)
-let AV_PROTO = null, AV_LOADING = false;
-const AV_WAIT = [];
-export function preloadAvatar(cb) {
-  if (cb) { if (AV_PROTO) cb(AV_PROTO); else AV_WAIT.push(cb); }
-  if (AV_PROTO || AV_LOADING) return;
-  AV_LOADING = true;
-  glb('glb/Soldier.glb').then(g => {
-    AV_PROTO = g; AV_LOADING = false;
-    while (AV_WAIT.length) AV_WAIT.shift()(g);
-  }).catch(e => { AV_LOADING = false; console.warn('Soldier.glb yuklanmadi:', e?.message || e); });
+// ---------------------------------------------------------------- haqiqiy 3D odamlar (skafandr yo'q)
+// Manba: vinish.dev "Casual People" — futbolka/hudi/shim/krossovka, Idle+Walk+Run ichida.
+// Litsenziya: CC BY 4.0 (CREDITS.md). Har biri < 20k uchburchak, bo'yi 1.75 ga keltiriladi.
+export const PEOPLE = [
+  { id: 'hoodie', url: 'glb/people/man-in-hoodie.glb' },          // 16 328 tri · kulrang hudi
+  { id: 'flannel', url: 'glb/people/man-in-flannel-shirt.glb' },  // 13 928 tri · qizil ko'ylak
+  { id: 'denim', url: 'glb/people/woman-in-denim-jacket.glb' },   // 14 256 tri · jinsi kurtka
+  { id: 'tracksuit', url: 'glb/people/woman-in-tracksuit.glb' },  // 14 412 tri · binafsha kostyum
+];
+export const AVATAR_HEIGHT = 1.75;
+const PROTO = new Array(PEOPLE.length).fill(null);   // yuklangan prototiplar
+const LOADING = new Set(), WAIT = [];                 // WAIT: {idx, fn}
+const PENDING = PEOPLE.map(() => []);                 // model kelgach qayta kiyintiriladigan rootlar
+
+function loadPerson(i) {
+  if (PROTO[i] || LOADING.has(i)) return;
+  LOADING.add(i);
+  glb(PEOPLE[i].url).then(g => {
+    PROTO[i] = g; LOADING.delete(i);
+    for (const r of PENDING[i].splice(0)) { try { mountAvatar(r.root, PROTO[i], r.av); } catch (e) { console.warn(e); } }
+    for (let k = WAIT.length - 1; k >= 0; k--) if (WAIT[k].idx === i) { const w = WAIT.splice(k, 1)[0]; try { w.fn(g); } catch (e) { console.warn(e); } }
+  }).catch(e => { LOADING.delete(i); console.warn(PEOPLE[i].id + '.glb yuklanmadi:', e?.message || e); });
 }
-function applyRealAvatar(root, av) {
-  if (root.userData.glb || !AV_PROTO) return;
-  let inst;
-  try { inst = skClone(AV_PROTO.scene); } catch (e) { console.warn('skelet nusxasi xato', e); return; }
-  inst.scale.setScalar(0.98);
-  inst.rotation.y = Math.PI;            // model -Z ga qaraydi; o'yinda old tomon +Z
-  let suit = av.suit || '#e8e2d8';
-  { // juda to'q ranglar tunda butunlay qorayib ketadi — minimal yorqinlik
-    const c = new THREE.Color(suit), lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
-    if (lum < 0.18) suit = '#' + c.clone().lerp(new THREE.Color('#6a6f7a'), 0.65).getHexString();
-  }
+/** Birinchi ekran: erkak + ayol darhol; qolgan ikkitasi `preloadPeople()` bilan fonda. */
+export function preloadAvatar(cb) {
+  const i = 0;
+  if (cb) { if (PROTO[i]) cb(PROTO[i]); else WAIT.push({ idx: i, fn: cb }); }
+  loadPerson(0); loadPerson(2);
+}
+export function preloadPeople() { loadPerson(1); loadPerson(3); }
+
+const SKIN_TINT = ['#ffffff', '#f6e6d8', '#eed6c2', '#e2c2a6', '#d6b092', '#caa07e'];
+const CLOTH_TINT = ['#ffffff', '#eaf1ff', '#ffe8d6', '#e8ffe8', '#f3e8ff', '#fff6d0', '#ffe0e8', '#dff4ff', '#ffe8f6', '#e6fff6'];
+const CLOTH_RE = /(hoodie|jogger|tee|jersey|jacket|denim|flannel|track|polo|shirt|sweater|jumper|jeans|chino|cardigan|dress|short|cargo|leather|strap)/i;
+const SKIP_RE = /(skin|face|hair|eye|teeth|brow|sole|steel)/i;
+
+function hash32(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return Math.abs(h);
+}
+function pickPerson(av) {
+  const key = String(av.pid ?? av.id ?? av.name ?? av.suit ?? Math.random());
+  return hash32(key) % PEOPLE.length;
+}
+function tintAvatar(inst, seed) {
+  const ci = hash32(seed + 'c') % CLOTH_TINT.length, si = hash32(seed + 's') % SKIN_TINT.length;
   inst.traverse(o => {
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
-    const m = o.material;
-    if (m && /Body/i.test(m.name || '')) { o.material = m.clone(); o.material.color.set(suit); o.material.roughness = 0.62; o.material.metalness = 0.18; }
-    else if (m && /Visor/i.test(m.name || '')) { o.material = m.clone(); o.material.color.set(av.visor || '#3a4a5a'); o.material.roughness = 0.12; o.material.metalness = 0.85; }
+    const m = o.material; if (!m) return;
+    const nm = String(m.name || '');
+    o.material = m.clone();
+    if (SKIP_RE.test(nm)) { if (/^skin/i.test(nm)) o.material.color.multiply(new THREE.Color(SKIN_TINT[si])); }
+    else if (CLOTH_RE.test(nm)) o.material.color.multiply(new THREE.Color(CLOTH_TINT[ci]));
   });
+}
+function mountAvatar(root, proto, av) {
+  // eski model bo'lsa — olib tashlaymiz
+  const old = root.userData.glb;
+  if (old) { old.parent?.remove(old); try { root.userData.mixer?.stopAllAction(); } catch {} root.userData.glb = null; root.userData.mixer = null; }
+  let inst;
+  try { inst = skClone(proto.scene); } catch (e) { console.warn('skelet nusxasi xato', e); return; }
+  const box = new THREE.Box3().setFromObject(inst);
+  const h = Math.max(0.1, box.max.y - box.min.y), k = AVATAR_HEIGHT / h;
+  inst.scale.setScalar(k);
+  inst.position.y = -box.min.y * k;                 // oyoq yerga tegadi
+  inst.rotation.y = 0;                              // model +Z ga qaraydi = o'yin yo'nalishi
+  inst.userData.y0 = inst.position.y;               // oyoq balandligi (animateAvatar uchun)
+  tintAvatar(inst, String(av.pid ?? av.id ?? av.name ?? av.suit ?? 'x'));
   const mixer = new THREE.AnimationMixer(inst), acts = {};
-  for (const c of AV_PROTO.animations) acts[String(c.name).toLowerCase()] = mixer.clipAction(c);
-  acts.idle?.play(); if (acts.idle) acts.idle.weight = 1;
+  for (const c of (proto.animations || [])) acts[String(c.name).toLowerCase()] = mixer.clipAction(c);
+  // hamma klip birdan o'ynaydi — vaznlarni animateAvatar qo'lda silliq o'zgartiradi
+  for (const n of ['idle', 'walk', 'run']) {
+    const a = acts[n]; if (!a) continue;
+    a.play(); a.weight = n === 'idle' ? 1 : 0; a.enabled = n === 'idle';
+    if (n !== 'idle') a.time = 0;
+  }
   root.add(inst);
-  root.userData.body.visible = false;              // eski protsedural tana yashiriladi
-  Object.assign(root.userData, { glb: inst, mixer, acts, cur: 'idle' });
+  root.userData.body.visible = false;               // protsedural tana yashiriladi
+  Object.assign(root.userData, { glb: inst, mixer, acts, cur: 'idle', spd: 0, lastPos: null });
 }
 function wantRealAvatar(root, av) {
-  if (AV_PROTO) applyRealAvatar(root, av);
-  else { AV_WAIT.push(() => applyRealAvatar(root, av)); preloadAvatar(); }
+  const idx = pickPerson(av);
+  // prototip hali yo'q: vaqtincha mavjudini qo'yamiz, model kelgach almashtiriladi
+  if (!PROTO[idx]) {
+    PENDING[idx].push({ root, av });
+    loadPerson(idx);
+    const fallback = PROTO.find(Boolean);
+    if (fallback) mountAvatar(root, fallback, av);
+    return;
+  }
+  mountAvatar(root, PROTO[idx], av);
 }
 
 export function avatar(av = {}) {
@@ -197,23 +250,39 @@ export function avatar(av = {}) {
   if (av.back === 'a_cape') { const cp = mesh(box(0.62, 1.05, 0.03), mat('#c0443a', { side: THREE.DoubleSide }), 0, 0.98, -0.46, body); cp.rotation.x = 0.12; root.userData.cape = cp; }
   if (av.back === 'a_wings') for (const sx of [-1, 1]) { const w = mesh(box(0.7, 0.45, 0.04), mat('#fbf8f2', { r: 0.4 }), sx * 0.45, 1.35, -0.45, body); w.rotation.z = sx * 0.4; w.rotation.y = -sx * 0.5; }
   if (av.back === 'a_jet') for (const sx of [-1, 1]) { mesh(cyl(0.1, 0.12, 0.5, 12), mat('#c9c2b8', { m: 0.7, r: 0.3 }), sx * 0.14, 1.2, -0.45, body); mesh(cone(0.08, 0.28, 10), mat('#ffb347', { e: '#ff7a1a', ei: 1.6 }), sx * 0.14, 0.82, -0.45, body).rotation.x = Math.PI; }
-  root.userData = { ...root.userData, legL, legR, armL, armR, body, head, phase: Math.random() * 6 };
+  root.userData = { ...root.userData, legL, legR, armL, armR, body, head, phase: Math.random() * 6, seed: av.pid ?? av.id ?? av.name ?? av.suit };
   try { wantRealAvatar(root, av); } catch (e) { console.warn(e); }
   return root;
 }
+const AV_TMP = new THREE.Vector3();
+const SIT_Y = -0.62;   // mashina o'rindig'iga o'tirish siljishi
 export function animateAvatar(a, moving, dt, driving) {
   const u = a.userData;
   if (u.mixer) {
-    const want = driving ? 'idle' : moving ? 'run' : 'idle';
-    if (u.cur !== want && u.acts[want]) {
-      const prev = u.acts[u.cur];
-      if (prev) prev.fadeOut(0.18);
-      u.acts[want].reset().fadeIn(0.18).play();
-      u.cur = want;
+    // tezlikni dunyo pozitsiyasidan o'lchaymiz — Idle/Walk/Run shu asosda almashadi
+    a.getWorldPosition(AV_TMP);
+    if (u.lastPos) {
+      const d = AV_TMP.distanceTo(u.lastPos);
+      const raw = d > 3 ? 0 : Math.min(16, d / Math.max(1e-4, dt));   // teleport/sakrashda run yoqilmaydi
+      u.spd = u.spd == null ? raw : u.spd + (raw - u.spd) * Math.min(1, dt * 9);
+      if (d > 3) u.spd = 0;
+    } else { u.lastPos = AV_TMP.clone(); u.spd = 0; }
+    u.lastPos.copy(AV_TMP);
+    const spd = driving ? 0 : (u.spd || 0);
+    const want = spd > 3.4 ? 'run' : spd > 0.35 ? 'walk' : 'idle';
+    u.cur = want;
+    const k = Math.min(1, dt / 0.2);                       // 0.2 s silliq o'tish
+    for (const n of ['idle', 'walk', 'run']) {
+      const a = u.acts[n]; if (!a) continue;
+      const t = n === want ? 1 : 0;
+      a.weight += (t - a.weight) * k;
+      if (a.weight < 0.002) a.weight = 0;
+      a.enabled = a.weight > 0;
     }
-    if (u.acts[want]) u.acts[want].timeScale = driving ? 1 : want === 'run' ? 1.35 : 1;
+    if (u.acts.walk) u.acts.walk.timeScale = THREE.MathUtils.clamp(spd / 1.45, 0.75, 1.6);
+    if (u.acts.run) u.acts.run.timeScale = THREE.MathUtils.clamp(spd / 5.0, 0.8, 1.6);
     u.mixer.update(dt);
-    if (u.glb) u.glb.position.y = driving ? -0.62 : 0;
+    if (u.glb) u.glb.position.y = (driving ? SIT_Y : 0) + (u.glb.userData.y0 ?? 0);
     return;
   }
   if (!u.legL) return;

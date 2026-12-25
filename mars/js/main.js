@@ -1,6 +1,6 @@
 // One MARS — asosiy o'yin: tarmoq, boshqaruv, kamera, menyular, uy ichi
 import * as THREE from 'three';
-import { avatar, animateAvatar, vehicle, preloadAvatar, preloadCar, isRealCarKind, makeLabel, label, disposeLabel, furniture, exterior, product, mat, mesh, G, piece, chest, pet, animatePet, drone, busModel, foodMesh } from './models.js?v=23';
+import { avatar, animateAvatar, vehicle, preloadAvatar, preloadPeople, preloadCar, isRealCarKind, makeLabel, label, disposeLabel, furniture, exterior, product, mat, mesh, G, piece, chest, pet, animatePet, drone, busModel, foodMesh } from './models.js?v=26';
 import { buildDistricts, drawDistricts, districtAt, DIST, DANCE, TRACK, CAFE_SEATS } from './districts.js?v=22';
 import { buildWorld, heightAt, Plots, Nodes, shops as buildShops, CELL, PLOT, LIMIT, atmos, stormLevel, CROP_UI } from './world.js?v=22';
 import { tex, texReady } from './assets.js?v=2';
@@ -47,7 +47,8 @@ const W = buildWorld(scene, renderer);
     if (done >= total) { setLoad(96, 'Mars shahriga ulanmoqda…'); $('#loader').hidden = true; }  // dunyo darhol ko'rinadi
   };
   jobs.forEach(j => j.then(() => step('Mars yuzasi yuklanmoqda…')));
-  preloadAvatar(() => step('Skafandr tayyorlanmoqda…'));
+  preloadAvatar(() => step('Odamlar tayyorlanmoqda…'));
+  setTimeout(() => { try { preloadPeople(); } catch (e) { console.warn(e); } }, 2500);   // qolgan kiyimlar fonda
 }
 const DW = buildDistricts(scene);
 setLoad(45, 'Mars shahriga ulanmoqda…');
@@ -59,7 +60,7 @@ const S = {
   camYaw: 0, camPitch: 0.5, camDist: 15, room: null, editing: false, editSel: null, chatUnread: 0,
   lastSend: 0, sentX: 0, sentZ: 0, chatLog: [], guest: false, act: null, mining: null, fatal: false, welcomed: false,
 };
-if (new URLSearchParams(location.search).has('debug')) { window.__S = S; window.__W = W; window.__cam = camera; window.__scene = scene; window.__renderer = renderer; }
+if (new URLSearchParams(location.search).has('debug')) { window.__S = S; window.__W = W; window.__cam = camera; window.__scene = scene; window.__renderer = renderer; window.__meBody = () => meBody; window.__npcList = () => NPC.list; }
 S.plots = new Plots(scene, null);
 S.nodes = new Nodes(scene);
 
@@ -67,21 +68,21 @@ S.nodes = new Nodes(scene);
 class Body {
   constructor(av, name, isMe) {
     this.root = new THREE.Group(); this.av = null; this.vehMesh = null; this.kind = null; this.isMe = isMe;
-    this.setAvatar(av); this.setName(name);
+    this.pid = null; this.setAvatar(av); this.setName(name);
     scene.add(this.root);
   }
   setAvatar(av) {
     const key = JSON.stringify(av || {}); if (key === this.avKey) return; this.avKey = key;
     if (this.av) this.av.parent?.remove(this.av);
-    this.av = avatar(av || {}); this.av.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    this.av = avatar({ ...(av || {}), pid: this.pid || undefined }); this.av.traverse(o => { if (o.isMesh) o.castShadow = true; });
     (this.vehMesh || this.root).add(this.av);
     if (this.vehMesh) this.seatAv();
   }
   setName(name) {
     if (name === this.name) return; this.name = name;
     disposeLabel(this.lbl);
-    this.lbl = label(name || 'Marslik', { size: 34, scale: 0.012, bg: this.isMe ? 'rgba(232,160,96,.85)' : 'rgba(27,14,10,.7)', color: this.isMe ? '#2a140b' : '#fff6e8' });
-    this.lbl.position.y = 2.75; this.root.add(this.lbl);
+    this.lbl = label(name || 'Marslik', { size: 34, scale: 0.0078, bg: this.isMe ? 'rgba(232,160,96,.85)' : 'rgba(27,14,10,.7)', color: this.isMe ? '#2a140b' : '#fff6e8' });
+    this.lbl.position.y = 2.35; this.root.add(this.lbl);
   }
   seatAv() { const u = this.vehMesh.userData; this.av.position.set(u.drv[0], u.seat - 0.55, u.drv[1]); }
   setVehicle(kind, color, decal) {
@@ -98,7 +99,7 @@ class Body {
       if (!u.real && isRealCarKind(kind) && this.isMe) {
         // haqiqiy GLB yuklangach avtomobilni qayta qurish
         const k2 = kind, c2 = color, d2 = decal;
-        import('./models.js?v=23').then(M => M.wantRealCar(() => { this.vk = null; this.setVehicle(k2, c2, d2); })).catch(() => {});
+        import('./models.js?v=26').then(M => M.wantRealCar(() => { this.vk = null; this.setVehicle(k2, c2, d2); })).catch(() => {});
       }
     } else { this.av.visible = true; this.root.add(this.av); this.av.position.set(0, 0, 0); this.lbl.position.y = 2.75; }
   }
@@ -246,7 +247,7 @@ function onMsg(m) {
       const first = !S.me;
       S.me = m;
       if (first || S.plots.meId !== m.id) S.plots.setMe(m.id);
-      if (!meBody) { meBody = new Body(m.av, m.name, true); }
+      if (!meBody) { meBody = new Body(m.av, m.name, true); meBody.pid = m.id; meBody.avKey = ''; meBody.setAvatar(m.av); }
       meBody.setAvatar(m.av); meBody.setName((m.owner ? '👑 ' : '') + m.name);
       if (S.veh && !m.veh.includes(S.veh)) setVeh(null); else if (S.veh) meBody.setVehicle(S.veh, m.vcol?.[S.veh], m.vdec?.[S.veh]);
       if (!m.ride && S.ride) { S.ride = null; meBody.riding = false; }
@@ -324,7 +325,7 @@ function onMsg(m) {
 }
 function addPlayer(info) {
   if (S.players.has(info.id) || info.id === S.me?.id) return;
-  const body = new Body(info.av, info.name, false);
+  const body = new Body(info.av, info.name, false); body.pid = pid; body.avKey = ''; body.setAvatar(info.av);
   body.setVehicle(info.v);
   body.root.visible = false;
   body.root.userData.pid = info.id;
@@ -647,7 +648,7 @@ function roomOthers(list) {
     if (!o) {
       const info = S.players.get(pid)?.info || { name: 'Mehmon', av: {} };
       const grp = new THREE.Group(); const av = avatar(info.av || {}); av.traverse(q => { if (q.isMesh) q.castShadow = true; }); grp.add(av);
-      const lb = label(info.name || 'Mehmon', { size: 32, scale: 0.011, bg: 'rgba(27,14,10,.7)' }); lb.position.y = 2.6; grp.add(lb);
+      const lb = label(info.name || 'Mehmon', { size: 32, scale: 0.0078, bg: 'rgba(27,14,10,.7)' }); lb.position.y = 2.35; grp.add(lb);
       if (info.pet) { const pg = pet(info.pet); pg.position.set(0.8, 0, -0.7); grp.add(pg); }
       grp.position.set(x, 0, z); guestGrp.add(grp); o = { grp, av, tx: x, tz: z, ry, room, a }; O.set(pid, o);
     }
@@ -2205,8 +2206,8 @@ const TIPS = ['Salom, marslik! 👋', 'Kafeda osh juda mazali 🍲', 'Uyda ovqat
 const NPC_LOOK = { seller: { suit: '#f2efe9', visor: '#8a5a2a' }, guard: { suit: '#2e5a9e', visor: '#3a2a24' }, guide: { suit: '#2e4a3a', visor: '#4a3226' }, police: { suit: '#2a3a55', visor: '#23262e', outfit: 'o_jacket', shoes: 's_boot' } };
 const HAIRS = ['#3a2a1a', '#1f1a17', '#8a5a2a', '#5a4632', '#c9a45a'];
 function npcModel(role, tint) {
-  if (role === 'citizen') return avatar({ suit: tint || '#c9ccd4', visor: HAIRS[Math.floor(Math.random() * HAIRS.length)] });
-  const g = avatar(NPC_LOOK[role] || NPC_LOOK.seller);
+  if (role === 'citizen') return avatar({ pid: 'npc' + Math.random().toString(36).slice(2, 9), suit: tint || '#c9ccd4', visor: HAIRS[Math.floor(Math.random() * HAIRS.length)] });
+  const g = avatar({ ...(NPC_LOOK[role] || NPC_LOOK.seller), pid: 'npc-' + role });
   if (role === 'police') {
     const navy = mat('#1b2434', { r: 0.6 });
     mesh(G.box(0.54, 0.52, 0.36), mat('#1b1f27', { r: 0.6 }), 0, 1.18, 0.02, g);

@@ -1,7 +1,7 @@
 // One MARS — tumanlar: markaz (HQ, kafe, favvora, bog', e'lonlar taxtasi, bekatlar),
 // Hashamat, Yashil vodiy, Biznes, Poyga, Ijtimoiy markaz
 import * as THREE from 'three';
-import { mat, mesh, G, label, house, sportsCar, bankTower, policeStation, hospitalBuilding } from './models.js?v=23';
+import { mat, mesh, G, label, house, sportsCar, bankTower, policeStation, hospitalBuilding } from './models.js?v=26';
 
 export const DIST = {
   hub: { name: 'Markaz', icon: '🏛️', color: '#e6b18a' },
