@@ -324,7 +324,7 @@ function onMsg(m) {
 }
 function addPlayer(info) {
   if (S.players.has(info.id) || info.id === S.me?.id) return;
-  const body = new Body(info.av, info.name, false); body.pid = pid; body.avKey = ''; body.setAvatar(info.av);
+  const body = new Body(info.av, info.name, false); body.pid = info.id; body.avKey = ''; body.setAvatar(info.av);
   body.setVehicle(info.v);
   body.root.visible = false;
   body.root.userData.pid = info.id;
