@@ -1,12 +1,40 @@
 // One MARS — protsedural 3D modellar (avatar, uylar, bezaklar, mebel, transport)
 import * as THREE from 'three';
+import { glb, tex } from './assets.js?v=1';
+import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 
 const geoCache = new Map();
 const matCache = new Map();
 export function mat(color, o = {}) {
   const key = color + JSON.stringify(o);
-  if (!matCache.has(key)) matCache.set(key, new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.75, metalness: o.m ?? 0.05, emissive: o.e || 0x000000, emissiveIntensity: o.ei ?? 1, transparent: !!o.op, opacity: o.op ?? 1, flatShading: !!o.flat, side: o.side || THREE.FrontSide }));
+  if (!matCache.has(key)) {
+    const m = new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.75, metalness: o.m ?? 0.05, emissive: o.e || 0x000000, emissiveIntensity: o.ei ?? 1, transparent: !!o.op, opacity: o.op ?? 1, flatShading: !!o.flat, side: o.side || THREE.FrontSide });
+    // yuzaki mikrodetal: barcha qattiq yuzalar (shisha va yonib turgan materiallardan tashqari)
+    if (!o.e && !o.op && !o.flat) {
+      try {
+        m.normalMap = tex('plaster', 'normal', { repeat: 2 });
+        m.normalScale.set(0.22, 0.22);
+        m.roughnessMap = tex('plaster', 'rough', { repeat: 2 });
+      } catch {}
+    }
+    matCache.set(key, m);
+  }
   return matCache.get(key);
+}
+// devor materiali: haqiqiy gips/ beton albedo + relef (uylar, do'konlar)
+const wallCache = new Map();
+export function wallMat(color, { r = 0.78, m = 0.04, repeat = 3, map = 'plaster' } = {}) {
+  const key = `${color}|${r}|${m}|${repeat}|${map}`;
+  if (wallCache.has(key)) return wallCache.get(key);
+  const mtl = new THREE.MeshStandardMaterial({
+    map: tex(map, 'color', { repeat }),
+    normalMap: tex(map, 'normal', { repeat }),
+    roughnessMap: tex(map, 'rough', { repeat }),
+    color: new THREE.Color(color), roughness: r, metalness: m,
+  });
+  mtl.normalScale.set(0.5, 0.5);
+  wallCache.set(key, mtl);
+  return mtl;
 }
 function g(key, make) { if (!geoCache.has(key)) geoCache.set(key, make()); return geoCache.get(key); }
 const box = (w, h, d) => g(`b${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d));
@@ -53,6 +81,42 @@ export const WEAR_LOOK = {
   o_jacket: { c: '#c0443a', t: '#2b2b33', st: 'jacket' }, o_gala: { c: '#1b1b22', t: '#f0c46b', st: 'gala' },
   s_boot: { c: '#6b3a22', t: '#3a2a24' }, s_sneak: { c: '#f2efe9', t: '#c0443a' }, s_jet: { c: '#2b2b33', t: '#5fe3ff', glow: 1 }, s_gold: { c: '#f0c46b', t: '#c98a2e' },
 };
+// ---------------------------------------------------------------- haqiqiy 3D personaj (Soldier.glb, skelet + animatsiya)
+let AV_PROTO = null, AV_LOADING = false;
+const AV_WAIT = [];
+export function preloadAvatar() {
+  if (AV_PROTO || AV_LOADING) return;
+  AV_LOADING = true;
+  glb('glb/Soldier.glb').then(g => {
+    AV_PROTO = g; AV_LOADING = false;
+    while (AV_WAIT.length) AV_WAIT.shift()(g);
+  }).catch(e => { AV_LOADING = false; window.__glbErr = String(e && (e.message||e.type||e)); console.warn('Soldier.glb yuklanmadi:', e?.message || e); });
+}
+function applyRealAvatar(root, av) {
+  if (root.userData.glb || !AV_PROTO) return;
+  let inst;
+  try { inst = skClone(AV_PROTO.scene); } catch (e) { console.warn('skelet nusxasi xato', e); return; }
+  inst.scale.setScalar(0.98);
+  const suit = av.suit || '#e8e2d8';
+  inst.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+    const m = o.material;
+    if (m && /Body/i.test(m.name || '')) { o.material = m.clone(); o.material.color.set(suit); o.material.roughness = 0.62; o.material.metalness = 0.18; }
+    else if (m && /Visor/i.test(m.name || '')) { o.material = m.clone(); o.material.color.set(av.visor || '#3a4a5a'); o.material.roughness = 0.12; o.material.metalness = 0.85; }
+  });
+  const mixer = new THREE.AnimationMixer(inst), acts = {};
+  for (const c of AV_PROTO.animations) acts[String(c.name).toLowerCase()] = mixer.clipAction(c);
+  acts.idle?.play(); if (acts.idle) acts.idle.weight = 1;
+  root.add(inst);
+  root.userData.body.visible = false;              // eski protsedural tana yashiriladi
+  Object.assign(root.userData, { glb: inst, mixer, acts, cur: 'idle' });
+}
+function wantRealAvatar(root, av) {
+  if (AV_PROTO) applyRealAvatar(root, av);
+  else { AV_WAIT.push(() => applyRealAvatar(root, av)); preloadAvatar(); }
+}
+
 export function avatar(av = {}) {
   const suit = av.suit || '#f2efe9';
   const fem = av.body === 'f', O = WEAR_LOOK[av.outfit], SH = WEAR_LOOK[av.shoes];
@@ -108,10 +172,25 @@ export function avatar(av = {}) {
   if (av.back === 'a_wings') for (const sx of [-1, 1]) { const w = mesh(box(0.7, 0.45, 0.04), mat('#fbf8f2', { r: 0.4 }), sx * 0.45, 1.35, -0.45, body); w.rotation.z = sx * 0.4; w.rotation.y = -sx * 0.5; }
   if (av.back === 'a_jet') for (const sx of [-1, 1]) { mesh(cyl(0.1, 0.12, 0.5, 12), mat('#c9c2b8', { m: 0.7, r: 0.3 }), sx * 0.14, 1.2, -0.45, body); mesh(cone(0.08, 0.28, 10), mat('#ffb347', { e: '#ff7a1a', ei: 1.6 }), sx * 0.14, 0.82, -0.45, body).rotation.x = Math.PI; }
   root.userData = { ...root.userData, legL, legR, armL, armR, body, head, phase: Math.random() * 6 };
+  try { wantRealAvatar(root, av); } catch (e) { console.warn(e); }
   return root;
 }
 export function animateAvatar(a, moving, dt, driving) {
-  const u = a.userData; if (!u.legL) return;
+  const u = a.userData;
+  if (u.mixer) {
+    const want = driving ? 'idle' : moving ? 'run' : 'idle';
+    if (u.cur !== want && u.acts[want]) {
+      const prev = u.acts[u.cur];
+      if (prev) prev.fadeOut(0.18);
+      u.acts[want].reset().fadeIn(0.18).play();
+      u.cur = want;
+    }
+    if (u.acts[want]) u.acts[want].timeScale = driving ? 1 : want === 'run' ? 1.35 : 1;
+    u.mixer.update(dt);
+    if (u.glb) u.glb.position.y = driving ? -0.62 : 0;
+    return;
+  }
+  if (!u.legL) return;
   if (driving) { u.legL.rotation.x = -1.3; u.legR.rotation.x = -1.3; u.armL.rotation.x = -0.9; u.armR.rotation.x = -0.9; u.body.position.y = 0; return; }
   u.phase += dt * (moving ? 9 : 1.6);
   const s = moving ? Math.sin(u.phase) * 0.7 : 0;
@@ -125,13 +204,55 @@ export function animateAvatar(a, moving, dt, driving) {
 const VDEF = { sedan: '#5d7dbb', rover: '#e8a060', ev: '#efe6da', suv: '#3f8f6b', hover: '#5d7dbb', sport: '#c0443a', quad: '#f0c46b', moto: '#c0443a', jetbike: '#2b2b33' };
 function wheels(v, list, r, w, black, metal) { for (const [x, z] of list) { const wh = mesh(cyl(r, r, w, 14), black, x, r, z, v); wh.rotation.z = Math.PI / 2; mesh(cyl(r * 0.45, r * 0.45, w + 0.02, 8), metal, x, r, z, v).rotation.z = Math.PI / 2; } }
 function lights(v, xs, y, z) { for (const x of xs) mesh(box(0.36, 0.14, 0.05), mat('#fff3c4', { e: '#ffd27a' }), x, y, z, v); for (const x of xs) mesh(box(0.36, 0.12, 0.05), mat('#ff5a4a', { e: '#c01010', ei: 0.8 }), x, y, -z, v); }
+// ---------------------------------------------------------------- haqiqiy avtomobil (ferrari.glb, Draco siqilgan)
+let CAR_PROTO = null, CAR_LOADING = false;
+const CAR_WAIT = [], CAR_KINDS = new Set(['sedan', 'sport', 'ev', 'suv']);
+export function preloadCar() {
+  if (CAR_PROTO || CAR_LOADING) return;
+  CAR_LOADING = true;
+  glb('glb/ferrari.glb').then(g => {
+    CAR_PROTO = g; CAR_LOADING = false;
+    while (CAR_WAIT.length) CAR_WAIT.shift()(g);
+  }).catch(e => { CAR_LOADING = false; console.warn('ferrari.glb yuklanmadi:', e?.message || e); });
+}
+function makeRealCar(kind, color) {
+  const v = new THREE.Group();
+  const base = color || VDEF[kind] || '#c0443a';
+  let inst;
+  try { inst = CAR_PROTO.scene.clone(true); } catch { inst = CAR_PROTO.scene; }
+  const wheels = [];
+  const seen = new Map();
+  inst.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true;
+    let m = o.material;
+    if (m) {
+      const key = m.uuid;
+      if (!seen.has(key)) { const c = m.clone(); seen.set(key, c); }
+      m = seen.get(key); o.material = m;
+      if (/Body_Color/i.test(m.name || '')) { m.color.set(base); m.roughness = 0.22; m.metalness = 0.55; }
+      if (/Glass/i.test(m.name || '')) { m.transparent = true; m.opacity = 0.72; m.roughness = 0.06; m.metalness = 0.9; }
+      if (/Tires/i.test(m.name || '')) { m.roughness = 0.95; }
+    }
+    if (/^wheel_(fl|fr|rl|rr)|^wheel$|^wheel_[0-9]$/i.test(o.name) && !wheels.includes(o.parent)) wheels.push(o.parent || o);
+  });
+  inst.rotation.y = Math.PI;   // model old tomoni -Z; o'yinda old tomon +Z
+  v.add(inst);
+  v.userData = { seat: 0.95, drv: [-0.36, -0.15], seats: [[0.36, -0.15], [-0.36, -0.95], [0.36, -0.95]], hideAvatar: true, wheels, kind, real: true };
+  return v;
+}
+export function vehicleReal(kind) { return CAR_KINDS.has(kind) && !!CAR_PROTO; }
+export function isRealCarKind(kind) { return CAR_KINDS.has(kind); }
+export function wantRealCar(cb) { if (CAR_PROTO) cb(CAR_PROTO); else { CAR_WAIT.push(cb); preloadCar(); } }
+
 export function vehicle(kind, color, decal) {
+  if (CAR_PROTO && CAR_KINDS.has(kind)) return makeRealCar(kind, color);
   if (kind === 'bus') { const v = new THREE.Group(); v.userData = { seat: 1.25, drv: [0.7, 0.5], seats: [] }; return v; } // avtobus yo'lovchisi (avtobusning o'zi alohida chiziladi)
   if (kind === 'taxi') {
     // shahar taksisi: sariq sedan, tomida TAXI belgisi; yo'lovchi orqada
     const v = vehicle('sedan', '#f0c46b'), u = v.userData, yel = mat('#ffc83a', { r: 0.45, m: 0.1 }), gl = mat('#9ad7e8', { r: 0.1, m: 0.3, op: 0.35 });
     v.traverse(o => { if (o.isMesh && o.material?.color?.getHexString() === 'f0c46b') o.material = yel; else if (o.isMesh && o.material?.color?.getHexString() === '1d2f55') o.material = gl; });
-    mesh(box(0.7, 0.24, 0.34), mat('#fff3c4', { e: '#ffd27a', ei: 1.3 }), 0, u.seat + 0.98, -0.3, v);
+    mesh(box(0.7, 0.24, 0.34), mat('#fff3c4', { e: '#ffd27a', ei: 1.3 }), 0, u.seat + (u.real ? 0.42 : 0.98), -0.3, v);
     for (let i = 0; i < 6; i++) for (const sx of [-1, 1]) mesh(box(0.02, 0.14, 0.3), mat(i % 2 ? '#1b1b22' : '#f6efe4'), sx * 1.01, u.seat - 0.05, -1.2 + i * 0.3, v);
     u.drv = [0.45, -1.2]; u.seats = [[-0.45, -1.2]]; return v;
   }
@@ -265,8 +386,8 @@ export function house(h) {
   const grp = new THREE.Group();
   // yangi minimal uslub: har bir o'lcham uchun konsept rangi (foydalanuvchi bo'yoqi — h.color ustunlik qiladi)
   const DEF = { dome: '#f2efe8', module: '#33383f', tower: '#33383f', palace: '#f2efe8', duplex: '#e8b4b8', mansion: '#3a3f46' };
-  const col = mat(h.color || DEF[h.style] || '#f2efe8', { r: 0.55, m: 0.15 });
-  const wood = mat('#2e4a3a', { r: 0.65 }), white = mat('#f6f3ea', { r: 0.6 }), glass = mat('#7fc8dc', { r: 0.08, m: 0.6, op: 0.75 }), dark = mat('#26292f'), glow = mat('#fff0c8', { e: '#ffc777', ei: 0.9 });
+  const col = wallMat(h.color || DEF[h.style] || '#f2efe8', { r: 0.72, m: 0.06, repeat: 3 });
+  const wood = mat('#2e4a3a', { r: 0.65 }), white = wallMat('#f6f3ea', { r: 0.7, repeat: 2 }), glass = mat('#7fc8dc', { r: 0.08, m: 0.6, op: 0.75 }), dark = mat('#26292f'), glow = mat('#fff0c8', { e: '#ffc777', ei: 0.9 });
   const lvl = h.level || 1;
   const door = (x, z, rot = 0, c = wood) => { const d = new THREE.Group(); mesh(box(1.6, 2.4, 0.3), c, 0, 1.2, 0, d); mesh(box(1.9, 0.2, 0.5), white, 0, 2.5, 0.05, d); mesh(box(0.9, 0.9, 0.06), glow, 0, 1.6, 0.17, d); d.position.set(x, 0, z); d.rotation.y = rot; grp.add(d); };
   const flowers = (x, y, z, w) => { mesh(box(w, 0.18, 0.3), wood, x, y, z, grp); for (let i = 0; i < Math.floor(w / 0.45); i++) mesh(sph(0.12, 8, 6), mat(['#e0442a', '#f0c46b', '#d070c0'][i % 3], { r: 0.6 }), x - w / 2 + 0.3 + i * 0.45, y + 0.22, z, grp); };
@@ -606,7 +727,7 @@ export function furniture(kind) {
 // ---------------------------------------------------------------- do'kon binolari
 export function shopBuilding(kind, labelText) {
   const b = new THREE.Group();
-  const white = mat('#f6f3ea', { r: 0.6 }), glass = mat('#7fc8dc', { r: 0.08, m: 0.6, op: 0.8 }), dark = mat('#26292f');
+  const white = wallMat('#f6f3ea', { r: 0.7, repeat: 3 }), glass = mat('#7fc8dc', { r: 0.08, m: 0.6, op: 0.8 }), dark = mat('#26292f');
   const accent = { land: '#f0c46b', garage: '#c0443a', furniture: '#3f8f6b', jobs: '#5d7dbb' }[kind] || '#e8a060';
   const am = mat(accent, { r: 0.5 });
   // zamonaviy pavilyon: to'g'ri burchakli korpus, katta shisha old, aksent karniz (gumbazsiz)

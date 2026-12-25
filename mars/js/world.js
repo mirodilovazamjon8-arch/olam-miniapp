@@ -110,6 +110,17 @@ export function buildWorld(scene, renderer) {
     mtn.renderOrder = -1; scene.add(mtn);
   }
 
+  // muhit xaritasi (aks etish): osmon shaderi PMREM orqali — metall/shisha real ko'rinadi
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.add(new THREE.Mesh(sky.geometry, sky.material));
+    const rt = pmrem.fromScene(envScene, 0, 0.1, 1200);
+    scene.environment = rt.texture;
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.75;
+    pmrem.dispose();
+  } catch (e) { console.warn('env map xato', e); }
+
   // relyef
   const SIZE = 900, SEG = 200;
   const geo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG); geo.rotateX(-Math.PI / 2);

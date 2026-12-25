@@ -32,7 +32,7 @@ export function initAssets(renderer) {
   draco = new DRACOLoader().setDecoderPath(url('decoders/draco/'));
   gltfLoader = new GLTFLoader();
   if (draco) gltfLoader.setDRACOLoader(draco);
-  if (ktx2) gltfLoader.setKTX2Loader(ktx2);
+  // KTX2 keyin qo'shiladi (optimizatsiya bosqichi). Hozircha faqat Draco.
   return { gltfLoader, draco, ktx2 };
 }
 
@@ -94,15 +94,18 @@ export function pbr(name, { repeat = 1, color = 0xffffff, roughness = 1, metalne
 }
 
 // ---------------------------------------------------------------- GLB modellar
-const glbCache = new Map();
-/** GLB yuklash (kesh bilan). Qaytadi: { scene, animations, ... } nusxasi */
-export function glb(path, onProgress) {
+const glbCache = new Map();   // path -> gltf
+const glbPending = new Map(); // path -> Promise<gltf>  (takroriy yuklashni to'xtatadi)
+/** GLB yuklash (kesh bilan). Qaytadi: { scene, animations, ... } */
+export function glb(path) {
   if (!inited) throw new Error('initAssets(renderer) chaqirilmagan');
-  const key = path;
-  if (glbCache.has(key)) return Promise.resolve(glbCache.get(key));
+  if (glbCache.has(path)) return Promise.resolve(glbCache.get(path));
+  if (glbPending.has(path)) return glbPending.get(path);
   const p = new Promise((res, rej) => {
-    gltfLoader.load(url(path), g => { glbCache.set(key, g); res(g); }, undefined, rej);
+    gltfLoader.load(url(path), g => { glbCache.set(path, g); glbPending.delete(path); res(g); },
+      undefined, e => { glbPending.delete(path); rej(e); });
   });
+  glbPending.set(path, p);
   return p;
 }
 
@@ -127,6 +130,6 @@ export async function withLoading(text, fn) {
 
 export function disposeAssets() {
   texCache.forEach(t => t.dispose()); texCache.clear();
-  glbCache.clear();
+  glbCache.clear(); glbPending.clear();
   draco?.dispose(); ktx2?.dispose();
 }

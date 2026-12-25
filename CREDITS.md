@@ -24,6 +24,8 @@ lekin minnatdorchilik uchun yozildi). Mualliflar: ambientCG / Lennart Demes va h
 
 | Fayl (`mars/assets/glb/`) | Manba | Litsenziya | Muallif | Holat |
 |---|---|---|---|---|
+| `glb/Soldier.glb` (2.1 MB) | [three.js examples](https://github.com/mrdoob/three.js/tree/r170/examples/models/gltf) | MIT (repo) — model "Vanguard" | three.js namunalari | **ishlatilmoqda** — personaj (idle/walk/run animatsiyalari) |
+| `glb/ferrari.glb` (1.6 MB) | [three.js examples](https://github.com/mrdoob/three.js/tree/r170/examples/models/gltf) | MIT (repo) — Draco bilan siqilgan | three.js namunalari | **ishlatilmoqda** — avtomobil (`Body_Color` materiali o'yinchi rangiga bo'yaladi) |
 | — | NASA 3D Resources (<https://science.nasa.gov/3d-resources/>) | Public domain (NASA) | NASA/JPL-Caltech | rejalashtirilgan (rover, apparat) |
 | — | Poly Haven models (<https://polyhaven.com/models>) | CC0 | Poly Haven contributors | rejalashtirilgan (qoyalar, prop) |
 | — | Sketchfab CC0/CC-BY | CC0 / CC-BY | asset sahifasida ko'rsatiladi | rejalashtirilgan |
@@ -41,6 +43,11 @@ CC0 skeletli personaj (Quaternius / Poly Haven) + o'zimiz yozgan animatsiya.
 | Draco dekoder | gltf 1.5.x (three r170 bilan) | Apache-2.0 | `mars/assets/decoders/draco/` |
 | Basis Universal (KTX2 transkoder) | three r170 bilan | Apache-2.0 | `mars/assets/decoders/basis/` |
 | Telegram WebApp JS | — | Telegram | `telegram-web-app.js` (CDN) |
+
+**Ogohlantirish (reliz oldidan hal qilinadi):** `ferrari.glb` — Ferrari brendidagi avtomobil modeli.
+Shaxsiy/o'quv loyihasida muammo yo'q, lekin **tijoriy relizda savdo belgisi (trademark) xavfi** bor.
+Shu sababli relizdan oldin uni brendsiz umumiy avtomobil modeliga almashtirish tavsiya etiladi
+(yoki Mixamo/Sketchfab'dan litsenziyalangan model olinadi — login kerak, sizdan so'raladi).
 
 ## 4. Referens rasmlar (faqat solishtirish uchun, o'yin ichida ishlatilmaydi)
 

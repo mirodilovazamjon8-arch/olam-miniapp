@@ -1,6 +1,6 @@
 // One MARS — asosiy o'yin: tarmoq, boshqaruv, kamera, menyular, uy ichi
 import * as THREE from 'three';
-import { avatar, animateAvatar, vehicle, label, disposeLabel, furniture, exterior, product, mat, mesh, G, piece, chest, pet, animatePet, drone, busModel, foodMesh } from './models.js?v=21';
+import { avatar, animateAvatar, vehicle, preloadAvatar, preloadCar, isRealCarKind, label, disposeLabel, furniture, exterior, product, mat, mesh, G, piece, chest, pet, animatePet, drone, busModel, foodMesh } from './models.js?v=21';
 import { buildDistricts, drawDistricts, districtAt, DIST, DANCE, TRACK, CAFE_SEATS } from './districts.js?v=21';
 import { buildWorld, heightAt, Plots, Nodes, shops as buildShops, CELL, PLOT, LIMIT, atmos, stormLevel, CROP_UI } from './world.js?v=22';
 
@@ -36,6 +36,7 @@ addEventListener('resize', resize); resize();
 const setLoad = (p, t) => { $('#loader-fill').style.width = p + '%'; if (t) $('#loader-text').textContent = t; };
 setLoad(20, 'Sayyora yaratilmoqda…');
 const W = buildWorld(scene, renderer);
+preloadAvatar(); preloadCar();
 const DW = buildDistricts(scene);
 setLoad(45, 'Mars shahriga ulanmoqda…');
 
@@ -76,9 +77,17 @@ class Body {
     if (this.vehMesh) { this.vehMesh.remove(this.av); this.root.remove(this.vehMesh); this.vehMesh = null; }
     if (kind) {
       this.vehMesh = vehicle(kind, color, decal); this.vehMesh.traverse(o => { if (o.isMesh) o.castShadow = true; });
-      this.root.add(this.vehMesh); this.vehMesh.add(this.av); this.seatAv();
-      this.lbl.position.y = 3.4;
-    } else { this.root.add(this.av); this.av.position.set(0, 0, 0); this.lbl.position.y = 2.75; }
+      this.root.add(this.vehMesh);
+      const u = this.vehMesh.userData;
+      if (u.hideAvatar) { this.av.visible = false; this.av.position.set(0, 0, 0); }
+      else { this.vehMesh.add(this.av); this.seatAv(); }
+      this.lbl.position.y = u.real ? 2.15 : 3.4;
+      if (!u.real && isRealCarKind(kind) && this.isMe) {
+        // haqiqiy GLB yuklangach avtomobilni qayta qurish
+        const k2 = kind, c2 = color, d2 = decal;
+        import('./models.js?v=21').then(M => M.wantRealCar(() => { this.vk = null; this.setVehicle(k2, c2, d2); })).catch(() => {});
+      }
+    } else { this.av.visible = true; this.root.add(this.av); this.av.position.set(0, 0, 0); this.lbl.position.y = 2.75; }
   }
   bubble(text) {
     disposeLabel(this.bub);
@@ -114,6 +123,8 @@ class Body {
     if (!moving && !this.kind && !this.riding && Math.abs(rp.x - DANCE.x) < DANCE.h && Math.abs(rp.z - DANCE.z) < DANCE.h) { this.dancing = true; this.av.position.y = Math.abs(Math.sin(t * 6 + this.root.id)) * 0.32; this.av.rotation.y = Math.sin(t * 2.6 + this.root.id) * 0.8; }
     else if (this.dancing) { this.dancing = false; this.av.position.y = 0; this.av.rotation.y = 0; }
     if (this.vehMesh?.userData.hover) this.vehMesh.position.y = 0.35 + Math.sin(t * 3) * 0.12;
+    const wh = this.vehMesh?.userData.wheels;
+    if (wh?.length && moving) { const sp = dt * 9; for (const w of wh) w.rotation.x -= sp; }
   }
   dispose() { disposeLabel(this.lbl); disposeLabel(this.bub); scene.remove(this.root); }
 }
