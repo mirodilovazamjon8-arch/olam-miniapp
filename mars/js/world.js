@@ -1,6 +1,7 @@
 // One MARS — sayyora: relyef, osmon, shahar, uchastkalar, kristallar
 import * as THREE from 'three';
 import { mat, mesh, G, label, disposeLabel, house, exterior, shopBuilding, EXT_POS, HOUSE_R, PIECE_H, pet, animatePet, crate } from './models.js?v=21';
+import { initAssets, tex, pbr, QUALITY } from './assets.js?v=1';
 export const CROP_UI = { lettuce: ['🥬', 'Salat'], potato: ['🥔', 'Kartoshka'], cucumber: ['🥒', 'Bodring'], tomato: ['🍅', 'Pomidor'], strawberry: ['🍓', 'Qulupnay'], melon: ['🍈', 'Qovun'] };
 
 export const CELL = 34, PLOT = 26, LIMIT = 330;
@@ -24,53 +25,122 @@ export function heightAt(x, z) {
 }
 
 export function buildWorld(scene, renderer) {
-  scene.background = new THREE.Color('#e6e9c2');
-  scene.fog = new THREE.Fog('#dde1b8', 90, 420);
-  // osmon
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
+  initAssets(renderer);
+  // --- Mars atmosferasi: qora yulduzli osmon, ufqda qizil chang, past quyosh
+  scene.background = new THREE.Color('#120a08');
+  scene.fog = new THREE.Fog('#9a4f24', 110, 580);
+
+  const sunDir = new THREE.Vector3(0.78, 0.30, 0.50).normalize();
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(940, 40, 24), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color('#b8694a') }, mid: { value: new THREE.Color('#eab08a') }, low: { value: new THREE.Color('#f3c9a2') } },
+    uniforms: {
+      zen: { value: new THREE.Color('#060509') },
+      mid: { value: new THREE.Color('#241109') },
+      hor: { value: new THREE.Color('#b8541c') },
+      sunCol: { value: new THREE.Color('#ffc08a') },
+      sunDir: { value: sunDir.clone() },
+    },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 low; varying vec3 vP; void main(){ float h = vP.y; vec3 c = h > 0.08 ? mix(mid, top, smoothstep(0.08, 0.7, h)) : mix(low, mid, smoothstep(-0.1, 0.08, h)); gl_FragColor = vec4(c, 1.0); }'
+    fragmentShader: [
+      'uniform vec3 zen, mid, hor, sunCol, sunDir; varying vec3 vP;',
+      'void main(){',
+      '  float h = clamp(vP.y, -0.35, 1.0);',
+      '  vec3 c = mix(hor, mid, smoothstep(-0.02, 0.30, h));',
+      '  c = mix(c, zen, smoothstep(0.20, 0.85, h));',
+      '  c += hor * 0.85 * exp(-abs(h) * 6.0);',
+      '  float sd = max(dot(vP, normalize(sunDir)), 0.0);',
+      '  c += sunCol * pow(sd, 1200.0) * 2.6;',
+      '  c += sunCol * pow(sd, 14.0) * 0.40;',
+      '  c += sunCol * pow(sd, 3.0) * 0.10;',
+      '  gl_FragColor = vec4(c, 1.0);',
+      '}'].join('\n'),
   }));
-  scene.add(sky);
-  const sunDir = new THREE.Vector3(-0.5, 0.75, 0.35).normalize();
-  const sun = mesh(new THREE.SphereGeometry(18, 20, 12), new THREE.MeshBasicMaterial({ color: '#fff4dc', fog: false }), sunDir.x * 820, sunDir.y * 820, sunDir.z * 820, scene);
-  const moonA = mesh(new THREE.SphereGeometry(10, 14, 10), new THREE.MeshBasicMaterial({ color: '#9b8478', fog: false }), 500, 380, -560, scene);
-  const moonB = mesh(new THREE.SphereGeometry(5, 12, 8), new THREE.MeshBasicMaterial({ color: '#b39a8a', fog: false }), -620, 300, -420, scene);
+  sky.renderOrder = -2; scene.add(sky);
+
+  // yulduzlar (protsedural — 0 KB asset)
+  const starGeo = new THREE.BufferGeometry();
+  {
+    const n = 2200, P = new Float32Array(n * 3), C = new Float32Array(n * 3);
+    let sd2 = 20260724; const rnd = () => ((sd2 = (sd2 * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < n; i++) {
+      const u = rnd() * Math.PI * 2, y = Math.pow(rnd(), 0.55), rr = Math.sqrt(Math.max(0, 1 - y * y)), R = 700;
+      P[i * 3] = Math.cos(u) * rr * R; P[i * 3 + 1] = y * R + 6; P[i * 3 + 2] = Math.sin(u) * rr * R;
+      const b = 0.35 + Math.pow(rnd(), 2.2) * 0.65, w = rnd();
+      C[i * 3] = b * (0.92 + w * 0.08); C[i * 3 + 1] = b * (0.90 + (1 - w) * 0.10); C[i * 3 + 2] = b * (0.97 + rnd() * 0.03);
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  }
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 2.8, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 1.0, depthWrite: false, fog: false }));
+  stars.renderOrder = -1; stars.frustumCulled = false; scene.add(stars);
+
+  const sun = mesh(new THREE.SphereGeometry(16, 20, 12), new THREE.MeshBasicMaterial({ color: '#ffe0b8', fog: false }), sunDir.x * 820, sunDir.y * 820, sunDir.z * 820, scene);
+  const moonA = mesh(new THREE.SphereGeometry(9, 14, 10), new THREE.MeshBasicMaterial({ color: '#8a7568', fog: false }), 500, 430, -560, scene);
+  const moonB = mesh(new THREE.SphereGeometry(4, 12, 8), new THREE.MeshBasicMaterial({ color: '#9c8578', fog: false }), -620, 380, -420, scene);
   sky.userData = { sun, moonA, moonB };
 
-  const hemi = new THREE.HemisphereLight('#ffe2c4', '#7a3b22', 1.15); scene.add(hemi);
-  const dir = new THREE.DirectionalLight('#fff0dc', 2.1);
+  const hemi = new THREE.HemisphereLight('#c9805a', '#5c2c14', 1.75); scene.add(hemi);
+  const amb = new THREE.AmbientLight('#8a4a2c', 0.60); scene.add(amb);
+  const dir = new THREE.DirectionalLight('#ffb87f', 3.6);
   dir.position.copy(sunDir).multiplyScalar(120);
   dir.castShadow = true;
-  dir.shadow.mapSize.set(1024, 1024);
-  const sc = dir.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.near = 10; sc.far = 300;
-  dir.shadow.bias = -0.0008;
+  dir.shadow.mapSize.set(QUALITY.shadowSize, QUALITY.shadowSize);
+  const sc2 = dir.shadow.camera; sc2.left = -60; sc2.right = 60; sc2.top = 60; sc2.bottom = -60; sc2.near = 20; sc2.far = 420;
+  dir.shadow.bias = -0.0006; dir.shadow.normalBias = 0.04;
   scene.add(dir, dir.target);
 
+  // uzoq tog'lar silueti (kolliziyasiz, faqat ko'rinish)
+  {
+    const N = 128, R0 = 820, pos = [], col = [], idx = [];
+    let sd3 = 7717; const rnd = () => ((sd3 = (sd3 * 16807) % 2147483647) / 2147483647);
+    const cTop = new THREE.Color('#4a2317'), cBot = new THREE.Color('#8a4526');
+    for (let i = 0; i <= N; i++) {
+      const a = i / N * Math.PI * 2;
+      const h = 26 + Math.pow(Math.abs(Math.sin(a * 3.1) * 0.6 + Math.sin(a * 7.3) * 0.4), 1.4) * 78 + rnd() * 14;
+      const x = Math.cos(a) * R0, z = Math.sin(a) * R0;
+      pos.push(x, -40, z); col.push(cBot.r, cBot.g, cBot.b);
+      pos.push(x, h, z); col.push(cTop.r, cTop.g, cTop.b);
+    }
+    for (let i = 0; i < N; i++) { const b = i * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+    const g2 = new THREE.BufferGeometry();
+    g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g2.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g2.setIndex(idx);
+    const mtn = new THREE.Mesh(g2, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false }));
+    mtn.renderOrder = -1; scene.add(mtn);
+  }
+
   // relyef
-  const SIZE = 780, SEG = 156;
+  const SIZE = 900, SEG = 200;
   const geo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG); geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position, colors = [];
-  const cA = new THREE.Color('#7cc24f'), cB = new THREE.Color('#5ea93f'), cC = new THREE.Color('#a6d95c'), cCity = new THREE.Color('#8fd45a'), tmp = new THREE.Color();
+  const cA = new THREE.Color('#ffe6d2'), cB = new THREE.Color('#cf8b5c'), cC = new THREE.Color('#ffeed6'), cCity = new THREE.Color('#d8b795'), tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
     const h = heightAt(x, z); pos.setY(i, h);
-    const r = Math.hypot(x, z);
+    const q = sq(x, z);
     const n = (Math.sin(x * 0.19) * Math.cos(z * 0.23) + Math.sin(x * 0.05 + z * 0.08)) * 0.25 + 0.5;
-    tmp.copy(cA).lerp(cB, n * 0.8).lerp(cC, Math.max(0, h / 40));
-    { const q = sq(x, z); if (q < 300) tmp.lerp(cCity, 0.45 * (1 - smooth(250, 300, q))); }
+    const n2 = (Math.sin(x * 0.021 + 1.7) * Math.cos(z * 0.017 - 0.9)) * 0.5 + 0.5;
+    tmp.copy(cA).lerp(cB, n * 0.55 + n2 * 0.35);
+    tmp.lerp(cC, Math.max(0, h / 55) * 0.7);
+    if (q < 300) tmp.lerp(cCity, 0.5 * (1 - smooth(240, 300, q)));
     colors.push(tmp.r, tmp.g, tmp.b);
   }
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geo.computeVertexNormals();
-  const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }));
+  const groundMat = new THREE.MeshStandardMaterial({
+    map: tex('dune', 'color', { repeat: 42 }),
+    normalMap: tex('regolith', 'normal', { repeat: 160 }),
+    roughnessMap: tex('dune', 'rough', { repeat: 42 }),
+    vertexColors: true, color: new THREE.Color('#f5b884'), roughness: 1, metalness: 0,
+  });
+  groundMat.normalScale.set(0.85, 0.85);
+  const ground = new THREE.Mesh(geo, groundMat);
   ground.receiveShadow = true;
   scene.add(ground);
 
   // yo'llar
-  const roadM = mat('#7e7e84', { r: 0.9 }), lineM = mat('#ffffff', { r: 0.55 }), walkM = mat('#e2ddd2', { r: 0.9 });
+  const roadM = mat('#5f4a3c', { r: 0.95 }), lineM = mat('#d9c3a4', { r: 0.7 }), walkM = mat('#9c7856', { r: 0.95 });
   const span = CELL * 10;
   for (let k = -5; k <= 5; k++) {
     const p = k * CELL;
@@ -87,22 +157,22 @@ export function buildWorld(scene, renderer) {
     for (const [x, z] of [[p, 5.6], [5.6, p], [p, -5.6], [-5.6, p]]) { const l = exterior('streetlamp'); l.position.set(x, 0, z); scene.add(l); }
   }
   // markaziy maydon (hub)
-  const plaza = mesh(new THREE.CylinderGeometry(30, 30, 0.12, 48), mat('#82cb58', { r: 0.85 }), 0, 0.06, 0, scene); plaza.receiveShadow = true;
-  mesh(new THREE.TorusGeometry(30, 0.4, 6, 48), mat('#efe6da'), 0, 0.1, 0, scene).rotation.x = Math.PI / 2;
+  const plaza = mesh(new THREE.CylinderGeometry(30, 30, 0.12, 48), mat('#a9704a', { r: 0.95 }), 0, 0.06, 0, scene); plaza.receiveShadow = true;
+  mesh(new THREE.TorusGeometry(30, 0.4, 6, 48), mat('#c9b39a'), 0, 0.1, 0, scene).rotation.x = Math.PI / 2;
   const domeGrp = new THREE.Group(); scene.add(domeGrp);
-  mesh(new THREE.CylinderGeometry(9, 9.5, 1, 32), mat('#efe6da'), 0, 0.5, 0, domeGrp);
+  mesh(new THREE.CylinderGeometry(9, 9.5, 1, 32), mat('#c9b39a'), 0, 0.5, 0, domeGrp);
   mesh(new THREE.SphereGeometry(9, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat('#9ad7e8', { op: 0.35, r: 0.05, m: 0.5 }), 0, 1, 0, domeGrp);
   mesh(new THREE.CylinderGeometry(1.2, 1.8, 9, 16), mat('#e8a060', { m: 0.3, r: 0.4 }), 0, 5, 0, domeGrp);
   mesh(new THREE.SphereGeometry(1.6, 18, 12), mat('#fff0c8', { e: '#ffc777', ei: 1.2 }), 0, 10.3, 0, domeGrp);
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; mesh(new THREE.SphereGeometry(0.9, 8, 6), mat('#5fbf4a', { flat: true }), Math.cos(a) * 6, 1.6, Math.sin(a) * 6, domeGrp); }
   const welcome = label('🏢 One MARS HQ\nMarkaziy shtab · umumiy Mars shahri', { size: 56, scale: 0.024, border: '#e8a060' }); welcome.position.set(0, 35.5, 0); scene.add(welcome);
   // qo'nish maydoni
-  mesh(new THREE.CylinderGeometry(4, 4, 0.08, 24), mat('#efe6da'), 0, 0.14, 12, scene);
+  mesh(new THREE.CylinderGeometry(4, 4, 0.08, 24), mat('#c9b39a'), 0, 0.14, 12, scene);
   mesh(new THREE.TorusGeometry(3.2, 0.12, 6, 24), mat('#e8a060', { e: '#e8a060', ei: 0.4 }), 0, 0.2, 12, scene).rotation.x = Math.PI / 2;
 
   // toshlar va kraterlar
   const rockGeo = new THREE.DodecahedronGeometry(1, 0);
-  const rocks = new THREE.InstancedMesh(rockGeo, mat('#8e8b7d', { flat: true, r: 0.95 }), 520);
+  const rocks = new THREE.InstancedMesh(rockGeo, mat('#7d4b34', { flat: true, r: 0.98 }), 520);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
   let rs = 7; const rnd = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 520; i++) {
@@ -117,7 +187,7 @@ export function buildWorld(scene, renderer) {
   for (let i = 0; i < 14; i++) {
     const a = rnd() * Math.PI * 2, cx = Math.cos(a), cz = Math.sin(a), d = (318 + rnd() * 40) / Math.pow(cx ** 4 + cz ** 4, 0.25), r = 4 + rnd() * 6;
     const x = cx * d, z = cz * d;
-    const c = mesh(new THREE.TorusGeometry(r, r * 0.22, 6, 20), mat('#8b9377', { flat: true }), x, heightAt(x, z) + 0.2, z, scene);
+    const c = mesh(new THREE.TorusGeometry(r, r * 0.22, 6, 20), mat('#6b4029', { flat: true }), x, heightAt(x, z) + 0.2, z, scene);
     c.rotation.x = Math.PI / 2; c.scale.z = 0.35;
   }
   // chang zarralari
@@ -129,7 +199,8 @@ export function buildWorld(scene, renderer) {
   scene.add(dust);
 
   ground.userData.base = Float32Array.from(colors);
-  return { sky, dir, dust, ground, hemi, sun, moonA, moonB };
+  const sunOff = sunDir.clone().multiplyScalar(150);
+  return { sky, dir, dust, ground, hemi, amb, sun, moonA, moonB, stars, sunDir, sunOff, groundMat };
 }
 
 // ---------------------------------------------------------------- uchastkalar
@@ -137,7 +208,7 @@ const hash = s => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt
 export class Plots {
   constructor(scene, meId) {
     this.scene = scene; this.meId = meId; this.map = new Map();
-    this.stakeM = mat('#efe6da'); this.signM = mat('#f0c46b', { e: '#c98a2e', ei: 0.25 });
+    this.stakeM = mat('#c9b39a'); this.signM = mat('#f0c46b', { e: '#c98a2e', ei: 0.25 });
   }
   setMe(id) { this.meId = id; for (const p of this.map.values()) this.render(p.data); }
   update(data) { this.render(data); if (data.mt) { const pp = this.map.get(data.mt); if (pp?.data) { pp.key = ''; this.render(pp.data); } } }
@@ -152,8 +223,8 @@ export class Plots {
     p.grp.clear(); p.house = null; p.yard = []; p.pets = []; p.shopFx = null;
     const mine = d.owner && d.owner === this.meId;
     if (!d.owner) {
-      mesh(G.box(PLOT, 0.05, PLOT), mat('#e8d7a8', { r: 0.95 }), 0, 0.02, 0, p.grp).receiveShadow = true;
-      mesh(G.box(PLOT - 2.6, 0.075, PLOT - 2.6), mat('#8fd663', { r: 0.9 }), 0, 0.045, 0, p.grp).receiveShadow = true;
+      mesh(G.box(PLOT, 0.05, PLOT), mat('#b06f42', { r: 0.98 }), 0, 0.02, 0, p.grp).receiveShadow = true;
+      mesh(G.box(PLOT - 2.6, 0.075, PLOT - 2.6), mat('#a95f34', { r: 0.98 }), 0, 0.045, 0, p.grp).receiveShadow = true;
       mesh(G.box(0.18, 1.6, 0.18), this.stakeM, PLOT / 2 - 2, 0.8, PLOT / 2 - 2, p.grp);
       mesh(G.box(1.6, 0.9, 0.08), this.signM, PLOT / 2 - 2, 1.55, PLOT / 2 - 1.95, p.grp);
       for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) mesh(G.box(0.3, 0.5, 0.3), this.stakeM, x * (PLOT / 2 - 0.3), 0.25, z * (PLOT / 2 - 0.3), p.grp);
@@ -164,8 +235,8 @@ export class Plots {
     const hue = (hash(d.owner) % 360) / 360;
     const tc = mine ? new THREE.Color('#f2daa6') : new THREE.Color().setHSL(hue, 0.42, 0.64);
     const tileM = new THREE.MeshStandardMaterial({ color: tc, roughness: 0.9 });
-    mesh(G.box(PLOT, 0.05, PLOT), mat('#e8d7a8', { r: 0.95 }), 0, 0.02, 0, p.grp).receiveShadow = true;
-    mesh(G.box(PLOT - 2.6, 0.075, PLOT - 2.6), mat('#8fd663', { r: 0.9 }), 0, 0.045, 0, p.grp).receiveShadow = true;
+    mesh(G.box(PLOT, 0.05, PLOT), mat('#b06f42', { r: 0.98 }), 0, 0.02, 0, p.grp).receiveShadow = true;
+    mesh(G.box(PLOT - 2.6, 0.075, PLOT - 2.6), mat('#a95f34', { r: 0.98 }), 0, 0.045, 0, p.grp).receiveShadow = true;
     const eP = PLOT / 2 - 1.2;
     mesh(G.box(PLOT - 2.4, 0.085, 0.5), tileM, 0, 0.05, eP, p.grp);
     mesh(G.box(PLOT - 2.4, 0.085, 0.5), tileM, 0, 0.05, -eP, p.grp);
@@ -178,8 +249,8 @@ export class Plots {
     for (const g of d.mg || []) { // ikki yer orasidagi yo'lni ham qoplaymiz
       const o = this.map.get(g)?.data; if (!o) continue; const dx = o.x - d.x, dz = o.z - d.z, gap = CELL - PLOT + 0.4;
       const horiz = Math.abs(dx) > Math.abs(dz);
-      mesh(G.box(horiz ? gap : PLOT, 0.05, horiz ? PLOT : gap), mat('#e8d7a8', { r: 0.95 }), dx / 2, 0.02, dz / 2, p.grp).receiveShadow = true;
-      mesh(G.box(horiz ? gap : PLOT - 2.6, 0.075, horiz ? PLOT - 2.6 : gap), mat('#8fd663', { r: 0.9 }), dx / 2, 0.045, dz / 2, p.grp).receiveShadow = true;
+      mesh(G.box(horiz ? gap : PLOT, 0.05, horiz ? PLOT : gap), mat('#b06f42', { r: 0.98 }), dx / 2, 0.02, dz / 2, p.grp).receiveShadow = true;
+      mesh(G.box(horiz ? gap : PLOT - 2.6, 0.075, horiz ? PLOT - 2.6 : gap), mat('#a95f34', { r: 0.98 }), dx / 2, 0.045, dz / 2, p.grp).receiveShadow = true;
     }
     mesh(G.box(4, 0.06, PLOT / 2 - 1), mat('#efe6da', { r: 0.8 }), 0, 0.05, PLOT / 4 + 0.5, p.grp);
     if (d.sale) {
@@ -205,7 +276,7 @@ export class Plots {
     } else {
       const lb = label((mine ? 'Sizning yeringiz' : (d.oname || 'Marslik') + ' yeri') + '\nHali uy qurilmagan', { size: 34, scale: 0.016 });
       lb.position.set(0, 3.5, 0); p.grp.add(lb);
-      mesh(G.box(3, 1, 3), mat('#8a5a3c'), -4, 0.5, -3, p.grp); mesh(G.box(2, 0.7, 2), mat('#efe6da'), -4, 1.35, -3, p.grp);
+      mesh(G.box(3, 1, 3), mat('#8a5a3c'), -4, 0.5, -3, p.grp); mesh(G.box(2, 0.7, 2), mat('#c9b39a'), -4, 1.35, -3, p.grp);
       p.r = 0;
     }
     (d.pets || []).forEach((k, i) => { const g = pet(k); const ax = (i ? -1 : 1) * 4.5, az = PLOT / 2 - 5; g.position.set(ax, 0, az); p.grp.add(g); p.pets.push({ g, ax, az, ph: i * 2.1 + (hash(d.id) % 10) }); });
@@ -305,25 +376,25 @@ export function stormLevel(t) {
   return 0; // Marsda doim quyosh — bo'ron yo'q
 }
 export function atmos(W, scene, renderer, t, storm) {
-  const a = 0.85, day = 1, dusk = 0; // doimiy quyoshli kun
-  const L = (k) => _c.copy(NIGHT[k]).lerp(DAY[k], day);
-  const U = W.sky.material.uniforms;
-  U.top.value.copy(L('top')); U.mid.value.copy(L('mid')).lerp(DUSK.mid, dusk * 0.6); U.low.value.copy(L('low')).lerp(DUSK.low, dusk * 0.6);
-  scene.background.copy(L('bg')).lerp(DUSK.bg, dusk * 0.5);
-  scene.fog.color.copy(L('fog')).lerp(DUSK.bg, dusk * 0.4);
-  W.hemi.color.copy(L('hs')); W.hemi.intensity = 0.85 + 0.3 * day; W.dir.color.copy(L('dir')); W.dir.intensity = 0.7 + 1.4 * day;
-  renderer.toneMappingExposure = 0.95 + 0.1 * day;
-  // quyosh osmonda aylanadi
-  const sx = Math.sin(a) * 0.8, sy = Math.cos(a) * 0.75 + 0.15;
-  W.sun.position.set(-sx * 820, sy * 820, 0.35 * 820); W.sun.visible = sy > -0.1;
-  W.moonA.material.color.set(day < 0.4 ? '#e8d8cc' : '#9b8478');
-  // chang bo'roni
+  // Mars: past quyosh sekin siljiydi -> uzun soyalar yo'nalishi asta o'zgaradi, osmon doim sarg'ish-qora
+  const ang = t * 0.00018;
+  const el = 0.30 + 0.03 * Math.sin(t * 0.00013);
+  const dx = Math.cos(ang) * 0.78 - Math.sin(ang) * 0.50;
+  const dz = Math.sin(ang) * 0.78 + Math.cos(ang) * 0.50;
+  const sd = W.sunDir.set(dx, el, dz).normalize();
+  W.sunOff.copy(sd).multiplyScalar(150);
+  W.sun.position.copy(sd).multiplyScalar(820);
+  W.sun.visible = true;
+  W.sky.material.uniforms.sunDir.value.copy(sd);
+  W.dir.intensity = 3.6;
+  W.hemi.intensity = 1.75;
+  renderer.toneMappingExposure = 1.15;
+  // chang bo'roni (hozircha o'chirilgan, level 0)
   if (storm > 0) {
-    scene.fog.color.lerp(STORM, storm * 0.85); scene.background.lerp(STORM, storm * 0.8);
-    U.mid.value.lerp(STORM, storm * 0.8); U.low.value.lerp(STORM, storm * 0.9); U.top.value.lerp(STORM, storm * 0.6);
+    scene.fog.color.lerp(STORM, storm * 0.7); scene.background.lerp(STORM, storm * 0.5);
+    W.sky.material.uniforms.hor.value.lerp(STORM, storm * 0.6);
   }
-  scene.fog.near = 90 - 72 * storm; scene.fog.far = 420 - 310 * storm;
-  W.dust.material.size = 0.18 + storm * 0.5; W.dust.material.opacity = 0.55 + storm * 0.35;
-  return { day, storm };
+  scene.fog.near = 110 - 80 * storm; scene.fog.far = 580 - 380 * storm;
+  return { day: 1, storm };
 }
 

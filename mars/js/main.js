@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { avatar, animateAvatar, vehicle, label, disposeLabel, furniture, exterior, product, mat, mesh, G, piece, chest, pet, animatePet, drone, busModel, foodMesh } from './models.js?v=21';
 import { buildDistricts, drawDistricts, districtAt, DIST, DANCE, TRACK, CAFE_SEATS } from './districts.js?v=21';
-import { buildWorld, heightAt, Plots, Nodes, shops as buildShops, CELL, PLOT, LIMIT, atmos, stormLevel, CROP_UI } from './world.js?v=21';
+import { buildWorld, heightAt, Plots, Nodes, shops as buildShops, CELL, PLOT, LIMIT, atmos, stormLevel, CROP_UI } from './world.js?v=22';
 
 const $ = s => document.querySelector(s);
 const DEBUG = new URLSearchParams(location.search).has('ws');
@@ -46,6 +46,7 @@ const S = {
   camYaw: 0, camPitch: 0.5, camDist: 15, room: null, editing: false, editSel: null, chatUnread: 0,
   lastSend: 0, sentX: 0, sentZ: 0, chatLog: [], guest: false, act: null, mining: null, fatal: false, welcomed: false,
 };
+if (new URLSearchParams(location.search).has('debug')) { window.__S = S; window.__W = W; window.__cam = camera; window.__scene = scene; window.__renderer = renderer; }
 S.plots = new Plots(scene, null);
 S.nodes = new Nodes(scene);
 
@@ -2000,7 +2001,7 @@ function loop() {
   if (S.drone && !S.drone.room) want = droneCam();
   camera.position.lerp(want, Math.min(1, dt * 8)); camera.lookAt(camTarget);
   // soya kamerasi o'yinchini kuzatadi
-  W.dir.target.position.copy(camTarget); W.dir.position.copy(camTarget).add(new THREE.Vector3(-60, 90, 42));
+  W.dir.target.position.copy(camTarget); W.dir.position.copy(camTarget).add(W.sunOff);
   W.dust.position.set(S.pos.x, 0, S.pos.z);
   if (S.photoReq) { photoShot(); return; }
   if (S.drone?.shot && !S.drone.room) { droneShot(); return; }
