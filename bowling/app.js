@@ -1,6 +1,6 @@
 // One BOWLING — app: lobby, HUD, scoring, modes, bots, shop, profile, ratings, sound.
 // Everything runs on-device: real 3D physics decides every pin.
-import { createClub, BALLS, RARITY, THEMES } from './lane3d.js?v=ob-20';
+import { createClub, BALLS, RARITY, THEMES, PIN_SPOTS } from './lane3d.js?v=ob-21';
 
 const tw = window.Telegram?.WebApp;
 try { tw?.ready(); tw?.expand(); tw?.disableVerticalSwipes?.(); tw?.setHeaderColor?.('#0b0f11'); tw?.setBackgroundColor?.('#0b0f11'); } catch { }
@@ -15,10 +15,10 @@ const tgUser = tw?.initDataUnsafe?.user;
 const S = {
   name: ls.get('name', '') || (tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') : '') || 'O‘yinchi',
   avatar: ls.get('avatar', AVATARS[0]),
-  ball: ls.get('ball', 'purple'),
+  ball: ls.get('ball', 'star'),
   theme: ls.get('theme', 'egypt'),
   coins: ls.get('coins', 1500),
-  owned: ls.get('owned', ['black', 'purple']),
+  owned: ls.get('owned', ['star', 'black', 'purple']),
   settings: Object.assign({ muted: false, vol: 0.7, quality: 'high', assist: true }, ls.get('settings', {})),
   stats: Object.assign({ games: 0, wins: 0, losses: 0, strikes: 0, spares: 0, best: 0, pins: 0, xp: 0 }, ls.get('stats', {})),
   lb: ls.get('lb', []),
@@ -133,6 +133,7 @@ function viewLobby() {
   const t = THEMES[S.theme];
   page(`${topBrand()}
   <div class="lobby">
+    <div class="lobby-shade"></div>
     <div class="lobby-head">
       <span class="chip gold">${t.label}</span>
       <button class="chip" data-go="themes">🎨 Mavzu</button>
@@ -160,57 +161,69 @@ function viewLobby() {
 
 // ---------------------------------------------------------------- GAME
 let G = null;       // active game
-let refs = {};      // hud refs
+let refs = {}, paused = false;      // hud refs
 let timerHandle = 0, turnTimer = 0, throwResolve = null;
+
+const MODE_NAMES = { practice: 'Mashq', duel: '1v1', hotseat: '2 o‘yinchi', team: '2v2', ffa4: '4 o‘yinchi', ffa6: '6 o‘yinchi', tournament: 'Turnir' };
+const modeName = m => MODE_NAMES[m] || m;
 
 function viewGame() {
   S.page = 'game';
   const g = G;
   const me = g.players[0], opp = g.players[1] || g.players[0];
   page(`<div class="game">
-    <div class="gtop">
+    <div class="hud-top">
       <div class="pcard me" id="p-me">
-        <img src="${av(me.avatar)}" alt=""><div class="pi"><b><i class="dot" style="background:${me.color}"></i>${esc(me.name)}</b><em id="me-score">0</em></div>
+        <div class="pc-av"><img src="${av(me.avatar)}" alt=""><span class="tm" id="tm-txt">00:20</span></div>
+        <b class="pc-name">${esc(me.name)}</b>
+        <em class="pc-score" id="me-score">0</em>
+        <div class="pins" id="pin-grid"></div>
       </div>
-      <div class="scorepanel">
-        <div class="sp-frame">FREYM <b id="sp-frame">1</b><span>/${g.frames === 99 ? '∞' : g.frames}</span></div>
-        <div class="sp-vs"><span id="sp-a">0</span><i>:</i><span id="sp-b">0</span></div>
-        <div class="sp-timer"><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15.5"></circle><circle class="fg" id="tm-ring" cx="18" cy="18" r="15.5" stroke-dasharray="97.4" stroke-dashoffset="0"></circle></svg><b id="tm-txt">25</b></div>
+      <div class="score-banner">
+        <span class="sb-coin">🪙</span><b id="sp-total">0</b>
+        <em id="sp-frame">F1</em>
       </div>
       <div class="pcard op" id="p-op">
-        <img src="${av(opp.avatar)}" alt=""><div class="pi"><b><i class="dot" style="background:${opp.color}"></i>${esc(opp.name)}</b><em id="op-score">0</em></div>
+        <div class="pc-av"><img src="${av(opp.avatar)}" alt=""><span class="sc" id="op-score">0</span></div>
+        <b class="pc-name">${esc(opp.name)}</b>
+        <em class="pc-score" id="op-score2">0</em>
       </div>
     </div>
     <div class="strip" id="strip"></div>
-    <div class="turnbar" id="turnbar"><div class="tb-txt"><b id="turn-name">Sizning navbatingiz</b><span id="turn-hint">Chapga/o‘ngga suring · tepaga tortib kuch bering</span></div><button class="qbtn" data-quit="1" aria-label="Chiqish">✕</button></div>
+    <button class="chev l" data-adj="-1" aria-label="Chapga">‹</button>
+    <button class="chev r" data-adj="1" aria-label="O‘ngga">›</button>
     <div class="mid-tap" id="mid"></div>
     <div class="big-fx" id="bigfx"></div>
-    <div class="ctrl">
-      <div class="meter">
-        <div class="meter-bg"><i id="pw-fill"></i><span class="pwr-lab" id="pw-lab">62%</span></div>
+    <div class="turnbar" id="turnbar"><div class="tb-txt"><b id="turn-name">Sizning navbatingiz</b><span id="turn-hint">Topni surgib qo‘yib yuboring</span></div></div>
+    <div class="pause scrim" id="pause" hidden>
+      <div class="shop-head"><h2>PAUZA</h2><p id="pz-sub">Davom etish uchun tayyor</p></div>
+      <button class="btn-play" data-pz="resume"><b>DAVOM ETISH</b></button>
+      <div class="pz-row">
+        <button class="btn-glass" data-pz="sound">🔊 Ovoz</button>
+        <button class="btn-glass" data-pz="quality">🖼 Sifat</button>
+        <button class="btn-glass" data-pz="restart">↺ Qaytadan</button>
       </div>
-      <div class="ctrls">
-        <div class="spin" id="spin"><div class="spin-dot" id="spin-dot"></div><span>SPIN</span></div>
-        <div class="aimrow">
-          <button class="adj" data-adj="-1">◀</button>
-          <div class="aimbar"><i id="aim-mark"></i></div>
-          <button class="adj" data-adj="1">▶</button>
-        </div>
-        <button class="throw" id="throw-btn">OTISH</button>
-      </div>
+      <button class="btn-glass danger" data-pz="quit">Chiqish</button>
+    </div>
+    <div class="ctrlbar">
+      <button class="cbtn reset" id="retry" aria-label="Qayta">↺</button>
+      <div class="spin" id="spin"><div class="spin-dot" id="spin-dot"></div><span>SPIN</span></div>
+      <div class="meter"><div class="meter-bg"><i id="pw-fill"></i></div></div>
+      <button class="throw" id="throw-btn"><b>OTISH</b><em id="pw-lab">62%</em></button>
+      <button class="cbtn gear" id="gear" aria-label="Pauza">⚙</button>
     </div>
   </div>`);
   refs = {
-    meScore: $('#me-score'), opScore: $('#op-score'), frame: $('#sp-frame'), a: $('#sp-a'), b: $('#sp-b'),
-    strip: $('#strip'), ring: $('#tm-ring'), tmTxt: $('#tm-txt'), turnName: $('#turn-name'), turnHint: $('#turn-hint'),
-    pwFill: $('#pw-fill'), pwLab: $('#pw-lab'), aimMark: $('#aim-mark'), spinDot: $('#spin-dot'), mid: $('#mid'), fx: $('#bigfx'),
-    throwBtn: $('#throw-btn'), turnbar: $('#turnbar'), pme: $('#p-me'), pop: $('#p-op')
+    meScore: $('#me-score'), opScore: $('#op-score'), opScore2: $('#op-score2'), frame: $('#sp-frame'), total: $('#sp-total'),
+    strip: $('#strip'), tmTxt: $('#tm-txt'), turnName: $('#turn-name'), turnHint: $('#turn-hint'),
+    pwFill: $('#pw-fill'), pwLab: $('#pw-lab'), spinDot: $('#spin-dot'), mid: $('#mid'), fx: $('#bigfx'),
+    throwBtn: $('#throw-btn'), turnbar: $('#turnbar'), pme: $('#p-me'), pop: $('#p-op'), pins: $('#pin-grid')
   };
   bindGameInput();
-  aim = { x: 0, angle: 0, spin: 0, power: 0.62 };
+  aim = { x: 0, angle: 0, spin: 0, power: 0.66 };
   pushAim();
   club.idle();
-  drawStrip(); updateHud();
+  drawStrip(); updateHud(); drawPins();
   beginTurn();
 }
 const $ = s => ui.querySelector(s);
@@ -234,22 +247,33 @@ function drawStrip() {
   refs.strip.innerHTML = html;
 }
 
+function drawPins() {
+  const g = G; if (!g || !refs.pins) return;
+  const cur = g.players[g.turn % g.players.length];
+  const left = new Set(cur.pinsLeft || []);
+  // triangle layout 1 / 2 3 / 4 5 6 / 7 8 9 10
+  const rows = [[1], [2, 3], [4, 5, 6], [7, 8, 9, 10]];
+  refs.pins.innerHTML = rows.map((row, ri) =>
+    `<div class="pin-row" style="--ri:${ri}">${row.map(id => `<i class="pin-dot${left.has(id) ? ' on' : ''}"></i>`).join('')}</div>`
+  ).join('');
+}
+
 function updateHud() {
   const g = G; if (!g) return;
   const pl = g.players;
   const cur = pl[g.turn % pl.length];
   refs.meScore.textContent = pl[0].score || 0;
-  if (pl[1]) refs.opScore.textContent = pl[1].score || 0;
-  refs.a.textContent = pl[0].score || 0;
-  refs.b.textContent = pl[1] ? (pl[1].score || 0) : 0;
-  refs.frame.textContent = Math.min(cur.frame, g.frames);
+  if (pl[1]) { refs.opScore.textContent = pl[1].score || 0; refs.opScore2.textContent = pl[1].score || 0; }
+  if (refs.total) refs.total.textContent = S.coins > 9999 ? (S.coins / 1000).toFixed(1) + 'K' : S.coins;
+  refs.frame.textContent = 'F' + Math.min(cur.frame, g.frames);
   refs.pme.classList.toggle('turn', cur === pl[0]);
   refs.pop.classList.toggle('turn', !!pl[1] && cur === pl[1]);
   refs.turnbar.classList.toggle('bot', cur.bot);
   refs.turnName.textContent = cur.bot ? `${cur.name} o‘ynayapti…` : (g.mode === 'hotseat' ? `${cur.name} — sizning navbat` : 'Sizning navbatingiz');
-  refs.turnHint.textContent = (g.mode === 'tournament' ? `${g.round}-bosqich · ` : '') + (cur.bot ? 'Bot zarbani tayyorlamoqda' : (cur.ball === 1 ? 'Birinchi zarba' : 'Ikkinchi zarba'));
+  refs.turnHint.textContent = (g.mode === 'tournament' ? `${g.round}-bosqich · ` : '') + (cur.bot ? 'Bot tayyorlanmoqda' : (cur.ball === 1 ? 'Topni surgib qo‘yib yuboring' : 'Ikkinchi zarba'));
   refs.throwBtn.disabled = cur.bot;
   refs.throwBtn.classList.toggle('off', cur.bot);
+  drawPins();
 }
 
 // ---------------------------------------------------------------- input
@@ -257,7 +281,7 @@ function bindGameInput() {
   const center = refs.mid;
   let drag = null;
   const onDown = e => {
-    if (G.over) return;
+    if (G.over || paused) return;
     const cur = G.players[G.turn % G.players.length];
     if (cur.bot) return;
     drag = { x0: e.clientX, y0: e.clientY, moved: false };
@@ -266,17 +290,18 @@ function bindGameInput() {
   const onMove = e => {
     if (!drag) return;
     const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
-    if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
-    aim.x = Math.max(-0.42, Math.min(0.42, aim.x + dx * 0.0017));
+    if (Math.abs(dx) + Math.abs(dy) > 8) drag.moved = true;
+    aim.x = Math.max(-0.40, Math.min(0.40, aim.x + dx * 0.0022));
     aim.angle = aim.x * 0.035;
-    if (dy < 0) aim.power = Math.max(0.1, Math.min(1, 0.62 + (-dy) * 0.0022));
+    // power lives in a friendly 55..100% band: a small pull is already enough
+    aim.power = Math.max(0.55, Math.min(1, 0.72 + (-dy) * 0.0026));
     drag.x0 = e.clientX; drag.y0 = e.clientY;
     syncControls();
   };
   const onUp = e => {
     if (!drag) return;
-    const d = drag; drag = null;
-    if (d.moved) throwFromUi();
+    drag = null;
+    if (!paused) throwFromUi();
   };
   center.addEventListener('pointerdown', onDown);
   center.addEventListener('pointermove', onMove);
@@ -306,20 +331,50 @@ function bindGameInput() {
   let pwDrag = false;
   const setPw = e => {
     const r = meter.getBoundingClientRect();
-    aim.power = Math.max(0.1, Math.min(1, 1 - (e.clientY - r.top) / r.height));
+    aim.power = Math.max(0.55, Math.min(1, 1 - (e.clientY - r.top) / r.height * 0.55));
     syncControls();
   };
   meter.addEventListener('pointerdown', e => { pwDrag = true; setPw(e); meter.setPointerCapture?.(e.pointerId); });
   meter.addEventListener('pointermove', e => { if (pwDrag) setPw(e); });
   meter.addEventListener('pointerup', () => { pwDrag = false; });
+  const pauseEl = ui.querySelector('#pause');
+  const openPause = () => {
+    if (!pauseEl || G?.over) return;
+    clearInterval(timerHandle); paused = true;
+    ui.querySelector('#pz-sub').textContent = `${modeName(G.mode)} · ${Math.min(G.players[G.turn % G.players.length].frame, G.frames)}/${G.frames}-kadr`;
+    pauseEl.hidden = false; club.click();
+  };
+  const closePause = () => { if (!pauseEl) return; pauseEl.hidden = true; paused = false; };
+  ui.querySelector('#gear')?.addEventListener('click', openPause);
+  ui.querySelectorAll('[data-pz]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.pz; club.click();
+    if (k === 'resume') { closePause(); const cur = G.players[G.turn % G.players.length]; if (!cur.bot) startTimer(Math.max(5, turnTimer)); }
+    else if (k === 'sound') { S.settings.muted = !S.settings.muted; club.setSound(S.settings); save(); b.textContent = S.settings.muted ? '🔇 Ovoz' : '🔊 Ovoz'; }
+    else if (k === 'quality') {
+      S.settings.quality = S.settings.quality === 'high' ? 'low' : 'high'; save();
+      b.textContent = S.settings.quality === 'high' ? '🖼 Yuqori' : '🖼 Tejamkor';
+      toast(S.settings.quality === 'high' ? 'Yuqori sifat (qayta yuklangach)' : 'Tejamkor sifat');
+    }
+    else if (k === 'restart') { closePause(); startGame(G.mode, { round: G.round }); }
+    else if (k === 'quit') { closePause(); endGame(true); }
+  }));
   ui.querySelector('[data-quit]')?.addEventListener('click', () => { endGame(true); });
+  ui.querySelector('#retry')?.addEventListener('click', () => {
+    club.click();
+    if (G.mode === 'practice') {
+      const p = G.players[0];
+      p.rolls = []; p.ball = 1; p.pinsLeft = [...ALL_PINS]; p.frame = 1; p.score = 0; p.frames = []; p.finished = false;
+      G.turn = 0; club.newFrame(); beginTurn();
+      toast('To‘plar tiklandi');
+    } else { startGame(G.mode, { round: G.round }); toast('Qaytadan boshlandi'); }
+  });
 }
 
 function syncControls() {
   if (!refs.pwFill) return;
   refs.pwFill.style.height = (aim.power * 100).toFixed(0) + '%';
   refs.pwLab.textContent = Math.round(aim.power * 100) + '%';
-  refs.aimMark.style.left = ((aim.x + 0.42) / 0.84 * 100).toFixed(1) + '%';
+  if (refs.aimMark) refs.aimMark.style.left = ((aim.x + 0.42) / 0.84 * 100).toFixed(1) + '%';
   pushAim();
 }
 
@@ -336,23 +391,25 @@ function beginTurn() {
     refs.throwBtn.disabled = true;
     setTimeout(() => { if (G === g && !g.over) botPlay(cur); }, 900 + Math.random() * 700);
   } else {
-    aim.x = 0; aim.angle = 0; pushAim();
+    // easy assist: on a spare attempt the aim starts on the remaining pins
+    if (cur.ball === 2 && cur.pinsLeft.length && cur.pinsLeft.length < 10) {
+      const xs = cur.pinsLeft.map(id => (PIN_SPOTS[id - 1] || { x: 0 }).x);
+      aim.x = Math.max(-0.34, Math.min(0.34, xs.reduce((a, b) => a + b, 0) / xs.length * 1.15));
+    } else aim.x = 0;
+    aim.angle = aim.x * 0.035; pushAim();
     club.idle();
-    startTimer(25);
+    startTimer(20);
   }
 }
-function resetTimer() { clearInterval(timerHandle); turnTimer = 0; if (refs.tmTxt) { refs.tmTxt.textContent = '25'; refs.ring.style.strokeDashoffset = 0; } }
+function resetTimer() { clearInterval(timerHandle); turnTimer = 0; if (refs.tmTxt) refs.tmTxt.textContent = '00:20'; }
 function startTimer(sec) {
   resetTimer();
   const total = sec; turnTimer = sec;
   const cur = G?.players[G.turn % G.players.length];
-  if (!cur || cur.bot) { refs.tmTxt.textContent = '—'; return; }
+  if (!cur || cur.bot) { if (refs.tmTxt) refs.tmTxt.textContent = '—'; return; }
   timerHandle = setInterval(() => {
     turnTimer -= 1;
-    if (refs.tmTxt) {
-      refs.tmTxt.textContent = String(Math.max(0, turnTimer));
-      refs.ring.style.strokeDashoffset = (97.4 * (1 - Math.max(0, turnTimer) / total)).toFixed(1);
-    }
+    if (refs.tmTxt) refs.tmTxt.textContent = '00:' + String(Math.max(0, turnTimer)).padStart(2, '0');
     if (turnTimer <= 0) {
       clearInterval(timerHandle);
       toast('Vaqt tugadi — kuchsiz zarba');
@@ -378,7 +435,7 @@ function throwFromUi(forced) {
   const cur = G.players[G.turn % G.players.length];
   if (cur.bot) return;
   clearInterval(timerHandle);
-  const p = forced ? { x: aim.x, angle: aim.angle, spin: aim.spin, power: 0.32 } : { x: aim.x, angle: aim.angle, spin: aim.spin, power: aim.power };
+  const p = forced ? { x: aim.x, angle: aim.angle, spin: aim.spin, power: 0.6 } : { x: aim.x, angle: aim.angle, spin: aim.spin, power: aim.power };
   doThrow(p);
 }
 
@@ -714,10 +771,11 @@ addEventListener('resize', () => club.resize());
 
 // debug/test hook (harmless in production, used by the automated tests)
 window.__ob = () => ({
-  page: S.page, busy: S.busy, frames: G?.frames, turn: G?.turn, over: G?.over,
+  page: S.page, busy: S.busy, frames: G?.frames, turn: G?.turn, over: G?.over, aim: { x: aim.x, angle: aim.angle, spin: aim.spin, power: aim.power },
   players: (G?.players || []).map(p => ({ name: p.name, bot: p.bot, score: p.score, frame: p.frame, ball: p.ball, pinsLeft: p.pinsLeft.length, finished: p.finished, rolls: p.rolls }))
 });
 window.__obThrow = (p) => { throwFromUi(); };
+window.__club = club;
 
 // boot: honour ?mode= deep link used by the games grid
 const params = new URLSearchParams(location.search);

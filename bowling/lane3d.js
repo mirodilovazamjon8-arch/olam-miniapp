@@ -15,6 +15,7 @@ const PIT_Z = -LANE_LEN - 1.1;
 
 // ---------------------------------------------------------------- balls
 export const BALLS = {
+  star:    { name: 'Star Stripe', rarity: 'common', c1: '#16307a', c2: '#e8323c', pat: 'star', speed: 1.02, spin: 1.03, control: 1.03, price: 0 },
   black:   { name: 'Classic Black', rarity: 'common', c1: '#0b0b10', c2: '#3a3350', pat: 'solid',  speed: 1.00, spin: 1.00, control: 1.00, price: 0 },
   purple:  { name: 'Neon Purple',   rarity: 'common', c1: '#3b1069', c2: '#c084fc', pat: 'swirl',  speed: 1.02, spin: 1.04, control: 0.99, price: 0 },
   blue:    { name: 'Ocean Blue',    rarity: 'common', c1: '#102a6b', c2: '#5eead4', pat: 'swirl',  speed: 1.01, spin: 1.02, control: 1.02, price: 300 },
@@ -41,9 +42,11 @@ export const RARITY = {
 // ---------------------------------------------------------------- themes
 export const THEMES = {
   egypt: {
-    label: 'Egypt Temple', sub: 'Misr ibodatxonasi', sky: ['#0e1a26', '#5e3614', '#f0b268'], fog: ['#1d1410', 0.013],
-    stone: '#8a6a3a', stone2: '#5c4526', gold: '#f0c04a', accent: '#ffb03a', floor: '#2a1d12',
-    light: 0xffc27a, lane: 'sand', wallTex: 'hieroglyph', ceiling: 'lantern', backdrop: 'pyramid', torches: true, columns: true
+    label: 'Egypt Temple', sub: 'Misr ibodatxonasi',
+    sky: ['#2f8fd0', '#a9dcf2', '#ffe9c0'], fog: ['#cfe6f2', 0.007],
+    stone: '#e2bd88', stone2: '#c49a61', gold: '#f2c94c', accent: '#38d46e', accent2: '#2f7fd0', floor: '#d3ad7c',
+    light: 0xfff4dd, lane: 'sand', wallTex: 'hieroglyph', ceiling: 'none', backdrop: 'temple', torches: false, columns: false,
+    hemi: 1.05, key: 2.5, rim: 0.5, deck: 16, spot: 70
   },
   neon: {
     label: 'Neon Cyber', sub: 'Neon kibersiti', sky: ['#06010f', '#12002b'], fog: ['#0a0118', 0.03],
@@ -84,7 +87,7 @@ const disposeTree = o => { o.traverse(n => { if (n.geometry) n.geometry.dispose(
 function laneTexture(kind) {
   const pal = {
     wood: { board: 'rgb(196,138,84)', grain: 'rgba(70,38,12,.35)', mark: 'rgba(30,20,60,.85)', deck: '#c9a06a' },
-    sand: { board: 'rgb(214,176,116)', grain: 'rgba(120,86,40,.35)', mark: 'rgba(60,36,10,.8)', deck: 'rgb(226,190,132)' },
+    sand: { board: 'rgb(228,196,146)', grain: 'rgba(150,110,60,.30)', mark: 'rgba(28,70,140,.9)', deck: 'rgb(238,208,160)' },
     neon: { board: 'rgb(24,14,52)', grain: 'rgba(140,80,255,.35)', mark: 'rgba(35,230,255,.9)', deck: 'rgb(32,18,66)' },
     ice: { board: 'rgb(176,200,222)', grain: 'rgba(90,130,160,.3)', mark: 'rgba(30,70,120,.8)', deck: 'rgb(208,226,240)' }
   }[kind] || {};
@@ -110,6 +113,23 @@ function laneTexture(kind) {
       g.beginPath(); g.moveTo(x, arrowY - 26); g.lineTo(x - 9, arrowY); g.lineTo(x + 9, arrowY); g.closePath(); g.fill();
     }
     for (let i = 0; i < 7; i++) { const x = W * (0.5 + (i - 3) * 0.115); g.beginPath(); g.arc(x, pz(2.1), 4, 0, 7); g.fill(); }
+    if (kind === 'sand') {
+      // stone tiles + blue/gold inlay bands (Egypt temple look)
+      const rows = 46, rh = H / rows;
+      for (let r2 = 0; r2 < rows; r2++) {
+        g.strokeStyle = 'rgba(140,100,55,.5)'; g.lineWidth = 1.4;
+        g.beginPath(); g.moveTo(0, r2 * rh); g.lineTo(W, r2 * rh); g.stroke();
+        for (let c2 = 0; c2 <= 5; c2++) {
+          const x = c2 * (W / 5) + (r2 % 2 ? W / 10 : 0);
+          g.beginPath(); g.moveTo(x, r2 * rh); g.lineTo(x, (r2 + 1) * rh); g.stroke();
+        }
+      }
+      [0.055, 0.945].forEach(u => {
+        g.fillStyle = '#2f7fd0'; g.fillRect(W * u - 9, 0, 18, H);
+        g.fillStyle = '#f2c94c'; g.fillRect(W * u - 3, 0, 6, H);
+        for (let y = 0; y < H; y += 34) { g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(W * u - 2, y + 8, 4, 8); }
+      });
+    }
     // foul line
     g.fillStyle = pal.mark; g.fillRect(0, H - 10, W, 7);
     // edge boards darker
@@ -216,7 +236,28 @@ function ballTexture(id) {
     base.addColorStop(0, b.c1); base.addColorStop(0.5, b.c2); base.addColorStop(1, b.c1);
     g.fillStyle = base; g.fillRect(0, 0, W, H);
     const blob = (col, a) => { g.globalAlpha = a; g.fillStyle = col; for (let i = 0; i < 26; i++) { g.beginPath(); g.ellipse(r() * W, r() * H, 14 + r() * 60, 8 + r() * 34, r() * 6.28, 0, 7); g.fill(); } g.globalAlpha = 1; };
-    if (b.pat === 'swirl') { blob(b.c2, 0.55); blob('#ffffff', 0.18); }
+    if (b.pat === 'star') {
+      g.fillStyle = b.c1; g.fillRect(0, 0, W, H);
+      // shield drawn as concentric rings around the sphere front (u=.5, v=.5)
+      const rings = [[88, '#f5f7fb'], [74, b.c2], [60, '#f5f7fb'], [46, b.c2], [32, b.c1], [20, '#f5f7fb']];
+      const shields = [W * 0.25, W * 0.75];
+      for (const [r2, col] of rings) {
+        for (const sx of shields) {
+          for (const d of [-W, 0, W]) { g.fillStyle = col; g.beginPath(); g.arc(sx + d, H * 0.5, r2, 0, 7); g.fill(); }
+        }
+      }
+      g.fillStyle = '#ffffff';
+      for (const sx of shields) for (const d of [-W, 0, W]) {
+        const cx = sx + d;
+        g.save(); g.translate(cx, H * 0.5); g.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const ang = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? 8 : 17;
+          i ? g.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad) : g.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        }
+        g.closePath(); g.fill(); g.restore();
+      }
+    }
+    else if (b.pat === 'swirl') { blob(b.c2, 0.55); blob('#ffffff', 0.18); }
     else if (b.pat === 'galaxy') { blob('#ffffff', 0.5); blob(b.c2, 0.75); for (let i = 0; i < 260; i++) { g.fillStyle = '#fff'; g.globalAlpha = r(); g.fillRect(r() * W, r() * H, 1.6, 1.6); } g.globalAlpha = 1; }
     else if (b.pat === 'flame') { for (let i = 0; i < 40; i++) { g.globalAlpha = 0.35 + r() * 0.4; g.fillStyle = r() > .5 ? b.c2 : '#ffe08a'; g.beginPath(); g.ellipse(r() * W, r() * H, 6 + r() * 40, 3 + r() * 12, r() * 3, 0, 7); g.fill(); } g.globalAlpha = 1; }
     else if (b.pat === 'ice') { g.globalAlpha = 0.5; for (let i = 0; i < 30; i++) { g.strokeStyle = '#ffffff'; g.lineWidth = 1 + r() * 2; g.beginPath(); g.moveTo(r() * W, r() * H); g.lineTo(r() * W, r() * H); g.stroke(); } g.globalAlpha = 1; }
@@ -283,7 +324,7 @@ export function createClub(canvas, opts = {}) {
     scene.environment = pm.fromEquirectangular(t).texture;
     t.dispose(); pm.dispose();
   }
-  const camera = new THREE.PerspectiveCamera(58, 9 / 16, 0.05, 140);
+  const camera = new THREE.PerspectiveCamera(60, 9 / 16, 0.05, 140);
   camera.position.set(0, 1.05, 4.2);
 
   // lights (persistent, re-tinted per theme)
@@ -302,27 +343,217 @@ export function createClub(canvas, opts = {}) {
   let themeId = 'egypt', theme = THEMES.egypt;
   let envGroup = null, laneGroup = null, torchLights = [], flickerObjs = [];
   let ballMesh = null, ballMat = null, pinMeshes = [], pinShadows = null;
-  let trail = null, sparkGroup = null, aimGuide = null;
+  let trail = null, sparkGroup = null, aimGuide = null, aimArc = null, aimRing = null;
   let signMesh = null, signTex = null;
 
   // ---------------- environment
-  function buildEnv() {
-    if (envGroup) { world.remove(envGroup); disposeTree(envGroup); envGroup = null; }
-    envGroup = new THREE.Group(); world.add(envGroup);
-    torchLights = []; flickerObjs = [];
+  // ---------------- environment
+  function applyLighting() {
+    scene.fog = new THREE.FogExp2(theme.fog[0], theme.fog[1]);
+    hemi.color.set(theme.light); hemi.groundColor.set(theme.floor); hemi.intensity = theme.hemi ?? (theme.torches ? 0.8 : 0.9);
+    key.color.set(theme.light); key.intensity = theme.key ?? 1.7;
+    rim.color.set(theme.accent); rim.intensity = theme.rim ?? 0.6;
+    deckLight.color.set(theme.light); deckLight.intensity = theme.deck ?? 8;
+    deckSpot.color.set(theme.light); deckSpot.intensity = theme.spot ?? 40;
+  }
 
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(80, 24, 16), new THREE.MeshBasicMaterial({ map: skyTexture(theme.sky[0], theme.sky[1], theme.sky[2]), side: THREE.BackSide, depthWrite: false }));
-    envGroup.add(sky);
+  function stoneMaterials() {
+    const sand = new THREE.MeshStandardMaterial({ color: theme.stone, roughness: 0.88, metalness: 0.03 });
+    const sand2 = new THREE.MeshStandardMaterial({ color: theme.stone2, roughness: 0.92, metalness: 0.02 });
+    const gold = new THREE.MeshStandardMaterial({ color: theme.gold, roughness: 0.28, metalness: 0.9, emissive: new THREE.Color(theme.gold).multiplyScalar(0.16) });
+    const blue = new THREE.MeshStandardMaterial({ color: theme.accent2 || '#2f7fd0', roughness: 0.35, metalness: 0.55, emissive: new THREE.Color(theme.accent2 || '#2f7fd0').multiplyScalar(0.25) });
+    return { sand, sand2, gold, blue };
+  }
 
-    const stoneMat = new THREE.MeshStandardMaterial({ color: theme.stone, roughness: 0.92, metalness: 0.04 });
-    const stone2Mat = new THREE.MeshStandardMaterial({ color: theme.stone2, roughness: 0.95, metalness: 0.03 });
-    const goldMat = new THREE.MeshStandardMaterial({ color: theme.gold, roughness: 0.32, metalness: 0.85, emissive: new THREE.Color(theme.gold).multiplyScalar(0.12) });
+  function emblemTexture() {
+    return tex(512, 256, (g, W, H) => {
+      g.clearRect(0, 0, W, H);
+      const gold = '#f2c94c', gold2 = '#b98a1e', blue = '#2f7fd0';
+      // wings: layered feathers on both sides
+      const wing = (dir) => {
+        for (let i = 0; i < 6; i++) {
+          const y = 92 + i * 22, len = 190 - i * 22;
+          g.fillStyle = i % 2 ? gold : gold2;
+          g.beginPath();
+          g.moveTo(256 + dir * 26, y);
+          g.quadraticCurveTo(256 + dir * (26 + len * 0.6), y - 16, 256 + dir * (26 + len), y + 6);
+          g.quadraticCurveTo(256 + dir * (26 + len * 0.5), y + 18, 256 + dir * 26, y + 14);
+          g.closePath(); g.fill();
+          g.strokeStyle = 'rgba(90,60,10,.6)'; g.lineWidth = 2; g.stroke();
+        }
+      };
+      wing(-1); wing(1);
+      // scarab body
+      g.fillStyle = gold; g.beginPath(); g.ellipse(256, 132, 34, 42, 0, 0, 7); g.fill();
+      g.fillStyle = gold2; g.beginPath(); g.ellipse(256, 96, 26, 22, 0, 0, 7); g.fill();
+      g.fillStyle = blue;
+      [[-14, 70], [0, 62], [14, 70]].forEach(([dx, y]) => { g.beginPath(); g.arc(256 + dx, y, 6, 0, 7); g.fill(); });
+      g.fillStyle = 'rgba(30,20,4,.75)';
+      g.beginPath(); g.ellipse(256, 132, 4, 26, 0, 0, 7); g.fill();
+      // sun disc behind head
+      g.strokeStyle = gold2; g.lineWidth = 8; g.beginPath(); g.arc(256, 78, 44, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+    });
+  }
 
+  function envEgypt() {
+    const { sand, sand2, gold, blue } = stoneMaterials();
+    const skyTex = skyTexture(theme.sky[0], theme.sky[1], theme.sky[2]);
+    // ground
+    const groundTex = tex(512, 512, (g, W, H) => {
+      const r = rng(13);
+      g.fillStyle = '#d9b483'; g.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 64) for (let x = 0; x < W; x += 64) {
+        const t = 0.92 + r() * 0.16;
+        g.fillStyle = `rgb(${217 * t | 0},${180 * t | 0},${131 * t | 0})`;
+        g.fillRect(x + 2, y + 2, 60, 60);
+        g.strokeStyle = 'rgba(120,85,40,.35)'; g.lineWidth = 2; g.strokeRect(x + 2, y + 2, 60, 60);
+      }
+    }, [8, 8]);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.06, -18); ground.receiveShadow = quality === 'high';
+    envGroup.add(ground);
+
+    // palm helper
+    const palm = (x, z, h, sc) => {
+      const g2 = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.19, h, 8), new THREE.MeshStandardMaterial({ color: '#8a6a3c', roughness: 0.95 }));
+      trunk.position.set(0, h / 2, 0); trunk.rotation.z = 0.06; g2.add(trunk);
+      const frondMat = new THREE.MeshStandardMaterial({ color: '#3f9a52', roughness: 0.85, side: THREE.DoubleSide });
+      for (let i = 0; i < 8; i++) {
+        const fr = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.9, 4), frondMat);
+        const a = (i / 8) * Math.PI * 2;
+        fr.position.set(Math.cos(a) * 0.55, h + 0.35 + Math.sin(i) * 0.12, Math.sin(a) * 0.55);
+        fr.rotation.set(Math.cos(a) * 1.15, -a, Math.sin(a) * 1.15);
+        g2.add(fr);
+      }
+      const nuts = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshStandardMaterial({ color: '#6b4a1e', roughness: 0.9 }));
+      nuts.position.y = h + 0.1; g2.add(nuts);
+      g2.position.set(x, 0, z); g2.scale.setScalar(sc || 1);
+      return g2;
+    };
+
+    // columns with papyrus capitals lining the courtyard
+    for (let z = 2.5; z > -16; z -= 4.6) {
+      [-1, 1].forEach(sgn => {
+        const x = sgn * 2.35;
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.23, 4.3, 16), sand);
+        shaft.position.set(x, 2.15, z); shaft.castShadow = quality === 'high'; envGroup.add(shaft);
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.25, 0.44, 12), gold);
+        cap.position.set(x, 4.4, z); envGroup.add(cap);
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.3, 12), sand2);
+        base.position.set(x, 0.15, z); envGroup.add(base);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.035, 6, 16), blue);
+        ring.position.set(x, 1.5, z); ring.rotation.x = Math.PI / 2; envGroup.add(ring);
+      });
+    }
+
+    // low parapet walls with blue frieze beside the lane
+    [-1, 1].forEach(sgn => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.92, 26), sand);
+      wall.position.set(sgn * 1.72, 0.46, -7); wall.castShadow = quality === 'high'; wall.receiveShadow = quality === 'high'; envGroup.add(wall);
+      const frieze = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 26), blue);
+      frieze.position.set(sgn * 1.72, 0.86, -7); envGroup.add(frieze);
+      const cap2 = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 26), gold);
+      cap2.position.set(sgn * 1.72, 0.96, -7); envGroup.add(cap2);
+    });
+
+    // steps down to the pin deck, both sides (decor)
+    for (let s = 0; s < 3; s++) {
+      [-1, 1].forEach(sgn => {
+        const st = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12 + s * 0.1, 0.5), s % 2 ? sand2 : sand);
+        st.position.set(sgn * 2.0, 0.05 + s * 0.05, -12.4 - s * 0.5); envGroup.add(st);
+      });
+    }
+
+    // temple facade behind the pins
+    const facade = new THREE.Mesh(new THREE.BoxGeometry(9.2, 5.4, 0.5), sand);
+    facade.position.set(0, 2.7, -22.6); facade.receiveShadow = quality === 'high'; envGroup.add(facade);
+    const cornice = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.3, 0.8), gold);
+    cornice.position.set(0, 5.35, -22.5); envGroup.add(cornice);
+    const frieze2 = new THREE.Mesh(new THREE.BoxGeometry(9.3, 0.4, 0.62), blue);
+    frieze2.position.set(0, 5.0, -22.5); envGroup.add(frieze2);
+    // doorway (dark opening) behind the pin deck
+    const door = new THREE.Mesh(new THREE.BoxGeometry(2.9, 2.6, 0.2), new THREE.MeshStandardMaterial({ color: '#3a2a16', roughness: 1, emissive: new THREE.Color('#ffb75e'), emissiveIntensity: 0.35 }));
+    door.position.set(0, 1.3, -22.3); envGroup.add(door);
+    const deckGlow = new THREE.PointLight(0xffd9a0, 25, 12, 1.7);
+    deckGlow.position.set(0, 1.5, -20.4); envGroup.add(deckGlow);
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.18, 8, 24, Math.PI), gold);
+    arch.position.set(0, 2.6, -22.2); envGroup.add(arch);
+    [-1, 1].forEach(sgn => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.6, 0.24), gold);
+      post.position.set(sgn * 1.45, 1.3, -22.2); envGroup.add(post);
+      const torch = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffbb55 }));
+      torch.position.set(sgn * 1.9, 1.75, -22.2); envGroup.add(torch);
+    });
+
+    // winged scarab emblem above the door
+    const emblem = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.3), new THREE.MeshBasicMaterial({ map: emblemTexture(), transparent: true, depthWrite: false }));
+    emblem.position.set(0, 3.95, -22.28); envGroup.add(emblem);
+
+    // Anubis statue on a plinth (right side of the door)
+    const anubis = new THREE.Group();
+    const dark = new THREE.MeshStandardMaterial({ color: '#20222c', roughness: 0.55, metalness: 0.35 });
+    const gld = new THREE.MeshStandardMaterial({ color: theme.gold, roughness: 0.3, metalness: 0.85 });
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.7, 0.85), sand2); plinth.position.y = 0.35; anubis.add(plinth);
+    const collar = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.9), gld); collar.position.y = 0.72; anubis.add(collar);
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.24, 0.95, 10), dark); torso.position.y = 1.3; anubis.add(torso);
+    const headT = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 10), dark); headT.position.set(0, 1.94, 0.04); headT.scale.set(1, 0.95, 1.25); anubis.add(headT);
+    const snout = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.42, 8), dark); snout.rotation.x = Math.PI / 2.1; snout.position.set(0, 1.9, 0.28); anubis.add(snout);
+    [-1, 1].forEach(sgn => {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.34, 6), dark);
+      ear.position.set(sgn * 0.12, 2.2, 0.02); ear.rotation.z = sgn * 0.12; anubis.add(ear);
+    });
+    const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), gld); staff.position.set(0.33, 1.15, 0.1); anubis.add(staff);
+    anubis.position.set(2.55, 0, -21.2); anubis.rotation.y = -0.16; anubis.scale.setScalar(1.25);
+    envGroup.add(anubis);
+
+    // obelisks + palms framing the vista
+    [-1, 1].forEach(sgn => {
+      const ob = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.4, 5.4, 4), sand);
+      ob.position.set(sgn * 5.2, 2.7, -22); ob.rotation.y = Math.PI / 4; envGroup.add(ob);
+      const tipO = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.8, 4), gold);
+      tipO.position.set(sgn * 5.2, 5.8, -22); tipO.rotation.y = Math.PI / 4; envGroup.add(tipO);
+      envGroup.add(palm(sgn * 6.4, -19.5, 3.4, 1.15));
+      envGroup.add(palm(sgn * 7.8, -16.5, 2.9, 1.0));
+    });
+    envGroup.add(palm(-4.6, -13, 3.1, 0.95));
+    envGroup.add(palm(4.6, -13, 3.1, 0.95));
+
+    // sun disc + cartoon clouds
+    const sun2 = new THREE.Mesh(new THREE.CircleGeometry(3.2, 32), new THREE.MeshBasicMaterial({ color: '#fff6d0', fog: false }));
+    sun2.position.set(-11, 16, -60); envGroup.add(sun2);
+    const cloudMat = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, transparent: true, opacity: 0.92 });
+    for (let i = 0; i < 7; i++) {
+      const cg = new THREE.Group();
+      for (let k = 0; k < 4; k++) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(1.4 + Math.random() * 0.9, 10, 8), cloudMat);
+        puff.position.set(k * 1.5 - 2.2, Math.random() * 0.5, Math.random() * 0.6);
+        puff.scale.y = 0.62; cg.add(puff);
+      }
+      cg.position.set(-26 + i * 9, 13 + (i % 3) * 2.4, -55 - (i % 3) * 6);
+      envGroup.add(cg);
+    }
+
+    // masking sign above the pin deck
+    signTex = signTexture(themeId, laneNo);
+    signMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 0.72), new THREE.MeshBasicMaterial({ map: signTex, transparent: true }));
+    signMesh.position.set(0, 2.35, -22.19); envGroup.add(signMesh);
+
+    // pit
+    const pit = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 1.2), new THREE.MeshStandardMaterial({ color: '#2b1d10', roughness: 1 }));
+    pit.position.set(0, -0.45, PIT_Z + 0.4); envGroup.add(pit);
+
+    void skyTex;
+    applyLighting();
+  }
+
+  function envGeneric() {
+    const { sand, sand2, gold } = stoneMaterials();
+    const stoneMat = sand, stone2Mat = sand2, goldMat = gold;
     // floor
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: theme.floor, roughness: 0.95, metalness: 0.02 }));
     floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.02, -8); floor.receiveShadow = quality === 'high';
     envGroup.add(floor);
-
     // side walls
     const wTex = wallTexture(theme.wallTex);
     const wallMat = wTex ? new THREE.MeshStandardMaterial({ map: wTex, roughness: 0.9, metalness: 0.05 }) : stoneMat;
@@ -334,23 +565,17 @@ export function createClub(canvas, opts = {}) {
         strip.position.set(sgn * 3.33, 2.1, -4); envGroup.add(strip);
         const strip2 = strip.clone(); strip2.position.y = 3.4; envGroup.add(strip2);
       }
-      // wainscot band
       const band = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.5, 23), goldMat);
       band.position.set(sgn * 3.5, 0.25, -4); envGroup.add(band);
     });
-
-    // ceiling
     if (theme.ceiling !== 'none') {
       const ceil = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.25, 21), stone2Mat);
-      ceil.position.set(0, 5.1, -3);
-      envGroup.add(ceil);
+      ceil.position.set(0, 5.1, -3); envGroup.add(ceil);
       for (let z = 2; z > -13; z -= 4) {
         const beam = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.22, 0.26), stoneMat);
         beam.position.set(0, 4.95, z); envGroup.add(beam);
       }
     }
-
-    // columns
     if (theme.columns) {
       for (let z = 1.5; z > -13; z -= 4.4) {
         [-1, 1].forEach(sgn => {
@@ -360,35 +585,21 @@ export function createClub(canvas, opts = {}) {
           cap.position.set(sgn * 2.55, 4.7, z); envGroup.add(cap);
           const base = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.2, 0.6), stone2Mat);
           base.position.set(sgn * 2.55, 0.1, z); envGroup.add(base);
-          if (theme.torches && z > -12 && (Math.round(z * 10) % 2 === 0)) {
-            const flameTex2 = new THREE.MeshBasicMaterial({ color: 0xffb347 });
-            const flame = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), flameTex2);
-            flame.position.set(sgn * 2.55, 2.9, z + 0.28); envGroup.add(flame);
-            const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.34, 8), stone2Mat);
-            stick.position.set(sgn * 2.55, 2.68, z + 0.28); envGroup.add(stick);
-            if (torchLights.length < 4) {
-              const pl = new THREE.PointLight(0xffa040, 3.2, 9, 2);
-              pl.position.set(sgn * 2.55, 3.0, z + 0.28); envGroup.add(pl);
-              torchLights.push(pl); flickerObjs.push({ light: pl, mesh: flame, base: 3.2, seed: Math.random() * 9 });
-            }
-          }
         });
       }
     }
-
-    // lanterns / chandeliers
     if (theme.ceiling === 'lantern' || theme.ceiling === 'chandelier') {
-      for (let z = 1; z > -21; z -= 5.5) {
+      for (let z = 1; z > -16; z -= 5.5) {
         const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 5), goldMat);
         cord.position.set(0, 4.85, z); envGroup.add(cord);
-        const bodyMat = new THREE.MeshStandardMaterial({ color: theme.gold, emissive: new THREE.Color(theme.light), emissiveIntensity: theme.ceiling === 'chandelier' ? 1.5 : 1.1, roughness: 0.3, metalness: 0.7 });
+        const bodyMat = new THREE.MeshStandardMaterial({ color: theme.gold, emissive: new THREE.Color(theme.light), emissiveIntensity: 1.2, roughness: 0.3, metalness: 0.7 });
         const body = new THREE.Mesh(theme.ceiling === 'chandelier' ? new THREE.SphereGeometry(0.22, 16, 12) : new THREE.CylinderGeometry(0.1, 0.24, 0.34, 8), bodyMat);
         body.position.set(0, 4.5, z); envGroup.add(body);
         if (z > -14) { const pl = new THREE.PointLight(theme.light, 1.8, 11, 2); pl.position.set(0, 4.35, z); envGroup.add(pl); }
       }
     }
     if (theme.ceiling === 'neon') {
-      for (let z = 2; z > -20; z -= 3.4) {
+      for (let z = 2; z > -16; z -= 3.4) {
         const bar = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.05, 0.06), new THREE.MeshStandardMaterial({ color: theme.accent, emissive: theme.accent, emissiveIntensity: 3 }));
         bar.position.set(0, 4.9, z); envGroup.add(bar);
         if (z > -14) { const pl = new THREE.PointLight(theme.accent, 1.0, 8, 2); pl.position.set(0, 4.6, z); envGroup.add(pl); }
@@ -400,32 +611,12 @@ export function createClub(canvas, opts = {}) {
         tube.position.set(0, 4.9, z); envGroup.add(tube);
       }
     }
-
-    // backdrop
     const bg = new THREE.Group(); envGroup.add(bg);
     if (theme.backdrop === 'pyramid') {
-      const pyrMat = new THREE.MeshStandardMaterial({ color: '#4e3618', roughness: 1, emissive: new THREE.Color('#7a4a14'), emissiveIntensity: 0.5, flatShading: true });
+      const pyrMat = new THREE.MeshStandardMaterial({ color: '#c8a464', roughness: 1, emissive: new THREE.Color('#8a5f22'), emissiveIntensity: 0.3, flatShading: true });
       [[-19, -52, 7], [15.5, -58, 8.5], [-1, -70, 12]].forEach(([x, z, s2]) => {
-        const p = new THREE.Mesh(new THREE.ConeGeometry(s2, s2 * 1.2, 4), pyrMat);
-        p.position.set(x, s2 * 0.6 - 0.6, z); p.rotation.y = Math.PI / 4; bg.add(p);
-      });
-      const glowTex = tex(128, 128, (g, W, H) => {
-        const gr = g.createRadialGradient(W / 2, H / 2, 4, W / 2, H / 2, W / 2);
-        gr.addColorStop(0, 'rgba(255,214,140,.95)'); gr.addColorStop(0.35, 'rgba(255,150,60,.45)'); gr.addColorStop(1, 'rgba(255,120,40,0)');
-        g.fillStyle = gr; g.fillRect(0, 0, W, H);
-      });
-      const halo = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-      halo.position.set(-6, 7.5, -62); bg.add(halo);
-      const sun = new THREE.Mesh(new THREE.CircleGeometry(1.7, 32), new THREE.MeshBasicMaterial({ color: '#ffe6b8' }));
-      sun.position.set(-6, 7.5, -61.5); bg.add(sun);
-      const sand = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), new THREE.MeshStandardMaterial({ color: '#b98b4e', roughness: 1, emissive: new THREE.Color('#6a3f14'), emissiveIntensity: 0.35 }));
-      sand.rotation.x = -Math.PI / 2; sand.position.set(0, -0.06, -44); bg.add(sand);
-      // obelisks flanking the vista
-      [-1, 1].forEach(sgn => {
-        const ob = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.5, 6.4, 4), new THREE.MeshStandardMaterial({ color: '#8f6a3a', roughness: 0.9, emissive: new THREE.Color('#6a4318'), emissiveIntensity: 0.35 }));
-        ob.position.set(sgn * 6.5, 2.4, -26); ob.rotation.y = Math.PI / 4; bg.add(ob);
-        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.9, 4), goldMat);
-        tip.position.set(sgn * 6.5, 6.0, -26); tip.rotation.y = Math.PI / 4; bg.add(tip);
+        const p2 = new THREE.Mesh(new THREE.ConeGeometry(s2, s2 * 1.2, 4), pyrMat);
+        p2.position.set(x, s2 * 0.6 - 0.6, z); p2.rotation.y = Math.PI / 4; bg.add(p2);
       });
     } else if (theme.backdrop === 'space') {
       const planet = new THREE.Mesh(new THREE.SphereGeometry(4.4, 32, 24), new THREE.MeshStandardMaterial({ color: '#3b2a6b', emissive: '#7c3aed', emissiveIntensity: 0.5, roughness: 0.8 }));
@@ -438,51 +629,44 @@ export function createClub(canvas, opts = {}) {
       const r = rng(77);
       for (let i = 0; i < 26; i++) {
         const h = 3 + r() * 12;
-        const b = new THREE.Mesh(new THREE.BoxGeometry(1.6 + r() * 2, h, 1.2), new THREE.MeshStandardMaterial({ color: '#08031a', emissive: new THREE.Color(i % 3 ? '#ff2bd6' : '#23e6ff'), emissiveIntensity: 0.16 }));
-        b.position.set(-22 + i * 1.9, h / 2 - 1, -26 - r() * 8); bg.add(b);
+        const b2 = new THREE.Mesh(new THREE.BoxGeometry(1.6 + r() * 2, h, 1.2), new THREE.MeshStandardMaterial({ color: '#08031a', emissive: new THREE.Color(i % 3 ? '#ff2bd6' : '#23e6ff'), emissiveIntensity: 0.16 }));
+        b2.position.set(-22 + i * 1.9, h / 2 - 1, -26 - r() * 8); bg.add(b2);
       }
     } else if (theme.backdrop === 'curtain') {
       const cur = new THREE.Mesh(new THREE.PlaneGeometry(24, 9), new THREE.MeshStandardMaterial({ color: '#3b0f16', roughness: 0.95 }));
       cur.position.set(0, 3, -27); bg.add(cur);
-      for (let i = 0; i < 12; i++) {
-        const fold = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 9, 8, 1, true, 0, Math.PI), new THREE.MeshStandardMaterial({ color: '#4b131c', roughness: 0.95 }));
-        fold.position.set(-12 + i * 2.1, 3, -26.6); bg.add(fold);
-      }
     } else {
-      // classic: endless lanes silhouette
-      for (let s = -2; s <= 2; s++) {
+      for (let s2 = -2; s2 <= 2; s2++) {
         const l = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 14), new THREE.MeshStandardMaterial({ color: '#8a5c30', roughness: 0.8 }));
-        l.rotation.x = -Math.PI / 2; l.position.set(s * 1.6, -0.01, -26); bg.add(l);
+        l.rotation.x = -Math.PI / 2; l.position.set(s2 * 1.6, -0.01, -26); bg.add(l);
       }
     }
-
-    // masking unit (low wall behind the pins) with sign
-    const maskH = theme.backdrop === 'pyramid' ? 1.15 : 2.6;
+    const maskH = themeId === 'space' ? 1.1 : 2.6;
     const mask = new THREE.Mesh(new THREE.BoxGeometry(7.2, maskH, 0.3), stone2Mat);
     mask.position.set(0, maskH / 2, -21.2); envGroup.add(mask);
     const maskTop = new THREE.Mesh(new THREE.BoxGeometry(7.3, 0.12, 0.4), goldMat);
     maskTop.position.set(0, maskH + 0.05, -21.2); envGroup.add(maskTop);
-
     signTex = signTexture(themeId, laneNo);
     signMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), new THREE.MeshBasicMaterial({ map: signTex }));
     signMesh.position.set(0, maskH + 0.62, -21.0); envGroup.add(signMesh);
-
-    // pit
     const pit = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.9, 1.2), new THREE.MeshStandardMaterial({ color: '#05050a', roughness: 1 }));
     pit.position.set(0, -0.4, PIT_Z + 0.4); envGroup.add(pit);
-
-    // theme tint
-    scene.fog = new THREE.FogExp2(theme.fog[0], theme.fog[1]);
-    hemi.color.set(theme.light); hemi.groundColor.set(theme.floor); hemi.intensity = theme.torches ? 0.8 : 0.85;
-    key.color.set(theme.light); key.intensity = theme.torches ? 1.15 : 1.6;
-    rim.color.set(theme.accent); rim.intensity = theme.torches ? 0.45 : 0.7;
-    deckLight.color.set(theme.light); deckLight.intensity = 10;
-    deckSpot.color.set(theme.light); deckSpot.intensity = theme.torches ? 70 : 55;
+    applyLighting();
   }
 
-  // ---------------- lane
+  function buildEnv() {
+    renderer.setClearColor(new THREE.Color(theme.sky[1]), 1);
+    if (envGroup) { world.remove(envGroup); disposeTree(envGroup); envGroup = null; }
+    envGroup = new THREE.Group(); world.add(envGroup);
+    torchLights = []; flickerObjs = [];
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(90, 24, 16), new THREE.MeshBasicMaterial({ map: skyTexture(theme.sky[0], theme.sky[1], theme.sky[2]), side: THREE.BackSide, depthWrite: false }));
+    envGroup.add(sky);
+    if (themeId === 'egypt') envEgypt(); else envGeneric();
+  }
+
+
   function buildLane() {
-    if (laneGroup) { world.remove(laneGroup); disposeTree(laneGroup); laneGroup = null; aimGuide = null; }
+    if (laneGroup) { world.remove(laneGroup); disposeTree(laneGroup); laneGroup = null; aimGuide = null; aimArc = null; aimRing = null; }
     laneGroup = new THREE.Group(); world.add(laneGroup);
 
     const laneMat = new THREE.MeshStandardMaterial({ map: laneTexture(theme.lane), roughness: theme.lane === 'ice' ? 0.18 : 0.34, metalness: theme.lane === 'ice' ? 0.55 : 0.06 });
@@ -494,10 +678,10 @@ export function createClub(canvas, opts = {}) {
     const appTex = approachTexture(theme.lane); appTex.wrapS = appTex.wrapT = THREE.RepeatWrapping; appTex.repeat.set(1, 2.4);
     const appMat = new THREE.MeshStandardMaterial({ map: appTex, roughness: 0.42, metalness: 0.05 });
     const app = new THREE.Mesh(new THREE.BoxGeometry(LANE_W + 0.5, 0.08, 5.2), appMat);
-    app.position.set(0, -0.04, 2.55); app.receiveShadow = quality === 'high'; laneGroup.add(app);
+    app.position.set(0, -0.055, 2.55); app.receiveShadow = quality === 'high'; laneGroup.add(app);
 
     // gutters
-    const gutMat = new THREE.MeshStandardMaterial({ color: theme.lane === 'ice' ? '#41556b' : '#2a2a33', roughness: 0.5, metalness: 0.6 });
+    const gutMat = new THREE.MeshStandardMaterial({ color: themeId === 'egypt' ? '#c9a06a' : theme.lane === 'ice' ? '#41556b' : '#2a2a33', roughness: themeId === 'egypt' ? 0.85 : 0.5, metalness: themeId === 'egypt' ? 0.1 : 0.6 });
     [-1, 1].forEach(s => {
       const g = new THREE.Mesh(new THREE.BoxGeometry(GUT_W, 0.1, LANE_LEN), gutMat);
       g.position.set(s * (LANE_W / 2 + GUT_W / 2), -0.06, -LANE_LEN / 2 + 0.2); laneGroup.add(g);
@@ -514,21 +698,31 @@ export function createClub(canvas, opts = {}) {
     deck.position.set(0, 0.012, DECK_Z + 0.3); laneGroup.add(deck);
 
     // foul line glow
-    const foul = new THREE.Mesh(new THREE.BoxGeometry(LANE_W + 0.4, 0.01, 0.05), new THREE.MeshBasicMaterial({ color: theme.accent }));
-    foul.position.set(0, 0.012, 0.08); laneGroup.add(foul);
+    const foul = new THREE.Mesh(new THREE.BoxGeometry(LANE_W + 0.16, 0.008, 0.028), new THREE.MeshBasicMaterial({ color: theme.accent, toneMapped: false }));
+    foul.position.set(0, 0.014, 0.12); laneGroup.add(foul);
 
-    // aim guide (dashed glow line + arrow)
+    // aim beam (bright green tapered beam to the pins) + power arc + aim ring
     {
-      const gTex = tex(64, 256, (g, W, H) => {
-        g.clearRect(0, 0, W, H);
-        g.fillStyle = 'rgba(255,255,255,.92)';
-        for (let y = 0; y < H; y += 32) g.fillRect(W / 2 - 5, y, 10, 18);
-      });
-      gTex.wrapT = THREE.RepeatWrapping; gTex.repeat.set(1, 8);
-      const gMat = new THREE.MeshBasicMaterial({ map: gTex, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(theme.accent) });
-      aimGuide = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 8.5), gMat);
-      aimGuide.rotation.x = -Math.PI / 2; aimGuide.position.set(0, 0.02, -4.2);
+      const bg2 = new THREE.BufferGeometry();
+      const half = 0.16, zFar = 16.4;
+      const verts = new Float32Array([-0.035, 0, 0.05, 0.035, 0, 0.05, -half, 0, -zFar, half, 0, -zFar]);
+      bg2.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+      bg2.setIndex([0, 1, 2, 1, 3, 2]);
+      bg2.computeVertexNormals();
+      const bMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(theme.accent), transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false });
+      aimGuide = new THREE.Mesh(bg2, bMat);
+      aimGuide.position.set(0, 0.025, 0);
       laneGroup.add(aimGuide);
+
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, side: THREE.DoubleSide, toneMapped: false });
+      aimRing = new THREE.Mesh(new THREE.RingGeometry(0.155, 0.178, 52), ringMat);
+      aimRing.rotation.x = -Math.PI / 2; aimRing.position.set(0, 0.012, 0.35);
+      laneGroup.add(aimRing);
+
+      aimArc = new THREE.Mesh(new THREE.RingGeometry(0.20, 0.245, 32, 1, -1.1, 2.2),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(theme.accent), transparent: true, opacity: 0.95, side: THREE.DoubleSide, toneMapped: false }));
+      aimArc.rotation.x = -Math.PI / 2; aimArc.position.set(0, 0.032, 0.35);
+      laneGroup.add(aimArc);
     }
 
     // pindecks shadows catcher
@@ -573,6 +767,7 @@ export function createClub(canvas, opts = {}) {
     PIN_SPOTS.forEach((s, i) => {
       const mesh = new THREE.Mesh(geo, mat);
       mesh.castShadow = quality === 'high'; mesh.receiveShadow = false;
+      mesh.scale.setScalar(1.22);
       mesh.position.set(s.x, 0, s.z);
       world.add(mesh);
       pinMeshes.push({
@@ -758,7 +953,7 @@ export function createClub(canvas, opts = {}) {
         if (p.down || !p.mesh.visible) continue;
         const dx = p.pos.x - b.pos.x, dz = p.pos.z - b.pos.z;
         const d2 = dx * dx + dz * dz;
-        const rr = BALL_R + 0.075;
+        const rr = BALL_R + 0.095;
         if (d2 < rr * rr && b.pos.z < 0.5) {
           const d = Math.sqrt(d2) || 0.001;
           const nx = dx / d, nz = dz / d;
@@ -812,7 +1007,7 @@ export function createClub(canvas, opts = {}) {
             if (q === p || q.down || !q.mesh.visible) continue;
             const dx = q.pos.x - p.pos.x, dz = q.pos.z - p.pos.z;
             const d = Math.hypot(dx, dz);
-            const rr = 0.155;
+            const rr = 0.185;
             if (d < rr) {
               const nx = dx / (d || 1), nz = dz / (d || 1);
               const e = 0.72;
@@ -838,15 +1033,15 @@ export function createClub(canvas, opts = {}) {
     camT += dt;
     if (camState === 'aim') {
       const sway = idle ? Math.sin(camT * 0.45) * 0.04 : 0;
-      tgtPos.set(aim.x * 0.55 + sway, 0.49, 3.30);
-      tgtLook.set(aim.x * 0.30 - aim.angle * 3.0, 0.24, -17.6);
+      tgtPos.set(aim.x * 0.30 + sway, 0.34, 1.34);
+      tgtLook.set(aim.x * 0.55 - aim.angle * 4.0, 0.26, -9.5);
     } else if (camState === 'roll' && ballMesh) {
       const bp = ballMesh.position;
-      tgtPos.set(bp.x * 0.55, 0.60 + Math.max(0, 1.0 - Math.abs(bp.z) * 0.03), bp.z + 2.6);
-      tgtLook.set(bp.x * 0.85, 0.18, bp.z - 6);
+      tgtPos.set(bp.x * 0.42, 0.66 + Math.max(0, 0.8 - Math.abs(bp.z) * 0.034), bp.z + 2.45);
+      tgtLook.set(bp.x * 0.9, 0.22, bp.z - 8);
     } else if (camState === 'impact') {
-      tgtPos.set(1.15, 0.95, DECK_Z + 2.5);
-      tgtLook.set(0, 0.18, DECK_Z - 0.4);
+      tgtPos.set(0.92, 0.98, DECK_Z + 2.75);
+      tgtLook.set(0, 0.30, DECK_Z - 0.55);
     } else if (camState === 'hero') {
       const a = camT * 0.16;
       tgtPos.set(Math.sin(a) * 3.0, 2.05 + Math.sin(camT * 0.3) * 0.06, 5.4 + Math.cos(a) * 0.8);
@@ -925,6 +1120,7 @@ export function createClub(canvas, opts = {}) {
     anim = null;
     camState = 'deck';
     if (trail) trail.visible = false;
+    if (aimGuide) aimGuide.visible = false;
     rollSound(false);
     a.resolve({ knocked: knockedIds(a.startStanding), gutter: a.ball.gutter });
   }
@@ -957,10 +1153,19 @@ export function createClub(canvas, opts = {}) {
         ballMesh.visible = true;
       }
       if (aimGuide) {
-        aimGuide.position.x = aim.x * 0.6;
-        aimGuide.rotation.z = -aim.angle * 1.4;
-        aimGuide.material.opacity = 0.28 + aim.power * 0.4;
+        aimGuide.position.set(aim.x, 0.025, 0.32);
+        aimGuide.rotation.y = -aim.angle * 2.4;
+        aimGuide.material.opacity = 0.35 + aim.power * 0.4;
       }
+      if (aimArc) {
+        aimArc.position.set(aim.x, 0.032, 0.35);
+        aimArc.rotation.z = -aim.angle * 2.4;
+        const span = 0.5 + aim.power * 1.9;
+        aimArc.geometry.dispose();
+        aimArc.geometry = new THREE.RingGeometry(0.20, 0.245, 32, 1, -span / 2 - Math.PI / 2, span);
+        aimArc.material.color.set(aim.power > 0.82 ? 0xffa62b : theme.accent);
+      }
+      if (aimRing) { aimRing.position.set(aim.x, 0.03, 0.35); aimRing.rotation.z = -aim.angle * 2.4; }
     },
     setPower(p) { aim.power = THREE.MathUtils.clamp(p, 0, 1); },
     resetPins(standing) { resetPins(standing); },
@@ -968,11 +1173,21 @@ export function createClub(canvas, opts = {}) {
     get knocked() { return knockedIds(); },
     camera(state) { camState = state; },
     hero() { camState = 'hero'; idle = true; ballMesh.visible = false; },
-    idle() { camState = 'aim'; idle = true; },
+    idle() {
+      camState = 'aim'; idle = true;
+      if (aimGuide) aimGuide.visible = true;
+      if (aimArc) aimArc.visible = true;
+      if (aimRing) aimRing.visible = true;
+      if (ballMesh) { ballMesh.visible = true; ballMesh.position.set(aim.x, BALL_R, 0.35); ballMesh.rotation.set(0, 0, 0); }
+    },
     newFrame() {
       resetPins(null);
+      if (aimGuide) aimGuide.visible = true;
+      if (aimArc) aimArc.visible = true;
+      if (aimRing) aimRing.visible = true;
       ballMesh.visible = true;
       ballMesh.position.set(aim.x, BALL_R, 0.35);
+      ballMesh.rotation.set(0, 0, 0);
       trail.geometry.attributes.position.array.fill(0);
       trail.visible = false;
       camState = 'aim';
@@ -987,6 +1202,9 @@ export function createClub(canvas, opts = {}) {
         camState = 'roll'; idle = false;
         trail.geometry.attributes.position.array.fill(0);
         trail.visible = true;
+        if (aimGuide) aimGuide.visible = false;
+        if (aimArc) aimArc.visible = false;
+        if (aimRing) aimRing.visible = false;
         sfx('release');
         rollSound(true);
         const onHit = (p, power) => {
@@ -1012,6 +1230,7 @@ export function createClub(canvas, opts = {}) {
     click() { sfx('click'); },
     setBowler(id) { bowlerId = id; },
     setQuality() { },
+    _dbg() { return { scene, world, laneGroup, aimGuide, aimArc, aimRing, ballMesh, THREE }; },
     resize(w, h) {
       const W = w || canvas.clientWidth || 390, H = h || canvas.clientHeight || 844;
       renderer.setSize(W, H, false);
