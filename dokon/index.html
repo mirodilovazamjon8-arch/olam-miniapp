@@ -1,23 +1,181 @@
-<!doctype html><html lang="uz"><head><meta charset="utf-8"><base href="/dokon/">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content,maximum-scale=1">
-<meta name="theme-color" content="#f7f7f8">
-<title>One DOKON</title>
-<link rel="stylesheet" href="./dokon.css?v=dk-1">
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><base href="/dokon/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ONE STORE</title>
 <script src="/assets/telegram-web-app.js"></script>
-</head><body>
-<header class="dk-top">
-  <a class="dk-back" href="/" aria-label="Orqaga">‹</a>
-  <div class="dk-brand"><span>ONE</span> DOKON</div>
-  <button class="dk-cartbtn" type="button" data-cart aria-label="Savat">🛍<b data-cart-count hidden>0</b></button>
-</header>
-<div class="dk-search"><input type="search" data-q placeholder="Mahsulot qidirish…" autocomplete="off"><span aria-hidden="true">🔍</span></div>
-<div class="dk-chips" data-chips></div>
-<div class="dk-note" data-note>Katalog to‘ldirilmoqda — hozircha namuna mahsulotlar.</div>
-<main class="dk-grid" data-grid></main>
-<div class="dk-empty" data-empty hidden><b>Mahsulot topilmadi</b><span>Boshqa bo‘lim yoki nom bilan urinib ko‘ring.</span></div>
-<div class="dk-bar" data-bar hidden>
-  <button class="dk-bar-btn" type="button" data-cart><span data-bar-total>0 so‘m</span><em data-bar-count>0 ta</em></button>
-</div>
-<div class="dk-sheet" data-sheet hidden></div>
-<script type="module" src="./dokon.js?v=dk-1"></script>
-</body></html>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,system-ui,sans-serif;background:#d9d0c3;color:#171412;overflow:hidden;height:100dvh}
+button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none}
+#world{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.wall{position:absolute;width:702px;height:1100px;left:-351px;top:-550px;backface-visibility:hidden;
+ background:linear-gradient(115deg,#0000 30%,#fff9 38%,#0000 46%,#0000 55%,#fff7 61%,#0000 68%),
+ linear-gradient(90deg,#0002,#0000 12%,#0000 88%,#0002),
+ linear-gradient(#e9e3d9 0,#f7f3ec 22%,#ece5da 76%,#c9b69a 76.3%,#b49c7c 100%)}
+.arch{position:absolute;left:70px;right:70px;top:230px;height:606px;border-radius:281px 281px 0 0;background:#f3eee6;box-shadow:inset 0 14px 34px #0002}
+.brand{position:absolute;top:285px;width:100%;text-align:center;font:34px Georgia,serif;letter-spacing:10px}
+.rail{position:absolute;left:110px;right:110px;top:380px;height:6px;border-radius:3px;background:#2b2622}
+.shelf{position:absolute;left:120px;right:120px;height:14px;background:#fff;box-shadow:0 12px 18px #0003}
+.item{position:absolute;transform-origin:top center;filter:drop-shadow(14px 16px 10px #0004)}
+.item svg,.item img{width:100%;height:100%;display:block;object-fit:contain}
+.dot{position:absolute;left:50%;top:45%;width:30px;height:30px;margin:-15px;border-radius:50%;background:#fffd;box-shadow:0 0 0 7px #fff6}
+.dot:after{content:"";position:absolute;inset:10px;border-radius:50%;background:#171412}
+nav{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:5px;background:#fff;border-radius:40px;box-shadow:0 8px 24px #0003}
+nav{max-width:calc(100vw - 16px);overflow-x:auto}
+nav button{padding:10px 9px;border-radius:30px;font-size:13px;white-space:nowrap}
+nav .on{background:#171412;color:#fff}
+#back{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top));z-index:8;width:38px;height:38px;border-radius:50%;background:#ffffffe6;color:#171412;display:grid;place-items:center;font-size:24px;line-height:1;box-shadow:0 6px 16px #0002;text-decoration:none}
+#shade{position:fixed;inset:0;background:#f2eee8d9;backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:.35s}
+#shade.on{opacity:1;pointer-events:auto}
+#big{position:fixed;left:50%;top:4%;width:min(64vw,260px);height:48%;transform:translateX(-50%) scale(.6);opacity:0;transition:.45s cubic-bezier(.2,1.3,.4,1);pointer-events:none;filter:drop-shadow(0 24px 20px #0004)}
+#big svg,#big img{width:100%;height:100%;object-fit:contain}
+#big.on{transform:translateX(-50%) scale(1);opacity:1}
+#sheet{position:fixed;left:8px;right:8px;bottom:8px;max-width:460px;max-height:80dvh;overflow:auto;margin:auto;padding:18px;background:#fff;border-radius:22px;transform:translateY(calc(100% + 40px));transition:.4s;z-index:9}
+#sheet.on{transform:none}
+.x{float:right;font-size:24px;line-height:1;padding:4px 8px}
+.sizes{display:flex;gap:8px;margin:14px 0}
+.sizes button{flex:1;padding:11px;border:1px solid #ddd5ca;border-radius:12px}
+.sizes .on{background:#171412;color:#fff}
+.main{width:100%;padding:15px;border-radius:14px;background:#171412;color:#fff;font-weight:600}
+.main:disabled{opacity:.35}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+input{width:100%;padding:13px;margin-bottom:8px;border:1px solid #ddd5ca;border-radius:12px;font-size:16px}
+#fly,#drop{position:fixed;left:50%;opacity:0;pointer-events:none}
+#fly{top:58%;width:170px;height:170px;margin-left:-85px;z-index:6}
+#drop{top:8%;width:200px;height:44%;margin-left:-100px;z-index:5}
+#drop svg,#drop img{width:100%;height:100%;object-fit:contain}
+#fly svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 18px 14px #0005)}
+</style></head><body>
+<a id="back" href="/" aria-label="Orqaga">‹</a>
+<div id="stage"><div id="world"></div></div>
+<nav><button data-wall="0">Kiyimlar</button><button data-wall="2">Sumkalar</button><button data-wall="3">Palto</button><button data-wall="5">Futbolka</button><button id="cartBtn">Savat 0</button></nav>
+<div id="shade"></div><div id="big"></div><div id="drop"></div><div id="fly"><svg viewBox="0 0 170 170"><path d="M55 52V36c0-34 60-34 60 0v16" fill="none" stroke="#171412" stroke-width="7"/><path d="M18 50H152L162 168H8Z" fill="#171412"/><path d="M18 50H152L150 62H20Z" fill="#3a332e"/><text x="85" y="122" text-anchor="middle" fill="#fff" font="600 18px sans-serif" font-size="18" letter-spacing="3">ONE</text></svg></div><div id="sheet"></div>
+<script>
+// ===== MAHSULOTLAR: img ga shaffof PNG manzilini yozing, bo'sh bo'lsa chizma chiqadi =====
+const P=[
+ {id:1,n:"Qizil ko‘ylak",p:890000,w:0,t:"dress",c:"#b5121b",img:""},
+ {id:2,n:"Qora ko‘ylak",p:750000,w:0,t:"dress",c:"#1c1a1d",img:""},
+ {id:3,n:"Krem ko‘ylak",p:820000,w:1,t:"dress",c:"#d9c3a2",img:""},
+ {id:4,n:"Pushti ko‘ylak",p:690000,w:1,t:"dress",c:"#d98c9d",img:""},
+ {id:5,n:"Qora sumka",p:450000,w:2,t:"bag",c:"#1c1a1d",img:""},
+ {id:6,n:"Oq sumka",p:420000,w:2,t:"bag",c:"#e8e1d5",img:""},
+ {id:7,n:"Kumush ko‘ylak",p:990000,w:4,t:"dress",c:"#9a9ea6",img:""},
+ {id:8,n:"Zumrad ko‘ylak",p:940000,w:4,t:"dress",c:"#0d6b52",img:""},
+ {id:9,n:"Ko‘k palto",p:1350000,w:3,t:"coat",c:"#243b63",img:""},
+ {id:10,n:"Jigarrang palto",p:1290000,w:3,t:"coat",c:"#8a5a38",img:""},
+ {id:11,n:"Oq futbolka",p:180000,w:5,t:"shirt",c:"#e4ded3",img:""},
+ {id:12,n:"Qora futbolka",p:180000,w:5,t:"shirt",c:"#232023",img:""},
+ {id:13,n:"Binafsha ko‘ylak",p:860000,w:1,t:"dress",c:"#6a3d9a",img:""},
+ {id:14,n:"Jigarrang sumka",p:480000,w:2,t:"bag",c:"#7a4a2b",img:""}];
+const BRAND="ONE STORE", ORDER_URL="/api/order", $=s=>document.querySelector(s);
+const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand(); tg?.disableVerticalSwipes?.();
+const som=n=>n.toLocaleString("ru-RU")+" so‘m";
+const esc=s=>String(s).replace(/[&<>"]/g,m=>"&#"+m.charCodeAt(0)+";");
+let uid=0;
+function art(x){
+ if(x.img) return `<img src="${x.img}" alt="${esc(x.n)}">`;
+ const g="g"+x.id+"-"+(++uid), grad=`<defs><linearGradient id="${g}" x1="0" x2="1">${[0,.18,.32,.5,.66,.82,1].map((o,i)=>`<stop offset="${o}" stop-color="${x.c}" style="stop-color:color-mix(in srgb,${x.c},${i%2?"#fff 24%":"#000 28%"})"/>`).join("")}</linearGradient></defs>`;
+ if(x.t==="bag") return `<svg viewBox="0 0 120 120">${grad}<path d="M35 52C35 8 85 8 85 52" fill="none" stroke="${x.c}" stroke-width="7"/><path d="M16 46H104L112 108Q60 122 8 108Z" fill="url(#${g})"/><circle cx="60" cy="66" r="6" fill="#c9a45c"/></svg>`;
+ const hanger=`<path d="M70 30V14q0-11 10-9M28 48L70 30l42 18Z" fill="none" stroke="#2b2622" stroke-width="3"/>`;
+ if(x.t==="coat") return `<svg viewBox="0 0 140 320">${grad}${hanger}<path d="M42 40L70 46 98 40 118 58 134 220 112 224 102 110 112 290H28L38 110 28 224 6 220 22 58Z" fill="url(#${g})"/><path d="M50 42L70 120 90 42M70 120V290" fill="none" stroke="#0005" stroke-width="3"/><path d="M38 168H102" stroke="#0006" stroke-width="9"/></svg>`;
+ if(x.t==="shirt") return `<svg viewBox="0 0 140 320">${grad}${hanger}<path d="M44 40Q70 66 96 40L134 66 120 110 104 102 108 210H32L36 102 20 110 6 66Z" fill="url(#${g})"/></svg>`;
+ return `<svg viewBox="0 0 140 320">${grad}<path d="M70 30V14q0-11 10-9M28 48L70 30l42 18Z" fill="none" stroke="#2b2622" stroke-width="3"/><path d="M42 42L52 40Q70 72 88 40L98 42 104 82 90 130Q116 210 130 296Q104 318 84 302Q62 322 40 304Q22 314 10 298Q28 205 50 130L36 82Z" fill="url(#${g})"/><path d="M52 130Q70 142 90 130M60 140Q48 220 40 300M78 142Q92 225 96 300" fill="none" stroke="#0004" stroke-width="3"/></svg>`;
+}
+const world=$("#world");
+for(let i=0;i<6;i++){
+ const w=document.createElement("div"); w.className="wall";
+ w.style.transform=`rotateY(${-i*60}deg) translateZ(-606px)`;
+ const list=P.filter(x=>x.w===i), bags=i%2===0&&list[0]?.t==="bag";
+ w.innerHTML=`<div class="arch"></div><div class="brand">${BRAND}</div>`+
+  (bags?`<div class="shelf" style="top:540px"></div><div class="shelf" style="top:720px"></div><div class="shelf" style="top:900px"></div>`
+   :list.length?`<div class="rail"></div>`:`<div class="shelf" style="top:720px"></div>`);
+ list.forEach((x,k)=>{
+  const b=document.createElement("button"); b.className="item"; b.setAttribute("aria-label",x.n);
+  b.style.cssText=bags?`left:256px;top:${356+k*180}px;width:190px;height:190px`:`left:${list.length>2?92+k*176:116+k*240}px;top:372px;width:${list.length>2?166:230}px;height:520px`;
+  b.innerHTML=art(x)+`<span class="dot"></span>`; b.dataset.id=x.id; w.append(b);
+ });
+ world.append(w);
+}
+// Real surat: img/1.png, img/2.png ... fayllari bo'lsa, chizma o'rniga chiqadi
+P.forEach(x=>{const im=new Image();im.onload=()=>{x.img=im.src;document.querySelectorAll(`.item[data-id="${x.id}"]`).forEach(b=>b.innerHTML=art(x)+'<span class="dot"></span>')};im.src=x.img||`img/${x.id}.png`});
+let yaw=0,goal=0,px=null,moved=0,down=null;
+const stage=$("#stage");
+stage.onpointerdown=e=>{px=e.clientX;moved=0;down=e.target.closest(".item")};
+addEventListener("pointermove",e=>{if(px===null)return;const d=e.clientX-px;px=e.clientX;moved+=Math.abs(d);goal+=d*.22});
+addEventListener("pointerup",()=>{if(px!==null&&moved<8&&down)open(+down.dataset.id);px=null});
+addEventListener("pointercancel",()=>px=null);
+stage.addEventListener("click",e=>{const b=e.target.closest(".item");if(b&&e.detail===0)open(+b.dataset.id)});
+(function loop(){
+ yaw+=(goal-yaw)*.12;
+ const p=innerHeight*.62, s=Math.max(.92,innerHeight/780);
+ stage.style.perspective=p+"px";
+ world.style.transform=`translateZ(${p}px) scale3d(${s},${s},${s}) rotateY(${yaw}deg)`;
+ let near=((Math.round(yaw/60)%6)+6)%6;
+ [...world.children].forEach((w,i)=>{const a=(((yaw-i*60)%360)+540)%360-180;w.style.visibility=Math.abs(a)<100?"visible":"hidden"});
+ document.querySelectorAll("[data-wall]").forEach(b=>b.classList.toggle("on",+b.dataset.wall===near));
+ requestAnimationFrame(loop);
+})();
+document.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{const t=b.dataset.wall*60;goal=t+360*Math.round((goal-t)/360)});
+let cart=[]; try{cart=JSON.parse(localStorage.cart||"[]")}catch{}
+const sheet=$("#sheet"), shade=$("#shade"), big=$("#big");
+const save=()=>{try{localStorage.cart=JSON.stringify(cart)}catch{};$("#cartBtn").textContent="Savat "+cart.length};
+const show=h=>{sheet.innerHTML=`<button class="x" aria-label="Yopish">×</button>`+h;sheet.classList.add("on");shade.classList.add("on");sheet.querySelector(".x").onclick=close};
+function close(){[sheet,shade,big].forEach(e=>e.classList.remove("on"))}
+shade.onclick=close;
+function open(id){
+ const x=P.find(i=>i.id===id); let size=x.t==="bag"?"-":null;
+ big.innerHTML=art(x); big.classList.add("on");
+ show(`<h2>${x.n}</h2><p>${som(x.p)}</p>${size?"<br>":`<div class="sizes">${["XS","S","M","L","XL"].map(s=>`<button>${s}</button>`).join("")}</div>`}<button class="main" id="add" ${size?"":"disabled"}>${size?"Savatga qo‘shish":"O‘lchamni tanlang"}</button>`);
+ const add=$("#add");
+ sheet.querySelectorAll(".sizes button").forEach(b=>b.onclick=()=>{
+  sheet.querySelectorAll(".sizes button").forEach(o=>o.classList.toggle("on",o===b));
+  size=b.textContent; add.disabled=false; add.textContent="Savatga qo‘shish";
+ });
+ add.onclick=()=>{
+  add.disabled=true; cart.push({id,size}); packIt(x);
+ };
+}
+async function packIt(x){
+ const drop=$("#drop"), bag=$("#fly");
+ drop.innerHTML=art(x);
+ sheet.classList.remove("on"); big.classList.remove("on");
+ const run=(el,frames,ms,delay=0)=>el.animate(frames,{duration:ms,delay,easing:"cubic-bezier(.45,0,.25,1)",fill:"both"});
+ const down=innerHeight*.58+60-innerHeight*.08-drop.offsetHeight*.5;
+ const a1=run(bag,[{opacity:0,transform:"translateY(60vh)"},{opacity:1,transform:"translateY(0)"}],450);
+ const a2=run(drop,[
+   {opacity:1,transform:"translateY(0) scale(1)",clipPath:"inset(0 0 0 0)"},
+   {opacity:1,transform:"translateY(-20px) scale(.75) rotate(-6deg)",clipPath:"inset(0 0 0 0)",offset:.3},
+   {opacity:1,transform:`translateY(${down}px) scale(.3)`,clipPath:"inset(0 0 0 0)",offset:.8},
+   {opacity:0,transform:`translateY(${down+50}px) scale(.2)`,clipPath:"inset(0 0 100% 0)"}],1000,300);
+ await a2.finished;
+ await run(bag,[{transform:"scale(1)"},{transform:"scale(1.14,.86)"},{transform:"scale(.94,1.08)"},{transform:"scale(1)"}],380).finished;
+ const t=$("#cartBtn").getBoundingClientRect(), r=bag.getBoundingClientRect();
+ const dx=t.left+t.width/2-(r.left+r.width/2), dy=t.top+t.height/2-(r.top+r.height/2);
+ const a4=run(bag,[{opacity:1,transform:"translate(0,0) scale(1)"},{opacity:.3,transform:`translate(${dx}px,${dy}px) scale(.15)`}],600,150);
+ await a4.finished;
+ [bag,drop].forEach(e=>e.getAnimations().forEach(n=>n.cancel()));
+ save(); close(); tg?.HapticFeedback?.notificationOccurred("success");
+ $("#cartBtn").animate([{transform:"scale(1)"},{transform:"scale(1.3)"},{transform:"scale(1)"}],300);
+}
+$("#cartBtn").onclick=showCart;
+function showCart(){
+ big.classList.remove("on");
+ const rows=cart.map((c,i)=>{const x=P.find(y=>y.id===c.id);return `<div class="row"><span>${x.n} ${c.size==="-"?"":"("+c.size+")"}</span><span>${som(x.p)} <button data-del="${i}" aria-label="O‘chirish">×</button></span></div>`}).join("");
+ const sum=cart.reduce((s,c)=>s+P.find(y=>y.id===c.id).p,0);
+ show(`<h2>Savat</h2>`+(cart.length?`${rows}<div class="row"><b>Jami</b><b>${som(sum)}</b></div><br>
+  <form><input name="name" placeholder="Ismingiz" required maxlength="60" value="${esc(tg?.initDataUnsafe?.user?.first_name||'')}"><input name="phone" type="tel" placeholder="Telefon" required maxlength="20"><input name="address" placeholder="Manzil" required maxlength="200"><button class="main">Buyurtma berish</button></form><p id="msg"></p>`:`<p>Savat bo‘sh. Kiyim ustiga bosib qo‘shing.</p>`));
+ sheet.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.del,1);save();showCart()});
+ const f=sheet.querySelector("form"); if(!f)return;
+ f.onsubmit=async e=>{
+  e.preventDefault(); const btn=f.querySelector("button"); btn.disabled=true; btn.textContent="Yuborilmoqda…";
+  try{
+   const r=await fetch(ORDER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg?.initData||"",cart,...Object.fromEntries(new FormData(f))})});
+   if(!r.ok)throw 0;
+   cart=[];save();show("<h2>Buyurtma qabul qilindi</h2><p>Do‘kon siz bilan bog‘lanadi.</p>");
+   tg?.HapticFeedback?.notificationOccurred("success");
+  }catch{btn.disabled=false;btn.textContent="Buyurtma berish";$("#msg").textContent="Yuborilmadi. Internetni tekshirib, qayta urinib ko‘ring."}
+ };
+}
+save();
+</script></body></html>
