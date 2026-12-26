@@ -80,3 +80,11 @@ Shu sababli relizdan oldin uni brendsiz umumiy avtomobil modeliga almashtirish t
 
 Qolgan hamma narsa (protsedural binolar, HUD, ikonkalar, shaderlar, ovoz yo'q) — loyiha kodi,
 litsenziya loyiha bilan bir xil.
+
+## 6. DOKON (ONE STORE) mahsulot suratlari — `dokon/img/1..14.png`
+
+Do'kondagi kiyim/sumka suratlari — **AI studio render** (Arena image model) bilan yaratilgan
+original tasvirlar: hech qanday tayyor foto litsenziyasi ishlatilmagan, fon olib tashlanib
+shaffof PNG qilingan (`tools/cutout.py` bilan qayta ishlanadi).
+Litsenziya: loyiha bilan bir xil — erkin foydalanish, o'zgartirish va almashtirish mumkin.
+Real do'kon suratlari bo'lsa — shu fayllarning ustiga `img/<id>.png` nomi bilan qo'yish kifoya.
