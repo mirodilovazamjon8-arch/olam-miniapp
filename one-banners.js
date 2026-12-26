@@ -19,7 +19,7 @@ const K = {
 };
 
 const G = {
-  mafia: { img: D + 'mafia-banner-sharp.webp', href: '/mafia-lobby/index.html?v=om-1', title: 'Mafia', cta: 'play',
+  mafia: { img: D + 'mafia-banner-sharp.webp', href: '/mafia-lobby/?v=om-1', title: 'Mafia', cta: 'play',
     text: { uz: 'Do‘stlar bilan onlayn o‘ynang', ru: 'Играйте онлайн с друзьями', en: 'Play online with friends' } },
   snake: { img: D + 'snake.webp', href: './snake/', title: 'One SNAKE', cta: 'play',
     text: { uz: 'Neon ilon arenasi — 3D', ru: 'Неоновая арена змейки — 3D', en: 'Neon snake arena — 3D' } },

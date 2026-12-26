@@ -1,6 +1,6 @@
 // One — O‘yinlar: barcha o‘yinlar shu bo‘limda (Mafia, Snake, Pet, Bowling + 2048, X-O, Xotira).
 const GAMES = [
-  { id: 'mafia', icon: '🌙', name: 'Mafia', text: 'Do‘stlar bilan onlayn o‘ynang', bg: 'linear-gradient(135deg,#3b1a5c,#120818)', img: './assets/desert/mafia-banner-sharp.webp', href: '/mafia-lobby/index.html?v=om-1' },
+  { id: 'mafia', icon: '🌙', name: 'Mafia', text: 'Do‘stlar bilan onlayn o‘ynang', bg: 'linear-gradient(135deg,#3b1a5c,#120818)', img: './assets/desert/mafia-banner-sharp.webp', href: '/mafia-lobby/?v=om-1' },
   { id: 'snake', icon: '🐍', name: 'One SNAKE', text: 'Neon ilon arenasi', bg: 'linear-gradient(135deg,#4b2a8f,#120a24)', img: './assets/desert/snake.webp', href: './snake/' },
   { id: 'pet', icon: '🐾', name: 'Pet World', text: '3D uy hayvoningizni boqing', bg: 'linear-gradient(135deg,#2f6b4f,#0e2219)', img: './assets/desert/pet-world.webp', href: './pet/' },
   { id: 'bowling', icon: '🎳', name: 'One BOWLING', text: 'Do‘stlar bilan onlayn bouling', bg: 'linear-gradient(135deg,#6b3fa0,#1a0e2a)', img: './assets/desert/bowling.webp', href: './bowling/' },
