@@ -216,3 +216,31 @@
   filter:drop-shadow(0 0 7px rgba(255,255,255,.75)) drop-shadow(0 1px 2px rgba(255,255,255,.45));
 }
 .platform-home .one-grid.one-grid .platform-tile .section-brand.one-badge img{width:auto!important;height:24px!important;max-width:none!important;object-fit:contain!important;border-radius:0!important;box-shadow:none!important}
+
+/* ===== Kirish ekrani: 2 karta (Asosiy / Dokon) ===== */
+.entry{display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 200px);padding-top:6px}
+.entry-top{display:flex;align-items:center;gap:13px;margin:0 0 6px}
+.entry-logo{height:34px;width:auto;object-fit:contain;filter:drop-shadow(0 2px 6px #0007)}
+.entry-hi{display:grid;gap:3px;min-width:0}
+.entry-hi strong{font:800 20px/1.15 Outfit,system-ui;color:#fff6e8;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry-hi small{font-size:12.5px;color:#d9b795;font-weight:600}
+.entry-card{position:relative;display:flex;align-items:center;gap:14px;flex:0 0 auto;min-height:145px;max-height:240px;padding:18px 18px;border-radius:24px;overflow:hidden;text-decoration:none;border:1px solid #ffffff1f;box-shadow:0 16px 34px #0005,inset 0 1px #ffffff14;transition:transform .16s,border-color .16s}
+.entry-card:active{transform:scale(.985)}
+.entry-card.is-main{background:radial-gradient(130% 150% at 100% 0%,#5a3a22 0%,#33200f 52%,#241609 100%)}
+.entry-card.is-shop{background:radial-gradient(130% 150% at 100% 0%,#2f3d5c 0%,#1d2438 55%,#151a26 100%)}
+.entry-card::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 120% at 0% 100%,#f0b86012,transparent 62%);pointer-events:none}
+.entry-body{display:grid;gap:6px;min-width:0;flex:1}
+.entry-body strong{font:800 27px/1.1 Outfit,system-ui;color:#fff6e8;letter-spacing:-.5px}
+.entry-body small{font-size:12.5px;line-height:1.35;color:#d7bb9d;font-weight:600}
+.entry-card.is-shop .entry-body small{color:#b6c6e0}
+.entry-art{font-size:52px;line-height:1;filter:drop-shadow(0 10px 16px #0007);flex:none}
+.entry-go{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid #ffffff2e;background:#ffffff12;color:#f6dcbd;font-size:22px;line-height:1;padding-bottom:3px;font-weight:700}
+.entry-foot{margin:auto 0 0;text-align:center;font-size:10px;letter-spacing:.18em;color:#7d6c5d;font-weight:900}
+@media(min-width:701px){
+ .entry-card{min-height:190px;padding:24px 26px}
+ .entry-body strong{font-size:34px}
+ .entry-body small{font-size:14px}
+ .entry-art{font-size:74px}
+ .entry-hi strong{font-size:25px}
+ .entry-logo{height:40px}
+}
