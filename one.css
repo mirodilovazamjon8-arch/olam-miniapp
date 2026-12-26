@@ -224,7 +224,7 @@
 .entry-hi{display:grid;gap:3px;min-width:0}
 .entry-hi strong{font:800 20px/1.15 Outfit,system-ui;color:#fff6e8;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .entry-hi small{font-size:12.5px;color:#d9b795;font-weight:600}
-.entry-card{position:relative;display:flex;align-items:center;gap:14px;flex:0 0 auto;min-height:145px;max-height:240px;padding:18px 18px;border-radius:24px;overflow:hidden;text-decoration:none;border:1px solid #ffffff1f;box-shadow:0 16px 34px #0005,inset 0 1px #ffffff14;transition:transform .16s,border-color .16s}
+.entry-card{position:relative;display:flex;align-items:center;gap:14px;flex:0 0 auto;min-height:172px;max-height:260px;padding:18px 18px;border-radius:24px;overflow:hidden;text-decoration:none;border:1px solid #ffffff1f;box-shadow:0 16px 34px #0005,inset 0 1px #ffffff14;transition:transform .16s,border-color .16s}
 .entry-card:active{transform:scale(.985)}
 .entry-card.is-main{background:radial-gradient(130% 150% at 100% 0%,#5a3a22 0%,#33200f 52%,#241609 100%)}
 .entry-card.is-shop{background:radial-gradient(130% 150% at 100% 0%,#2f3d5c 0%,#1d2438 55%,#151a26 100%)}
