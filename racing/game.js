@@ -346,7 +346,7 @@ function setupWheels(model) {
   return infos.filter((i) => i).length;
 }
 
-function applyCarBounds(model) {
+function applyCarBounds(model, targetLen = 4.48) {
   // 1) o'lcham va markazni tuzatish
   model.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(model);
@@ -355,8 +355,6 @@ function applyCarBounds(model) {
   const center = new THREE.Vector3();
   box.getCenter(center);
 
-  // haqiqiy Cobalt: uzunlik ~4.48 m
-  const targetLen = 4.48;
   const rawLen = Math.max(size.x, size.z);
   const scale = rawLen > 0 ? targetLen / rawLen : 1;
   model.scale.setScalar(scale);
@@ -428,44 +426,124 @@ function setProgress(pct, text) {
   if (text) loadText.textContent = text;
 }
 
-async function loadCar() {
-  const urls = ['./models/cobalt.glb', '../public/models/cobalt.glb', '/models/cobalt.glb'];
+// ---- Garaj: bir nechta mashina ----
+const DEFAULT_CARS = [{ id: 'cobalt', name: 'Chevrolet Cobalt', file: 'models/cobalt.glb', len: 4.48 }];
+let cars = DEFAULT_CARS.slice();
+let currentCar = null;
+
+async function loadCatalog() {
+  try {
+    const r = await fetch('./models/cars.json', { cache: 'no-store' });
+    if (r.ok) {
+      const j = await r.json();
+      if (Array.isArray(j && j.cars) && j.cars.length) cars = j.cars;
+    }
+  } catch { /* katalog yo'q — bitta standart mashina */ }
+}
+
+function disposeTree(root) {
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    try { o.geometry.dispose(); } catch {}
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (!m) continue;
+      for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) {
+        try { m[k]?.dispose?.(); } catch {}
+      }
+      try { m.dispose(); } catch {}
+    }
+  });
+}
+
+function clearCar() {
+  for (const k of Object.keys(wheels)) { wheels[k] = null; wheelMeta[k] = null; }
+  while (carBody.children.length) disposeTree(carBody.children.pop());
+  physics.speed = 0; physics.wheelSpin = 0; physics.posX = 0;
+  physics.heading = 0; physics.drift = 0;
+  carRoot.position.set(0, 0, 0);
+  carRoot.rotation.y = 0;
+}
+
+function newLoader() {
   const loader = new GLTFLoader();
-  // Draco bilan siqilgan GLB'lar ham ochiladi (ko'p modellar shunday eksport qilinadi)
   const draco = new DRACOLoader();
   draco.setDecoderPath('./vendor/draco/');
   loader.setDRACOLoader(draco);
+  return loader;
+}
+
+async function loadCarModel(entry) {
+  clearCar();
+  currentCar = entry;
+  partsWarn.style.display = 'none';
+  modelWarn.style.display = 'none';
+
+  const loader = newLoader();
+  const urls = [
+    `./${entry.file || `models/${entry.id}.glb`}`,
+    `./models/${entry.id}.glb`,
+    `../public/${entry.file || `models/${entry.id}.glb`}`,
+  ];
   for (const url of urls) {
     try {
-      setProgress(35, `Model yuklanmoqda: ${url}`);
+      setProgress(45, `Model yuklanmoqda: ${entry.name}`);
       const gltf = await loader.loadAsync(url);
-      const model = gltf.scene;
-      carBody.add(model);
-      const info = applyCarBounds(model);
-      const nWheels = setupWheels(model);
+      carBody.add(gltf.scene);
+      const info = applyCarBounds(gltf.scene, entry.len || 4.48);
+      const nWheels = setupWheels(gltf.scene);
       modelInfo = { loaded: true, parts: info.meshes, wheels: nWheels, url };
       setProgress(100, 'Tayyor');
       if (nWheels < 4) {
         partsWarn.style.display = 'block';
-        partsWarn.innerHTML = `⚠️ Modelda g‘ildiraklar alohida ajratilmagan (topildi: <b>${nWheels}/4</b>). `
-          + `Mashina normal boshqariladi, lekin g‘ildirak aylanish animatsiyasi ishlamaydi.<br>`
-          + `Yechim: GLB’da g‘ildirak obyektlari nomida <code>wheel</code> yoki <code>tire</code> bo‘lishi kerak `
-          + `(masalan <code>wheel_FL</code>), yoki ularni alohida node qilib eksport qiling.`;
+        partsWarn.innerHTML = `⚠️ Bu modelda g‘ildiraklar alohida ajratilmagan `
+          + `(topildi: <b>${nWheels}/4</b>). Mashina boshqariladi, lekin g‘ildirak aylanishi yo‘q.<br>`
+          + `Yechim: GLB’da g‘ildirak nodelari nomida <code>wheel</code> bo‘lsin `
+          + `(<code>wheel_FL</code>, <code>wheel_FR</code>, <code>wheel_RL</code>, <code>wheel_RR</code>).`;
       }
-      return true;
+      return { ok: true, wheels: nWheels, parts: info.meshes };
     } catch (e) {
       console.warn('GLB topilmadi:', url, e?.message || e);
     }
   }
-  // fallback
+
   carBody.add(tempCar());
   modelInfo = { loaded: false, parts: 0, wheels: 0, url: null };
   modelWarn.style.display = 'block';
-  modelWarn.innerHTML = `⚠️ <b>cobalt.glb topilmadi.</b> Hozir vaqtinchalik kuzov ko‘rsatilmoqda. `
-    + `Faylni <code>racing/models/cobalt.glb</code> (yoki <code>public/models/cobalt.glb</code>) `
-    + `manziliga qo‘ying — o‘yin o‘sha zahoti haqiqiy modelni yuklaydi.`;
-  setProgress(100, 'Model topilmadi — vaqtinchalik kuzov');
-  return false;
+  modelWarn.innerHTML = `⚠️ <b>${entry.name} fayli topilmadi.</b> Vaqtinchalik kuzov ko‘rsatilmoqda. `
+    + `Faylni <code>racing/models/${entry.id}.glb</code> manziliga qo‘ying `
+    + `(yoki botga yuboring — avtomatik saqlanadi).`;
+  setProgress(100, 'Model topilmadi');
+  return { ok: false, wheels: 0, parts: 0 };
+}
+
+// ---- Garaj ko'rinishi ----
+const garageEl = $('garage');
+const carTitle = $('carTitle');
+
+function renderGarage() {
+  if (!garageEl) return;
+  garageEl.innerHTML = cars.map((c) => {
+    const on = currentCar && c.id === currentCar.id;
+    return `<button class="car-pill${on ? ' on' : ''}" data-id="${c.id}">
+      <span class="car-emoji">🚗</span><b>${c.name || c.id}</b></button>`;
+  }).join('');
+  garageEl.querySelectorAll('button').forEach((b) => {
+    b.addEventListener('click', () => selectCar(b.dataset.id));
+  });
+}
+
+let switching = false;
+async function selectCar(id) {
+  if (switching) return;
+  const entry = cars.find((c) => c.id === id);
+  if (!entry) return;
+  switching = true;
+  try { localStorage.setItem('sru-car', id); } catch {}
+  if (carTitle) carTitle.innerHTML = entry.name.replace(/(\S+)$/, '<em>$1</em>');
+  await loadCarModel(entry);
+  renderGarage();
+  switching = false;
 }
 
 // ---------------------------------------------------------------------------
@@ -731,7 +809,13 @@ $('exitBtn').addEventListener('click', () => {
 (async function boot() {
   setProgress(12, 'Sahna qurilmoqda…');
   await new Promise((r) => setTimeout(r, 60));
-  await loadCar();
+  await loadCatalog();
+  let saved = null;
+  try { saved = localStorage.getItem('sru-car'); } catch {}
+  const first = cars.find((c) => c.id === saved) || cars[0];
+  if (carTitle && first) carTitle.innerHTML = first.name.replace(/(\S+)$/, '<em>$1</em>');
+  renderGarage();
+  await loadCarModel(first);
   setProgress(100, 'Tayyor');
   setTimeout(() => {
     loadScreen.classList.add('hidden');

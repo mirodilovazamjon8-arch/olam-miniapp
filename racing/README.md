@@ -33,6 +33,25 @@ Fayl topilmasa o‘yin baribir ishlaydi (vaqtinchalik kuzov + ogohlantirish ko�
 **Materiallar saqlanadi** — faqat soya (`castShadow/receiveShadow`) va
 `envMapIntensity` qo‘shiladi, geometriya va teksturalar o‘zgartirilmaydi.
 
+## 1b. Garaj — bir nechta mashina
+
+`racing/models/cars.json` katalogi garajni belgilaydi:
+
+```json
+{ "cars": [
+  { "id": "cobalt", "name": "Chevrolet Cobalt", "file": "models/cobalt.glb", "len": 4.48 },
+  { "id": "nexia",  "name": "Chevrolet Nexia",  "file": "models/nexia.glb",  "len": 4.35 }
+] }
+```
+
+- fayl yo‘q bo‘lsa — o‘yin faqat `models/cobalt.glb` ni ishlatadi;
+- `len` — shu mashinaning haqiqiy uzunligi (metr), normallashtirish shu qiymatga bo‘ladi;
+- start ekranida mashinalar **tugmalar** ko‘rinishida chiqadi, tanlov `localStorage`da saqlanadi;
+- mashina almashtirilganda eski model `dispose()` qilinadi (xotira o‘smaydi).
+
+**Katalog avtomatik to‘ldiriladi:** botga `.glb` yuborilsa, fayl
+`racing/models/<nom>.glb` ga saqlanadi va `cars.json` ga shu mashina qo‘shiladi.
+
 ## 2. G‘ildiraklar qanday aniqlanadi
 
 1. Barcha mesh’lar nomi tekshiriladi: `wheel|tyre|tire|rim|disk|disc|g‘ildirak|koleso`

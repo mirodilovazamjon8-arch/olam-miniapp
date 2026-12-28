@@ -79,6 +79,17 @@
   .keys span{font-size:11px;color:#7d95a9;border:1px solid var(--stroke);border-radius:8px;padding:4px 8px}
   .bar{height:6px;border-radius:6px;background:#0f1a24;overflow:hidden;margin:16px 0 8px}
   .bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#22d3ee,#22c55e);transition:width .25s}
+  /* garaj — mashina tanlash */
+  .garage{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:2px -2px 6px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .garage::-webkit-scrollbar{display:none}
+  .car-pill{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:13px;
+    border:1px solid var(--stroke);background:rgba(20,30,42,.9);color:#b9cbdb;font:700 12px/1 inherit;
+    white-space:nowrap;pointer-events:auto}
+  .car-pill .car-emoji{font-size:14px;filter:grayscale(.4)}
+  .car-pill.on{border-color:#22d3ee88;background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(8,145,178,.12));
+    color:#e6fbff;box-shadow:0 8px 22px rgba(34,211,238,.18)}
+  .car-pill.on .car-emoji{filter:none}
   .warn{margin-top:12px;padding:11px 12px;border-radius:12px;font-size:12px;font-weight:600;
     background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);color:#fcd34d;text-align:left;line-height:1.45}
   .warn code{background:#00000055;padding:1px 5px;border-radius:5px;font-size:11px}
@@ -135,8 +146,9 @@
 <!-- Start -->
 <div class="screen hidden" id="startScreen">
   <div class="card">
-    <h1>Chevrolet <em>Cobalt</em></h1>
+    <h1 id="carTitle">Chevrolet <em>Cobalt</em></h1>
     <p>Toshkent ko‘chalarida poyga. Gaz, tormoz va rul — pastdagi tugmalar bilan.</p>
+    <div class="garage" id="garage"></div>
     <button class="primary" id="startBtn">▶ POYGUNI BOSHLASH</button>
     <button class="ghost" id="camBtn">🎥 Kamera: orqa</button>
     <div class="keys"><span>W / ↑ gaz</span><span>S / ↓ tormoz</span><span>A D / ← → rul</span><span>C kamera</span></div>
