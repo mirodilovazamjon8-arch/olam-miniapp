@@ -4,6 +4,7 @@ const GAMES = [
   { id: 'snake', icon: '🐍', name: 'One SNAKE', text: 'Neon ilon arenasi', bg: 'linear-gradient(135deg,#4b2a8f,#120a24)', img: './assets/desert/snake.webp', href: './snake/' },
   { id: 'pet', icon: '🐾', name: 'Pet World', text: '3D uy hayvoningizni boqing', bg: 'linear-gradient(135deg,#2f6b4f,#0e2219)', img: './assets/desert/pet-world.webp', href: './pet/' },
   { id: 'bowling', icon: '🎳', name: 'One BOWLING', text: 'Do‘stlar bilan onlayn bouling', bg: 'linear-gradient(135deg,#6b3fa0,#1a0e2a)', img: './assets/desert/bowling.webp', href: './bowling/' },
+  { id: 'racing', icon: '🏎️', name: 'STREET RACING', text: '3D Cobalt bilan Toshkent ko‘chalarida poyga', bg: 'linear-gradient(135deg,#7c3aed,#0b1020)', tag: 'YANGI', href: './racing/' },
   { id: 'territory', icon: '🗺️', name: 'One TERRITORY', text: 'Hududlar jangi — real vaqtda xarita strategiyasi', bg: 'linear-gradient(135deg,#5b2ea6,#120a24)', img: './assets/games/territory.webp', href: './territory/' },
   { id: '2048', icon: '🔢', name: '2048', text: 'Raqamlarni qo‘shib 2048 ga yeting', bg: 'linear-gradient(135deg,#b7773d,#4a2810)', img: './assets/games/2048.webp' },
   { id: 'xo', icon: '❌', name: 'X-O', text: 'Kompyuter yoki do‘st bilan', bg: 'linear-gradient(135deg,#6c3d8f,#22122f)', img: './assets/games/xo.webp' },
