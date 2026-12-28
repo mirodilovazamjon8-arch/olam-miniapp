@@ -138,5 +138,9 @@ Ular `racing/v2/props.js` da `InstancedMesh` orqali qo'yiladi (daraxt — park v
 ### O'zi yaratilgan PBR xaritalar — `racing/v2/tex/`
 `paint_normal.jpg`, `paint_rough.jpg` (avto lak mikro-normal/roughness), `tire_normal.jpg` (shina), `glass_rough.jpg` — numpy/PIL bilan protsedura sifatida yasalgan, litsenziya cheklovi yo'q.
 
+### Fizika dvigateli — Rapier 3D (Apache-2.0)
+`racing/vendor/rapier/rapier.es.js` — [@dimforge/rapier3d-compat 0.14.0](https://www.npmjs.com/package/@dimforge/rapier3d-compat) (WASM inline base64, litsenziya fayli: `racing/vendor/rapier/LICENSE`).
+Ishlatilishi: `racing/v2/physics.js` — qattiq jismlar, 4 g'ildirakli ray-cast osma, kolliziyalar.
+
 ### Avtomobil modellari
 `racing/models/*.glb` — loyiha egasi tomonidan yuklangan modellar (o'zgartirilmasdan, faqat masshtab/markaz tuzatiladi).

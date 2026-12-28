@@ -24,6 +24,7 @@ export class Props {
     this.city = city;
     this.group = new THREE.Group();
     this.meshes = [];
+    this.colliders = [];      // fizika uchun (physics.js: addPropColliders)
     this.quality = opts.quality || 'high';
     this.limits = this.quality === 'low'
       ? { trees: 10, lamps: 14, benches: 4 }
@@ -161,11 +162,25 @@ export class Props {
     // ---------- savat va ustunlar (protsedural, real o'lchamda) ----------
     this._streetFurniture(rand, treesFinal);
 
+    // ---------- fizikaviy kollayderlar (daraxt tanasi, chiroq, skameyka) ----------
+    this.colliders = [];
+    for (const t of treesFinal) {
+      this.colliders.push({ shape: 'cyl', x: t.x, z: t.z, r: 0.34, h: 5.2, kind: 'tree' });
+    }
+    for (const l of lampsFinal) {
+      this.colliders.push({ shape: 'cyl', x: l.x, z: l.z, r: 0.16, h: 8.0, kind: 'lamp' });
+    }
+    for (const b of benchSpots.slice(0, this.limits.benches)) {
+      this.colliders.push({ shape: 'box', x: b.x, z: b.z, hx: 0.9, hz: 0.35, h: 0.55, kind: 'bench' });
+    }
+    for (const c of (this._furnColliders || [])) this.colliders.push(c);
+
     this.counts = {
       trees: treesFinal.length,
       lamps: lampsFinal.length,
       benches: benchSpots.slice(0, this.limits.benches).length,
       drawCalls: this.meshes.length,
+      colliders: this.colliders.length,
     };
   }
 
@@ -200,6 +215,8 @@ export class Props {
       inst.castShadow = true; lid.castShadow = true;
       this.group.add(inst); this.group.add(lid);
       this.meshes.push(inst, lid);
+      this._furnColliders = this._furnColliders || [];
+      for (const sp of binSpots) this._furnColliders.push({ shape: 'cyl', x: sp.x, z: sp.z, r: 0.3, h: 1.0, kind: 'bin' });
     }
     if (bolSpots.length) {
       const inst = new THREE.InstancedMesh(bolGeo, M.bollard, bolSpots.length);
@@ -207,6 +224,8 @@ export class Props {
       bolSpots.forEach((s, i) => { m.makeTranslation(s.x, 0.42, s.z); inst.setMatrixAt(i, m); });
       inst.instanceMatrix.needsUpdate = true; inst.castShadow = true;
       this.group.add(inst); this.meshes.push(inst);
+      this._furnColliders = this._furnColliders || [];
+      for (const sp of bolSpots) this._furnColliders.push({ shape: 'cyl', x: sp.x, z: sp.z, r: 0.09, h: 0.85, kind: 'bollard' });
     }
   }
 

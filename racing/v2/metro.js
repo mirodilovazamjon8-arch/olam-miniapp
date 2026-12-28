@@ -70,6 +70,8 @@ export class MetroCity {
     this.group = new THREE.Group();
     this.chunks = [];                            // {group, cx, cz, r}
     this.blocks = [];
+    this.staticBoxes = [];        // fizika uchun qattiq to'siqlar (binolar)
+    this.walkSlabs = [];          // trotuar plitalari (bordyur balandligi 0.16)
     this.radius = this.rings * CELL + CELL * 0.5;
     this.trafficLights = [];
     // START nuqtasi: yo'lning o'ng polosasida (x = +HALF/2), shimolga qarab.
@@ -86,6 +88,29 @@ export class MetroCity {
     const cz = outsideCorridor(z);
     return cx > FREE && cz > FREE;
   }
+  // qaysi kvartal ichida (park/parking/buildings)
+  blockAt(x, z) {
+    const cx = Math.floor(x / CELL) * CELL + CELL / 2;
+    const cz = Math.floor(z / CELL) * CELL + CELL / 2;
+    for (const b of this.blocks) {
+      if (Math.abs(b.cx - cx) < 1 && Math.abs(b.cz - cz) < 1) return b;
+    }
+    return null;
+  }
+
+  // yo'l qoplamasi turi (fizika: ishqalanish/tormoz) — sof funksiya
+  surfaceAt(x, z) {
+    if (Math.abs(x) > this.radius + 40 || Math.abs(z) > this.radius + 40) return 'dirt';
+    const cx = outsideCorridor(x);
+    const cz = outsideCorridor(z);
+    if (cx <= HALF || cz <= HALF) return this.wet ? 'wet' : 'asphalt';
+    if (cx <= FREE && cz <= FREE) return (cx <= HALF + WALK_W || cz <= HALF + WALK_W) ? 'sidewalk' : 'concrete';
+    const b = this.blockAt(x, z);
+    if (b?.kind === 'park') return 'grass';
+    if (b?.kind === 'parking') return this.wet ? 'wet' : 'concrete';
+    return 'dirt';
+  }
+
   onSidewalk(x, z) {
     const cx = outsideCorridor(x);
     const cz = outsideCorridor(z);
@@ -219,6 +244,7 @@ export class MetroCity {
         if (roll < 0.13) kind = 'park';
         else if (roll < 0.22) kind = 'parking';
         this.blocks.push({ cx, cz, kind, inner: CELL / 2 - FREE });
+        this._curBlock = { cx, cz };
         this._buildBlock(blockG, kind, r, bRng);
         this.group.add(blockG);
         this.chunks.push({ group: blockG, cx, cz, r: CELL * 0.8 });
@@ -337,6 +363,9 @@ export class MetroCity {
 
   _buildBlock(blockG, kind, r, bRng) {
     const M = materials();
+    // kollayderlar dunyo koordinatasida bo'lishi kerak (geometriya lokada)
+    const bcx = this._curBlock ? this._curBlock.cx : 0;
+    const bcz = this._curBlock ? this._curBlock.cz : 0;
     const inner = CELL / 2 - FREE;         // 46 m — kvartal ichining yarim o'lchami
     if (kind === 'park') {
       const g = new THREE.PlaneGeometry(inner * 2 - 4, inner * 2 - 4);
@@ -412,6 +441,7 @@ export class MetroCity {
         const tint = mat === 'concrete' ? rand(r, 0.72, 1.06) : rand(r, 0.86, 1.04);
         bakeAO(geo, tint, mat === 'glass' ? 26 : 14, 0.55);
         buckets[mat].push(geo);
+        this.staticBoxes.push({ x: x + bcx, z: z + bcz, hx: bw / 2, hz: bd / 2, h, kind: 'building' });
         this._facade(buckets, { x, z, bw, bd, h, s, mat, tint, r });
         // yon tomonlar: ko'chadan o'tayotganda bo'sh devor ko'rinmasin
         this._facade(buckets, { x, z, bw, bd, h, s: (s + 1) % 4, mat, tint, r, light: true });
@@ -427,6 +457,7 @@ export class MetroCity {
       const tint = rand(r, 0.9, 1.05);
       bakeAO(geo, tint, 30, 0.6);
       buckets.glass.push(geo);
+      this.staticBoxes.push({ x: ox + bcx, z: oz + bcz, hx: w / 2, hz: d / 2, h, kind: 'tower' });
       // minorada ham deraza to'ri (ikki tomondan)
       for (const side of [0, 1, 2, 3]) {
         this._facade(buckets, { x: ox, z: oz, bw: w, bd: d, h, s: side, mat: 'glass', tint, r, tower: true, light: side > 1 });

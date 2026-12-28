@@ -8,6 +8,7 @@ import { loadTextures, materials } from './textures.js';
 import { MetroCity, CELL, ROAD_W } from './metro.js';
 import { Traffic } from './traffic.js';
 import { Props } from './props.js';
+import { Physics } from './physics.js';
 import {
   carRoot, carBody, wheels, wheelMeta, loadCatalog, loadCarModel,
   safetyCheckWheels, setWarnHandler, isWheelsDisabled, modelInfo, setCarLight,
@@ -18,7 +19,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const damp = (a, b, resp, dt) => lerp(a, b, 1 - Math.exp(-resp * dt));
 
-const BUILD = '2026-12-28.4';
+const BUILD = '2026-12-28.5';
 const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 const QS = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
 const QPARAM = QS.get('q') || '';
@@ -72,10 +73,77 @@ const veh = {
 };
 const keys = { gas: 0, brake: 0, left: 0, right: 0, hand: 0 };
 let running = false, distM = 0, driftScore = 0;
+let physicsInfo = null;
 
 // ---------------------------------------------------------------------------
 // Fizika — old/yan siljishli (bicycle) model: tezlanish, tormoz, drift, grip
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Fizika → vizual sinxronizatsiya (RAPIER holatidan)
+// ---------------------------------------------------------------------------
+const _smp = {};
+const _baseWheelY = { fl: 0, fr: 0, rl: 0, rr: 0 };
+let _baseWheelSet = false;
+const WHEEL_ORDER = ['fl', 'fr', 'rl', 'rr'];
+
+function syncFromPhysics(dt) {
+  const ph = world.physics;
+  if (!ph?.ready) return false;
+  const s = ph.state;
+
+  // interpolatsiyalangan transform (render FPS dan mustaqil silliqlik)
+  ph.sample(_smp);
+  carRoot.position.set(_smp.px, _smp.py - ph.rideY, _smp.pz);
+  carRoot.quaternion.set(_smp.qx, _smp.qy, _smp.qz, _smp.qw);
+
+  // veh — HUD/kamera/skid uchun proyeksiya
+  veh.x = s.x; veh.z = s.z; veh.y = s.y;
+  veh.h = s.h;
+  veh.vLong = s.vLong; veh.vLat = s.vLat;
+  veh.damage = s.damage; veh.shake = s.shake;
+  veh.steer = s.wheels[0].steer;
+  veh.wheelSpin = s.wheels[2].rot;
+  veh.drift = s.driftAngle;
+  veh.pitch = 0; veh.roll = 0; veh.bob = 0;   // kuzov burilishi endi quaternionda
+
+  // g'ildiraklar: osma yo'li + aylanish + rul
+  if (!isWheelsDisabled()) {
+    if (!_baseWheelSet) {
+      for (const k of WHEEL_ORDER) if (wheels[k]) _baseWheelY[k] = wheels[k].position.y;
+      _baseWheelSet = true;
+    }
+    for (let i = 0; i < 4; i++) {
+      const k = WHEEL_ORDER[i];
+      const w = wheels[k];
+      if (!w) continue;
+      const st = s.wheels[i];
+      w.position.y = _baseWheelY[k] + (ph.settleLen - st.len);   // osma harakati
+      // YXZ: avval rul (Y), keyin o'z o'qi atrofida aylanish (X) — to'g'ri tartib
+      w.rotation.order = 'YXZ';
+      w.rotation.set(st.rot, (i < 2) ? st.steer : 0, 0);
+    }
+  }
+
+  // tormoz chirog'i
+  const brakeOn = keys.brake > 0 || keys.hand > 0;
+  if (veh._brakeOn !== brakeOn) { veh._brakeOn = brakeOn; setCarLight('tail', brakeOn); }
+
+  // drift: izlar + tutun
+  const onGround = s.contacts > 0;
+  if (onGround && (s.skid || (keys.hand && Math.abs(s.vLong) > 5))) {
+    driftScore += Math.abs(s.vLat) * dt * 2.2 + (keys.hand ? Math.abs(s.vLong) * dt * 0.35 : 0);
+    carRoot.updateMatrixWorld(true);
+    for (const sd of [-1, 1]) {
+      _after.set(sd * 0.78, 0.02, 1.4).applyMatrix4(carRoot.matrixWorld);
+      addSkid(_after.x, _after.z, s.h);
+    }
+    emitSmoke(s);
+  }
+
+  distM += Math.abs(s.vLong) * dt;
+  return true;
+}
+
 function stepPhysics(dt) {
   const p = veh;
   const speedRatio = clamp(Math.abs(p.vLong) / p.maxSpeed, 0, 1);
@@ -201,6 +269,79 @@ function addSkid(x, z, heading) {
 }
 
 // ---------------------------------------------------------------------------
+// Shina tutuni (drift) — kichik zarrachalar, CanvasTexture (tashqi fayl yo'q)
+// ---------------------------------------------------------------------------
+const SMOKE_N = 90;
+const smoke = { pts: null, pos: null, data: [], i: 0 };
+function initSmoke() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,255,255,0.95)');
+  grd.addColorStop(0.45, 'rgba(240,240,245,0.45)');
+  grd.addColorStop(1, 'rgba(230,230,235,0)');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+
+  const geo = new THREE.BufferGeometry();
+  const arr = new Float32Array(SMOKE_N * 3);
+  for (let i = 0; i < SMOKE_N; i++) arr[i * 3 + 1] = -999;
+  geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  const mat = new THREE.PointsMaterial({
+    map: tex, size: 1.5, transparent: true, opacity: 0.34, depthWrite: false,
+    sizeAttenuation: true, blending: THREE.NormalBlending,
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  scene.add(pts);
+  smoke.pts = pts;
+  smoke.pos = geo.attributes.position;
+  for (let i = 0; i < SMOKE_N; i++) smoke.data.push({ life: 0, x: 0, y: -999, z: 0, vy: 0 });
+}
+function emitSmoke(st) {
+  if (!smoke.pts) return;
+  const strength = clamp((Math.abs(st.vLat) + (keys.hand ? 6 : 0)) / 10, 0.2, 1);
+  if (Math.random() > strength) return;
+  carRoot.updateMatrixWorld(true);
+  for (const sd of [-1, 1]) {
+    if (Math.random() > 0.75) continue;
+    _after.set(sd * 0.8, 0.05, 1.45).applyMatrix4(carRoot.matrixWorld);
+    const p = smoke.data[smoke.i];
+    p.life = 0.75 + Math.random() * 0.5;
+    p.max = p.life;
+    p.x = _after.x + (Math.random() - 0.5) * 0.3;
+    p.y = 0.12;
+    p.z = _after.z + (Math.random() - 0.5) * 0.3;
+    p.vy = 0.5 + Math.random() * 0.5;
+    smoke.pos.setXYZ(smoke.i, p.x, p.y, p.z);
+    smoke.i = (smoke.i + 1) % SMOKE_N;
+  }
+  smoke.pos.needsUpdate = true;
+}
+function updateSmoke(dt) {
+  if (!smoke.pts) return;
+  let touched = false;
+  for (let i = 0; i < SMOKE_N; i++) {
+    const p = smoke.data[i];
+    if (p.life <= 0) continue;
+    p.life -= dt;
+    p.y += p.vy * dt;
+    p.x += (Math.random() - 0.5) * 0.35 * dt;
+    p.z += (Math.random() - 0.5) * 0.35 * dt;
+    smoke.pos.setXYZ(i, p.x, p.y, p.z);
+    if (p.life <= 0) smoke.pos.setXYZ(i, 0, -999, 0);
+    touched = true;
+  }
+  if (touched) smoke.pos.needsUpdate = true;
+  if (smoke.pts.material) {
+    smoke.pts.material.opacity = 0.28 + 0.08 * Math.sin(performance.now() * 0.004);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Kamera
 // ---------------------------------------------------------------------------
 const CAMS = [
@@ -306,14 +447,23 @@ const speedNum = $('speedNum'), gearEl = $('gear'), statDist = $('statDist'),
   statDrift = $('statDrift'), statDmg = $('statDmg'), chipDist = $('chipDist'), fpsEl = $('fps');
 
 function updateHUD() {
+  const ph = world.physics;
   const kmh = Math.round(Math.abs(veh.vLong) * 3.6);
   speedNum.textContent = kmh;
-  const gear = veh.vLong < -0.5 ? 'R'
-    : kmh < 2 ? 'N'
-      : `D${clamp(Math.ceil(kmh / 38), 1, 6)}`;
-  gearEl.textContent = gear;
+  if (ph?.ready) {
+    const s = ph.state;
+    gearEl.textContent = s.gear === 'N' ? 'N' : (s.gear === 'R' ? 'R' : `D${s.gearNum}`);
+    gearEl.title = `${s.surfaceLabel} · ${s.rpm} rpm`;
+    // sirt nomi (kamera chipida ko'rinadi)
+    chipDist.textContent = `${Math.round(distM)} m · ${s.surfaceLabel}`;
+  } else {
+    const gear = veh.vLong < -0.5 ? 'R'
+      : kmh < 2 ? 'N'
+        : `D${clamp(Math.ceil(kmh / 38), 1, 6)}`;
+    gearEl.textContent = gear;
+  }
   statDist.textContent = `${Math.round(distM)} m`;
-  chipDist.textContent = `${Math.round(distM)} m`;
+  if (!world.physics?.ready) chipDist.textContent = `${Math.round(distM)} m`;
   statDrift.textContent = Math.round(driftScore);
   statDmg.textContent = `${Math.round(veh.damage)}%`;
   statDmg.style.color = veh.damage > 60 ? '#f87171' : veh.damage > 25 ? '#fbbf24' : '#fff';
@@ -346,6 +496,13 @@ async function loadProps() {
   await Promise.race([p.load(), timed]);
   world.props = p;
   console.log('[props]', JSON.stringify(p.counts));
+  // ko'cha obyektlari fizikada ham qattiq bo'lsin (daraxt, chiroq, skameyka…)
+  if (world.physics?.ready && p.colliders?.length) {
+    try {
+      world.physics.addPropColliders(p.colliders);
+      console.log('[props] kollayderlar:', p.colliders.length);
+    } catch (e) { console.warn('[props] kollayder xato:', e?.message); }
+  }
 }
 
 // Harakatlanayotgan mashinalar — fonda yuklanadi (o'yin kutmaydi)
@@ -393,7 +550,7 @@ async function boot() {
   // MUHIM: traffic (katta GLB) o'yinni BLOKLAMAYDI — u fonda, o'yin boshlangach yuklanadi
   setProgress(64, 'Mashina modeli…');
 
-  setProgress(80, 'Mashina modeli…');
+  setProgress(76, 'Mashina modeli…');
   console.log('[b1] catalog');
   cars = await loadCatalog();
   console.log('[b2] catalog done', cars.length);
@@ -412,8 +569,49 @@ async function boot() {
   const res = await loadCarModel(current);
   console.log('[b4] car done', JSON.stringify(res));
   initSkid();
+  initSmoke();
   carRoot.position.set(veh.x, 0, veh.z);
   carRoot.rotation.y = veh.h;
+
+  // ---------------- RAPIER fizika dvigateli ----------------
+  setProgress(90, 'Fizika dvigateli (RAPIER)…');
+  try {
+    // modeldan haqiqiy g'ildirak geometriyasi (koleya/o'qlar orasi)
+    let layout = null;
+    const wf = wheels.fl, wr = wheels.rl, wfr = wheels.fr, wrr = wheels.rr;
+    if (wf && wr && wfr && wrr) {
+      const trackX = (Math.abs(wf.position.x) + Math.abs(wfr.position.x)) / 2;
+      const frontZ = (wf.position.z + wfr.position.z) / 2;
+      const rearZ = (wr.position.z + wrr.position.z) / 2;
+      if (trackX > 0.4 && Math.abs(rearZ - frontZ) > 1.6) {
+        layout = { trackX, frontZ, rearZ };
+      }
+    }
+    const ph = new Physics(world.city, {
+      carSize: modelInfo.size || { x: 1.886, y: 1.403, z: 4.5 },
+      wheelRadius: wheelMeta.fl?.radius || 0.335,
+      layout,
+    });
+    const ok = await ph.init();
+    if (ok) {
+      world.physics = ph;
+      physicsInfo = {
+        engine: 'rapier3d-compat 0.14.0',
+        staticColliders: ph.staticCount,
+        buildings: ph.buildingCount,
+        sidewalkSlabs: ph.slabCount,
+        rideY: +ph.rideY.toFixed(3),
+        layout: ph.layout,
+      };
+      console.log('[phys] tayyor', JSON.stringify(physicsInfo));
+    } else {
+      console.warn('[phys] ishga tushmadi — arcade fizika:', ph.error?.message);
+      physicsInfo = { engine: 'arcade (fallback)', error: String(ph.error?.message || ph.error) };
+    }
+  } catch (e) {
+    console.warn('[phys] xato — arcade fizika:', e?.message);
+    physicsInfo = { engine: 'arcade (fallback)', error: String(e?.message || e) };
+  }
 
   setProgress(94, 'Tayyor');
   const info = $('modelWarn');
@@ -499,44 +697,49 @@ function tick(t) {
   last = now;
 
   if (running) {
-    stepPhysics(dt);
     world.time += dt;
-
-    carRoot.position.set(veh.x, 0, veh.z);
-    carRoot.rotation.y = veh.h;
-
-    // osma / kuzov harakati
-    carBody.rotation.x = veh.pitch;
-    carBody.rotation.z = veh.roll;
-    carBody.position.y = veh.bob;
-
-    // g'ildiraklar
-    if (!isWheelsDisabled()) {
-      for (const k of ['fl', 'fr', 'rl', 'rr']) {
-        const w = wheels[k];
-        if (!w) continue;
-        w.rotation.x = veh.wheelSpin;
-        if (k[0] === 'f') w.rotation.y = veh.steer;
+    const ph = world.physics;
+    if (ph?.ready) {
+      ph.setInput({
+        throttle: keys.gas ? 1 : 0,
+        brake: keys.brake ? 1 : 0,
+        steer: (keys.right ? 1 : 0) - (keys.left ? 1 : 0),
+        handbrake: keys.hand ? 1 : 0,
+      });
+      ph.step(dt);                                   // qat'iy 1/60 qadam + interpolatsiya
+      if (world.traffic?.cars) ph.syncTraffic(world.traffic.cars);
+      syncFromPhysics(dt);
+    } else {
+      // zaxira: eski arcade model (RAPIER ishlamasa)
+      stepPhysics(dt);
+      carRoot.position.set(veh.x, 0, veh.z);
+      carRoot.rotation.y = veh.h;
+      carBody.rotation.x = veh.pitch;
+      carBody.rotation.z = veh.roll;
+      carBody.position.y = veh.bob;
+      if (!isWheelsDisabled()) {
+        for (const k of ['fl', 'fr', 'rl', 'rr']) {
+          const w = wheels[k];
+          if (!w) continue;
+          w.rotation.x = veh.wheelSpin;
+          if (k[0] === 'f') w.rotation.y = veh.steer;
+        }
       }
-    }
-
-    // tormoz chirog'i (haqiqiy emissiv)
-    if (veh._brakeOn !== !!keys.brake) {
-      veh._brakeOn = !!keys.brake;
-      setCarLight('tail', veh._brakeOn);
-    }
-
-    // drift izlari
-    if (Math.abs(veh.vLat) > 2.2 && Math.abs(veh.vLong) > 5) {
-      driftScore += Math.abs(veh.vLat) * dt * 2.2;
-      carRoot.updateMatrixWorld(true);
-      for (const s of [-1, 1]) {
-        _after.set(s * 0.78, 0.02, 1.35).applyMatrix4(carRoot.matrixWorld);
-        addSkid(_after.x, _after.z, veh.h);
+      if (veh._brakeOn !== !!keys.brake) {
+        veh._brakeOn = !!keys.brake;
+        setCarLight('tail', veh._brakeOn);
       }
+      if (Math.abs(veh.vLat) > 2.2 && Math.abs(veh.vLong) > 5) {
+        driftScore += Math.abs(veh.vLat) * dt * 2.2;
+        carRoot.updateMatrixWorld(true);
+        for (const s of [-1, 1]) {
+          _after.set(s * 0.78, 0.02, 1.35).applyMatrix4(carRoot.matrixWorld);
+          addSkid(_after.x, _after.z, veh.h);
+        }
+      }
+      distM += Math.abs(veh.vLong) * dt;
     }
-
-    distM += Math.abs(veh.vLong) * dt;
+    updateSmoke(dt);
     updateHUD();
     world.traffic?.update(dt, veh);
     world.city.update(dt, world.time);
@@ -605,14 +808,18 @@ async function checkBuild() {
 // debug / avtomatik testlar uchun
 window.SRU = {
   scene, camera, renderer, carRoot, carBody, wheels, veh, keys, world, env,
+  get physState() { return world.physics?.state || null; },
   stepPhysics, get modelInfo() { return modelInfo; },
   teleport(x, z, h) {
     veh.x = x; veh.z = z; if (h !== undefined) veh.h = h;
     veh.vLong = 0; veh.vLat = 0;
     carRoot.position.set(x, 0, z); carRoot.rotation.y = veh.h;
+    world.physics?.reset(x, z, veh.h);
     camPos.set(x - Math.sin(veh.h) * 8, 3, z + Math.cos(veh.h) * 8);
     camLook.set(x, 1, z);
   },
+  physics() { return world.physics; },
+  get physicsInfo() { return physicsInfo; },
   setCamera(i) { camIdx = i % CAMS.length; },
   freeCam: false,
 };
