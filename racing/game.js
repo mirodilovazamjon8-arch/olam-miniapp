@@ -271,113 +271,203 @@ const wheels = { fl: null, fr: null, rl: null, rr: null };
 const wheelMeta = { fl: null, fr: null, rl: null, rr: null };
 let modelInfo = { loaded: false, parts: 0, wheels: 0 };
 
-const WHEEL_RE = /(wheel|tyre|tire|rim|disk|disc|gildirak|gowlek|koleso)/i;
+const WHEEL_RE = /(wheel|tyre|tire|rim|disk|disc|gildirak|koleso|shina)/i;
+// chalg'ituvchi nomlar — g'ildirak emas
+const NOT_WHEEL_RE = /(steering|rul\b|volan|trim|window|oyna|door|eshik|mirror|spiegel|badge|logo|brake_light)/i;
 
-function classifyWheel(obj) {
-  // g'ildirak markazi (world → carBody lokal)
-  const box = new THREE.Box3().setFromObject(obj);
-  const c = box.getCenter(new THREE.Vector3());
-  carBody.worldToLocal(c);
-  const zFront = c.z <= 0;         // model old tomoni -Z deb olinadi (aniqlanadi pastda)
-  const left = c.x < 0;
-  return { center: c, zFront, left, radius: (box.max.y - box.min.y) / 2 };
+function _meshesOf(root) {
+  const out = [];
+  root.traverse((o) => { if (o.isMesh) out.push(o); });
+  return out;
 }
 
-function setupWheels(model) {
-  const found = [];
+function _hasMesh(root) {
+  let found = false;
+  root.traverse((o) => { if (o.isMesh) found = true; });
+  return found;
+}
+
+function _wheelCandidatesByName(model) {
+  // 1) nomi g'ildirakka o'xshash NODELAR (ichida mesh bo'lsa) — butun guruh olinadi
+  const nodes = [];
+  model.traverse((o) => {
+    if (o === model) return;
+    const n = `${o.name} ${o.parent?.name || ''}`;
+    if (WHEEL_RE.test(n) && !NOT_WHEEL_RE.test(n) && _hasMesh(o)) nodes.push(o);
+  });
+  // eng yuqori darajadagi g'ildirak nodelari (ichma-ich takrorlanishni olib tashlash)
+  const roots = nodes.filter((n) => !nodes.some((p) => p !== n && _isAncestor(p, n)));
+  if (roots.length >= 4) return roots;
+
+  // 2) zaxira: mesh darajasida
+  const out = [];
   model.traverse((o) => {
     if (!o.isMesh) return;
     const n = `${o.name} ${o.parent?.name || ''}`;
-    if (WHEEL_RE.test(n)) found.push(o);
+    if (WHEEL_RE.test(n) && !NOT_WHEEL_RE.test(n)) out.push(o);
   });
-  if (!found.length) return 0;
+  return out;
+}
 
-  // eng katta 4 tasi — haqiqiy g'ildiraklar (ba'zi modellarda disk+shina alohida)
-  const groups = new Map();
-  for (const m of found) {
-    const box = new THREE.Box3().setFromObject(m);
-    const size = new THREE.Vector3();
-    box.getSize(size);
-    const key = `${Math.round(box.getCenter(new THREE.Vector3()).x * 10)}|${Math.round(box.getCenter(new THREE.Vector3()).z * 10)}`;
-    const cur = groups.get(key);
-    if (!cur || size.y > cur.size.y) groups.set(key, { size, mesh: m, box });
+function _isAncestor(a, b) {
+  let p = b.parent;
+  while (p) { if (p === a) return true; p = p.parent; }
+  return false;
+}
+
+function _wheelCandidatesByGeometry(model) {
+  // g'ildirak: YZ tekisligida dumaloq (y ≈ z), X bo'yicha ingichka, pastda joylashgan
+  const carBox = new THREE.Box3().setFromObject(model);
+  const carSize = carBox.getSize(new THREE.Vector3());
+  const out = [];
+  for (const m of _meshesOf(model)) {
+    const b = new THREE.Box3().setFromObject(m);
+    const sz = b.getSize(new THREE.Vector3());
+    if (sz.y < 0.12 || sz.y > 1.15) continue;
+    const round = Math.max(sz.y, sz.z) / Math.max(Math.min(sz.y, sz.z), 1e-6);
+    if (round > 1.45) continue;
+    if (sz.x > Math.max(sz.y, sz.z) * 1.35) continue;
+    const c = b.getCenter(new THREE.Vector3());
+    if (c.y > carSize.y * 0.5) continue;              // faqat pastki qism
+    out.push(m);
   }
-  const candidates = [...groups.values()].sort((a, b) => b.size.y - a.size.y).slice(0, 4);
-  if (candidates.length < 4) return 0;
+  return out;
+}
 
-  // markazlar bo'yicha kvadrantlarga ajratish
-  const infos = candidates.map((c) => ({
-    mesh: c.mesh, box: c.box,
-    center: c.box.getCenter(new THREE.Vector3()),
-    r: Math.max(c.size.y, c.size.z) / 2,
-  }));
-  const xs = infos.map((i) => i.center.x).sort((a, b) => a - b);
-  const zs = infos.map((i) => i.center.z).sort((a, b) => a - b);
+function _clusterByCenter(items, eps = 0.35) {
+  const groups = [];
+  for (const m of items) {
+    const c = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3());
+    let g = groups.find((gr) => gr.center.distanceTo(c) < eps);
+    if (!g) { g = { center: c.clone(), items: [] }; groups.push(g); }
+    g.items.push(m);
+    g.center.lerp(c, 0.5);
+  }
+  return groups;
+}
+
+function _pickFour(groups) {
+  // markazlar bo'yicha kvadrantlarga ajratib, har kvadrantdan eng kattasini olish
+  if (groups.length < 4) return null;
+  const cs = groups.map((g) => g.center);
+  const xs = cs.map((c) => c.x).sort((a, b) => a - b);
+  const zs = cs.map((c) => c.z).sort((a, b) => a - b);
   const midX = (xs[1] + xs[2]) / 2, midZ = (zs[1] + zs[2]) / 2;
+  const quads = { fl: null, fr: null, rl: null, rr: null };
+  for (const g of groups) {
+    const key = (g.center.z < midZ ? 'f' : 'r') + (g.center.x < midX ? 'l' : 'r');
+    const vol = g.items.reduce((sum, m) => {
+      const s = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
+      return sum + s.x * s.y * s.z;
+    }, 0);
+    if (!quads[key] || vol > quads[key].vol) quads[key] = { group: g, vol };
+  }
+  if (!quads.fl || !quads.fr || !quads.rl || !quads.rr) return null;
+  return quads;
+}
+
+function setupWheels(model) {
+  let groups = _clusterByCenter(_wheelCandidatesByName(model), 0.3);
+  let quads = _pickFour(groups);
+
+  if (!quads) {                                   // nomlar yordam bermadi → geometriya
+    groups = _clusterByCenter(_wheelCandidatesByGeometry(model), 0.3);
+    quads = _pickFour(groups);
+  }
+  if (!quads) return 0;
 
   carBody.updateMatrixWorld(true);
   const toBody = new THREE.Matrix4().copy(carBody.matrixWorld).invert();
+  const order = ['fl', 'fr', 'rl', 'rr'];
 
-  for (const info of infos) {
-    const key = (info.center.z < midZ ? 'f' : 'r') + (info.center.x < midX ? 'l' : 'r');
-    const localCenter = info.center.clone().applyMatrix4(toBody);
-
+  for (const key of order) {
+    const g = quads[key].group;
+    const localCenter = g.center.clone().applyMatrix4(toBody);
     const pivot = new THREE.Group();
-    pivot.rotation.order = 'YXZ';          // avval rul (Y), keyin aylanish (X)
+    pivot.rotation.order = 'YXZ';
     pivot.position.copy(localCenter);
 
-    // mesh'ni world pozitsiyasini saqlab, pivotga ko'chirish
-    const meshToBody = new THREE.Matrix4().copy(toBody).multiply(info.mesh.matrixWorld);
-    const local = new THREE.Matrix4()
-      .makeTranslation(-localCenter.x, -localCenter.y, -localCenter.z)
-      .multiply(meshToBody);
-    const pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scl = new THREE.Vector3();
-    local.decompose(pos, quat, scl);
-    info.mesh.removeFromParent();
-    info.mesh.position.copy(pos);
-    info.mesh.quaternion.copy(quat);
-    info.mesh.scale.copy(scl);
-    pivot.add(info.mesh);
+    for (const m of g.items) {
+      const meshToBody = new THREE.Matrix4().copy(toBody).multiply(m.matrixWorld);
+      const local = new THREE.Matrix4()
+        .makeTranslation(-localCenter.x, -localCenter.y, -localCenter.z)
+        .multiply(meshToBody);
+      const pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scl = new THREE.Vector3();
+      local.decompose(pos, quat, scl);
+      m.removeFromParent();
+      m.position.copy(pos);
+      m.quaternion.copy(quat);
+      m.scale.copy(scl);
+      pivot.add(m);
+    }
     carBody.add(pivot);
-
     wheels[key] = pivot;
-    wheelMeta[key] = { radius: info.r };
+
+    const box = new THREE.Box3().setFromObject(pivot);
+    const sz = box.getSize(new THREE.Vector3());
+    wheelMeta[key] = { radius: Math.max(sz.y, sz.z) / 2 };
   }
-  return infos.filter((i) => i).length;
+  return 4;
 }
 
-function applyCarBounds(model, targetLen = 4.48) {
-  // 1) o'lcham va markazni tuzatish
-  model.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(model);
-  const size = new THREE.Vector3();
-  box.getSize(size);
-  const center = new THREE.Vector3();
-  box.getCenter(center);
+function parseRot(v) {
+  if (Array.isArray(v)) return v;
+  if (typeof v === 'string') return v.split(/[,;\s]+/).map(Number);
+  return [0, 0, 0];
+}
 
-  const rawLen = Math.max(size.x, size.z);
-  const scale = rawLen > 0 ? targetLen / rawLen : 1;
-  model.scale.setScalar(scale);
-  model.updateMatrixWorld(true);
+function applyCarTransform(holder, entry) {
+  const X = new THREE.Vector3(1, 0, 0);
+  const Y = new THREE.Vector3(0, 1, 0);
+  const Z = new THREE.Vector3(0, 0, 1);
 
-  const box2 = new THREE.Box3().setFromObject(model);
-  const c2 = box2.getCenter(new THREE.Vector3());
-  model.position.x -= c2.x;
-  model.position.z -= c2.z;
-  model.position.y -= box2.min.y;       // g'ildirak yerga tegadi
+  const measure = () => {
+    holder.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(holder);
+    return { box: b, size: b.getSize(new THREE.Vector3()) };
+  };
 
-  // model uzun o'qi Z bo'lishi kerak — agar X bo'lsa 90° buriladi
-  if (size.x > size.z) {
-    model.rotation.y = Math.PI / 2;
-    model.updateMatrixWorld(true);
-    const b3 = new THREE.Box3().setFromObject(model);
-    const c3 = b3.getCenter(new THREE.Vector3());
-    model.position.x -= c3.x;
-    model.position.z -= c3.z;
-    model.position.y -= b3.min.y;
-  }
+  // 1) modelning tabiiy o'qlari
+  let { size } = measure();
+  const dims = [
+    { axis: 'x', v: size.x }, { axis: 'y', v: size.y }, { axis: 'z', v: size.z },
+  ].sort((a, b) => b.v - a.v);
+  const upAxis = entry?.up || dims[2].axis;      // eng kichik o'lcham — balandlik
 
-  // soya va material sozlamalari (materiallar SAQLANADI — faqat soya yoqiladi)
+  // 2) "yuqori" o'qni +Y ga keltirish (jahon o'qi atrofida — eyler chalkashmaydi)
+  if (upAxis === 'z') holder.rotateOnWorldAxis(X, -Math.PI / 2);
+  else if (upAxis === 'x') holder.rotateOnWorldAxis(Z, Math.PI / 2);
+
+  // 3) uzunlikni Z bo'ylab qo'yish
+  size = measure().size;
+  if (size.x > size.z) holder.rotateOnWorldAxis(Y, Math.PI / 2);
+
+  // 4) katalogdagi qo'lda tuzatish (gradus)
+  const [rx, ry, rz] = parseRot(entry?.rot);
+  if (rx) holder.rotateOnWorldAxis(X, THREE.MathUtils.degToRad(rx));
+  if (ry) holder.rotateOnWorldAxis(Y, THREE.MathUtils.degToRad(ry));
+  if (rz) holder.rotateOnWorldAxis(Z, THREE.MathUtils.degToRad(rz));
+
+  // 5) masshtab: uzunlik = haqiqiy uzunlik (katalogdagi len)
+  size = measure().size;
+  const targetLen = Number(entry?.len) || 4.48;
+  const k = size.z > 0 ? targetLen / size.z : 1;
+  holder.scale.multiplyScalar(k);
+
+  // 6) markaz va pastki nuqta
+  const { box } = measure();
+  const c = box.getCenter(new THREE.Vector3());
+  holder.position.x -= c.x;
+  holder.position.z -= c.z;
+  holder.position.y -= box.min.y;
+
+  return measure().size;
+}
+
+function normalizeCar(holder, model, entry) {
+  const size = applyCarTransform(holder, entry);
+
+  // soya + material (materiallar SAQLANADI)
   let meshes = 0;
   model.traverse((o) => {
     if (!o.isMesh) return;
@@ -386,14 +476,12 @@ function applyCarBounds(model, targetLen = 4.48) {
     o.receiveShadow = true;
     const mats = Array.isArray(o.material) ? o.material : [o.material];
     for (const m of mats) {
-      if (!m) continue;
-      if (m.isMeshStandardMaterial) {
+      if (m && m.isMeshStandardMaterial) {
         m.envMapIntensity = Math.max(m.envMapIntensity ?? 1, 0.85);
-        if (m.metalness > 0.6) m.roughness = Math.min(m.roughness ?? 0.5, 0.35);
       }
     }
   });
-  return { meshes, box: box2, size };
+  return { meshes, size };
 }
 
 function tempCar() {
@@ -489,17 +577,20 @@ async function loadCarModel(entry) {
     try {
       setProgress(45, `Model yuklanmoqda: ${entry.name}`);
       const gltf = await loader.loadAsync(url);
-      carBody.add(gltf.scene);
-      const info = applyCarBounds(gltf.scene, entry.len || 4.48);
+      const holder = new THREE.Group();
+      holder.add(gltf.scene);
+      carBody.add(holder);
+      const info = normalizeCar(holder, gltf.scene, entry);
       const nWheels = setupWheels(gltf.scene);
       modelInfo = { loaded: true, parts: info.meshes, wheels: nWheels, url };
       setProgress(100, 'Tayyor');
       if (nWheels < 4) {
         partsWarn.style.display = 'block';
         partsWarn.innerHTML = `⚠️ Bu modelda g‘ildiraklar alohida ajratilmagan `
-          + `(topildi: <b>${nWheels}/4</b>). Mashina boshqariladi, lekin g‘ildirak aylanishi yo‘q.<br>`
-          + `Yechim: GLB’da g‘ildirak nodelari nomida <code>wheel</code> bo‘lsin `
-          + `(<code>wheel_FL</code>, <code>wheel_FR</code>, <code>wheel_RL</code>, <code>wheel_RR</code>).`;
+          + `(topildi: <b>${nWheels}/4</b>) — kuzov bilan birlashtirilgan. `
+          + `Mashina to‘liq boshqariladi (gaz, tormoz, rul), lekin g‘ildirak aylanish animatsiyasi yo‘q.<br>`
+          + `Yechim: Blender’da 4 g‘ildirakni alohida obyekt qilib ajratib, nomiga `
+          + `<code>wheel_FL</code>, <code>wheel_FR</code>, <code>wheel_RL</code>, <code>wheel_RR</code> qo‘yib qayta eksport qiling.`;
       }
       return { ok: true, wheels: nWheels, parts: info.meshes };
     } catch (e) {
@@ -654,6 +745,7 @@ const camPos = new THREE.Vector3(0, 3.4, 8);
 const camLook = new THREE.Vector3(0, 1, 0);
 
 function updateCamera(dt) {
+  if (window.SRU && window.SRU.freeCam) return;      // debug: qo'lda boshqariladigan kamera
   const c = CAMS[camIdx];
   const speedT = clamp(Math.abs(physics.speed) / physics.maxSpeed, 0, 1);
   const back = c.back + speedT * 1.6;
@@ -811,7 +903,7 @@ $('exitBtn').addEventListener('click', () => {
   await new Promise((r) => setTimeout(r, 60));
   await loadCatalog();
   let saved = null;
-  try { saved = localStorage.getItem('sru-car'); } catch {}
+  try { saved = new URLSearchParams(location.search).get('car') || localStorage.getItem('sru-car'); } catch {}
   const first = cars.find((c) => c.id === saved) || cars[0];
   if (carTitle && first) carTitle.innerHTML = first.name.replace(/(\S+)$/, '<em>$1</em>');
   renderGarage();

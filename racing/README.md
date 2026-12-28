@@ -46,6 +46,10 @@ Fayl topilmasa o‘yin baribir ishlaydi (vaqtinchalik kuzov + ogohlantirish ko�
 
 - fayl yo‘q bo‘lsa — o‘yin faqat `models/cobalt.glb` ni ishlatadi;
 - `len` — shu mashinaning haqiqiy uzunligi (metr), normallashtirish shu qiymatga bo‘ladi;
+- `up` — modelning «yuqori» o‘qi: `"y"`, `"z"` yoki `"x"` (avtomatik aniqlash ba’zi modellarda
+  xato bo‘ladi — o‘shanda qo‘lda ko‘rsatiladi);
+- `rot` — qo‘shimcha burilish gradusda: `[x, y, z]` (masalan `[180,0,0]` — ag‘darilgan model);
+- `size` — fayl hajmi (bot o‘zi yozadi);
 - start ekranida mashinalar **tugmalar** ko‘rinishida chiqadi, tanlov `localStorage`da saqlanadi;
 - mashina almashtirilganda eski model `dispose()` qilinadi (xotira o‘smaydi).
 
@@ -118,6 +122,8 @@ Vercel: `main` ga push — `https://olam-miniapp.vercel.app/racing/`
 | Model juda katta/kichik | `applyCarBounds()` dagi `targetLen = 4.48` ni o‘zgartiring |
 | Model yon tomonda yotibdi | `applyCarBounds()` da 90° burilish sharti (X > Z) |
 | Past FPS | soya xaritasini 1024 ga tushiring, `antialias: false` |
+| Mashina ag‘darilgan / yonbosh yotgan | `cars.json` da `up` va `rot` ni to‘g‘rilang |
+| G‘ildiraklar aylanmaydi | modelda ular kuzov bilan birlashgan — Blender’da ajratish kerak |
 
 Konsolga qarang: `window.SRU` orqali sahna, mashina, g‘ildiraklar va fizikaga
 to‘g‘ridan-to‘g‘ri kirish mumkin (`SRU.physics.speed`, `SRU.wheels.fl`, …).
