@@ -151,6 +151,18 @@ binoning o'z rangi (vertex color) bilan chiziladi, shuning uchun draw call kam.
 Ilova ichida pastda «© OpenStreetMap contributors (ODbL)» yozuvi turadi —
 uni olib tashlash ODbL'ni buzadi. `CREDITS.md` ga ham yozilgan.
 
+## 6c. Versiya va kesh (telefonda eski kod qolib ketmasligi uchun)
+
+`racing/build.txt` — build raqami. `game.js` ichidagi `BUILD` bilan bir xil bo`lishi shart.
+Sahifa ochilganda `build.txt` (keshsiz) o`qiladi; raqam boshqacha bo`lsa — sahifa
+o`zi yangilanadi (`?u=...` bilan). Shuning uchun har safar o`zgartirishdan keyin:
+
+1. `racing/build.txt` ga yangi raqam yozing;
+2. `game.js` dagi `const BUILD = '...'` ni ham xuddi shunga o`zgartiring;
+3. `index.html` dagi `./game.js?v=...` ni ham shunga moslang.
+
+`?v=` ni o`zgartirmasangiz telefon eski `game.js` ni keshdan olib, buzilgan ko`rinishi mumkin.
+
 ## 7. Muammolarni tekshirish
 
 | Belgi | Sabab / yechim |

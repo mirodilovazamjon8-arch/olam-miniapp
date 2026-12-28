@@ -493,6 +493,31 @@ function _refineWheelGroups(quads) {
   }
 }
 
+// Har qanday sabab bilan g'ildirak "guruhi" katta bo'lib qolsa — aylanishni o'chiramiz.
+let wheelsDisabled = false;
+function disableWheels(reason) {
+  wheelsDisabled = true;
+  for (const k of ['fl', 'fr', 'rl', 'rr']) {
+    if (wheels[k]) wheels[k].rotation.set(0, 0, 0);
+  }
+  partsWarn.style.display = 'block';
+  partsWarn.innerHTML = '⚠️ Bu modelda g‘ildirak animatsiyasi o‘chirildi '
+    + '(model tuzilishi mos kelmadi) — mashina to‘liq boshqariladi.';
+  console.warn('wheels disabled:', reason);
+}
+
+function safetyCheckWheels() {
+  if (wheelsDisabled) return;
+  const carLen = Number(currentCar?.len) || 4.5;
+  for (const k of ['fl', 'fr', 'rl', 'rr']) {
+    const w = wheels[k];
+    if (!w) continue;
+    const b = new THREE.Box3().setFromObject(w);
+    const sz = b.getSize(new THREE.Vector3());
+    if (Math.max(sz.x, sz.y, sz.z) > carLen * 0.45) { disableWheels(`${k} juda katta`); return; }
+  }
+}
+
 function _installWheels(quads) {
   carBody.updateMatrixWorld(true);
   const toBody = new THREE.Matrix4().copy(carBody.matrixWorld).invert();
@@ -698,6 +723,41 @@ function newLoader() {
   draco.setDecoderPath('./vendor/draco/');
   loader.setDRACOLoader(draco);
   return loader;
+}
+
+const BUILD = '2026-12-24.4';        // build.txt bilan bir xil bo'lishi kerak
+
+// Telefonda eski keshlangan kod qolib ketmasligi uchun: yangi build chiqsa — sahifa yangilanadi.
+async function checkBuild() {
+  try {
+    const r = await fetch(`./build.txt?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const v = (await r.text()).trim();
+    if (!v || v === BUILD) return;
+    let last = 0;
+    try { last = Number(sessionStorage.getItem('sru-reload') || 0); } catch {}
+    if (Date.now() - last > 20000) {
+      try { sessionStorage.setItem('sru-reload', String(Date.now())); } catch {}
+      const u = new URL(location.href);
+      u.searchParams.set('u', String(Date.now()));
+      location.replace(u.toString());
+      return;
+    }
+    // takroriy yangilanish bo'lmasin — tugma ko'rsatamiz
+    if (!document.getElementById('updBtn')) {
+      const b = document.createElement('button');
+      b.id = 'updBtn';
+      b.textContent = '🔄 Yangilash';
+      b.style.cssText = 'position:fixed;right:12px;top:calc(56px + env(safe-area-inset-top));z-index:40;'
+        + 'padding:10px 14px;border-radius:12px;border:1px solid #22c55e88;background:#0d1a14ee;'
+        + 'color:#eafff2;font:800 12px/1 inherit;pointer-events:auto';
+      b.onclick = () => {
+        const u = new URL(location.href); u.searchParams.set('u', String(Date.now()));
+        location.replace(u.toString());
+      };
+      document.body.appendChild(b);
+    }
+  } catch {}
 }
 
 let loadToken = 0;
@@ -1060,6 +1120,7 @@ function updateCamera(dt) {
 // ---------------------------------------------------------------------------
 // 8. Yurish sikli
 // ---------------------------------------------------------------------------
+let wheelsChecked = false;
 let running = false, lastT = 0, distM = 0, driftScore = 0, frames = 0, fpsT = 0;
 
 const speedNum = $('speedNum'), gear = $('gear'), statDist = $('statDist'),
@@ -1070,6 +1131,8 @@ function tick(t) {
   const now = t || performance.now();
   const dt = clamp((now - lastT) / 1000, 0, 0.05);
   lastT = now;
+
+  if (running && !wheelsChecked) { wheelsChecked = true; safetyCheckWheels(); }
 
   if (running) {
     stepPhysics(dt);
@@ -1084,7 +1147,7 @@ function tick(t) {
     carRoot.position.y = 0;
 
     // g'ildiraklar
-    if (wheels.fl) {
+    if (wheels.fl && !wheelsDisabled) {
       for (const k of ['fl', 'fr', 'rl', 'rr']) {
         const w = wheels[k];
         if (!w) continue;
@@ -1196,6 +1259,7 @@ $('exitBtn').addEventListener('click', () => {
     paintModes('city');
     try { await setWorld('city'); } catch (e) { console.warn('xarita:', e); }
   } else paintModes('track');
+  checkBuild();
   setProgress(100, 'Tayyor');
   setTimeout(() => {
     loadScreen.classList.add('hidden');
