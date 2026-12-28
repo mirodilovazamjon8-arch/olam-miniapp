@@ -367,16 +367,133 @@ function _pickFour(groups) {
   return quads;
 }
 
-function setupWheels(model) {
-  let groups = _clusterByCenter(_wheelCandidatesByName(model), 0.3);
-  let quads = _pickFour(groups);
+function _groupBox(g) {
+  const b = new THREE.Box3();
+  for (const m of g.items) b.union(new THREE.Box3().setFromObject(m));
+  return b;
+}
 
-  if (!quads) {                                   // nomlar yordam bermadi → geometriya
-    groups = _clusterByCenter(_wheelCandidatesByGeometry(model), 0.3);
-    quads = _pickFour(groups);
+// 4 ta guruh HAQIQATAN g'ildirakmi? (aks holda kuzov bo'lagi aylanib, "arvoh" kuzov paydo bo'ladi)
+function _validWheels(quads, carBox, carSize, carCenter) {
+  const maxLen = Math.max(carSize.z, carSize.x, 1);
+  const wheelMax = Math.min(Math.max(maxLen * 0.32, 0.8), 1.7);   // g'ildirak diametri chegarasi
+  const c = {};
+  for (const key of ['fl', 'fr', 'rl', 'rr']) {
+    const b = _groupBox(quads[key].group);
+    const sz = b.getSize(new THREE.Vector3());
+    if (Math.max(sz.x, sz.y, sz.z) > wheelMax) return false;      // juda katta — kuzov qismi
+    if (sz.y < 0.12) return false;                                // juda yassi
+    const p = b.getCenter(new THREE.Vector3());
+    p.x -= carCenter.x; p.z -= carCenter.z;
+    if (p.y > carBox.min.y + carSize.y * 0.62) return false;      // tomga yaqin
+    c[key] = p;
   }
-  if (!quads) return 0;
+  // diametrlar: yetarlicha katta va bir xil
+  const ds = ['fl', 'fr', 'rl', 'rr'].map((k) => {
+    const b = _groupBox(quads[k].group);
+    const sz = b.getSize(new THREE.Vector3());
+    return Math.max(sz.y, sz.z);
+  });
+  const dMax = Math.max(...ds), dMin = Math.min(...ds);
+  if (dMax < carSize.y * 0.3) return false;            // juda kichik — g'ildirak emas
+  if (dMax / Math.max(dMin, 1e-6) > 1.35) return false; // o'lchamlari har xil — g'ildirak emas
+  const ys = ['fl', 'fr', 'rl', 'rr'].map((k) => c[k].y);
+  if (Math.max(...ys) - Math.min(...ys) > carSize.y * 0.14) return false;  // balandliklari har xil
 
+  const L = c.fl, R = c.fr, L2 = c.rl, R2 = c.rr;
+  if (L.z >= L2.z) return false;                                  // old g'ildirak oldinda bo'lsin
+  if (Math.abs(L.z - R.z) > maxLen * 0.3) return false;
+  if (Math.abs(L2.z - R2.z) > maxLen * 0.3) return false;
+  if (L.x * R.x >= 0) return false;                               // ikki xil tomon
+  if (L2.x * R2.x >= 0) return false;
+  if (Math.abs(L.x) < carSize.x * 0.08) return false;             // markazda — g'ildirak emas
+  if (Math.abs(R.x) < carSize.x * 0.08) return false;
+  if (Math.abs(Math.abs(L.x) - Math.abs(L2.x)) > carSize.x * 0.4) return false;
+  return true;
+}
+
+// eng yaxshi 4 ta guruh: old/orqa juftlik, chap/o'ng juftlik, kichik va past
+function _bestFour(groups, carBox, carSize, carCenter) {
+  if (groups.length < 4) return null;
+  const infos = groups.slice(0, 12).map((g) => {
+    const b = _groupBox(g);
+    const sz = b.getSize(new THREE.Vector3());
+    const p = b.getCenter(new THREE.Vector3());
+    p.x -= carCenter.x; p.z -= carCenter.z;
+    return { g, sz, c: p };
+  });
+  const maxLen = Math.max(carSize.z, carSize.x, 1);
+  let best = null;
+  const n = infos.length;
+  for (let a = 0; a < n; a++) {
+    for (let b = a + 1; b < n; b++) {
+      for (let c = b + 1; c < n; c++) {
+        for (let d = c + 1; d < n; d++) {
+          const pick = [infos[a], infos[b], infos[c], infos[d]];
+          const byZ = pick.slice().sort((p, q) => p.c.z - q.c.z);
+          const front = byZ.slice(0, 2);
+          const rear = byZ.slice(2);
+          if (Math.abs(front[0].c.z - front[1].c.z) > maxLen * 0.25) continue;
+          if (Math.abs(rear[0].c.z - rear[1].c.z) > maxLen * 0.25) continue;
+          if (rear[0].c.z - front[0].c.z < maxLen * 0.3) continue;
+          const [fl, fr] = front[0].c.x < front[1].c.x ? front : [front[1], front[0]];
+          const [rl, rr] = rear[0].c.x < rear[1].c.x ? rear : [rear[1], rear[0]];
+          if (!(fl.c.x < 0 && fr.c.x > 0 && rl.c.x < 0 && rr.c.x > 0)) continue;
+          const sizePenalty = pick.reduce((s, p) => s + Math.max(p.sz.x, p.sz.y, p.sz.z), 0) / maxLen;
+          const ds = pick.map((p) => Math.max(p.sz.y, p.sz.z));
+          const dRatio = Math.max(...ds) / Math.max(Math.min(...ds), 1e-6);
+          if (dRatio > 1.55) continue;                       // har xil o'lcham — g'ildirak emas
+          const score = sizePenalty * 2
+            + Math.abs(fl.c.x + fr.c.x) / carSize.x
+            + Math.abs(rl.c.x + rr.c.x) / carSize.x
+            + Math.abs(Math.abs(fl.c.x) - Math.abs(rl.c.x)) / carSize.x
+            + Math.abs(front[0].c.z - front[1].c.z) / maxLen
+            + Math.abs(rear[0].c.z - rear[1].c.z) / maxLen
+            + (fl.c.y + fr.c.y + rl.c.y + rr.c.y) / carSize.y
+            + (dRatio - 1) * 2;
+          if (!best || score < best.score) {
+            best = {
+              score,
+              quads: {
+                fl: { group: fl.g }, fr: { group: fr.g },
+                rl: { group: rl.g }, rr: { group: rr.g },
+              },
+            };
+          }
+        }
+      }
+    }
+  }
+  return best ? best.quads : null;
+}
+
+// guruh ichida kuzov bo'lagi (g'ildirak usti ravoq va h.k.) bo'lsa — olib tashlaymiz
+function _refineWheelGroups(quads) {
+  const keys = ['fl', 'fr', 'rl', 'rr'];
+  const diam = keys.map((k) => {
+    const sz = _groupBox(quads[k].group).getSize(new THREE.Vector3());
+    return Math.max(sz.y, sz.z);
+  });
+  const median = diam.slice().sort((a, b) => a - b)[1];
+
+  for (const k of keys) {
+    const g = quads[k].group;
+    const items = g.items.map((m) => {
+      const sz = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
+      return { m, d: Math.max(sz.y, sz.z) };
+    });
+    let keep = items.filter((o) => Math.abs(o.d - median) <= median * 0.35);
+    if (!keep.length) {
+      keep = [items.slice().sort((a, b) => Math.abs(a.d - median) - Math.abs(b.d - median))[0]];
+    }
+    g.items = keep.map((o) => o.m);
+    const b = new THREE.Box3();
+    for (const m of g.items) b.union(new THREE.Box3().setFromObject(m));
+    g.center = b.getCenter(new THREE.Vector3());
+  }
+}
+
+function _installWheels(quads) {
   carBody.updateMatrixWorld(true);
   const toBody = new THREE.Matrix4().copy(carBody.matrixWorld).invert();
   const order = ['fl', 'fr', 'rl', 'rr'];
@@ -409,6 +526,27 @@ function setupWheels(model) {
     wheelMeta[key] = { radius: Math.max(sz.y, sz.z) / 2 };
   }
   return 4;
+}
+
+function setupWheels(model) {
+  const carBox = new THREE.Box3().setFromObject(model);
+  const carSize = carBox.getSize(new THREE.Vector3());
+  const carCenter = carBox.getCenter(new THREE.Vector3());
+
+  const tries = [
+    _wheelCandidatesByName(model),
+    _wheelCandidatesByGeometry(model),
+  ];
+  for (const cand of tries) {
+    const groups = _clusterByCenter(cand, 0.3);
+    if (groups.length < 4) continue;
+    const quads = _bestFour(groups, carBox, carSize, carCenter) || _pickFour(groups);
+    if (!quads) continue;
+    _refineWheelGroups(quads);
+    if (!_validWheels(quads, carBox, carSize, carCenter)) continue;   // kuzovni buzmaymiz
+    return _installWheels(quads);
+  }
+  return 0;                                       // g'ildirak animatsiyasi yo'q — lekin model butun
 }
 
 function parseRot(v) {
@@ -562,7 +700,10 @@ function newLoader() {
   return loader;
 }
 
+let loadToken = 0;
+
 async function loadCarModel(entry) {
+  const myToken = ++loadToken;
   clearCar();
   currentCar = entry;
   partsWarn.style.display = 'none';
@@ -578,6 +719,10 @@ async function loadCarModel(entry) {
     try {
       setProgress(45, `Model yuklanmoqda: ${entry.name}`);
       const gltf = await loader.loadAsync(url);
+      if (myToken !== loadToken) {                 // e'tiborsiz qoldirilgan eski yuklash
+        disposeTree(gltf.scene);
+        return { ok: false, superseded: true };
+      }
       const holder = new THREE.Group();
       holder.add(gltf.scene);
       carBody.add(holder);

@@ -165,6 +165,8 @@ uni olib tashlash ODbL'ni buzadi. `CREDITS.md` ga ham yozilgan.
 | Shaharda mashina yer ostida | `maps/*.json` dagi `spawn` noto'g'ri — bbox/`spawn` ni tekshiring |
 | Mashina ag‘darilgan / yonbosh yotgan | `cars.json` da `up` va `rot` ni to‘g‘rilang |
 | G‘ildiraklar aylanmaydi | modelda ular kuzov bilan birlashgan — Blender’da ajratish kerak |
+| Yurganda mashina ustida «arvoh» kuzov paydo bo‘ladi | g‘ildirak deb noto‘g‘ri qism tanlangan — endi `_validWheels()` buni to‘xtatadi; modelga `rot`/`up` qo‘shib qayta tekshiring |
+| Mashina orqasi bilan yuryapti | `cars.json` da `rot: [0, 180, 0]` qo‘ying |
 
 Konsolga qarang: `window.SRU` orqali sahna, mashina, g‘ildiraklar va fizikaga
 to‘g‘ridan-to‘g‘ri kirish mumkin (`SRU.physics.speed`, `SRU.wheels.fl`, …).

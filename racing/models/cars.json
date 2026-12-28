@@ -1,65 +1,65 @@
 {
- "cars": [
-  {
-   "id": "chevrolet-damas",
-   "name": "Chevrolet Damas",
-   "file": "models/chevrolet-damas.glb",
-   "size": 18538488,
-   "len": 3.4,
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "up": "y"
-  },
-  {
-   "id": "chevrolet-onix",
-   "name": "Chevrolet Onix",
-   "file": "models/chevrolet-onix.glb",
-   "size": 13864248,
-   "len": 4.28,
-   "rot": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "daewoo-nexia-2-1-6l",
-   "name": "Daewoo Nexia 2",
-   "file": "models/daewoo-nexia-2-1-6l.glb",
-   "size": 8768440,
-   "len": 4.45,
-   "rot": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "gentra",
-   "name": "Chevrolet Gentra",
-   "file": "models/gentra.glb",
-   "size": 19497792,
-   "len": 4.5,
-   "rot": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "id": "chevrolet-malibu-xl-2023",
-   "name": "Chevrolet Malibu XL",
-   "file": "models/chevrolet-malibu-xl-2023.glb",
-   "size": 9425836,
-   "len": 4.93,
-   "rot": [
-    0,
-    0,
-    0
-   ]
-  }
- ]
+  "cars": [
+    {
+      "id": "chevrolet-damas",
+      "name": "Chevrolet Damas",
+      "file": "models/chevrolet-damas.glb",
+      "size": 18538488,
+      "len": 3.4,
+      "rot": [
+        0,
+        180,
+        0
+      ],
+      "up": "y"
+    },
+    {
+      "id": "chevrolet-onix",
+      "name": "Chevrolet Onix",
+      "file": "models/chevrolet-onix.glb",
+      "size": 13864248,
+      "len": 4.28,
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "daewoo-nexia-2-1-6l",
+      "name": "Daewoo Nexia 2",
+      "file": "models/daewoo-nexia-2-1-6l.glb",
+      "size": 8768440,
+      "len": 4.45,
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "gentra",
+      "name": "Chevrolet Gentra",
+      "file": "models/gentra.glb",
+      "size": 19497792,
+      "len": 4.5,
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "chevrolet-malibu-xl-2023",
+      "name": "Chevrolet Malibu XL",
+      "file": "models/chevrolet-malibu-xl-2023.glb",
+      "size": 9425836,
+      "len": 4.93,
+      "rot": [
+        0,
+        180,
+        0
+      ]
+    }
+  ]
 }
