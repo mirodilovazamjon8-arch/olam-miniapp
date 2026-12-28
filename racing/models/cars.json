@@ -1,6 +1,13 @@
 {
  "cars": [
   {
+   "id": "chevrolet-onix",
+   "name": "Chevrolet Onix",
+   "file": "models/chevrolet-onix.glb",
+   "size": 13864248,
+   "len": 4.48
+  },
+  {
    "id": "daewoo-nexia-2-1-6l",
    "name": "Daewoo Nexia 2 1 6l",
    "file": "models/daewoo-nexia-2-1-6l.glb",
