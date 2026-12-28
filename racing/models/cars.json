@@ -1,6 +1,13 @@
 {
  "cars": [
   {
+   "id": "chevrolet-damas",
+   "name": "Chevrolet Damas",
+   "file": "models/chevrolet-damas.glb",
+   "size": 18538488,
+   "len": 4.48
+  },
+  {
    "id": "chevrolet-onix",
    "name": "Chevrolet Onix",
    "file": "models/chevrolet-onix.glb",
