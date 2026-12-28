@@ -1,6 +1,13 @@
 {
  "cars": [
   {
+   "id": "gentra",
+   "name": "Gentra",
+   "file": "models/gentra.glb",
+   "size": 19497792,
+   "len": 4.48
+  },
+  {
    "id": "chevrolet-malibu-xl-2023",
    "name": "Chevrolet Malibu Xl 2023",
    "file": "models/chevrolet-malibu-xl-2023.glb",
