@@ -725,7 +725,7 @@ function newLoader() {
   return loader;
 }
 
-const BUILD = '2026-12-24.4';        // build.txt bilan bir xil bo'lishi kerak
+const BUILD = '2026-12-24.5';        // build.txt bilan bir xil bo'lishi kerak
 
 // Telefonda eski keshlangan kod qolib ketmasligi uchun: yangi build chiqsa — sahifa yangilanadi.
 async function checkBuild() {
@@ -1208,7 +1208,10 @@ function tick(t) {
 
   // FPS
   frames++; fpsT += Math.max((now - (tick._p || now)) / 1000, 0.0001); tick._p = now;
-  if (fpsT >= 1) { fpsEl.textContent = `${Math.round(frames / fpsT)} FPS`; frames = 0; fpsT = 0; }
+  if (fpsT >= 1) {
+    fpsEl.textContent = `${Math.round(frames / fpsT)} FPS · v${BUILD}`;
+    frames = 0; fpsT = 0;
+  }
 }
 
 // ---------------------------------------------------------------------------
