@@ -112,6 +112,45 @@ python3 -m http.server 8913
 Vercel: `main` ga push — `https://olam-miniapp.vercel.app/racing/`
 (saytdagi «O‘yinlar» ro‘yxatida «STREET RACING» kartasi ham bor).
 
+## 6b. Haqiqiy shahar xaritasi (Andijan va boshqalar)
+
+O'yinda ikkita dunyo bor: **Trassa** (protsedural) va **Andijan xaritasi**
+(OpenStreetMap'dan olingan haqiqiy ko'chalar + binolar).
+
+```
+racing/
+  maps/andijan.json      # OSM'dan yasalgan xarita (2.09 MB)
+  city.js                # xaritani 3D sahnaga qurish + to'qnashuv
+  tools/osm2map.py       # OSM → JSON konvertor
+```
+
+Yoqish: bosh ekranda «🏙 Andijan xaritasi» tugmasi yoki havola
+`/racing/?map=andijan` (tanlov `localStorage`da eslab qolinadi).
+
+Boshqa shahar qo'shish (masalan Namangan, Farg'ona, Toshkent):
+
+```bash
+python3 racing/tools/osm2map.py --name namangan \
+  --bbox 40.9600,71.6000,41.0100,71.7000 \
+  --out racing/maps/namangan.json
+```
+
+`--bbox lat0,lon0,lat1,lon1` — shahar atrofidagi to'g'ri to'rtburchak.
+Keyin `game.js` dagi `world.mapId` ni yoki tugma `data-map` ini shu nomga
+o'zgartirish kifoya. Katta shahar = katta fayl: 1 km² ≈ 100–200 KB.
+
+**To'qnashuv:** har bir bino AABB sifatida 40 m katakli fazoviy to'rga
+yoziladi; `city.blocked(x, z, pad)` mashina o'ta oladimi-yo'qmi deydi.
+Bino burchagida mashina sirpanadi, to'g'ridan-to'g'ri urilsa tezlik 35% ga tushadi.
+
+**Ish unumi:** binolar 400 m bo'laklarga (chunk) bo'linadi — kamera ko'rmagan
+bo'lak GPU'ga yuborilmaydi. Fasadlar bitta canvas tekstura (derazalar) + har
+binoning o'z rangi (vertex color) bilan chiziladi, shuning uchun draw call kam.
+
+**Litsenziya:** xarita ma'lumoti © OpenStreetMap contributors, **ODbL 1.0**.
+Ilova ichida pastda «© OpenStreetMap contributors (ODbL)» yozuvi turadi —
+uni olib tashlash ODbL'ni buzadi. `CREDITS.md` ga ham yozilgan.
+
 ## 7. Muammolarni tekshirish
 
 | Belgi | Sabab / yechim |
@@ -122,6 +161,8 @@ Vercel: `main` ga push — `https://olam-miniapp.vercel.app/racing/`
 | Model juda katta/kichik | `applyCarBounds()` dagi `targetLen = 4.48` ni o‘zgartiring |
 | Model yon tomonda yotibdi | `applyCarBounds()` da 90° burilish sharti (X > Z) |
 | Past FPS | soya xaritasini 1024 ga tushiring, `antialias: false` |
+| Xarita yuklanmaydi | `maps/<nom>.json` yo'q yoki JSON buzuq — `osm2map.py` ni qayta ishga tushiring |
+| Shaharda mashina yer ostida | `maps/*.json` dagi `spawn` noto'g'ri — bbox/`spawn` ni tekshiring |
 | Mashina ag‘darilgan / yonbosh yotgan | `cars.json` da `up` va `rot` ni to‘g‘rilang |
 | G‘ildiraklar aylanmaydi | modelda ular kuzov bilan birlashgan — Blender’da ajratish kerak |
 

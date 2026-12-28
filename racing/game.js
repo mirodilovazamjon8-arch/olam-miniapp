@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { DRACOLoader } from './vendor/DRACOLoader.js';
+import { createCity } from './city.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -624,6 +625,44 @@ function renderGarage() {
   });
 }
 
+const attrEl = $('attr');
+const modeEls = () => document.querySelectorAll('.mode-pill');
+let switchingWorld = false;
+
+function paintModes(mode) {
+  modeEls().forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
+  if (attrEl) attrEl.style.display = mode === 'city' ? 'block' : 'none';
+  const place = document.getElementById('hudPlace');
+  if (place) place.textContent = mode === 'city' ? 'ANDIJAN' : 'UZBEKISTAN';
+  const desc = document.getElementById('startDesc');
+  if (desc) {
+    desc.textContent = mode === 'city'
+      ? 'Andijonning haqiqiy ko‘chalari (OpenStreetMap). Binolar — to‘siq, urilib ketsangiz sekinlashadi.'
+      : 'Toshkent ko‘chalarida poyga. Gaz, tormoz va rul — pastdagi tugmalar bilan.';
+  }
+}
+
+async function pickWorld(mode) {
+  if (switchingWorld) return;
+  switchingWorld = true;
+  try { localStorage.setItem('sru-world', mode); } catch {}
+  paintModes(mode);
+  loadScreen.classList.remove('hidden');
+  setProgress(20, mode === 'city' ? 'Andijan xaritasi yuklanmoqda…' : 'Trassa tayyorlanmoqda…');
+  try {
+    await setWorld(mode);
+  } catch (e) {
+    console.error(e);
+    modelWarn.style.display = 'block';
+    modelWarn.innerHTML = `⚠️ Xarita yuklanmadi: <code>${String(e.message || e).slice(0, 90)}</code>`;
+  }
+  setProgress(100, 'Tayyor');
+  loadScreen.classList.add('hidden');
+  switchingWorld = false;
+}
+
+modeEls().forEach((b) => b.addEventListener('click', () => pickWorld(b.dataset.mode)));
+
 let switching = false;
 async function selectCar(id) {
   if (switching) return;
@@ -635,6 +674,81 @@ async function selectCar(id) {
   await loadCarModel(entry);
   renderGarage();
   switching = false;
+}
+
+// ---------------------------------------------------------------------------
+// 5b. Dunyo: trassa yoki shahar xaritasi (Andijan…)
+// ---------------------------------------------------------------------------
+const world = { mode: 'track', city: null, mapId: 'andijan' };
+const cityGroup = new THREE.Group();
+scene.add(cityGroup);
+
+const HIGHWAY_PARTS = () => [roadGroup, ...poleMeshes, ...buildingMeshes, ground, mountains];
+
+function setTrackVisible(on) {
+  for (const o of HIGHWAY_PARTS()) o.visible = on;
+}
+
+async function loadCity(mapId) {
+  const url = `./maps/${mapId}.json`;
+  setProgress(25, 'Shahar xaritasi yuklanmoqda…');
+  const r = await fetch(url, { cache: 'force-cache' });
+  if (!r.ok) throw new Error(`xarita topilmadi: ${url}`);
+  const data = await r.json();
+  setProgress(70, `Bino: ${(data.buildings || []).length}, yo‘l: ${(data.roads || []).length}…`);
+  unloadCity();
+  const city = createCity(data);
+  cityGroup.add(city.group);
+  world.city = city;
+  world.mode = 'city';
+  setTrackVisible(false);
+  scene.fog = new THREE.Fog(0xc9d6e2, 120, 620);
+  return city;
+}
+
+function unloadCity() {
+  if (world.city) {
+    cityGroup.remove(world.city.group);
+    world.city.dispose();
+    world.city = null;
+  }
+}
+
+function useTrack() {
+  unloadCity();
+  world.mode = 'track';
+  setTrackVisible(true);
+  scene.fog = new THREE.Fog(0xcadcec, 80, 460);
+  physics.posX = 0;
+  physics.posZ = 0;
+  physics.heading = 0;
+  physics.speed = 0;
+}
+
+async function setWorld(mode) {
+  if (mode === 'city') {
+    const city = await loadCity(world.mapId);
+    const [sx, sz] = city.spawn || [0, 0];
+    // spawn yo'nalishi: forward = (sin h, -cos h)
+    const d = city.spawnDir;
+    physics.heading = d ? Math.atan2(d[0], -d[1]) : 0;
+    physics.speed = 0;
+    physics.posX = sx;
+    physics.posZ = sz;
+    carRoot.position.set(sx, 0, sz);
+    carRoot.rotation.y = physics.heading;
+    // kamera darhol mashina orqasiga (siljishsiz)
+    const back = 7.5 + (CAMS[camIdx].back - 7.5) * 0;
+    camPos.set(sx - Math.sin(physics.heading) * back, CAMS[camIdx].height,
+               sz + Math.cos(physics.heading) * back);
+    camLook.set(sx + Math.sin(physics.heading) * CAMS[camIdx].look, 1.15,
+                sz - Math.cos(physics.heading) * CAMS[camIdx].look);
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+  } else {
+    useTrack();
+    carRoot.position.set(0, 0, 0);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -651,6 +765,7 @@ const physics = {
   maxSteer: 0.62,
   heading: 0,           // radian
   posX: 0,
+  posZ: 0,
   wheelSpin: 0,
   drift: 0,
 };
@@ -711,12 +826,34 @@ function stepPhysics(dt) {
   // yon siljish (drift hissi)
   const drift = Math.abs(p.steer) * clamp(Math.abs(p.speed) / p.maxSpeed, 0, 1);
   p.drift = lerp(p.drift, drift, dt * 3);
-  p.posX += Math.sin(p.heading) * p.speed * dt - Math.cos(p.heading) * p.drift * 2.2 * dt * Math.sign(p.speed);
+  const stepX = Math.sin(p.heading) * p.speed * dt
+    - Math.cos(p.heading) * p.drift * 2.2 * dt * Math.sign(p.speed || 1);
+  const stepZ = -Math.cos(p.heading) * p.speed * dt;
 
-  // yo'ldan chiqsa — sekinlashadi
-  if (Math.abs(p.posX) > ROAD_W / 2 - 0.4) {
-    p.speed *= 1 - clamp(1.6 * dt, 0, 0.5);
-    p.posX = clamp(p.posX, -ROAD_W / 2 - 6, ROAD_W / 2 + 6);
+  if (world.mode === 'city' && world.city) {
+    // --- shahar: binolarga urilmaslik ---
+    const nx = p.posX + stepX, nz = p.posZ + stepZ;
+    if (!world.city.blocked(nx, nz)) {
+      p.posX = nx; p.posZ = nz;
+    } else if (!world.city.blocked(nx, p.posZ)) {
+      p.posX = nx; p.speed *= 0.86;                 // devor bo'ylab sirpanish
+    } else if (!world.city.blocked(p.posX, nz)) {
+      p.posZ = nz; p.speed *= 0.86;
+    } else {
+      p.speed *= 0.35;                              // to'g'ridan-to'g'ri urilish
+    }
+    // xarita chegarasi
+    const lim = (world.city.radius || 2000) * 0.96;
+    if (Math.abs(p.posX) > lim) { p.posX = Math.sign(p.posX) * lim; p.speed *= 0.5; }
+    if (Math.abs(p.posZ) > lim) { p.posZ = Math.sign(p.posZ) * lim; p.speed *= 0.5; }
+  } else {
+    p.posX += stepX;
+    p.posZ += stepZ;
+    // yo'ldan chiqsa — sekinlashadi
+    if (Math.abs(p.posX) > ROAD_W / 2 - 0.4) {
+      p.speed *= 1 - clamp(1.6 * dt, 0, 0.5);
+      p.posX = clamp(p.posX, -ROAD_W / 2 - 6, ROAD_W / 2 + 6);
+    }
   }
 
   // g'ildirak aylanishi (radius bo'yicha)
@@ -796,8 +933,8 @@ function tick(t) {
     if (physics.drift > 0.18 && Math.abs(physics.speed) > 8) driftScore += physics.drift * Math.abs(physics.speed) * dt * 1.6;
 
     // mashina pozitsiyasi
-    carRoot.position.z -= Math.cos(physics.heading) * physics.speed * dt;
     carRoot.position.x = physics.posX;
+    carRoot.position.z = physics.posZ;
     carRoot.rotation.y = physics.heading;
     carRoot.position.y = 0;
 
@@ -811,13 +948,13 @@ function tick(t) {
       }
     }
 
-    // yo'l bo'laklarini ko'chirish (cheksiz yo'l)
-    for (const s of segments) {
+    // yo'l bo'laklarini ko'chirish (faqat trassa rejimida)
+    if (world.mode === 'track') for (const s of segments) {
       if (s.position.z > carRoot.position.z + 2 * SEG_LEN) s.position.z -= SEG_COUNT * SEG_LEN;
       if (s.position.z < carRoot.position.z - (SEG_COUNT - 1) * SEG_LEN) s.position.z += SEG_COUNT * SEG_LEN;
     }
     // ustunlar
-    for (let i = 0; i < poleMeshes.length; i++) {
+    if (world.mode === 'track') for (let i = 0; i < poleMeshes.length; i++) {
       const p = poleMeshes[i];
       const base = Math.floor((carRoot.position.z - 20) / 30);
       let z = p.userData.z0;
@@ -828,7 +965,7 @@ function tick(t) {
       if (z < carRoot.position.z - 90) { z += 30 * 8; p.userData.z0 = z; }
       p.position.set(p.userData.side * (ROAD_W / 2 + 1.9), 4, z);
     }
-    for (let i = 0; i < buildingMeshes.length; i++) {
+    if (world.mode === 'track') for (let i = 0; i < buildingMeshes.length; i++) {
       const b = buildingMeshes[i];
       if (b.userData.z0 === undefined) {
         const side = i % 2 === 0 ? -1 : 1;
@@ -862,7 +999,7 @@ function tick(t) {
   renderer.render(scene, camera);
 
   // FPS
-  frames++; fpsT += dt;
+  frames++; fpsT += Math.max((now - (tick._p || now)) / 1000, 0.0001); tick._p = now;
   if (fpsT >= 1) { fpsEl.textContent = `${Math.round(frames / fpsT)} FPS`; frames = 0; fpsT = 0; }
 }
 
@@ -908,6 +1045,12 @@ $('exitBtn').addEventListener('click', () => {
   if (carTitle && first) carTitle.innerHTML = first.name.replace(/(\S+)$/, '<em>$1</em>');
   renderGarage();
   await loadCarModel(first);
+  let savedWorld = new URLSearchParams(location.search).get('map') ? 'city' : null;
+  try { savedWorld = savedWorld || localStorage.getItem('sru-world'); } catch {}
+  if (savedWorld === 'city') {
+    paintModes('city');
+    try { await setWorld('city'); } catch (e) { console.warn('xarita:', e); }
+  } else paintModes('track');
   setProgress(100, 'Tayyor');
   setTimeout(() => {
     loadScreen.classList.add('hidden');
@@ -919,6 +1062,7 @@ $('exitBtn').addEventListener('click', () => {
 
 // Studio/debug uchun
 window.SRU = {
-  scene, camera, renderer, carRoot, carBody, wheels, physics,
+  scene, camera, renderer, carRoot, carBody, wheels, physics, world, keys, stepPhysics,
+  getWorld: () => world,
   get modelInfo() { return modelInfo; },
 };

@@ -88,3 +88,13 @@ original tasvirlar: hech qanday tayyor foto litsenziyasi ishlatilmagan, fon olib
 shaffof PNG qilingan (`tools/cutout.py` bilan qayta ishlanadi).
 Litsenziya: loyiha bilan bir xil — erkin foydalanish, o'zgartirish va almashtirish mumkin.
 Real do'kon suratlari bo'lsa — shu fayllarning ustiga `img/<id>.png` nomi bilan qo'yish kifoya.
+
+## 7. STREET RACING — Andijan shahar xaritasi
+
+`racing/maps/andijan.json` — **OpenStreetMap** ma'lumotlaridan yasalgan
+(Overpass API, `racing/tools/osm2map.py`): ko'chalar, binolar, parklar, suv.
+Ma'lumot: **© OpenStreetMap contributors**, litsenziya **ODbL 1.0**
+(https://www.openstreetmap.org/copyright). ODbL talabi bo'yicha o'yin
+ekranining pastida «© OpenStreetMap contributors (ODbL)» yozuvi ko'rsatiladi —
+uni olib tashlash litsenziyani buzadi. Boshqa shaharlar ham shu manbadan,
+xuddi shu shart bilan qo'shiladi.
