@@ -24,6 +24,7 @@ const QPARAM = QS.get('q') || '';
 // faqat avtomatik testlar uchun: engil modellar (?lite=1) va modelni almashtirish (?model=)
 const LITE = QS.get('lite') === '1';
 const MODEL_OVERRIDE = QS.get('model') || '';
+const FAST = QS.get('fast') === '1';   // faqat diagnostika uchun
 const HIGH_Q = QPARAM === 'high' ? true
   : QPARAM === 'low' ? false
     : !IS_MOBILE && (navigator.hardwareConcurrency || 4) >= 8;
@@ -331,6 +332,27 @@ function setProgress(pct, text) {
 // ---------------------------------------------------------------------------
 let cars = [];
 let current = null;
+
+// Harakatlanayotgan mashinalar — fonda yuklanadi (o'yin kutmaydi)
+async function loadTraffic() {
+  if (world.traffic) return;
+  const t = new Traffic(world.city);
+  world.traffic = t;
+  scene.add(t.group);
+  const TURL = LITE ? './v2/tmp/chevrolet-damas.glb' : './models/web/chevrolet-damas.glb';
+  await t.load([{ url: TURL, len: 3.4, name: 'Damas' }]);
+  t.spawn(QPARAM === 'low' || LITE ? 4 : 6);
+  const parked = [];
+  for (const b of world.city.blocks) {
+    if (b.kind !== 'parking') continue;
+    for (let i = 0; i < 5; i++) {
+      parked.push({ x: b.cx - 20 + i * 5.6, z: b.cz - 38, rot: Math.PI / 2 });
+      if (parked.length > 7) break;
+    }
+  }
+  t.placeParked(parked.slice(0, 6));
+}
+
 async function boot() {
   try { window.Telegram?.WebApp?.ready?.(); window.Telegram?.WebApp?.expand?.(); } catch {}
 
@@ -341,41 +363,25 @@ async function boot() {
   const presetName = (() => {
     try { return localStorage.getItem('sru-env') || 'day'; } catch { return 'day'; }
   })();
-  await env.load(presetName);
+  if (FAST) { scene.background = new THREE.Color(0x9ec9ff); scene.fog = new THREE.FogExp2(0x9ec9ff, 0.004); }
+  else await env.load(presetName);
   env.setQuality(HIGH_Q);
   materials();
 
   setProgress(42, 'Shahar qurilmoqda…');
   await new Promise((r) => setTimeout(r, 30));
-  world.city = new MetroCity({ rings: (QPARAM === 'low' || LITE) ? 2 : (IS_MOBILE ? 3 : 4) });
+  world.city = new MetroCity({ rings: FAST ? 1 : ((QPARAM === 'low' || LITE) ? 2 : (IS_MOBILE ? 3 : 4)) });
   scene.add(world.city.group);
   const sp = world.city.spawn;
   veh.x = sp.x; veh.z = sp.z; veh.h = world.city.spawnDir;
 
-  setProgress(64, 'Mashinalar…');
-  world.traffic = new Traffic(world.city);
-  const MROOT = LITE ? './v2/tmp/' : './models/';
-  await world.traffic.load((QPARAM === 'low' || LITE)
-    ? [{ url: `${MROOT}chevrolet-damas.glb`, len: 3.4, name: 'Damas' }]
-    : [
-      { url: `${MROOT}chevrolet-damas.glb`, len: 3.4, name: 'Damas' },
-      { url: `${MROOT}daewoo-nexia-2-1-6l.glb`, len: 4.45, name: 'Nexia' },
-    ]);
-  world.traffic.spawn((QPARAM === 'low' || LITE) ? 4 : 8);
-  scene.add(world.traffic.group);
-  // to'xtash joylaridagi mashinalar
-  const parked = [];
-  for (const b of world.city.blocks) {
-    if (b.kind !== 'parking') continue;
-    for (let i = 0; i < 5; i++) {
-      parked.push({ x: b.cx - 20 + i * 5.6, z: b.cz - 38, rot: Math.PI / 2 });
-      if (parked.length > 11) break;
-    }
-  }
-  world.traffic.placeParked(parked.slice(0, (QPARAM === 'low' || LITE) ? 3 : 10));
+  // MUHIM: traffic (katta GLB) o'yinni BLOKLAMAYDI — u fonda, o'yin boshlangach yuklanadi
+  setProgress(64, 'Mashina modeli…');
 
   setProgress(80, 'Mashina modeli…');
+  console.log('[b1] catalog');
   cars = await loadCatalog();
+  console.log('[b2] catalog done', cars.length);
   if (MODEL_OVERRIDE) cars = [{ id: 'override', name: 'Test model', file: MODEL_OVERRIDE, len: 4.4 }];
   let saved = null;
   try { saved = new URLSearchParams(location.search).get('car') || localStorage.getItem('sru-car'); } catch {}
@@ -387,7 +393,9 @@ async function boot() {
       el.textContent = 'Bu modelda g‘ildirak animatsiyasi o‘chirildi — mashina to‘liq boshqariladi.';
     }
   });
+  console.log('[b3] car load', current?.file);
   const res = await loadCarModel(current);
+  console.log('[b4] car done', JSON.stringify(res));
   initSkid();
   carRoot.position.set(veh.x, 0, veh.z);
   carRoot.rotation.y = veh.h;
@@ -402,6 +410,7 @@ async function boot() {
   setTimeout(() => {
     loadScreen.classList.add('hidden');
     startScreen.classList.remove('hidden');
+    setTimeout(() => { loadTraffic().catch((e) => console.warn('traffic:', e)); }, 800);
   }, 220);
   requestAnimationFrame(tick);
 }
@@ -581,7 +590,23 @@ window.SRU = {
   freeCam: false,
 };
 
+function fatal(msg) {
+  let el = document.getElementById('fatalBox');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'fatalBox';
+    el.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99;padding:10px 12px;'
+      + 'border-radius:12px;background:#2a0d0dee;border:1px solid #ef444488;color:#ffd9d9;'
+      + 'font:600 11px/1.4 ui-monospace,monospace;white-space:pre-wrap;max-height:40vh;overflow:auto';
+    document.body.appendChild(el);
+  }
+  el.textContent = 'XATO: ' + msg;
+  console.error(msg);
+}
+window.addEventListener('error', (e) => fatal(e.message + ' @ ' + (e.filename || '').split('/').pop() + ':' + e.lineno));
+window.addEventListener('unhandledrejection', (e) => fatal(String(e.reason?.message || e.reason)));
+
 boot().then(() => { checkBuild(); }).catch((e) => {
-  console.error(e);
+  fatal(e?.message || String(e));
   loadText.textContent = 'Xato: ' + (e?.message || e);
 });

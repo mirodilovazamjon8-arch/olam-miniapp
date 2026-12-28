@@ -182,3 +182,25 @@ o`zi yangilanadi (`?u=...` bilan). Shuning uchun har safar o`zgartirishdan keyin
 
 Konsolga qarang: `window.SRU` orqali sahna, mashina, g‘ildiraklar va fizikaga
 to‘g‘ridan-to‘g‘ri kirish mumkin (`SRU.physics.speed`, `SRU.wheels.fl`, …).
+
+## 7. v2 dvigatel (realistik) — `racing/v2/`
+
+| Fayl | Vazifasi |
+|---|---|
+| `v2/main.js` | renderer, tsikl, fizika (old/yon siljish, drift, osma, shikast), kamera, HUD |
+| `v2/env.js` | HDRI osmon + IBL, quyosh/soya, tuman (Poly Haven CC0) |
+| `v2/textures.js` | PBR materiallar (ambientCG CC0) |
+| `v2/metro.js` | shahar generatori: yo'llar, trotuar, belgilar, zebra, chiroqlar, svetoforlar, parklar, avtoturargoh |
+| `v2/traffic.js` | harakatlanayotgan/to'xtab turgan mashinalar (fonda yuklanadi) |
+| `v2/car.js` | GLB yuklash + g'ildirak pivotlari (eski tekshirilgan quvur) |
+
+### Muhim: `models/web/` — brauzer uchun yengillashtirilgan nusxalar
+Asl GLB'lar (8–19 MB) `models/` da **o'zgarmagan** holda turadi.
+Brauzer uchun `gltf-transform` bilan nusxa yasaladi: teksturalar 1024 ga kichraytirilgan + Draco siqish.
+Materiallar va nodalar tuzilishi **saqlanadi** (Draco faqat mesh siqadi), shuning uchun g'ildirak quvuri ishlaydi.
+Qayta yasash:
+```bash
+gltf-transform resize --width 1024 --height 1024 models/<nom>.glb /tmp/mid.glb
+gltf-transform draco /tmp/mid.glb models/web/<nom>.glb
+```
+`cars.json` da `web` maydoni shu faylni ko'rsatadi; bo'lmasa asl fayl yuklanadi.

@@ -419,20 +419,25 @@ export async function loadCarModel(entry) {
   wheelsDisabled = false;
   const loader = newLoader();
   // yo'llar SAHIFA manziliga nisbatan (sayt ildizi = racing/)
-  const urls = [
-    `./${entry.file || `models/${entry.id}.glb`}`,
-    `./models/${entry.id}.glb`,
-    `./v2/tmp/${entry.id}.glb`,
-  ];
+  // 1) web uchun optimallashtirilgan nusxa (draco + 1K tekstura) — tez va yengil
+  // 2) asl to'liq sifatli fayl (agar web nusxa bo'lmasa)
+  const urls = [];
+  if (entry.web) urls.push(`./${entry.web}`);
+  urls.push(`./${entry.file || `models/${entry.id}.glb`}`);
+  urls.push(`./models/${entry.id}.glb`);
   for (const url of urls) {
     try {
+      console.log('[c1] fetching', url);
       const gltf = await loader.loadAsync(url);
+      console.log('[c2] parsed');
       if (myToken !== loadToken) { disposeTree(gltf.scene); return { ok: false, superseded: true }; }
       const holder = new THREE.Group();
       holder.add(gltf.scene);
       carBody.add(holder);
       const info = normalizeCar(holder, gltf.scene, entry);
+      console.log('[c3] normalized', JSON.stringify(info.size));
       const nWheels = setupWheels(gltf.scene);
+      console.log('[c4] wheels', nWheels);
       modelInfo = { loaded: true, parts: info.meshes, wheels: nWheels, url };
       return { ok: true, wheels: nWheels, parts: info.meshes, info: modelInfo };
     } catch (e) {
