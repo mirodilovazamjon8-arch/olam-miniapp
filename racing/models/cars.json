@@ -1,6 +1,13 @@
 {
  "cars": [
   {
+   "id": "daewoo-nexia-2-1-6l",
+   "name": "Daewoo Nexia 2 1 6l",
+   "file": "models/daewoo-nexia-2-1-6l.glb",
+   "size": 8768440,
+   "len": 4.48
+  },
+  {
    "id": "gentra",
    "name": "Gentra",
    "file": "models/gentra.glb",
