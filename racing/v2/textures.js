@@ -51,7 +51,17 @@ export async function loadTextures(aniso = 8) {
 let M = null;
 export function materials() {
   if (M) return M;
-  const rep = (t, x, y) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(x, y); c.wrapS = c.wrapT = THREE.RepeatWrapping; return c; };
+  // tekstura yuklanmasa ham sahna ishlashi shart — 1x1 zaxira
+  const FALLBACK = new THREE.DataTexture(new Uint8Array([180, 180, 180, 255]), 1, 1);
+  FALLBACK.needsUpdate = true;
+  const rep = (t, x, y) => {
+    const src = t || FALLBACK;
+    const c = src.clone();
+    c.needsUpdate = true;
+    c.repeat.set(x, y);
+    c.wrapS = c.wrapT = THREE.RepeatWrapping;
+    return c;
+  };
 
   M = {
     // asfalt — biroz nam, quyoshda yaltirab turadi
@@ -102,6 +112,35 @@ export function materials() {
     metal: new THREE.MeshStandardMaterial({ color: 0x6f757a, metalness: 0.85, roughness: 0.42, envMapIntensity: 1.0 }),
     darkMetal: new THREE.MeshStandardMaterial({ color: 0x24282c, metalness: 0.7, roughness: 0.5, envMapIntensity: 0.9 }),
     lampGlass: new THREE.MeshStandardMaterial({ color: 0xfff3d6, emissive: 0xffeec2, emissiveIntensity: 1.6, roughness: 0.35, metalness: 0.1 }),
+    // ---- Phase 1: binolarning me'moriy detallari ----
+    // deraza oynasi: qorong'i, kuchli aks ettiruvchi
+    windowGlass: new THREE.MeshStandardMaterial({
+      color: 0x1b2a33, metalness: 0.55, roughness: 0.10, envMapIntensity: 2.0, vertexColors: true,
+    }),
+    // do'kon vitrinasi
+    shopGlass: new THREE.MeshStandardMaterial({
+      color: 0x16222a, metalness: 0.35, roughness: 0.08, envMapIntensity: 2.2, vertexColors: true,
+    }),
+    // deraza ramkasi / sill
+    frame: new THREE.MeshStandardMaterial({
+      map: rep(T.concreteC, 2, 2), normalMap: rep(T.concreteN, 2, 2),
+      color: 0xa9a6a0, roughness: 0.72, metalness: 0.05, envMapIntensity: 0.8, vertexColors: true,
+    }),
+    // tom detallari / konditsioner / antenna
+    metalDetail: new THREE.MeshStandardMaterial({
+      color: 0x8d939a, metalness: 0.85, roughness: 0.45, envMapIntensity: 1.1, vertexColors: true,
+    }),
+    // soyabon (mat fabric)
+    awning: new THREE.MeshStandardMaterial({
+      color: 0x8b2f2f, roughness: 0.85, metalness: 0.0, envMapIntensity: 0.5, vertexColors: true,
+    }),
+    // do'kon lavhasi
+    sign: new THREE.MeshStandardMaterial({
+      color: 0x1a1e22, roughness: 0.5, metalness: 0.3,
+      emissive: 0x8fb6d8, emissiveIntensity: 0.35, vertexColors: true,
+    }),
+    // lyuk / zovur panjarasi
+    grate: new THREE.MeshStandardMaterial({ color: 0x33383d, metalness: 0.8, roughness: 0.55, envMapIntensity: 0.9 }),
   };
   return M;
 }

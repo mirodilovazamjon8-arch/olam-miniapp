@@ -7,9 +7,10 @@ import { Environment } from './env.js';
 import { loadTextures, materials } from './textures.js';
 import { MetroCity, CELL, ROAD_W } from './metro.js';
 import { Traffic } from './traffic.js';
+import { Props } from './props.js';
 import {
   carRoot, carBody, wheels, wheelMeta, loadCatalog, loadCarModel,
-  safetyCheckWheels, setWarnHandler, isWheelsDisabled, modelInfo,
+  safetyCheckWheels, setWarnHandler, isWheelsDisabled, modelInfo, setCarLight,
 } from './car.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,7 +18,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const damp = (a, b, resp, dt) => lerp(a, b, 1 - Math.exp(-resp * dt));
 
-const BUILD = '2026-12-28.3';
+const BUILD = '2026-12-28.4';
 const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 const QS = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
 const QPARAM = QS.get('q') || '';
@@ -59,6 +60,7 @@ const world = {
   mode: 'metro',
   city: null,
   traffic: null,
+  props: null,
   time: 0,
 };
 const veh = {
@@ -333,6 +335,19 @@ function setProgress(pct, text) {
 let cars = [];
 let current = null;
 
+// Ko'cha obyektlari (daraxtlar, chiroqlar, skameykalar) — fonda yuklanadi
+async function loadProps() {
+  if (world.props) return;
+  console.log('[props] boshlandi');
+  const p = new Props(world.city, { quality: (QPARAM === 'low' || LITE || IS_MOBILE) ? 'low' : 'high' });
+  scene.add(p.group);
+  // 25 s ichida yuklanmasa — jim to'xtaymiz (props o'yin uchun shart emas)
+  const timed = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout 25s')), 25000));
+  await Promise.race([p.load(), timed]);
+  world.props = p;
+  console.log('[props]', JSON.stringify(p.counts));
+}
+
 // Harakatlanayotgan mashinalar — fonda yuklanadi (o'yin kutmaydi)
 async function loadTraffic() {
   if (world.traffic) return;
@@ -411,6 +426,12 @@ async function boot() {
     loadScreen.classList.add('hidden');
     startScreen.classList.remove('hidden');
     setTimeout(() => { loadTraffic().catch((e) => console.warn('traffic:', e)); }, 800);
+    setTimeout(() => {
+      loadProps().catch((e) => {
+        console.error('[props] xato:', (e && e.message) || e);
+        world.props = null;
+      });
+    }, 1400);
   }, 220);
   requestAnimationFrame(tick);
 }
@@ -497,6 +518,12 @@ function tick(t) {
         w.rotation.x = veh.wheelSpin;
         if (k[0] === 'f') w.rotation.y = veh.steer;
       }
+    }
+
+    // tormoz chirog'i (haqiqiy emissiv)
+    if (veh._brakeOn !== !!keys.brake) {
+      veh._brakeOn = !!keys.brake;
+      setCarLight('tail', veh._brakeOn);
     }
 
     // drift izlari

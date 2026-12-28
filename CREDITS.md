@@ -124,5 +124,19 @@ Manba: <https://polyhaven.com> · Litsenziya: **CC0** · 1K HDR.
 | `day.hdr` | [kloppenheim_06_puresky](https://polyhaven.com/a/kloppenheim_06_puresky) |
 | `sunset.hdr` | [venice_sunset](https://polyhaven.com/a/venice_sunset) |
 
+### Ko'cha obyektlari (daraxt, chiroq, skameyka) — Poly Haven (CC0)
+Manba: <https://polyhaven.com/models> · Litsenziya: **CC0** · model + teksturalar `gltf-transform` bilan kichraytirilgan (tri / tekstura 512 / Draco).
+
+| Fayl (`racing/models/props/`) | Manba model | Hajmi (optimizatsiyadan keyin) |
+|---|---|---|
+| `tree.glb` | [tree_small_02](https://polyhaven.com/a/tree_small_02) | 733 KB · 24 711 tri · 9 tekstura (512px) |
+| `street_lamp.glb` | [street_lamp_01](https://polyhaven.com/a/street_lamp_01) | 169 KB · 7 820 tri |
+| `seating.glb` | [modular_street_seating](https://polyhaven.com/a/modular_street_seating) | 560 KB · 13 984 tri (kit — skameyka qismi ishlatiladi) |
+
+Ular `racing/v2/props.js` da `InstancedMesh` orqali qo'yiladi (daraxt — park va trotuar bo'ylab, chiroq — markaziy yo'l, skameyka — parklar).
+
+### O'zi yaratilgan PBR xaritalar — `racing/v2/tex/`
+`paint_normal.jpg`, `paint_rough.jpg` (avto lak mikro-normal/roughness), `tire_normal.jpg` (shina), `glass_rough.jpg` — numpy/PIL bilan protsedura sifatida yasalgan, litsenziya cheklovi yo'q.
+
 ### Avtomobil modellari
 `racing/models/*.glb` — loyiha egasi tomonidan yuklangan modellar (o'zgartirilmasdan, faqat masshtab/markaz tuzatiladi).

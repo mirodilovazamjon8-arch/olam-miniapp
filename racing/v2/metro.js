@@ -24,6 +24,7 @@ function rng(seed) {
 }
 const rand = (r, a, b) => a + r() * (b - a);
 const pick = (r, arr) => arr[Math.floor(r() * arr.length) % arr.length];
+const clampInt = (v, a, b) => Math.max(a, Math.min(b, v));
 
 function uvScale(geo, su, sv) {
   const uv = geo.attributes.uv;
@@ -71,8 +72,10 @@ export class MetroCity {
     this.blocks = [];
     this.radius = this.rings * CELL + CELL * 0.5;
     this.trafficLights = [];
-    this.spawn = new THREE.Vector3(-CELL * 0.5 + HALF * 0.55, 0, CELL * 0.5 + 6);
-    this.spawnDir = -Math.PI / 2;                // shimolga (=-Z) qarab
+    // START nuqtasi: yo'lning o'ng polosasida (x = +HALF/2), shimolga qarab.
+    // MUHIM: ilgari nuqta kvartal ICHIDA edi — mashina binoga tiqilib qolardi.
+    this.spawn = new THREE.Vector3(HALF / 2, 0, CELL / 2);
+    this.spawnDir = 0;                           // h=0 -> forward (0,0,-1) = shimol
     this._build();
   }
 
@@ -215,7 +218,7 @@ export class MetroCity {
         let kind = 'buildings';
         if (roll < 0.13) kind = 'park';
         else if (roll < 0.22) kind = 'parking';
-        this.blocks.push({ cx, cz, kind });
+        this.blocks.push({ cx, cz, kind, inner: CELL / 2 - FREE });
         this._buildBlock(blockG, kind, r, bRng);
         this.group.add(blockG);
         this.chunks.push({ group: blockG, cx, cz, r: CELL * 0.8 });
@@ -268,6 +271,65 @@ export class MetroCity {
       this.group.add(zInst);
     }
 
+    // ---------- yo'l detallari: lyuk, zovur panjaralari, to'xtash chizig'i ----------
+    const rr = rng(4242);
+    const manholes = [];
+    const drains = [];
+    const stops = [];
+    for (let k = -N; k <= N; k++) {
+      const c = lineAt(k);
+      for (let s = -N; s < N; s++) {
+        const z0 = lineAt(s) + ROAD_W;
+        const z1 = lineAt(s) + CELL - ROAD_W;
+        for (let t = z0 + 6; t < z1; t += 18) {
+          // shimol-janub yo'l: lyuk polosa o'rtasida
+          if (rr() > 0.55) manholes.push({ x: c + (rr() > 0.5 ? 4.5 : -4.5), z: t, r: rr() * Math.PI });
+          // zovur panjaralari bordyur yonida
+          if (rr() > 0.4) drains.push({ x: c + HALF - 0.55, z: t + 3, rot: 0 });
+          if (rr() > 0.4) drains.push({ x: c - HALF + 0.55, z: t + 3, rot: 0 });
+          // sharq-g'arb yo'l
+          if (rr() > 0.55) manholes.push({ x: t, z: c + (rr() > 0.5 ? 4.5 : -4.5), r: rr() * Math.PI });
+          if (rr() > 0.4) drains.push({ x: t + 3, z: c + HALF - 0.55, rot: Math.PI / 2 });
+          if (rr() > 0.4) drains.push({ x: t + 3, z: c - HALF + 0.55, rot: Math.PI / 2 });
+        }
+        // to'xtash chizig'i (chorraha oldidan)
+        stops.push({ x: c + 4.5, z: lineAt(s) + ROAD_W + 0.9, rot: 0 });
+        stops.push({ x: lineAt(s) + CELL - ROAD_W - 0.9, z: c - 4.5, rot: Math.PI / 2 });
+      }
+    }
+    {
+      const mh = new THREE.CylinderGeometry(0.36, 0.36, 0.03, 12);
+      const inst = new THREE.InstancedMesh(mh, M.grate, manholes.length);
+      const m = new THREE.Matrix4(); const q = new THREE.Quaternion();
+      manholes.forEach((p, i) => {
+        q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.r);
+        m.compose(new THREE.Vector3(p.x, 0.012, p.z), q, new THREE.Vector3(1, 1, 1));
+        inst.setMatrixAt(i, m);
+      });
+      inst.instanceMatrix.needsUpdate = true; inst.receiveShadow = true;
+      this.group.add(inst);
+
+      const dg = new THREE.BoxGeometry(0.42, 0.03, 0.9);
+      const dinst = new THREE.InstancedMesh(dg, M.grate, drains.length);
+      drains.forEach((p, i) => {
+        q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.rot);
+        m.compose(new THREE.Vector3(p.x, 0.013, p.z), q, new THREE.Vector3(1, 1, 1));
+        dinst.setMatrixAt(i, m);
+      });
+      dinst.instanceMatrix.needsUpdate = true; dinst.receiveShadow = true;
+      this.group.add(dinst);
+
+      const sg = new THREE.BoxGeometry(0.36, 0.012, 4.6);
+      const sinst = new THREE.InstancedMesh(sg, M.paintWhite, stops.length);
+      stops.forEach((p, i) => {
+        q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.rot);
+        m.compose(new THREE.Vector3(p.x, 0.01, p.z), q, new THREE.Vector3(1, 1, 1));
+        sinst.setMatrixAt(i, m);
+      });
+      sinst.instanceMatrix.needsUpdate = true; sinst.receiveShadow = true;
+      this.group.add(sinst);
+    }
+
     this._buildLamps(M, N);
     this._buildTrafficLights(M, N);
     this._buildSkyline(M);
@@ -284,6 +346,13 @@ export class MetroCity {
       const mesh = new THREE.Mesh(g, M.grass);
       mesh.receiveShadow = true;
       blockG.add(mesh);
+      // park yo'lakchasi
+      const wg = new THREE.PlaneGeometry(inner * 2 - 8, 3.2);
+      wg.rotateX(-Math.PI / 2);
+      uvScale(wg, (inner * 2) / 3.2, 1);
+      const wp = new THREE.Mesh(wg, M.walk);
+      wp.position.y = 0.07; wp.receiveShadow = true;
+      blockG.add(wp);
       return;
     }
     if (kind === 'parking') {
@@ -293,7 +362,6 @@ export class MetroCity {
       const mesh = new THREE.Mesh(g, M.road);
       mesh.receiveShadow = true; mesh.position.y = 0.045;
       blockG.add(mesh);
-      // to'xtash joyi chiziqlari
       const stalls = [];
       const sg = new THREE.BoxGeometry(0.12, 0.012, 5);
       const step = 2.8;
@@ -310,8 +378,12 @@ export class MetroCity {
       return;
     }
 
-    // --- binolar: ko'cha bo'ylab "devor" hosil qilib joylashadi ---
-    const buckets = { glass: [], office: [], concrete: [] };
+    // ---------------- binolar: me'moriy detallar bilan ----------------
+    // material bo'yicha alohida bucketlar (har biri BITTA draw call bo'ladi)
+    const buckets = {
+      glass: [], office: [], concrete: [],
+      window: [], shop: [], frame: [], metal: [], awning: [], sign: [],
+    };
     const sides = 4;
     for (let s = 0; s < sides; s++) {
       const nB = 2 + Math.floor(r() * 2);
@@ -331,9 +403,8 @@ export class MetroCity {
         else if (s === 1) { x = t; z = dist; rot = 0; }
         else if (s === 2) { z = t; x = -dist; rot = Math.PI / 2; }
         else { z = t; x = dist; rot = Math.PI / 2; }
-        // bino o'lchamlarini yo'nalishga qarab almashtiramiz
-        const bw = (rot === 0) ? w : d;
-        const bd = (rot === 0) ? d : w;
+        const bw = (rot === 0) ? w : d;      // X bo'ylab o'lcham
+        const bd = (rot === 0) ? d : w;      // Z bo'ylab o'lcham
         if (Math.abs(x) + bw / 2 > inner - 1 || Math.abs(z) + bd / 2 > inner - 1) continue;
         const tile = mat === 'glass' ? 9 : mat === 'office' ? 11 : 6.5;
         const geo = boxUV(bw, h, bd, tile);
@@ -341,32 +412,158 @@ export class MetroCity {
         const tint = mat === 'concrete' ? rand(r, 0.72, 1.06) : rand(r, 0.86, 1.04);
         bakeAO(geo, tint, mat === 'glass' ? 26 : 14, 0.55);
         buckets[mat].push(geo);
-        // tom detali (parapet)
-        if (r() > 0.45) {
-          const pg = boxUV(bw + 0.5, 0.9, bd + 0.5, tile);
-          pg.translate(x, h + 0.45, z);
-          bakeAO(pg, tint * 0.9, 14, 0.9);
-          buckets.concrete.push(pg);
-        }
+        this._facade(buckets, { x, z, bw, bd, h, s, mat, tint, r });
+        // yon tomonlar: ko'chadan o'tayotganda bo'sh devor ko'rinmasin
+        this._facade(buckets, { x, z, bw, bd, h, s: (s + 1) % 4, mat, tint, r, light: true });
+        this._facade(buckets, { x, z, bw, bd, h, s: (s + 3) % 4, mat, tint, r, light: true });
       }
     }
-    // markazdagi baland minora (ba'zi kvartallarda)
+    // markazdagi baland minora
     if (r() > 0.62) {
       const w = rand(r, 18, 26), d = rand(r, 18, 26), h = rand(r, 50, 110);
+      const ox = rand(r, -6, 6), oz = rand(r, -6, 6);
       const geo = boxUV(w, h, d, 9);
-      geo.translate(rand(r, -6, 6), h / 2, rand(r, -6, 6));
-      bakeAO(geo, rand(r, 0.9, 1.05), 30, 0.6);
+      geo.translate(ox, h / 2, oz);
+      const tint = rand(r, 0.9, 1.05);
+      bakeAO(geo, tint, 30, 0.6);
       buckets.glass.push(geo);
+      // minorada ham deraza to'ri (ikki tomondan)
+      for (const side of [0, 1, 2, 3]) {
+        this._facade(buckets, { x: ox, z: oz, bw: w, bd: d, h, s: side, mat: 'glass', tint, r, tower: true, light: side > 1 });
+      }
     }
 
     for (const [key, geos] of Object.entries(buckets)) {
       if (!geos.length) continue;
       const merged = mergeGeometries(geos, false);
       if (!merged) continue;
-      const mesh = new THREE.Mesh(merged, M[key === 'concrete' ? 'concrete' : key]);
-      mesh.castShadow = true;
+      const matKey = key === 'window' ? 'windowGlass'
+        : key === 'shop' ? 'shopGlass'
+          : key === 'metal' ? 'metalDetail'
+            : key === 'concrete' ? 'concrete' : key;
+      const mesh = new THREE.Mesh(merged, M[matKey]);
+      mesh.castShadow = (key !== 'window' && key !== 'shop');
       mesh.receiveShadow = true;
       blockG.add(mesh);
+    }
+  }
+
+  // ---- bino fasadi: chuqurchaga kirgan derazalar, ramka, sill, balkon,
+  // ---- tom detallari, do'kon vitrinasi, lavha, eshik va zinapoya ----
+  _facade(buckets, cfg) {
+    const { x, z, bw, bd, h, s, mat, tint, r } = cfg;
+    const floorH = 3.15;
+    const floors = clampInt(Math.round(h / floorH), 2, cfg.tower ? 12 : 10);
+    const isFront = { 0: -1, 1: 1 }[s] ?? null;         // front = -Z yoki +Z
+    const isSideX = (s === 2 || s === 3);
+    const faceW = isSideX ? bd : bw;                    // fasad kengligi (tangent)
+    const sign = isSideX ? (s === 2 ? -1 : 1) : (s === 0 ? -1 : 1);
+    const wallOffZ = sign * (bd / 2);
+    const wallOffX = sign * (bw / 2);
+
+    // fasad tekisligidagi nuqta -> dunyo (blok ichidagi lokal) koordinata
+    const place = (u, y, out) => (isSideX
+      ? [x + wallOffX + sign * out, y, z + u]
+      : [x + u, y, z + wallOffZ + sign * out]);
+
+    const glassy = (mat === 'glass');
+    // light = yon/yordamchi fasad: faqat deraza chuqurchasi (ramka/sill/balkonsiz),
+    // shuning uchun 4 tomonga ham deraza qo'yish byudjetga sig'adi.
+    const light = !!cfg.light;
+    const colPitch = glassy ? 2.7 : 3.1;
+    const cols = light
+      ? clampInt(Math.floor((faceW - 2.4) / (colPitch * 1.45)), 1, 4)
+      : clampInt(Math.floor((faceW - 2.4) / colPitch), 1, 6);
+    const winW = glassy ? 2.1 : 1.45;
+    const winH = 1.55;
+    const shopH = (!light && h >= 9 && r() > 0.3) ? 3.4 : 0;
+
+    const pushBox = (bucket, w, hh, dd, cx, cy, cz, extraTint = 1) => {
+      const g = boxUV(w, hh, dd, 1.6);
+      g.translate(cx, cy, cz);
+      bakeAO(g, tint * extraTint, 14, 0.7);
+      buckets[bucket].push(g);
+    };
+
+    // --- do'kon qatori (birinchi qavat) ---
+    if (shopH) {
+      const sw = faceW * 0.86;
+      const [gx, gy, gz] = place(0, shopH * 0.5, 0.09);
+      pushBox('shop', isSideX ? 0.1 : sw, shopH * 0.82, isSideX ? sw : 0.1, gx, gy, gz, 0.85);
+      // soyabon
+      const [ax, ay, az] = place(0, shopH + 0.15, 0.75);
+      pushBox('awning', isSideX ? 1.3 : sw * 1.02, 0.12, isSideX ? sw * 1.02 : 1.3, ax, ay, az);
+      // lavha
+      const [nx, ny, nz] = place(0, shopH + 0.62, 0.16);
+      pushBox('sign', isSideX ? 0.14 : sw * 0.6, 0.52, isSideX ? sw * 0.6 : 0.14, nx, ny, nz);
+      // eshik
+      const [dx2, dy2, dz2] = place(faceW * 0.3, 1.18, 0.13);
+      pushBox('metal', isSideX ? 0.12 : 1.2, 2.35, isSideX ? 1.2 : 0.12, dx2, dy2, dz2, 0.55);
+      // zinapoya
+      const [sx, sy, sz] = place(faceW * 0.3, 0.08, 0.45);
+      pushBox('concrete', isSideX ? 0.9 : 2.2, 0.16, isSideX ? 2.2 : 0.9, sx, sy, sz, 0.9);
+    }
+
+    // --- derazalar (chuqurcha + ramka + sill) ---
+    const rowStart = shopH ? Math.ceil(shopH / floorH) : 0;
+    for (let row = rowStart; row < floors; row++) {
+      const cy = row * floorH + floorH * 0.55;
+      if (cy > h - 1.2) break;
+      for (let c = 0; c < cols; c++) {
+        const u = (c - (cols - 1) / 2) * ((faceW - 2.2) / Math.max(cols - 1, 1));
+        // ramka (devor sirtidan biroz chiqadi)
+        if (!light) {
+          // ramka (devor sirtidan biroz chiqadi)
+          const [fx, fy, fz] = place(u, cy, 0.05);
+          pushBox('frame', isSideX ? 0.12 : winW + 0.2, winH + 0.2, isSideX ? winW + 0.2 : 0.12, fx, fy, fz, glassy ? 0.7 : 1.0);
+        }
+        // oyna (0.16 m ichkariga botgan — haqiqiy chuqurcha)
+        const [wx, wy, wz] = place(u, cy, -0.16);
+        pushBox('window', isSideX ? 0.06 : winW, winH, isSideX ? winW : 0.06, wx, wy, wz, glassy ? 0.6 : 0.8);
+        if (!light) {
+          // sill
+          const [lx, ly, lz] = place(u, cy - winH / 2 - 0.08, 0.10);
+          pushBox('frame', isSideX ? 0.2 : winW + 0.34, 0.09, isSideX ? winW + 0.34 : 0.2, lx, ly, lz, 0.92);
+        }
+      }
+    }
+
+    // --- balkonlar (har 2-qavatda, markaziy o'qda) ---
+    if (!light && !cfg.tower && floors >= 4 && r() > 0.55) {
+      const balc = 1;
+      for (let row = 1; row < floors - 1; row += 2) {
+        const cy = row * floorH + floorH * 0.35;
+        const u = (r() - 0.5) * (faceW * 0.45);
+        const [bx, by, bz] = place(u, cy, 0.62);
+        pushBox('frame', isSideX ? 1.25 : 2.5, 0.14, isSideX ? 2.5 : 1.25, bx, by, bz, 0.95);
+        const [rx, ry, rz] = place(u, cy + 0.5, 1.2);
+        pushBox('metal', isSideX ? 0.06 : 2.5, 0.95, isSideX ? 2.5 : 0.06, rx, ry, rz, 0.9);
+      }
+    }
+
+    // --- tom detallari: parapet + konditsioner + suv baki + antenna ---
+    const py = h + 0.45;
+    const pp = 0.28;
+    pushBox('frame', bw + 0.2, 0.9, pp, x, py, z - bd / 2, 0.9);
+    pushBox('frame', bw + 0.2, 0.9, pp, x, py, z + bd / 2, 0.9);
+    pushBox('frame', pp, 0.9, bd + 0.2, x - bw / 2, py, z, 0.9);
+    pushBox('frame', pp, 0.9, bd + 0.2, x + bw / 2, py, z, 0.9);
+    const nAC = 1 + Math.floor(r() * 3);
+    for (let i = 0; i < nAC; i++) {
+      pushBox('metal', 1.3, 0.85, 0.95,
+        x + (r() - 0.5) * (bw - 3), h + 0.42, z + (r() - 0.5) * (bd - 3), 0.95);
+    }
+    if (r() > 0.6) {
+      const g = new THREE.CylinderGeometry(0.75, 0.75, 1.5, 10);
+      g.translate(x + (r() - 0.5) * (bw - 3), h + 0.75, z + (r() - 0.5) * (bd - 3));
+      bakeAO(g, tint * 0.9, 14, 0.9);
+      buckets.metal.push(g);
+    }
+    if (h > 30) {
+      const g = new THREE.CylinderGeometry(0.05, 0.05, 3.2, 5);
+      g.translate(x, h + 1.6, z);
+      bakeAO(g, tint, 14, 0.95);
+      buckets.metal.push(g);
     }
   }
 

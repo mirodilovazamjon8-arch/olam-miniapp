@@ -401,6 +401,7 @@ export function disposeTree(root) {
 
 export function clearCar() {
   for (const k of Object.keys(wheels)) { wheels[k] = null; wheelMeta[k] = null; }
+  carLights.head.length = 0; carLights.tail.length = 0; carLights.indicator.length = 0;
   while (carBody.children.length) disposeTree(carBody.children.pop());
 }
 
@@ -438,7 +439,13 @@ export async function loadCarModel(entry) {
       console.log('[c3] normalized', JSON.stringify(info.size));
       const nWheels = setupWheels(gltf.scene);
       console.log('[c4] wheels', nWheels);
-      modelInfo = { loaded: true, parts: info.meshes, wheels: nWheels, url };
+      await loadCarTextures();
+      const enh = enhanceCarMaterials(gltf.scene);     // PBR: clearcoat, shisha, chiroqlar
+      console.log('[c5] materiallar', JSON.stringify(enh.stats), 'chiroqlar', JSON.stringify(enh.lights));
+      modelInfo = {
+        loaded: true, parts: info.meshes, wheels: nWheels, url,
+        materials: enh.stats, lights: enh.lights,
+      };
       return { ok: true, wheels: nWheels, parts: info.meshes, info: modelInfo };
     } catch (e) {
       console.warn('GLB topilmadi:', url, e?.message || e);
@@ -457,4 +464,199 @@ export async function loadCatalog() {
     }
   } catch {}
   return [{ id: 'gentra', name: 'Chevrolet Gentra', file: 'models/gentra.glb', len: 4.5 }];
+}
+
+// ---------------------------------------------------------------------------
+// PHASE 1 — realistik materiallar: clearcoat bo'yoq, shisha, chiroqlar, shina.
+// Model o'z rangini SAQLAYDI (qayta bo'yalmaydi) — faqat fizik xossalari real
+// bo'ladi: metallness/roughness/clearcoat + avtorskie PBR xaritalar.
+// ---------------------------------------------------------------------------
+const CAR_TEX_BASE = './v2/tex/';
+const carTex = { loaded: false, paintN: null, paintR: null, tireN: null, glassR: null };
+
+export async function loadCarTextures() {
+  if (carTex.loaded) return carTex;
+  const tl = new THREE.TextureLoader();
+  const one = (f, srgb = false, rep = null) => new Promise((res) => {
+    tl.load(CAR_TEX_BASE + f, (t) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      if (rep) t.repeat.set(rep[0], rep[1]);
+      t.anisotropy = 4;
+      res(t);
+    }, undefined, () => res(null));
+  });
+  carTex.paintN = await one('paint_normal.jpg', false, [18, 18]);
+  carTex.paintR = await one('paint_rough.jpg', false, [8, 8]);
+  carTex.tireN = await one('tire_normal.jpg', false, [3, 1]);
+  carTex.glassR = await one('glass_rough.jpg', false, [4, 4]);
+  carTex.loaded = true;
+  return carTex;
+}
+
+export const carLights = { head: [], tail: [], indicator: [] };
+
+// chiroq guruhlarini yoqish/o'chirish (tormoz chirog'i, faralar)
+export function setCarLight(mode, on) {
+  const list = carLights[mode];
+  if (!list) return;
+  for (const m of list) m.emissiveIntensity = on ? m.userData.onIntensity : m.userData.offIntensity;
+}
+
+const RX_GLASS = /(glass|oyna|st\.|windshield|lobovoe)/i;
+// ESLATMA: tartib muhim — "rear_light_right front light" kabi nomlar ikkalasiga ham
+// mos keladi, shuning uchun avval ORQA chiroq tekshiriladi.
+const RX_TAIL = /(rear|arxa|stop|taillight|tail light|back light)/i;
+const RX_HEAD = /(faralar|fara|front light|headlight|isiq|reflector)/i;
+const RX_IND = /(povorot|povo|indicator|turn signal|signal)/i;
+const RX_INTERIOR = /(salon|interior|seat|dashboard)/i;
+const RX_RIM = /(\brim\b|\bdisk\b|\bjant\b|wheel|shina|tyre|tire|koleso)/i;
+const RX_DARKMETAL = /(amartizator|suspens|exhaust|podveska|muffler|grill|grille|underbody|austi)/i;
+
+/**
+ * Qismni turkumga ajratadi (testlanadigan sof funksiya).
+ * @param {string} nodeName mesh nomi
+ * @param {string} matName material nomi
+ * @param {number} lum baseColor yorqinligi (0..1)
+ * @param {boolean} inWheel mesh g'ildirak pivoti ichidami
+ */
+export function classifyPart(nodeName, matName, lum, inWheel = false, hasTex = false) {
+  const tag = `${nodeName} ${matName}`;
+  if (RX_GLASS.test(tag)) return 'glass';
+  if (RX_TAIL.test(tag)) return 'tail';
+  if (RX_HEAD.test(tag)) return 'head';
+  if (RX_IND.test(tag)) return 'indicator';
+  if (RX_INTERIOR.test(tag)) return 'interior';
+  if (inWheel) return lum > 0.30 ? 'rim' : 'tire';
+  if (RX_RIM.test(tag)) return lum > 0.30 ? 'rim' : 'tire';
+  if (RX_DARKMETAL.test(tag)) return 'darkmetal';
+  // teksturasi yo'q, deyarli oq material = xrom/qoplama (GLB'da baseColorFactor
+  // bo'lmasa GLTFLoader oq rang beradi). Teksturali kuzovni xrom qilmaymiz.
+  if (!hasTex && lum > 0.55) return 'chrome';
+  return 'paint';
+}
+
+function tintOf(color, k = 1) {
+  const c = color ? color.clone() : new THREE.Color(0x9aa0a6);
+  return c.multiplyScalar(k);
+}
+
+/**
+ * Mashina materiallarini real PBR ga o'tkazadi.
+ * @returns {{stats: Object, groups: Object}}
+ */
+export function enhanceCarMaterials(root) {
+  const stats = {};
+  const bump = (k) => { stats[k] = (stats[k] || 0) + 1; };
+  const cache = new Map();
+  // g'ildirak pivotlari ichidagi meshlar (shina vs disk)
+  const wheelParts = new Set();
+  for (const k of ['fl', 'fr', 'rl', 'rr']) {
+    const w = wheels[k];
+    if (w) w.traverse((o) => { if (o.isMesh) wheelParts.add(o); });
+  }
+
+  const makePaint = (base) => new THREE.MeshPhysicalMaterial({
+    color: base,
+    metalness: 0.62,
+    roughness: 0.34,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.045,
+    normalMap: carTex.paintN || null,
+    normalScale: new THREE.Vector2(0.16, 0.16),
+    roughnessMap: carTex.paintR || null,
+    envMapIntensity: 1.55,
+    dithering: true,
+  });
+
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true;
+    o.receiveShadow = true;
+    const src = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (!src) return;
+    const key = `${o.name}|${src.name}|${o.material?.uuid}`;
+    if (cache.has(key)) { o.material = cache.get(key); return; }
+
+    const base = tintOf(src.color, 1);
+    const lum = base.r * 0.299 + base.g * 0.587 + base.b * 0.114;
+    let mat;
+    const kind = classifyPart(o.name, src.name || '', lum, wheelParts.has(o), !!src.map);
+
+    if (kind === 'glass') {
+      mat = new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color(0x0c161c),
+        metalness: 0.15,
+        roughness: 0.06,
+        roughnessMap: carTex.glassR || null,
+        transparent: true,
+        opacity: Math.min(0.55, Math.max(0.28, (src.opacity ?? 1) * 0.5)),
+        envMapIntensity: 2.4,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.02,
+        side: THREE.FrontSide,
+        depthWrite: false,
+      });
+    } else if (kind === 'head') {
+      mat = new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color(0xe8eef2), metalness: 0.1, roughness: 0.12,
+        clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 2.0,
+        emissive: new THREE.Color(0xfff3d2), emissiveIntensity: 0.35,
+      });
+      mat.userData.onIntensity = 3.2; mat.userData.offIntensity = 0.35;
+      carLights.head.push(mat);
+    } else if (kind === 'tail') {
+      mat = new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color(0x6e0a06), metalness: 0.1, roughness: 0.16,
+        clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.6,
+        emissive: new THREE.Color(0xff1a0a), emissiveIntensity: 0.55,
+      });
+      mat.userData.onIntensity = 2.6; mat.userData.offIntensity = 0.55;
+      carLights.tail.push(mat);
+    } else if (kind === 'indicator') {
+      mat = new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color(0xb46a12), metalness: 0.1, roughness: 0.18,
+        clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.4,
+        emissive: new THREE.Color(0xff9a1f), emissiveIntensity: 0.18,
+      });
+      mat.userData.onIntensity = 2.0; mat.userData.offIntensity = 0.18;
+      carLights.indicator.push(mat);
+    } else if (kind === 'interior') {
+      mat = new THREE.MeshStandardMaterial({
+        color: tintOf(base, 0.7), metalness: 0.05, roughness: 0.88, envMapIntensity: 0.5,
+      });
+    } else if (kind === 'rim' || kind === 'tire') {
+      if (kind === 'rim') {
+        mat = new THREE.MeshPhysicalMaterial({
+          color: tintOf(base, 1.05), metalness: 1.0, roughness: 0.26,
+          clearcoat: 0.8, clearcoatRoughness: 0.1, envMapIntensity: 1.8,
+        });
+      } else {
+        mat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(0x0b0c0d), metalness: 0.0, roughness: 0.95,
+          normalMap: carTex.tireN || null, normalScale: new THREE.Vector2(0.5, 0.5),
+          envMapIntensity: 0.35,
+        });
+      }
+    } else if (kind === 'darkmetal') {
+      mat = new THREE.MeshStandardMaterial({
+        color: tintOf(base, 0.9), metalness: 0.85, roughness: 0.42, envMapIntensity: 1.1,
+      });
+    } else if (kind === 'chrome') {
+      mat = new THREE.MeshPhysicalMaterial({
+        color: tintOf(base, 1.05), metalness: 1.0, roughness: 0.18,
+        clearcoat: 0.6, clearcoatRoughness: 0.08, envMapIntensity: 2.0,
+      });
+    } else {
+      mat = makePaint(base);
+    }
+
+    mat.name = `sr_${kind}`;
+    mat.dithering = true;
+    cache.set(key, mat);
+    o.material = mat;
+    bump(kind);
+  });
+
+  return { stats, lights: { head: carLights.head.length, tail: carLights.tail.length, indicator: carLights.indicator.length } };
 }
