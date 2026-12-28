@@ -17,7 +17,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const damp = (a, b, resp, dt) => lerp(a, b, 1 - Math.exp(-resp * dt));
 
-const BUILD = '2026-12-28.1';
+const BUILD = '2026-12-28.2';
 const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 const QS = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
 const QPARAM = QS.get('q') || '';
