@@ -1,0 +1,504 @@
+// ---------------------------------------------------------------------------
+// metro.js — realistik shahar generatori (PBR materiallar, soyalar, chegara
+// trotuarlar, yo'l belgilari, chiroqlar, svetoforlar, to'xtash joylari, parklar)
+// ---------------------------------------------------------------------------
+import * as THREE from 'three';
+import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
+import { materials } from './textures.js';
+
+export const CELL = 120;        // ko'cha o'qlari orasidagi masofa (m)
+export const ROAD_W = 18;       // asfalt kengligi (4 polosa)
+export const WALK_W = 5;        // trotuar kengligi
+export const FREE = ROAD_W / 2 + WALK_W;   // 14 m — yurish mumkin bo'lgan yo'lak yarim kengligi
+const HALF = ROAD_W / 2;
+const GROUND = 'concrete';
+
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rand = (r, a, b) => a + r() * (b - a);
+const pick = (r, arr) => arr[Math.floor(r() * arr.length) % arr.length];
+
+function uvScale(geo, su, sv) {
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv);
+  uv.needsUpdate = true;
+  return geo;
+}
+
+// quti: har bir yoq uchun UV masshtabi (tekstura haqiqiy metrga mos tushadi)
+function boxUV(w, h, d, tile) {
+  const g = new THREE.BoxGeometry(w, h, d);
+  const uv = g.attributes.uv;
+  const su = [d / tile, d / tile, w / tile, w / tile, w / tile, w / tile];
+  const sv = [h / tile, h / tile, d / tile, d / tile, h / tile, h / tile];
+  for (let f = 0; f < 6; f++) {
+    for (let i = f * 4; i < f * 4 + 4; i++) uv.setXY(i, uv.getX(i) * su[f], uv.getY(i) * sv[f]);
+  }
+  uv.needsUpdate = true;
+  return g;
+}
+
+// yerga yaqin qismini qoraytiramiz — soya/AO ta'siri (vertex color)
+function bakeAO(geo, tint = 1, aoH = 10, aoMin = 0.5) {
+  const p = geo.attributes.position;
+  const col = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i);
+    const k = (aoMin + (1 - aoMin) * Math.min(1, Math.max(0, y / aoH))) * tint;
+    col[i * 3] = k; col[i * 3 + 1] = k; col[i * 3 + 2] = k;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return geo;
+}
+
+export function outsideCorridor(v) {
+  const m = ((v % CELL) + CELL) % CELL;
+  return Math.min(m, CELL - m);
+}
+
+export class MetroCity {
+  constructor(opts = {}) {
+    this.rings = opts.rings ?? 4;                // -N..N ko'cha o'qlari
+    this.group = new THREE.Group();
+    this.chunks = [];                            // {group, cx, cz, r}
+    this.blocks = [];
+    this.radius = this.rings * CELL + CELL * 0.5;
+    this.trafficLights = [];
+    this.spawn = new THREE.Vector3(-CELL * 0.5 + HALF * 0.55, 0, CELL * 0.5 + 6);
+    this.spawnDir = -Math.PI / 2;                // shimolga (=-Z) qarab
+    this._build();
+  }
+
+  // ---- kolliziya: yo'lak ichida bo'lsa bo'sh, kvartal ichi to'siq ----
+  blocked(x, z) {
+    if (Math.abs(x) > this.radius || Math.abs(z) > this.radius) return true;
+    const cx = outsideCorridor(x);
+    const cz = outsideCorridor(z);
+    return cx > FREE && cz > FREE;
+  }
+  onSidewalk(x, z) {
+    const cx = outsideCorridor(x);
+    const cz = outsideCorridor(z);
+    return (cx > HALF && cz > HALF);
+  }
+
+  _build() {
+    const M = materials();
+    const N = this.rings;
+    const segs = [];       // asfalt
+    const walks = [];      // trotuar
+    const curbs = [];      // bordyur
+    this.dashes = [];      // instanced pozitsiyalar
+    this.crosswalks = [];
+    const blockGroups = [];
+
+    const lineAt = (k) => k * CELL;
+
+    // ---------- yo'llar ----------
+    for (let k = -N; k <= N; k++) {
+      const c = lineAt(k);
+      for (let s = -N; s < N; s++) {
+        const mid = lineAt(s) + CELL / 2;
+        // shimol-janub
+        let g = new THREE.PlaneGeometry(ROAD_W, CELL - ROAD_W);
+        g.rotateX(-Math.PI / 2);
+        uvScale(g, ROAD_W / 6.5, (CELL - ROAD_W) / 6.5);
+        g.translate(c, 0, mid);
+        segs.push(g);
+        // sharq-g'arb
+        g = new THREE.PlaneGeometry(CELL - ROAD_W, ROAD_W);
+        g.rotateX(-Math.PI / 2);
+        uvScale(g, (CELL - ROAD_W) / 6.5, ROAD_W / 6.5);
+        g.translate(mid, 0, c);
+        segs.push(g);
+      }
+    }
+    // chorrahalar
+    for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
+      const g = new THREE.PlaneGeometry(ROAD_W, ROAD_W);
+      g.rotateX(-Math.PI / 2);
+      uvScale(g, ROAD_W / 6.5, ROAD_W / 6.5);
+      g.translate(lineAt(i), 0, lineAt(j));
+      segs.push(g);
+    }
+
+    // ---------- trotuar + bordyur ----------
+    const hWalk = 0.16;
+    for (let k = -N; k <= N; k++) {
+      const c = lineAt(k);
+      for (const side of [-1, 1]) {
+        const off = side * (HALF + WALK_W / 2);
+        for (let s = -N; s < N; s++) {
+          const mid = lineAt(s) + CELL / 2;
+          // shimol-janub yo'l bo'yi
+          let g = boxUV(WALK_W, hWalk, CELL, 3.2);
+          g.translate(c + off, hWalk / 2, mid);
+          walks.push(g);
+          g = boxUV(WALK_W, hWalk, CELL, 3.2);
+          g.translate(mid, hWalk / 2, c + off);
+          walks.push(g);
+          // bordyur
+          g = boxUV(0.3, 0.2, CELL, 1.5);
+          g.translate(c + side * (HALF + 0.15), 0.1, mid);
+          curbs.push(g);
+          g = boxUV(CELL, 0.2, 0.3, 1.5);
+          g.translate(mid, 0.1, c + side * (HALF + 0.15));
+          curbs.push(g);
+        }
+      }
+      // chorraha burchaklari (trotuar uzluksiz bo'lsin)
+      for (let s = -N; s < N; s++) {
+        const mid = lineAt(s) + CELL / 2;
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+          const g = boxUV(WALK_W, hWalk, WALK_W, 3.2);
+          g.translate(lineAt(k) + sx * (HALF + WALK_W / 2), hWalk / 2, mid + sz * (CELL / 2 - WALK_W / 2));
+          walks.push(g);
+        }
+      }
+    }
+
+    // ---------- yo'l belgilari ----------
+    const dashGeo = new THREE.BoxGeometry(0.16, 0.012, 2.6);
+    const dashMats = [];
+    for (let k = -N; k <= N; k++) {
+      const c = lineAt(k);
+      for (let s = -N; s < N; s++) {
+        const z0 = lineAt(s) + ROAD_W;
+        const z1 = lineAt(s) + CELL - ROAD_W;
+        for (let z = z0; z < z1; z += 6) {
+          // shimol-janub: markaziy shtrix (sariq ikki chiziq) + polosa chiziqlari
+          dashMats.push({ x: c - 0.16, y: 0.008, z, rot: 0, color: 1 });
+          dashMats.push({ x: c + 0.16, y: 0.008, z, rot: 0, color: 1 });
+          dashMats.push({ x: c - HALF / 2, y: 0.008, z, rot: 0, color: 0 });
+          dashMats.push({ x: c + HALF / 2, y: 0.008, z, rot: 0, color: 0 });
+          // sharq-g'arb
+          dashMats.push({ x: z, y: 0.008, z: c - 0.16, rot: Math.PI / 2, color: 1 });
+          dashMats.push({ x: z, y: 0.008, z: c + 0.16, rot: Math.PI / 2, color: 1 });
+          dashMats.push({ x: z, y: 0.008, z: c - HALF / 2, rot: Math.PI / 2, color: 0 });
+          dashMats.push({ x: z, y: 0.008, z: c + HALF / 2, rot: Math.PI / 2, color: 0 });
+        }
+      }
+    }
+    // zebra (piyodalar o'tish joyi)
+    const zebra = [];
+    for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
+      const cx = lineAt(i), cz = lineAt(j);
+      for (const dir of [0, Math.PI / 2]) {
+        for (const sgn of [-1, 1]) {
+          for (let n = -3; n <= 3; n++) {
+            const off = HALF + 2.2;
+            const t = n * 1.05;
+            if (dir === 0) zebra.push({ x: cx + t, z: cz + sgn * off, rot: 0 });
+            else zebra.push({ x: cx + sgn * off, z: cz + t, rot: Math.PI / 2 });
+          }
+        }
+      }
+    }
+
+    // ---------- kvartallar ----------
+    const bRng = rng(7331);
+    for (let i = -N; i < N; i++) {
+      for (let j = -N; j < N; j++) {
+        const cx = lineAt(i) + CELL / 2;
+        const cz = lineAt(j) + CELL / 2;
+        const r = rng((i + 97) * 7919 + (j + 97) * 104729);
+        const roll = r();
+        const blockG = new THREE.Group();
+        blockG.position.set(cx, 0, cz);
+        let kind = 'buildings';
+        if (roll < 0.13) kind = 'park';
+        else if (roll < 0.22) kind = 'parking';
+        this.blocks.push({ cx, cz, kind });
+        this._buildBlock(blockG, kind, r, bRng);
+        this.group.add(blockG);
+        this.chunks.push({ group: blockG, cx, cz, r: CELL * 0.8 });
+      }
+    }
+
+    // ---------- yig'ish (merge) ----------
+    const roadMesh = new THREE.Mesh(mergeGeometries(segs, false), M.road);
+    roadMesh.receiveShadow = true;
+    roadMesh.name = 'roads';
+    this.group.add(roadMesh);
+
+    const walkMesh = new THREE.Mesh(mergeGeometries(walks, false), M.walk);
+    walkMesh.receiveShadow = true; walkMesh.castShadow = false;
+    this.group.add(walkMesh);
+
+    const curbMesh = new THREE.Mesh(mergeGeometries(curbs, false), M.curb);
+    curbMesh.receiveShadow = true; curbMesh.castShadow = true;
+    this.group.add(curbMesh);
+
+    // shtrixlar — InstancedMesh (2 ta draw call)
+    const white = dashMats.filter((d) => d.color === 0);
+    const yellow = dashMats.filter((d) => d.color === 1);
+    const mkInst = (arr, mat) => {
+      const inst = new THREE.InstancedMesh(dashGeo, mat, arr.length);
+      const m = new THREE.Matrix4(); const q = new THREE.Quaternion();
+      const up = new THREE.Vector3(0, 1, 0);
+      arr.forEach((d, i) => {
+        q.setFromAxisAngle(up, d.rot);
+        m.compose(new THREE.Vector3(d.x, d.y, d.z), q, new THREE.Vector3(1, 1, 1));
+        inst.setMatrixAt(i, m);
+      });
+      inst.instanceMatrix.needsUpdate = true;
+      inst.receiveShadow = true; inst.frustumCulled = true;
+      return inst;
+    };
+    this.group.add(mkInst(white, M.paintWhite));
+    this.group.add(mkInst(yellow, M.paintYellow));
+
+    const zGeo = new THREE.BoxGeometry(0.62, 0.012, 3.4);
+    const zInst = new THREE.InstancedMesh(zGeo, M.paintWhite, zebra.length);
+    {
+      const m = new THREE.Matrix4(); const q = new THREE.Quaternion(); const up = new THREE.Vector3(0, 1, 0);
+      zebra.forEach((d, i) => {
+        q.setFromAxisAngle(up, d.rot);
+        m.compose(new THREE.Vector3(d.x, 0.009, d.z), q, new THREE.Vector3(1, 1, 1));
+        zInst.setMatrixAt(i, m);
+      });
+      zInst.instanceMatrix.needsUpdate = true; zInst.receiveShadow = true;
+      this.group.add(zInst);
+    }
+
+    this._buildLamps(M, N);
+    this._buildTrafficLights(M, N);
+    this._buildSkyline(M);
+  }
+
+  _buildBlock(blockG, kind, r, bRng) {
+    const M = materials();
+    const inner = CELL / 2 - FREE;         // 46 m — kvartal ichining yarim o'lchami
+    if (kind === 'park') {
+      const g = new THREE.PlaneGeometry(inner * 2 - 4, inner * 2 - 4);
+      g.rotateX(-Math.PI / 2);
+      uvScale(g, (inner * 2) / 4, (inner * 2) / 4);
+      g.translate(0, 0.05, 0);
+      const mesh = new THREE.Mesh(g, M.grass);
+      mesh.receiveShadow = true;
+      blockG.add(mesh);
+      return;
+    }
+    if (kind === 'parking') {
+      const g = new THREE.PlaneGeometry(inner * 2 - 2, inner * 2 - 2);
+      g.rotateX(-Math.PI / 2);
+      uvScale(g, (inner * 2) / 6.5, (inner * 2) / 6.5);
+      const mesh = new THREE.Mesh(g, M.road);
+      mesh.receiveShadow = true; mesh.position.y = 0.045;
+      blockG.add(mesh);
+      // to'xtash joyi chiziqlari
+      const stalls = [];
+      const sg = new THREE.BoxGeometry(0.12, 0.012, 5);
+      const step = 2.8;
+      const span = inner * 2 - 10;
+      for (let x = -span / 2; x <= span / 2; x += step) {
+        stalls.push({ x, z: -inner + 8 });
+        stalls.push({ x, z: inner - 8 });
+      }
+      const inst = new THREE.InstancedMesh(sg, M.paintWhite, stalls.length);
+      const m = new THREE.Matrix4();
+      stalls.forEach((s, i) => { m.makeTranslation(s.x, 0.055, s.z); inst.setMatrixAt(i, m); });
+      inst.instanceMatrix.needsUpdate = true;
+      blockG.add(inst);
+      return;
+    }
+
+    // --- binolar: ko'cha bo'ylab "devor" hosil qilib joylashadi ---
+    const buckets = { glass: [], office: [], concrete: [] };
+    const sides = 4;
+    for (let s = 0; s < sides; s++) {
+      const nB = 2 + Math.floor(r() * 2);
+      for (let b = 0; b < nB; b++) {
+        const w = rand(r, 14, 26);
+        const d = rand(r, 13, 20);
+        const t = (b - (nB - 1) / 2) * rand(r, 27, 32);
+        const setback = rand(r, 2.5, 5);
+        const hRoll = r();
+        let h, mat;
+        if (hRoll > 0.86) { h = rand(r, 46, 92); mat = 'glass'; }
+        else if (hRoll > 0.5) { h = rand(r, 18, 42); mat = 'office'; }
+        else { h = rand(r, 9, 26); mat = 'concrete'; }
+        let x = 0, z = 0, rot = 0;
+        const dist = inner - setback - d / 2;
+        if (s === 0) { x = t; z = -dist; rot = 0; }
+        else if (s === 1) { x = t; z = dist; rot = 0; }
+        else if (s === 2) { z = t; x = -dist; rot = Math.PI / 2; }
+        else { z = t; x = dist; rot = Math.PI / 2; }
+        // bino o'lchamlarini yo'nalishga qarab almashtiramiz
+        const bw = (rot === 0) ? w : d;
+        const bd = (rot === 0) ? d : w;
+        if (Math.abs(x) + bw / 2 > inner - 1 || Math.abs(z) + bd / 2 > inner - 1) continue;
+        const tile = mat === 'glass' ? 9 : mat === 'office' ? 11 : 6.5;
+        const geo = boxUV(bw, h, bd, tile);
+        geo.translate(x, h / 2, z);
+        const tint = mat === 'concrete' ? rand(r, 0.72, 1.06) : rand(r, 0.86, 1.04);
+        bakeAO(geo, tint, mat === 'glass' ? 26 : 14, 0.55);
+        buckets[mat].push(geo);
+        // tom detali (parapet)
+        if (r() > 0.45) {
+          const pg = boxUV(bw + 0.5, 0.9, bd + 0.5, tile);
+          pg.translate(x, h + 0.45, z);
+          bakeAO(pg, tint * 0.9, 14, 0.9);
+          buckets.concrete.push(pg);
+        }
+      }
+    }
+    // markazdagi baland minora (ba'zi kvartallarda)
+    if (r() > 0.62) {
+      const w = rand(r, 18, 26), d = rand(r, 18, 26), h = rand(r, 50, 110);
+      const geo = boxUV(w, h, d, 9);
+      geo.translate(rand(r, -6, 6), h / 2, rand(r, -6, 6));
+      bakeAO(geo, rand(r, 0.9, 1.05), 30, 0.6);
+      buckets.glass.push(geo);
+    }
+
+    for (const [key, geos] of Object.entries(buckets)) {
+      if (!geos.length) continue;
+      const merged = mergeGeometries(geos, false);
+      if (!merged) continue;
+      const mesh = new THREE.Mesh(merged, M[key === 'concrete' ? 'concrete' : key]);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      blockG.add(mesh);
+    }
+  }
+
+  _buildLamps(M, N) {
+    const poleGeo = new THREE.CylinderGeometry(0.09, 0.13, 8.4, 8);
+    const armGeo = new THREE.BoxGeometry(2.1, 0.12, 0.16);
+    const headGeo = new THREE.BoxGeometry(0.85, 0.16, 0.34);
+    const positions = [];
+    for (let k = -N; k <= N; k++) {
+      const c = k * CELL;
+      for (const side of [-1, 1]) {
+        for (let s = -N; s < N; s++) {
+          const z0 = s * CELL + ROAD_W;
+          const z1 = s * CELL + CELL - ROAD_W;
+          for (let z = z0 + 12; z < z1; z += 34) {
+            positions.push({ x: c + side * (HALF + 1.1), z, rot: side > 0 ? Math.PI : 0 });
+            positions.push({ x: z, z: c + side * (HALF + 1.1), rot: side > 0 ? -Math.PI / 2 : Math.PI / 2 });
+          }
+        }
+      }
+    }
+    const n = positions.length;
+    const poles = new THREE.InstancedMesh(poleGeo, M.metal, n);
+    const arms = new THREE.InstancedMesh(armGeo, M.metal, n);
+    const heads = new THREE.InstancedMesh(headGeo, M.lampGlass, n);
+    const m = new THREE.Matrix4(); const q = new THREE.Quaternion();
+    const up = new THREE.Vector3(0, 1, 0); const one = new THREE.Vector3(1, 1, 1);
+    positions.forEach((p, i) => {
+      q.setFromAxisAngle(up, p.rot);
+      m.compose(new THREE.Vector3(p.x, 4.2, p.z), q, one); poles.setMatrixAt(i, m);
+      const ox = Math.sin(p.rot + Math.PI / 2) * 1.0, oz = Math.cos(p.rot + Math.PI / 2) * 1.0;
+      m.compose(new THREE.Vector3(p.x + ox, 8.35, p.z + oz), q, one); arms.setMatrixAt(i, m);
+      m.compose(new THREE.Vector3(p.x + ox * 1.75, 8.28, p.z + oz * 1.75), q, one); heads.setMatrixAt(i, m);
+    });
+    for (const inst of [poles, arms, heads]) {
+      inst.instanceMatrix.needsUpdate = true;
+      inst.castShadow = true; inst.frustumCulled = true;
+      this.group.add(inst);
+    }
+    this.lampHeads = heads;
+  }
+
+  _buildTrafficLights(M, N) {
+    const poleGeo = new THREE.CylinderGeometry(0.11, 0.13, 4.6, 8);
+    const boxGeo = new THREE.BoxGeometry(0.4, 1.15, 0.32);
+    const lampGeo = new THREE.SphereGeometry(0.13, 10, 8);
+    const spots = [];
+    for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
+      const cx = i * CELL, cz = j * CELL;
+      for (const [dx, dz, rot] of [[1, 1, -3 * Math.PI / 4], [-1, -1, Math.PI / 4], [1, -1, 3 * Math.PI / 4], [-1, 1, -Math.PI / 4]]) {
+        spots.push({ x: cx + dx * (HALF + 1.5), z: cz + dz * (HALF + 1.5), rot });
+      }
+    }
+    const n = spots.length;
+    const poles = new THREE.InstancedMesh(poleGeo, M.metal, n);
+    const boxes = new THREE.InstancedMesh(boxGeo, M.darkMetal, n);
+    const lamps = new THREE.InstancedMesh(lampGeo, new THREE.MeshStandardMaterial({
+      color: 0x111111, emissive: 0xffffff, emissiveIntensity: 1.2, roughness: 0.4, metalness: 0,
+    }), n * 3);
+    const m = new THREE.Matrix4(); const q = new THREE.Quaternion(); const one = new THREE.Vector3(1, 1, 1);
+    const up = new THREE.Vector3(0, 1, 0);
+    const color = new THREE.Color();
+    spots.forEach((p, i) => {
+      q.setFromAxisAngle(up, p.rot);
+      m.compose(new THREE.Vector3(p.x, 2.3, p.z), q, one); poles.setMatrixAt(i, m);
+      m.compose(new THREE.Vector3(p.x, 4.05, p.z), q, one); boxes.setMatrixAt(i, m);
+      for (let li = 0; li < 3; li++) {
+        const y = 4.45 - li * 0.32;
+        m.compose(new THREE.Vector3(p.x, y, p.z), q, one);
+        lamps.setMatrixAt(i * 3 + li, m);
+        lamps.setColorAt(i * 3 + li, color.setHex(0x333333));
+      }
+    });
+    poles.instanceMatrix.needsUpdate = true; boxes.instanceMatrix.needsUpdate = true;
+    lamps.instanceMatrix.needsUpdate = true;
+    if (lamps.instanceColor) lamps.instanceColor.needsUpdate = true;
+    poles.castShadow = true;
+    this.group.add(poles); this.group.add(boxes); this.group.add(lamps);
+    this.tlLamps = lamps;
+    this.tlCount = n;
+  }
+
+  // uzoq fon: tuman ichida shahar silueti (qo'shimcha poligon yo'q)
+  _buildSkyline(M) {
+    const geos = [];
+    const r = rng(99173);
+    const R = this.radius * 1.35;
+    for (let i = 0; i < 150; i++) {
+      const a = r() * Math.PI * 2;
+      const dist = R + rand(r, -120, 320);
+      const w = rand(r, 16, 34), d = rand(r, 16, 34), h = rand(r, 20, 95);
+      const g = boxUV(w, h, d, 12);
+      g.translate(Math.cos(a) * dist, h / 2, Math.sin(a) * dist);
+      bakeAO(g, rand(r, 0.7, 1), 40, 0.8);
+      geos.push(g);
+    }
+    const mesh = new THREE.Mesh(mergeGeometries(geos, false), M.concrete);
+    mesh.castShadow = false; mesh.receiveShadow = false;
+    this.group.add(mesh);
+  }
+
+  // svetofor holati (yashil → sariq → qizil)
+  update(dt, time) {
+    if (!this.tlLamps) return;
+    const cycle = 12;                       // sekund
+    const ph = Math.floor(time / cycle) % 3;
+    const color = new THREE.Color();
+    const ON = [0xd81f1f, 0xe0b41a, 0x22c55e];
+    const OFF = [0x2a1111, 0x2a2410, 0x0d2417];
+    for (let i = 0; i < this.tlCount; i++) {
+      const on = ph;                       // 0 qizil, 1 sariq, 2 yashil
+      for (let li = 0; li < 3; li++) {
+        const lit = (li === on);
+        this.tlLamps.setColorAt(i * 3 + li, color.setHex(lit ? ON[li] : OFF[li]));
+      }
+    }
+    if (this.tlLamps.instanceColor) this.tlLamps.instanceColor.needsUpdate = true;
+  }
+
+  // masofa bo'yicha culling (LOD o'rniga — qurilma yuklamasini tejaydi)
+  cull(x, z, dist = 420) {
+    for (const ch of this.chunks) {
+      const dx = ch.cx - x, dz = ch.cz - z;
+      ch.group.visible = dx * dx + dz * dz < dist * dist;
+    }
+  }
+
+  dispose() {
+    this.group.traverse((o) => {
+      if (o.isMesh || o.isInstancedMesh) {
+        o.geometry?.dispose?.();
+      }
+    });
+  }
+}

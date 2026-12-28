@@ -1,0 +1,587 @@
+// ---------------------------------------------------------------------------
+// main.js — STREET RACING UZBEKISTAN v2 (realistik dvigatel)
+// Three.js r160 · PBR + IBL (HDRI) · real avtomobil fizikasi · ochiq shahar
+// ---------------------------------------------------------------------------
+import * as THREE from 'three';
+import { Environment } from './env.js';
+import { loadTextures, materials } from './textures.js';
+import { MetroCity, CELL, ROAD_W } from './metro.js';
+import { Traffic } from './traffic.js';
+import {
+  carRoot, carBody, wheels, wheelMeta, loadCatalog, loadCarModel,
+  safetyCheckWheels, setWarnHandler, isWheelsDisabled, modelInfo,
+} from './car.js';
+
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const damp = (a, b, resp, dt) => lerp(a, b, 1 - Math.exp(-resp * dt));
+
+const BUILD = '2026-12-28.1';
+const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+const QS = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
+const QPARAM = QS.get('q') || '';
+// faqat avtomatik testlar uchun: engil modellar (?lite=1) va modelni almashtirish (?model=)
+const LITE = QS.get('lite') === '1';
+const MODEL_OVERRIDE = QS.get('model') || '';
+const HIGH_Q = QPARAM === 'high' ? true
+  : QPARAM === 'low' ? false
+    : !IS_MOBILE && (navigator.hardwareConcurrency || 4) >= 8;
+const DPR_CAP = QPARAM === 'low' ? 1 : (IS_MOBILE ? 1.6 : 2);
+
+// ---------------------------------------------------------------------------
+// Renderer / sahna
+// ---------------------------------------------------------------------------
+const app = $('app');
+const renderer = new THREE.WebGLRenderer({
+  antialias: HIGH_Q, powerPreference: 'high-performance', stencil: false,
+});
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = HIGH_Q ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.35, 1600);
+scene.add(carRoot);
+
+const env = new Environment(renderer, scene);
+
+// ---------------------------------------------------------------------------
+// Holat
+// ---------------------------------------------------------------------------
+const world = {
+  mode: 'metro',
+  city: null,
+  traffic: null,
+  time: 0,
+};
+const veh = {
+  x: 0, z: 0, h: -Math.PI / 2,
+  vLong: 0, vLat: 0, steer: 0,
+  wheelSpin: 0, drift: 0, damage: 0,
+  maxSpeed: 55, accel: 12.5, brakePow: 24, engine: 1,
+  pitch: 0, roll: 0, bob: 0, shake: 0,
+};
+const keys = { gas: 0, brake: 0, left: 0, right: 0, hand: 0 };
+let running = false, distM = 0, driftScore = 0;
+
+// ---------------------------------------------------------------------------
+// Fizika — old/yan siljishli (bicycle) model: tezlanish, tormoz, drift, grip
+// ---------------------------------------------------------------------------
+function stepPhysics(dt) {
+  const p = veh;
+  const speedRatio = clamp(Math.abs(p.vLong) / p.maxSpeed, 0, 1);
+
+  // --- rul: tezlikda burchak kamayadi, o'zi qaytadi ---
+  const steerInput = keys.left - keys.right;
+  const maxSteer = THREE.MathUtils.degToRad(38) * (1 - 0.55 * speedRatio);
+  const target = steerInput * maxSteer;
+  const steerResp = steerInput ? 5.5 : 8.5;
+  p.steer = damp(p.steer, target, steerResp, dt);
+
+  // --- dvigatel / tormoz ---
+  if (keys.gas) {
+    const curve = 1 - Math.pow(Math.max(0, p.vLong) / p.maxSpeed, 1.7);
+    p.vLong += p.accel * curve * (keys.hand ? 0.55 : 1) * dt;
+  }
+  if (keys.brake) {
+    if (p.vLong > 0.6) p.vLong -= p.brakePow * dt;
+    else p.vLong -= 6.5 * dt * (1 - clamp(-p.vLong / 12, 0, 1));   // orqaga
+  }
+  if (!keys.gas && !keys.brake) {
+    const roll = 1.6 * dt;
+    p.vLong -= Math.sign(p.vLong) * Math.min(Math.abs(p.vLong), roll);
+  }
+  // havo qarshiligi + qo'l tormozi
+  p.vLong -= p.vLong * 0.00035 * p.vLong * dt * 60;
+  if (keys.hand) p.vLong -= Math.sign(p.vLong) * Math.min(Math.abs(p.vLong), 9 * dt);
+  p.vLong = clamp(p.vLong, -13, p.maxSpeed);
+
+  // --- burilish (yaw) ---
+  const wheelBase = 2.65;
+  const gripYaw = keys.hand ? 0.72 : 1.0;
+  const yawRate = (p.vLong / wheelBase) * Math.tan(p.steer) * gripYaw * (1 - 0.25 * speedRatio);
+  p.h += yawRate * dt;
+
+  // --- yon siljish (drift) ---
+  const lat = yawRate * p.vLong * dt * (keys.hand ? 0.75 : 0.42);
+  p.vLat += lat;
+  const grip = keys.hand ? 1.4 : 6.2;
+  p.vLat *= Math.exp(-grip * dt);
+  p.drift = damp(p.drift, clamp(Math.abs(p.vLat) / 6, 0, 1), 4, dt);
+
+  // --- dunyo tezligi ---
+  const fx = Math.sin(p.h), fz = -Math.cos(p.h);
+  const rx = Math.cos(p.h), rz = Math.sin(p.h);
+  const vx = fx * p.vLong + rx * p.vLat;
+  const vz = fz * p.vLong + rz * p.vLat;
+
+  // --- kolliziya (shahar bloklari) ---
+  const city = world.city;
+  if (city) {
+    const nx = p.x + vx * dt, nz = p.z + vz * dt;
+    if (!city.blocked(nx, nz)) { p.x = nx; p.z = nz; }
+    else if (!city.blocked(nx, p.z)) {
+      p.x = nx; p.vLat *= 0.3; p.vLong *= 0.86;
+      p.damage = Math.min(100, p.damage + Math.abs(p.vLong) * 0.28);
+      p.shake = Math.min(1, p.shake + 0.25);
+    } else if (!city.blocked(p.x, nz)) {
+      p.z = nz; p.vLat *= 0.3; p.vLong *= 0.86;
+      p.damage = Math.min(100, p.damage + Math.abs(p.vLong) * 0.28);
+      p.shake = Math.min(1, p.shake + 0.25);
+    } else {
+      p.vLong *= 0.32; p.vLat *= 0.1;
+      p.damage = Math.min(100, p.damage + Math.abs(p.vLong) * 0.5);
+      p.shake = 1;
+    }
+    if (city.onSidewalk(p.x, p.z)) p.vLong *= 1 - clamp(0.9 * dt, 0, 0.35);
+    const lim = city.radius * 0.97;
+    if (Math.abs(p.x) > lim) { p.x = Math.sign(p.x) * lim; p.vLong *= 0.5; }
+    if (Math.abs(p.z) > lim) { p.z = Math.sign(p.z) * lim; p.vLong *= 0.5; }
+  } else {
+    p.x += vx * dt; p.z += vz * dt;
+  }
+
+  p.shake = Math.max(0, p.shake - dt * 1.6);
+  p.wheelSpin += (p.vLong / Math.max(wheelMeta.fl?.radius || 0.33, 0.15)) * dt;
+
+  // osma (suspension) vizual holati
+  p.pitch = damp(p.pitch, clamp(-(keys.gas ? 1 : 0) * 0.03 + (keys.brake ? 0.045 : 0) * Math.sign(p.vLong || 1), -0.06, 0.07), 6, dt);
+  p.roll = damp(p.roll, clamp(-p.vLat * 0.012, -0.07, 0.07), 7, dt);
+  p.bob = damp(p.bob, Math.sin(performance.now() * 0.012) * 0.004 * clamp(Math.abs(p.vLong) / 30, 0, 1), 8, dt);
+}
+
+// ---------------------------------------------------------------------------
+// Skid izlari (driftda asfaltda qora chiziqlar)
+// ---------------------------------------------------------------------------
+const MARKS = 700;
+const skid = {
+  mesh: null, i: 0, last: { x: 0, z: 0 },
+};
+function initSkid() {
+  const geo = new THREE.PlaneGeometry(0.28, 0.85);
+  geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x121212, roughness: 0.95, metalness: 0, transparent: true, opacity: 0.62,
+    depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  });
+  const mesh = new THREE.InstancedMesh(geo, mat, MARKS);
+  mesh.frustumCulled = false;
+  mesh.count = MARKS;
+  const m = new THREE.Matrix4();
+  m.makeScale(0, 0, 0);
+  for (let i = 0; i < MARKS; i++) mesh.setMatrixAt(i, m);
+  mesh.instanceMatrix.needsUpdate = true;
+  scene.add(mesh);
+  skid.mesh = mesh;
+}
+const _v3 = new THREE.Vector3();
+const _q = new THREE.Quaternion();
+const _m4 = new THREE.Matrix4();
+const _s3 = new THREE.Vector3(1, 1, 1);
+function addSkid(x, z, heading) {
+  if (!skid.mesh) return;
+  const dx = x - skid.last.x, dz = z - skid.last.z;
+  if (dx * dx + dz * dz < 0.16) return;
+  skid.last.x = x; skid.last.z = z;
+  _v3.set(x, 0.014, z);
+  _q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), heading);
+  _m4.compose(_v3, _q, _s3);
+  skid.mesh.setMatrixAt(skid.i, _m4);
+  skid.mesh.instanceMatrix.needsUpdate = true;
+  skid.i = (skid.i + 1) % MARKS;
+}
+
+// ---------------------------------------------------------------------------
+// Kamera
+// ---------------------------------------------------------------------------
+const CAMS = [
+  { id: 'orqa', back: 8.6, height: 3.15, look: 9, fov: 60, resp: 5.5 },
+  { id: 'yaqin', back: 6.2, height: 2.35, look: 8, fov: 66, resp: 7.5 },
+  { id: 'kokpit', hood: true, fov: 74, resp: 9 },
+  { id: 'kino', back: 13, height: 1.5, look: 6, fov: 42, resp: 3.2 },
+];
+let camIdx = 0;
+let camYaw = veh.h;
+const camPos = new THREE.Vector3(0, 4, 12);
+const camLook = new THREE.Vector3(0, 1, 0);
+
+function updateCamera(dt) {
+  if (window.SRU?.freeCam) return;
+  const c = CAMS[camIdx];
+  const speedRatio = clamp(Math.abs(veh.vLong) / veh.maxSpeed, 0, 1);
+  camYaw = (() => {
+    let d = ((veh.h - camYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    return camYaw + d * (1 - Math.exp(-c.resp * 0.7 * dt));
+  })();
+
+  const fx = Math.sin(veh.h), fz = -Math.cos(veh.h);
+  const bx = -Math.sin(camYaw), bz = Math.cos(camYaw);
+
+  if (c.hood) {
+    // kokpit: haydovchi o'rni
+    const local = new THREE.Vector3(0.36, 1.18, 0.12);
+    const wp = local.clone().applyMatrix4(carRoot.matrixWorld);
+    camPos.lerp(wp, 1 - Math.exp(-c.resp * dt));
+    camLook.lerp(new THREE.Vector3(wp.x + fx * 14, wp.y + 0.1, wp.z + fz * 14), 1 - Math.exp(-c.resp * dt));
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+  } else {
+    const back = c.back + speedRatio * 1.2;
+    const height = c.height + speedRatio * 0.2;
+    const target = new THREE.Vector3(veh.x + bx * back, height, veh.z + bz * back);
+    camPos.x = damp(camPos.x, target.x, c.resp, dt);
+    camPos.y = damp(camPos.y, target.y, c.resp * 0.8, dt);
+    camPos.z = damp(camPos.z, target.z, c.resp, dt);
+    camPos.y = Math.max(camPos.y, 0.7);
+    const shakeAmt = veh.shake * 0.18 + speedRatio * speedRatio * 0.02;
+    camera.position.set(
+      camPos.x + (Math.random() - 0.5) * shakeAmt,
+      camPos.y + (Math.random() - 0.5) * shakeAmt,
+      camPos.z + (Math.random() - 0.5) * shakeAmt,
+    );
+    camLook.x = damp(camLook.x, veh.x + fx * (c.look + speedRatio * 9), c.resp, dt);
+    camLook.z = damp(camLook.z, veh.z + fz * (c.look + speedRatio * 9), c.resp, dt);
+    camLook.y = damp(camLook.y, 1.05, c.resp, dt);
+    camera.lookAt(camLook);
+  }
+
+  const fov = lerp(camera.fov, c.fov + speedRatio * 9, 1 - Math.exp(-3 * dt));
+  if (Math.abs(fov - camera.fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+}
+
+function cycleCamera() {
+  camIdx = (camIdx + 1) % CAMS.length;
+  $('camBtn').textContent = `🎥 ${CAMS[camIdx].id}`;
+}
+
+// ---------------------------------------------------------------------------
+// Boshqaruv
+// ---------------------------------------------------------------------------
+function bindHold(el, key) {
+  if (!el) return;
+  const on = (e) => { e.preventDefault(); keys[key] = 1; el.classList.add('on'); };
+  const off = (e) => { if (e) e.preventDefault(); keys[key] = 0; el.classList.remove('on'); };
+  el.addEventListener('touchstart', on, { passive: false });
+  el.addEventListener('touchend', off);
+  el.addEventListener('touchcancel', off);
+  el.addEventListener('mousedown', on);
+  el.addEventListener('mouseup', off);
+  el.addEventListener('mouseleave', off);
+}
+bindHold($('gasBtn'), 'gas');
+bindHold($('brakeBtn'), 'brake');
+bindHold($('leftBtn'), 'left');
+bindHold($('rightBtn'), 'right');
+bindHold($('handBtn'), 'hand');
+
+addEventListener('keydown', (e) => {
+  if (['w', 'W', 'ArrowUp'].includes(e.key)) keys.gas = 1;
+  if (['s', 'S', 'ArrowDown'].includes(e.key)) keys.brake = 1;
+  if (['a', 'A', 'ArrowLeft'].includes(e.key)) keys.left = 1;
+  if (['d', 'D', 'ArrowRight'].includes(e.key)) keys.right = 1;
+  if (e.key === ' ') { keys.hand = 1; e.preventDefault(); }
+  if (e.key === 'c' || e.key === 'C') cycleCamera();
+});
+addEventListener('keyup', (e) => {
+  if (['w', 'W', 'ArrowUp'].includes(e.key)) keys.gas = 0;
+  if (['s', 'S', 'ArrowDown'].includes(e.key)) keys.brake = 0;
+  if (['a', 'A', 'ArrowLeft'].includes(e.key)) keys.left = 0;
+  if (['d', 'D', 'ArrowRight'].includes(e.key)) keys.right = 0;
+  if (e.key === ' ') keys.hand = 0;
+});
+
+// ---------------------------------------------------------------------------
+// HUD
+// ---------------------------------------------------------------------------
+const speedNum = $('speedNum'), gearEl = $('gear'), statDist = $('statDist'),
+  statDrift = $('statDrift'), statDmg = $('statDmg'), chipDist = $('chipDist'), fpsEl = $('fps');
+
+function updateHUD() {
+  const kmh = Math.round(Math.abs(veh.vLong) * 3.6);
+  speedNum.textContent = kmh;
+  const gear = veh.vLong < -0.5 ? 'R'
+    : kmh < 2 ? 'N'
+      : `D${clamp(Math.ceil(kmh / 38), 1, 6)}`;
+  gearEl.textContent = gear;
+  statDist.textContent = `${Math.round(distM)} m`;
+  chipDist.textContent = `${Math.round(distM)} m`;
+  statDrift.textContent = Math.round(driftScore);
+  statDmg.textContent = `${Math.round(veh.damage)}%`;
+  statDmg.style.color = veh.damage > 60 ? '#f87171' : veh.damage > 25 ? '#fbbf24' : '#fff';
+}
+
+// ---------------------------------------------------------------------------
+// Yuklash (progress)
+// ---------------------------------------------------------------------------
+const loadScreen = $('loadScreen'), loadBar = $('loadBar'), loadText = $('loadText');
+const startScreen = $('startScreen');
+function setProgress(pct, text) {
+  loadBar.style.width = `${pct}%`;
+  if (text) loadText.textContent = text;
+}
+
+// ---------------------------------------------------------------------------
+// Ishga tushirish
+// ---------------------------------------------------------------------------
+let cars = [];
+let current = null;
+async function boot() {
+  try { window.Telegram?.WebApp?.ready?.(); window.Telegram?.WebApp?.expand?.(); } catch {}
+
+  setProgress(6, 'PBR teksturalar yuklanmoqda…');
+  await loadTextures(HIGH_Q ? 16 : 8);
+
+  setProgress(24, 'Osmon (HDRI) va yorug‘lik…');
+  const presetName = (() => {
+    try { return localStorage.getItem('sru-env') || 'day'; } catch { return 'day'; }
+  })();
+  await env.load(presetName);
+  env.setQuality(HIGH_Q);
+  materials();
+
+  setProgress(42, 'Shahar qurilmoqda…');
+  await new Promise((r) => setTimeout(r, 30));
+  world.city = new MetroCity({ rings: (QPARAM === 'low' || LITE) ? 2 : (IS_MOBILE ? 3 : 4) });
+  scene.add(world.city.group);
+  const sp = world.city.spawn;
+  veh.x = sp.x; veh.z = sp.z; veh.h = world.city.spawnDir;
+
+  setProgress(64, 'Mashinalar…');
+  world.traffic = new Traffic(world.city);
+  const MROOT = LITE ? './v2/tmp/' : './models/';
+  await world.traffic.load((QPARAM === 'low' || LITE)
+    ? [{ url: `${MROOT}chevrolet-damas.glb`, len: 3.4, name: 'Damas' }]
+    : [
+      { url: `${MROOT}chevrolet-damas.glb`, len: 3.4, name: 'Damas' },
+      { url: `${MROOT}daewoo-nexia-2-1-6l.glb`, len: 4.45, name: 'Nexia' },
+    ]);
+  world.traffic.spawn((QPARAM === 'low' || LITE) ? 4 : 8);
+  scene.add(world.traffic.group);
+  // to'xtash joylaridagi mashinalar
+  const parked = [];
+  for (const b of world.city.blocks) {
+    if (b.kind !== 'parking') continue;
+    for (let i = 0; i < 5; i++) {
+      parked.push({ x: b.cx - 20 + i * 5.6, z: b.cz - 38, rot: Math.PI / 2 });
+      if (parked.length > 11) break;
+    }
+  }
+  world.traffic.placeParked(parked.slice(0, (QPARAM === 'low' || LITE) ? 3 : 10));
+
+  setProgress(80, 'Mashina modeli…');
+  cars = await loadCatalog();
+  if (MODEL_OVERRIDE) cars = [{ id: 'override', name: 'Test model', file: MODEL_OVERRIDE, len: 4.4 }];
+  let saved = null;
+  try { saved = new URLSearchParams(location.search).get('car') || localStorage.getItem('sru-car'); } catch {}
+  current = cars.find((c) => c.id === saved) || cars[0];
+  setWarnHandler((kind) => {
+    if (kind === 'wheels-off') {
+      const el = $('partsWarn');
+      el.style.display = 'block';
+      el.textContent = 'Bu modelda g‘ildirak animatsiyasi o‘chirildi — mashina to‘liq boshqariladi.';
+    }
+  });
+  const res = await loadCarModel(current);
+  initSkid();
+  carRoot.position.set(veh.x, 0, veh.z);
+  carRoot.rotation.y = veh.h;
+
+  setProgress(94, 'Tayyor');
+  const info = $('modelWarn');
+  if (!res.ok) { info.style.display = 'block'; info.textContent = `⚠️ ${current.name} fayli topilmadi.`; }
+  paintCars();
+  paintEnv();
+
+  setProgress(100, 'Tayyor');
+  setTimeout(() => {
+    loadScreen.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+  }, 220);
+  requestAnimationFrame(tick);
+}
+
+// ---------------------------------------------------------------------------
+// UI: garaj + muhit
+// ---------------------------------------------------------------------------
+function paintCars() {
+  const g = $('garage');
+  g.innerHTML = '';
+  for (const c of cars) {
+    const b = document.createElement('button');
+    b.className = `car-pill${c.id === current?.id ? ' on' : ''}`;
+    b.textContent = c.name;
+    b.onclick = async () => {
+      if (c.id === current?.id) return;
+      current = c;
+      paintCars();
+      if (window.Telegram?.WebApp?.HapticFeedback) window.Telegram.WebApp.HapticFeedback.selectionChanged();
+      await loadCarModel(c);
+      veh.damage = 0;
+    };
+    g.appendChild(b);
+  }
+}
+function paintEnv() {
+  const cur = env.preset;
+  document.querySelectorAll('.env-pill').forEach((el) => {
+    el.classList.toggle('on', el.dataset.env === cur);
+  });
+}
+document.querySelectorAll('.env-pill').forEach((el) => {
+  el.onclick = async () => {
+    const name = el.dataset.env;
+    if (name === env.preset) return;
+    setProgress(50, 'Yorug‘lik o‘zgartirilmoqda…');
+    await env.load(name);
+    paintEnv();
+    try { localStorage.setItem('sru-env', name); } catch {}
+  };
+});
+
+$('camBtn').addEventListener('click', cycleCamera);
+$('startBtn').addEventListener('click', () => {
+  startScreen.classList.add('hidden');
+  running = true;
+  last = performance.now();
+  try { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('medium'); } catch {}
+});
+$('exitBtn').addEventListener('click', () => {
+  const tg = window.Telegram?.WebApp;
+  if (tg?.close) tg.close(); else location.href = '../#home';
+});
+
+// ---------------------------------------------------------------------------
+// Tsikl
+// ---------------------------------------------------------------------------
+let last = 0, frames = 0, fpsT = 0;
+const _after = new THREE.Vector3();
+
+function tick(t) {
+  requestAnimationFrame(tick);
+  const now = t || performance.now();
+  const dt = clamp((now - last) / 1000, 0, 0.05);
+  last = now;
+
+  if (running) {
+    stepPhysics(dt);
+    world.time += dt;
+
+    carRoot.position.set(veh.x, 0, veh.z);
+    carRoot.rotation.y = veh.h;
+
+    // osma / kuzov harakati
+    carBody.rotation.x = veh.pitch;
+    carBody.rotation.z = veh.roll;
+    carBody.position.y = veh.bob;
+
+    // g'ildiraklar
+    if (!isWheelsDisabled()) {
+      for (const k of ['fl', 'fr', 'rl', 'rr']) {
+        const w = wheels[k];
+        if (!w) continue;
+        w.rotation.x = veh.wheelSpin;
+        if (k[0] === 'f') w.rotation.y = veh.steer;
+      }
+    }
+
+    // drift izlari
+    if (Math.abs(veh.vLat) > 2.2 && Math.abs(veh.vLong) > 5) {
+      driftScore += Math.abs(veh.vLat) * dt * 2.2;
+      carRoot.updateMatrixWorld(true);
+      for (const s of [-1, 1]) {
+        _after.set(s * 0.78, 0.02, 1.35).applyMatrix4(carRoot.matrixWorld);
+        addSkid(_after.x, _after.z, veh.h);
+      }
+    }
+
+    distM += Math.abs(veh.vLong) * dt;
+    updateHUD();
+    world.traffic?.update(dt, veh);
+    world.city.update(dt, world.time);
+    env.follow(veh.x, veh.z);
+    world.city.cull(veh.x, veh.z, IS_MOBILE ? 320 : 460);
+  } else {
+    world.city.update(dt, world.time);
+    env.follow(veh.x, veh.z);
+    world.city.cull(veh.x, veh.z, IS_MOBILE ? 300 : 420);
+  }
+
+  updateCamera(dt);
+  renderer.render(scene, camera);
+
+  frames++; fpsT += dt;
+  if (fpsT >= 1) {
+    fpsEl.textContent = `${Math.round(frames / fpsT)} FPS · v${BUILD}`;
+    frames = 0; fpsT = 0;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Resize
+// ---------------------------------------------------------------------------
+function resize() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP));
+}
+addEventListener('resize', resize);
+addEventListener('orientationchange', () => setTimeout(resize, 250));
+
+// keshni yangilash nazorati (build.txt bilan bir xil bo'lishi shart)
+async function checkBuild() {
+  try {
+    const r = await fetch(`./build.txt?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const v = (await r.text()).trim();
+    if (!v || v === BUILD) return;
+    let lastT = 0;
+    try { lastT = Number(sessionStorage.getItem('sru-reload') || 0); } catch {}
+    if (Date.now() - lastT > 20000) {
+      try { sessionStorage.setItem('sru-reload', String(Date.now())); } catch {}
+      const u = new URL(location.href);
+      u.searchParams.set('u', String(Date.now()));
+      location.replace(u.toString());
+      return;
+    }
+    if (!document.getElementById('updBtn')) {
+      const b = document.createElement('button');
+      b.id = 'updBtn';
+      b.textContent = '🔄 Yangilash';
+      b.style.cssText = 'position:fixed;right:12px;top:calc(56px + env(safe-area-inset-top));z-index:40;'
+        + 'padding:10px 14px;border-radius:12px;border:1px solid #22c55e88;background:#0d1a14ee;'
+        + 'color:#eafff2;font:800 12px/1 inherit;pointer-events:auto';
+      b.onclick = () => {
+        const u = new URL(location.href); u.searchParams.set('u', String(Date.now()));
+        location.replace(u.toString());
+      };
+      document.body.appendChild(b);
+    }
+  } catch {}
+}
+
+// debug / avtomatik testlar uchun
+window.SRU = {
+  scene, camera, renderer, carRoot, carBody, wheels, veh, keys, world, env,
+  stepPhysics, get modelInfo() { return modelInfo; },
+  teleport(x, z, h) {
+    veh.x = x; veh.z = z; if (h !== undefined) veh.h = h;
+    veh.vLong = 0; veh.vLat = 0;
+    carRoot.position.set(x, 0, z); carRoot.rotation.y = veh.h;
+    camPos.set(x - Math.sin(veh.h) * 8, 3, z + Math.cos(veh.h) * 8);
+    camLook.set(x, 1, z);
+  },
+  setCamera(i) { camIdx = i % CAMS.length; },
+  freeCam: false,
+};
+
+boot().then(() => { checkBuild(); }).catch((e) => {
+  console.error(e);
+  loadText.textContent = 'Xato: ' + (e?.message || e);
+});

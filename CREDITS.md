@@ -98,3 +98,31 @@ Ma'lumot: **© OpenStreetMap contributors**, litsenziya **ODbL 1.0**
 ekranining pastida «© OpenStreetMap contributors (ODbL)» yozuvi ko'rsatiladi —
 uni olib tashlash litsenziyani buzadi. Boshqa shaharlar ham shu manbadan,
 xuddi shu shart bilan qo'shiladi.
+
+---
+
+## 9. Racing (3D shahar) — yangi dvigatel assetlari
+
+### PBR teksturalar — ambientCG (CC0 1.0)
+Manba: <https://ambientcg.com> · Litsenziya: **CC0 1.0** · 1K JPG to'plamlari, mobil uchun 1024/512 ga kichraytirilgan.
+
+| Fayl (`racing/v2/tex/`) | Manba asset | Ishlatilishi |
+|---|---|---|
+| `asphalt_c/n/r.jpg` | [Asphalt014](https://ambientcg.com/a/Asphalt014) | ko'cha asfalti (rang + normal + roughness) |
+| `paver_c/n.jpg` | [PavingStones070](https://ambientcg.com/a/PavingStones070) | trotuar qoplamasi |
+| `concrete_c/n.jpg` | [Concrete034](https://ambientcg.com/a/Concrete034) | bordyur, bo'rtma devor, siluet binolar |
+| `glass_c/n/m/r.jpg` | [Facade001](https://ambientcg.com/a/Facade001) | shisha parda devor (osmono'par binolar) |
+| `office_c/n.jpg` | [Facade012](https://ambientcg.com/a/Facade012) | ofis binolari oynalari |
+| `night_c.jpg` | [Facade008](https://ambientcg.com/a/Facade008) | tungi yoritilgan oynalar (zaxira) |
+| `grass_c/n.jpg` | [Grass004](https://ambientcg.com/a/Grass004) | parklar, maysazor |
+
+### HDRI osmon — Poly Haven (CC0)
+Manba: <https://polyhaven.com> · Litsenziya: **CC0** · 1K HDR.
+
+| Fayl (`racing/v2/hdr/`) | Manba |
+|---|---|
+| `day.hdr` | [kloppenheim_06_puresky](https://polyhaven.com/a/kloppenheim_06_puresky) |
+| `sunset.hdr` | [venice_sunset](https://polyhaven.com/a/venice_sunset) |
+
+### Avtomobil modellari
+`racing/models/*.glb` — loyiha egasi tomonidan yuklangan modellar (o'zgartirilmasdan, faqat masshtab/markaz tuzatiladi).
