@@ -1,0 +1,11 @@
+{
+ "cars": [
+  {
+   "id": "chevrolet-malibu-xl-2023",
+   "name": "Chevrolet Malibu Xl 2023",
+   "file": "models/chevrolet-malibu-xl-2023.glb",
+   "size": 9425836,
+   "len": 4.48
+  }
+ ]
+}
