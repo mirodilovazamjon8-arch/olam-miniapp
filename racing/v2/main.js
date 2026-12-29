@@ -4,11 +4,13 @@
 // ---------------------------------------------------------------------------
 import * as THREE from 'three';
 import { Environment } from './env.js';
-import { loadTextures, materials } from './textures.js';
+import { loadTextures, materials, T } from './textures.js';
 import { MetroCity, CELL, ROAD_W } from './metro.js';
 import { Traffic } from './traffic.js';
 import { Props } from './props.js';
 import { Physics } from './physics.js';
+import { PostFX, QUALITY } from './postfx.js';
+import { NightLights } from './night.js';
 import {
   carRoot, carBody, wheels, wheelMeta, loadCatalog, loadCarModel,
   safetyCheckWheels, setWarnHandler, isWheelsDisabled, modelInfo, setCarLight,
@@ -19,7 +21,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const damp = (a, b, resp, dt) => lerp(a, b, 1 - Math.exp(-resp * dt));
 
-const BUILD = '2026-12-28.5';
+const BUILD = '2026-12-28.8';
 const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 const QS = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
 const QPARAM = QS.get('q') || '';
@@ -33,11 +35,42 @@ const HIGH_Q = QPARAM === 'high' ? true
 const DPR_CAP = QPARAM === 'low' ? 1 : (IS_MOBILE ? 1.6 : 2);
 
 // ---------------------------------------------------------------------------
+// Grafik sozlamalari (menyu + localStorage) — haqiqiy render tizimiga ta'sir qiladi
+// ---------------------------------------------------------------------------
+const SETTINGS = (() => {
+  const def = {
+    gfx: QPARAM === 'low' ? 'low' : (QPARAM === 'high' ? 'high' : (IS_MOBILE ? 'medium' : 'high')),
+    shadows: true,
+    post: true,
+    fps: true,
+  };
+  try {
+    const raw = localStorage.getItem('sru-gfx');
+    if (raw) Object.assign(def, JSON.parse(raw));
+  } catch (e) { /* ignore */ }
+  // URL orqali majburiy sozlama: ?gfx=low&post=0&shadows=0&fps=0
+  const q = (k) => { try { return QS.get(k); } catch { return null; } };
+  const gfxQ = q('gfx');
+  if (gfxQ && ['low', 'medium', 'high'].includes(gfxQ)) def.gfx = gfxQ;
+  ['post', 'shadows', 'fps'].forEach((k) => {
+    const v = q(k);
+    if (v === '0' || v === 'off') def[k] = false;
+    else if (v === '1' || v === 'on') def[k] = true;
+  });
+  return def;
+})();
+function saveSettings() {
+  try { localStorage.setItem('sru-gfx', JSON.stringify(SETTINGS)); } catch (e) { /* ignore */ }
+  try { localStorage.setItem('sru-fps', SETTINGS.fps ? '1' : '0'); } catch (e) { /* ignore */ }
+}
+
+// ---------------------------------------------------------------------------
 // Renderer / sahna
 // ---------------------------------------------------------------------------
 const app = $('app');
 const renderer = new THREE.WebGLRenderer({
-  antialias: HIGH_Q, powerPreference: 'high-performance', stencil: false,
+  antialias: false,            // AA post-processing bosqichida (SMAA / MSAA)
+  powerPreference: 'high-performance', stencil: false,
 });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP));
 renderer.setSize(innerWidth, innerHeight);
@@ -53,6 +86,10 @@ const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.35, 1
 scene.add(carRoot);
 
 const env = new Environment(renderer, scene);
+
+// post-processing (SSAO + bloom + grading + SMAA) — rejimga qarab
+let postfx = null;
+let nightLights = null;
 
 // ---------------------------------------------------------------------------
 // Holat
@@ -441,6 +478,79 @@ addEventListener('keyup', (e) => {
 });
 
 // ---------------------------------------------------------------------------
+// Grafik sozlamalarni qo'llash (menyu → haqiqiy render)
+// ---------------------------------------------------------------------------
+const gfxWarn = () => $('gfxWarn');
+function applyGfxSettings() {
+  if (!postfx) return;
+  const q = postfx.applyMode(SETTINGS.gfx);
+  postfx.setEnabled(SETTINGS.post);
+  postfx.applyShadows(SETTINGS.shadows);
+  postfx.setMood(env.mood());
+  env.setShadowEnabled(SETTINGS.shadows && q.sunShadow !== false);
+  env.setShadowSize(q.shadowSize, q.shadowRadius);
+  try { scene.environmentIntensity = q.envIntensity; } catch (e) { /* ignore */ }
+
+  if (fpsEl) fpsEl.style.display = SETTINGS.fps ? '' : 'none';
+  if (nightLights) nightLights.setMode(env.preset === 'night' ? 'night' : 'day');
+
+  // ogohlantirish: postfx umuman ishlamasa
+  const w = gfxWarn();
+  if (w) {
+    if (!postfx.available) {
+      w.style.display = 'block';
+      w.textContent = 'Post-processing bu qurilmada ishlamadi (WebGL cheklovi) — oddiy render ishlatiladi.';
+    } else w.style.display = 'none';
+  }
+  saveSettings();
+  paintSettings();
+  return q;
+}
+
+function paintSettings() {
+  document.querySelectorAll('.gfx-pill').forEach((el) => {
+    el.classList.toggle('on', el.dataset.gfx === SETTINGS.gfx);
+  });
+  $('shOn')?.classList.toggle('on', !!SETTINGS.shadows);
+  $('shOff')?.classList.toggle('on', !SETTINGS.shadows);
+  $('postOn')?.classList.toggle('on', !!SETTINGS.post);
+  $('postOff')?.classList.toggle('on', !SETTINGS.post);
+  $('fpsOn')?.classList.toggle('on', !!SETTINGS.fps);
+  $('fpsOff')?.classList.toggle('on', !SETTINGS.fps);
+  document.querySelectorAll('.env-pill2').forEach((el) => {
+    el.classList.toggle('on', el.dataset.env2 === env.preset);
+  });
+}
+
+function initSettingsUI() {
+  $('setBtn')?.addEventListener('click', () => {
+    $('setScreen')?.classList.remove('hidden');
+    paintSettings();
+  });
+  $('setClose')?.addEventListener('click', () => $('setScreen')?.classList.add('hidden'));
+
+  document.querySelectorAll('.gfx-pill').forEach((el) => {
+    el.addEventListener('click', () => {
+      SETTINGS.gfx = el.dataset.gfx;
+      applyGfxSettings();
+      console.log('[gfx]', JSON.stringify(postfx?.info() || {}));
+    });
+  });
+  $('shOn')?.addEventListener('click', () => { SETTINGS.shadows = true; applyGfxSettings(); });
+  $('shOff')?.addEventListener('click', () => { SETTINGS.shadows = false; applyGfxSettings(); });
+  $('postOn')?.addEventListener('click', () => { SETTINGS.post = true; applyGfxSettings(); });
+  $('postOff')?.addEventListener('click', () => { SETTINGS.post = false; applyGfxSettings(); });
+  $('fpsOn')?.addEventListener('click', () => { SETTINGS.fps = true; applyGfxSettings(); });
+  $('fpsOff')?.addEventListener('click', () => { SETTINGS.fps = false; applyGfxSettings(); });
+
+  document.querySelectorAll('.env-pill2').forEach((el) => {
+    el.addEventListener('click', async () => {
+      await switchEnv(el.dataset.env2);
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------
 // HUD
 // ---------------------------------------------------------------------------
 const speedNum = $('speedNum'), gearEl = $('gear'), statDist = $('statDist'),
@@ -497,12 +607,46 @@ async function loadProps() {
   world.props = p;
   console.log('[props]', JSON.stringify(p.counts));
   // ko'cha obyektlari fizikada ham qattiq bo'lsin (daraxt, chiroq, skameyka…)
+  if (nightLights) {
+    applyLamps();
+    if (env.preset === 'night') nightLights.setMode('night');
+  }
   if (world.physics?.ready && p.colliders?.length) {
     try {
       world.physics.addPropColliders(p.colliders);
       console.log('[props] kollayderlar:', p.colliders.length);
     } catch (e) { console.warn('[props] kollayder xato:', e?.message); }
   }
+}
+
+// Ko'cha chiroqlari: props kollayderlari bo'lmasa — shahar chiroq boshliqlaridan
+function cityLampPoints() {
+  const out = [];
+  if (!world.city?.group) return out;
+  const M = materials();   // xuddi shu kesh — lampGlass
+  const m = new THREE.Matrix4();
+  const v = new THREE.Vector3();
+  world.city.group.updateMatrixWorld(true);
+  world.city.group.traverse((o) => {
+    if (!o.isInstancedMesh || o.material !== M.lampGlass) return;
+    for (let i = 0; i < o.count; i++) {
+      o.getMatrixAt(i, m);
+      v.setFromMatrixPosition(m).applyMatrix4(o.matrixWorld);
+      out.push({ x: v.x, z: v.z });
+    }
+  });
+  return out;
+}
+
+function applyLamps() {
+  if (!nightLights) return 0;
+  let n = nightLights.setLamps(world.props?.colliders || []);
+  if (n < 8) {
+    const pts = cityLampPoints();
+    if (pts.length) n = nightLights.setLampPoints(pts);
+  }
+  console.log('[night] chiroqlar:', n);
+  return n;
 }
 
 // Harakatlanayotgan mashinalar — fonda yuklanadi (o'yin kutmaydi)
@@ -540,10 +684,23 @@ async function boot() {
   env.setQuality(HIGH_Q);
   materials();
 
+  // ---- post-processing zanjiri ----
+  postfx = new PostFX(renderer, scene, camera, {
+    mode: SETTINGS.gfx, post: SETTINGS.post, shadows: SETTINGS.shadows,
+  });
+  postfx.setMood(env.mood());
+  postfx.setExposure((env.preset === 'night' ? 0.94 : env.preset === 'sunset' ? 1.05 : 0.98));
+  applyGfxSettings();
+  console.log('[postfx]', JSON.stringify(postfx.info()), postfx.available ? '' : (postfx.error?.message || ''));
+
   setProgress(42, 'Shahar qurilmoqda…');
   await new Promise((r) => setTimeout(r, 30));
   world.city = new MetroCity({ rings: FAST ? 1 : ((QPARAM === 'low' || LITE) ? 2 : (IS_MOBILE ? 3 : 4)) });
   scene.add(world.city.group);
+  // tungi yorug'lik tizimi (chiroqlar, faralar, yulduzlar)
+  nightLights = new NightLights(scene, carRoot, { mode: env.preset });
+  applyLamps();
+  nightLights.setMode(env.preset);
   const sp = world.city.spawn;
   veh.x = sp.x; veh.z = sp.z; veh.h = world.city.spawnDir;
 
@@ -619,6 +776,9 @@ async function boot() {
   paintCars();
   paintEnv();
 
+  applyNightVisuals(env.preset === 'night');
+  initSettingsUI();
+
   setProgress(100, 'Tayyor');
   setTimeout(() => {
     loadScreen.classList.add('hidden');
@@ -660,16 +820,75 @@ function paintEnv() {
   document.querySelectorAll('.env-pill').forEach((el) => {
     el.classList.toggle('on', el.dataset.env === cur);
   });
+  document.querySelectorAll('.env-pill2').forEach((el) => {
+    el.classList.toggle('on', el.dataset.env2 === cur);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Tungi ko'rinish: derazalar, lavhalar, chiroqlar
+// ---------------------------------------------------------------------------
+const NIGHT_WINDOWS = { emissiveMap: null };
+function applyNightVisuals(night) {
+  const M = materials();
+  try {
+    // binolar derazalari — tunda iliq yorug'lik (emissive map bilan xilma-xil)
+    if (night) {
+      if (!NIGHT_WINDOWS.emissiveMap && T.nightC) {
+        const t = T.nightC.clone();
+        t.needsUpdate = true;
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(2, 2);
+        NIGHT_WINDOWS.emissiveMap = t;
+      }
+      if (M.windowGlass) {
+        M.windowGlass.emissive.setHex(0xffd9a6);
+        M.windowGlass.emissiveMap = NIGHT_WINDOWS.emissiveMap;
+        M.windowGlass.emissiveIntensity = 1.15;
+        M.windowGlass.needsUpdate = true;
+      }
+      if (M.shopGlass) {
+        M.shopGlass.emissive.setHex(0xffe7c2);
+        M.shopGlass.emissiveIntensity = 0.85;
+        M.shopGlass.needsUpdate = true;
+      }
+      if (M.sign) { M.sign.emissiveIntensity = 2.1; }
+      if (M.lampGlass) { M.lampGlass.emissiveIntensity = 2.6; }
+    } else {
+      if (M.windowGlass) {
+        M.windowGlass.emissiveMap = null;
+        M.windowGlass.emissive.setHex(0x000000);
+        M.windowGlass.emissiveIntensity = 0;
+        M.windowGlass.needsUpdate = true;
+      }
+      if (M.shopGlass) {
+        M.shopGlass.emissive.setHex(0x000000);
+        M.shopGlass.emissiveIntensity = 0;
+        M.shopGlass.needsUpdate = true;
+      }
+      if (M.sign) { M.sign.emissiveIntensity = 0.35; }
+      if (M.lampGlass) { M.lampGlass.emissiveIntensity = 1.6; }
+    }
+  } catch (e) { console.warn('[night visuals]', e?.message); }
+}
+
+/** yorug'lik rejimini almashtirish (kun/quyosh botishi/tun) */
+async function switchEnv(name) {
+  if (name === env.preset) return;
+  try { setProgress(50, 'Yorug‘lik o‘zgartirilmoqda…'); } catch (e) { /* ignore */ }
+  await env.load(name);
+  applyNightVisuals(name === 'night');
+  nightLights?.setMode(name === 'night' ? 'night' : 'day');
+  if (postfx) {
+    postfx.setMood(env.mood());
+    postfx.setExposure(name === 'night' ? 1.05 : name === 'sunset' ? 1.06 : 0.98);
+  }
+  paintEnv();
+  paintSettings();
+  try { localStorage.setItem('sru-env', name); } catch (e) { /* ignore */ }
 }
 document.querySelectorAll('.env-pill').forEach((el) => {
-  el.onclick = async () => {
-    const name = el.dataset.env;
-    if (name === env.preset) return;
-    setProgress(50, 'Yorug‘lik o‘zgartirilmoqda…');
-    await env.load(name);
-    paintEnv();
-    try { localStorage.setItem('sru-env', name); } catch {}
-  };
+  el.onclick = () => { switchEnv(el.dataset.env); };
 });
 
 $('camBtn').addEventListener('click', cycleCamera);
@@ -752,7 +971,15 @@ function tick(t) {
   }
 
   updateCamera(dt);
-  renderer.render(scene, camera);
+
+  // tungi yorug'lik (chiroqlar pooling + faralar)
+  if (nightLights) {
+    nightLights.update(veh.x, veh.z);
+    nightLights.updateCar(!!(keys.brake || keys.hand), Math.abs(veh.vLong) * 3.6);
+  }
+  // post-processing zanjiri (o'chirilgan bo'lsa — oddiy render)
+  if (postfx) postfx.render(dt);
+  else renderer.render(scene, camera);
 
   frames++; fpsT += dt;
   if (fpsT >= 1) {
@@ -768,7 +995,8 @@ function resize() {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP));
+  if (postfx?.available) postfx.resize();
+  else renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP));
 }
 addEventListener('resize', resize);
 addEventListener('orientationchange', () => setTimeout(resize, 250));
@@ -821,6 +1049,12 @@ window.SRU = {
   physics() { return world.physics; },
   get physicsInfo() { return physicsInfo; },
   setCamera(i) { camIdx = i % CAMS.length; },
+  get postfx() { return postfx; },
+  get nightLights() { return nightLights; },
+  SETTINGS,
+  setGfx(k, v) { SETTINGS[k] = v; return applyGfxSettings(); },
+  switchEnv,
+  get envInfo() { return env.mood(); },
   freeCam: false,
 };
 

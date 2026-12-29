@@ -11,6 +11,12 @@ const PRESETS = {
     envIntensity: 1.0, exposure: 0.98,
     sunDir: new THREE.Vector3(-0.42, 0.62, 0.66),
   },
+  night: {
+    file: null, background: 0x070b12, fog: 0x0a1018, fogDensity: 0.0052,
+    sunColor: 0x9fb6e0, sunIntensity: 0.17, hemiSky: 0x2d3a55, hemiGround: 0x0d1118, hemiIntensity: 0.26,
+    envIntensity: 0.40, exposure: 1.0,
+    sunDir: new THREE.Vector3(-0.34, 0.74, 0.58),
+  },
   sunset: {
     file: 'sunset.hdr', fog: 0xd8a882, fogDensity: 0.0042,
     sunColor: 0xffb070, sunIntensity: 2.4, hemiSky: 0xffd2a8, hemiGround: 0x4a3b33, hemiIntensity: 0.3,
@@ -48,17 +54,32 @@ export class Environment {
 
   async load(name = 'day') {
     const p = PRESETS[name] || PRESETS.day;
-    let hdr = this.hdrCache[name];
-    if (!hdr) {
-      hdr = await this.rgbe.loadAsync(`./v2/hdr/${p.file}`);
-      hdr.mapping = THREE.EquirectangularReflectionMapping;
-      this.hdrCache[name] = hdr;
+    let env;
+    if (!p.file) {
+      // TUN: HDRI yo'q — protsedura muhiti (qorong'i osmon, yumshoq IBL)
+      if (!this._nightScene) {
+        const s2 = new THREE.Scene();
+        s2.background = new THREE.Color(0x121a28);
+        this._nightScene = s2;
+      }
+      env = this.pmrem.fromScene(this._nightScene, 0.04).texture;
+      if (this.envRT) this.envRT.dispose();
+      this.envRT = env;
+      this.scene.environment = env;
+      this.scene.background = new THREE.Color(p.background || 0x070b12);
+    } else {
+      let hdr = this.hdrCache[name];
+      if (!hdr) {
+        hdr = await this.rgbe.loadAsync(`./v2/hdr/${p.file}`);
+        hdr.mapping = THREE.EquirectangularReflectionMapping;
+        this.hdrCache[name] = hdr;
+      }
+      env = this.pmrem.fromEquirectangular(hdr).texture;
+      if (this.envRT) this.envRT.dispose();
+      this.envRT = env;
+      this.scene.environment = env;
+      this.scene.background = hdr;
     }
-    const env = this.pmrem.fromEquirectangular(hdr).texture;
-    if (this.envRT) this.envRT.dispose();
-    this.envRT = env;
-    this.scene.environment = env;
-    this.scene.background = hdr;
     this.scene.backgroundIntensity = 1.0;
     this.scene.environmentIntensity = p.envIntensity;
     this.scene.fog.color.setHex(p.fog);
@@ -73,11 +94,25 @@ export class Environment {
     return p;
   }
 
-  setQuality(high) {
-    this.sun.shadow.mapSize.set(high ? 2048 : 1024, high ? 2048 : 1024);
+  setQuality(high) { this.setShadowSize(high ? 2048 : 1024, high ? 2.5 : 4); }
+
+  /** soya xaritasi o'lchami (LOW/MEDIUM/HIGH) */
+  setShadowSize(size, radius = 2.5) {
+    this.sun.shadow.mapSize.set(size, size);
     if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; }
-    this.sun.shadow.radius = high ? 2.5 : 4;
+    this.sun.shadow.radius = radius;
   }
+
+  setShadowEnabled(on) {
+    this.sun.castShadow = !!on;
+    this.sun.shadow.needsUpdate = true;
+  }
+
+  /** exposure (postfx bilan birga ishlaydi) */
+  setExposure(v) { this.renderer.toneMappingExposure = v; }
+
+  /** yorug'lik rejimi (day/sunset/night) */
+  mood() { return this.preset === 'night' ? 'night' : (this.preset === 'sunset' ? 'sunset' : 'day'); }
 
   // quyosh/soya kamerasi mashinani kuzatib boradi — soya doim aniq bo'ladi
   follow(x, z, dirHint) {

@@ -111,7 +111,10 @@
   <div class="top">
     <button class="exit" id="exitBtn" aria-label="Chiqish">✕</button>
     <div class="brand"><b>STREET RACING</b><span>UZBEKISTAN · 3D</span></div>
-    <div class="chip" id="chipDist">0 m</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="exit" id="setBtn" aria-label="Sozlamalar">⚙</button>
+      <div class="chip" id="chipDist">0 m</div>
+    </div>
   </div>
 
   <div class="stats">
@@ -139,6 +142,49 @@
   </div>
 </div>
 
+<!-- Sozlamalar -->
+<div class="screen hidden" id="setScreen">
+  <div class="card">
+    <h1>⚙ <em>Sozlamalar</em></h1>
+    <p>Tanlov darhol render tizimiga qo'llanadi va eslab qolinadi.</p>
+
+    <div class="label">GRAFIK SIFATI</div>
+    <div class="row">
+      <button class="pill gfx-pill" data-gfx="low">LOW</button>
+      <button class="pill gfx-pill" data-gfx="medium">MEDIUM</button>
+      <button class="pill gfx-pill" data-gfx="high">HIGH</button>
+    </div>
+
+    <div class="label">SOYALAR</div>
+    <div class="row">
+      <button class="pill" id="shOn">ON</button>
+      <button class="pill" id="shOff">OFF</button>
+    </div>
+
+    <div class="label">POST-PROCESSING</div>
+    <div class="row">
+      <button class="pill" id="postOn">ON</button>
+      <button class="pill" id="postOff">OFF</button>
+    </div>
+
+    <div class="label">FPS KO'RSATKICHI</div>
+    <div class="row">
+      <button class="pill" id="fpsOn">ON</button>
+      <button class="pill" id="fpsOff">OFF</button>
+    </div>
+
+    <div class="label">YORUG'LIK</div>
+    <div class="row">
+      <button class="pill env-pill2" data-env2="day">☀️</button>
+      <button class="pill env-pill2" data-env2="sunset">🌇</button>
+      <button class="pill env-pill2" data-env2="night">🌙</button>
+    </div>
+
+    <div class="warn" id="gfxWarn" style="display:none"></div>
+    <button class="primary" id="setClose" style="margin-top:14px">YOPISH</button>
+  </div>
+</div>
+
 <!-- Yuklash -->
 <div class="screen" id="loadScreen">
   <div class="card">
@@ -160,6 +206,7 @@
     <div class="row">
       <button class="pill env-pill on" data-env="day">☀️ Kunduz</button>
       <button class="pill env-pill" data-env="sunset">🌇 Quyosh botishi</button>
+      <button class="pill env-pill" data-env="night">🌙 Tun</button>
     </div>
 
     <div class="label">MASHINA</div>
@@ -176,6 +223,6 @@
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js" } }
 </script>
-<script type="module" src="./v2/main.js?v=2026-12-28.5"></script>
+<script type="module" src="./v2/main.js?v=2026-12-28.8"></script>
 </body>
 </html>
