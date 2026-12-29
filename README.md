@@ -1,19 +1,25 @@
-# One — Telegram Mini App
+# One
 
-One mini-ilovasi: o'yinlar (2048, X-O, Xotira, SNAKE, Pet World, BOWLING, Mafia, TERRITORY), 50 ta retsept, foydali bo'limlar (HOME, TA'LIM, QR, CV, FINANCE, HALAL, stiker), Ramazon 2027, sovg'a ruletkasi va boshqalar.
+ONE saytining toza (bo'sh) versiyasi.
+
+Saytda faqat quyidagilar bor:
+
+- ONE logotipi (header),
+- banner (umumiy dizayn elementi),
+- umumiy footer.
+
+O'yinlar, xizmatlar, SMM/Telegram/bot bo'limlari, premium/stars, mahsulot va kataloglar,
+menyular, API integratsiyalari va eski sahifalar butunlay olib tashlangan.
 
 ## Texnologiya
-- Statik HTML/CSS/JS (SPA + sub-ilovalar)
-- Telegram WebApp API integratsiyasi
-- UZ / RU / ENG tillari
-- Vercel — har bir push'dan keyin avtomatik deploy
+
+- Statik HTML + CSS (`index.html`, `one.css`) — bundler yo'q
+- Vercel — `main` branchga har bir push'da avtomatik deploy
 
 ## Lokal ishga tushirish
+
 ```bash
 python3 -m http.server 8000
 ```
 
-## API
-- `GET /api/bot` — obuna darvozasi
-- `POST /api/feedback` — fikr-mulohaza (ixtiyoriy: `TELEGRAM_TOKEN`, `FEEDBACK_CHAT_ID` env)
-- `GET /api/mars-config` — Mars konfiguratsiyasi
+So'ng `http://localhost:8000/` ni oching.

@@ -2,7 +2,7 @@
   "name": "olam-miniapp",
   "version": "1.0.0",
   "private": true,
-  "description": "One — Telegram Mini App (static HTML/CSS/JS, deployed on Vercel)",
+  "description": "One — toza statik sayt (faqat logo, banner, header, footer)",
   "scripts": {
     "dev": "python3 -m http.server 8000",
     "start": "python3 -m http.server 8000"
