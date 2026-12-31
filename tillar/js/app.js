@@ -613,11 +613,42 @@
     return '<button class="icon-btn" id="backBtn" aria-label="Orqaga">‹</button>';
   }
 
+  /* ONE bosh sahifasiga qaytish (Tillar ildiz ekranida) */
+  const HUB_URL = new URL('../', location.href).href;
+  function hubButton() {
+    return '<button class="icon-btn" id="hubBtn" aria-label="ONE bosh sahifa">' +
+      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M15 4.5 7.5 12 15 19.5"/></svg></button>';
+  }
+  function goHub() { haptic(); location.href = HUB_URL; }
+
   function wireBack(target) {
     const b = $('#backBtn');
     if (b) b.addEventListener('click', () => { haptic(); go(target); });
     const m = $('#menuBtn');
     if (m) m.addEventListener('click', () => { haptic(); openMenu(); });
+    const h = $('#hubBtn');
+    if (h) h.addEventListener('click', goHub);
+    tgBackButton();
+  }
+
+  /* Telegram sarlavhasidagi native "orqaga" strelkasi */
+  function tgBackButton() {
+    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    if (!tg || !tg.BackButton || tg.platform === 'unknown') return;
+    try {
+      tg.BackButton.show();
+      if (!tgBackButton.wired) {
+        tgBackButton.wired = true;
+        tg.onEvent('backButtonClicked', () => {
+          const b = $('#backBtn') || $('#back');
+          if (b) { haptic(); b.click(); return; }
+          const h = $('#hubBtn');
+          if (h) goHub();
+        });
+      }
+    } catch (e) { /* jim */ }
   }
 
   function chips() {
@@ -706,7 +737,7 @@
     })();
 
     const nodesHtml = '<div class="screen">' +
-      '<div class="topbar"><div class="grow"><h1>Tillar</h1><p>ONE | SUPER APP</p></div>' + chips() + menuButton() + '</div>' +
+      '<div class="topbar">' + hubButton() + '<div class="grow"><h1>Tillar</h1><p>ONE | SUPER APP</p></div>' + chips() + menuButton() + '</div>' +
       '<div class="hero">' + mascot('cheer', 62) +
       '<div><h2>Salom! Men Zira.</h2><p>Kuniga 5 daqiqa — va sen noldan gapiradigan bo\'lasan. Qaysi tilni boshlaymiz?</p></div>' +
       '</div>' + streakCard + cards +
@@ -801,6 +832,7 @@
 
     const backH = $('#back', el.head);
     if (backH) backH.addEventListener('click', () => { haptic(); go('home'); });
+    tgBackButton();
     const mB = $('#menuBtn', el.head);
     if (mB) mB.addEventListener('click', () => { haptic(); openMenu(); });
     $$('[data-lvl]', el.scroll).forEach((b) => {
