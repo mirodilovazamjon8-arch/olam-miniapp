@@ -946,6 +946,24 @@ try{
    ===================================================================== */
 load();
 setTab(state.packs.some(function(p){ return p.type === 'emoji'; }) ? 'emoji' : 'sticker');
+/* bot havolasi bilan kirilganda paketni darhol ko'rsatamiz: t.me/OnesuperApp/app?startapp=pk_<id> */
+(function(){
+  var sp = '';
+  try{
+    var t = window.Telegram && window.Telegram.WebApp;
+    sp = (t && t.initDataUnsafe && t.initDataUnsafe.start_param) || '';
+  }catch(e){}
+  if(!sp){
+    var m = location.search.match(/[?&](?:startapp|start_param)=([^&]+)/);
+    if(m) sp = decodeURIComponent(m[1]);
+  }
+  if(sp && sp.indexOf('pk_') === 0){
+    var id = sp.slice(3);
+    var pk = state.packs.filter(function(x){ return x.id === id; })[0];
+    if(pk){ setTimeout(function(){ openBot(pk, false); }, 350); }
+  }
+})();
+
 window.__STIKER__ = {
   state: state, draft: function(){ return draft; },
   create: openCreate, tab: setTab, save: save,
