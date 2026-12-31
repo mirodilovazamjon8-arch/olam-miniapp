@@ -601,6 +601,7 @@ function syncCreate(){
     ? 'Emoji uchun <b>100×100</b> o\'lcham, Premium tasdiqlangan.'
     : 'Stiker uchun <b>512×512</b> o\'lcham, fon avtomatik shaffof bo\'ladi.';
   $('#createTitle').textContent = draft.items.length ? 'Yangi to\'plam · ' + draft.items.length + ' ta' : 'Yangi to\'plam';
+  renderChatPreview();
 }
 function renderChatPreview(){
   var box = $('#chatPrev');
