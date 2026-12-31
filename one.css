@@ -324,3 +324,10 @@ a{color:inherit;text-decoration:none;}
   .tile{border-radius:19px;min-height:162px;}
   .tile.lg{min-height:215px;}
 }
+
+/* keng "Tez orada" kartasi */
+.tile.soon.wide{grid-column:1 / -1;min-height:104px;display:flex;align-items:center;gap:12px;padding:14px 16px 14px 54px}
+.tile.soon.wide .soon-ico{position:relative;transform:none;font-size:24px;margin:0}
+.tile.soon.wide .tile-body{position:relative;align-items:flex-start;text-align:left;padding:0;left:auto;right:auto;bottom:auto}
+.tile.soon.wide .tile-body b{font-size:16px}
+.tile.soon.wide::after{display:none}
