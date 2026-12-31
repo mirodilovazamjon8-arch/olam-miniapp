@@ -208,6 +208,23 @@ input{font-family:inherit}
 .detail-bar{display:flex;gap:8px;margin-top:14px}
 .detail-bar .cta{padding:13px;font-size:12.5px;letter-spacing:.3px}
 
+/* ---------------- bot ko'rinishi ---------------- */
+.botchat{display:flex;flex-direction:column;gap:9px;padding:2px 0 6px}
+.bbub{max-width:90%;padding:11px 13px;border-radius:16px 16px 16px 6px;align-self:flex-start;
+  background:linear-gradient(160deg,#31200f,#1f130b);border:1px solid var(--line);
+  font-size:12.5px;line-height:1.5;box-shadow:0 8px 20px #00000055}
+.bbub .who{font-size:9px;font-weight:900;letter-spacing:.9px;color:var(--sand);margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.bbub .who i{width:5px;height:5px;border-radius:50%;background:var(--ok);display:inline-block}
+.bbub b{color:var(--sand-soft)}
+.packline{display:flex;gap:4px;margin-top:9px}
+.packline span{width:38px;height:38px;border-radius:11px;overflow:hidden;background:#2b1a12;border:1px solid #a0673a44;display:grid;place-items:center}
+.packline img{width:100%;height:100%;object-fit:contain}
+.botinfo{display:flex;align-items:center;gap:9px;min-width:0}
+.botava{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(145deg,#f4d9b6,#d9a870);box-shadow:0 6px 16px #a0673a66;position:relative}
+.botava img{height:11px;width:auto}
+.botinfo b{display:block;font-size:13.5px;font-weight:900}
+.botinfo span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
 .toast{position:fixed;left:50%;bottom:calc(var(--sa-b) + 24px);transform:translate(-50%,26px);z-index:80;
   padding:12px 20px;border-radius:14px;font-size:12.5px;font-weight:800;
   background:#2a1710ee;color:var(--sand-soft);border:1px solid var(--line-s);
@@ -279,8 +296,9 @@ input{font-family:inherit}
   <div class="sheet-body">
     <label class="field">
       <span>TO'PLAM NOMI</span>
-      <input id="packName" placeholder="Masalan: Mening stikerlarim" maxlength="40" autocomplete="off">
+      <input id="packName" placeholder="Masalan: Mening stikerlarim" maxlength="30" autocomplete="off">
     </label>
+    <p class="hint" id="nameHint" style="margin:-6px 2px 14px">Nomi oxiriga <b>@OnesuperApp</b> avtomatik qo'shiladi</p>
 
     <div class="type-row" id="typeRow">
       <button class="type on" data-type="sticker"><b>Stiker</b><span>512×512 · hammaga</span></button>
@@ -303,7 +321,8 @@ input{font-family:inherit}
     <button class="icon-btn" id="detailBack" aria-label="Orqaga">
       <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
     </button>
-    <b id="detailTitle">To'plam</b>
+    <b id="detailTitle" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">To'plam</b>
+    <button class="icon-btn" id="detailDel" aria-label="O'chirish" style="font-size:15px">🗑</button>
   </div>
   <div class="sheet-body">
     <div class="detail-grid" id="detailGrid"></div>
@@ -311,8 +330,31 @@ input{font-family:inherit}
   </div>
   <div class="sheet-foot">
     <div class="detail-bar">
-      <button class="cta" id="detailZip">YUKLAB OLISH (.zip)</button>
-      <button class="cta ghost" id="detailDel">O'CHIRISH</button>
+      <button class="cta" id="detailBot">TELEGRAM'GA QO'SHISH</button>
+      <button class="cta ghost" id="detailZip" style="flex:0 0 92px">.ZIP</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ONE BOT ================= -->
+<div class="sheet" id="botview">
+  <div class="sheet-head">
+    <button class="icon-btn" id="botBack" aria-label="Orqaga">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="botinfo">
+      <div class="botava"><img src="./assets/one-logo-white.png" alt="ONE"></div>
+      <div><b>ONE BOT</b><span id="botHandle">@OnesuperApp · bot</span></div>
+    </div>
+  </div>
+  <div class="sheet-body">
+    <div class="botchat" id="botChat"></div>
+  </div>
+  <div class="sheet-foot">
+    <button class="cta" id="botOpen">TELEGRAM'DA QO'SHISH</button>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="cta ghost" id="botZip" style="flex:1;padding:13px;font-size:12px">ZIP YUKLAB OLISH</button>
+      <button class="cta ghost" id="botShare" style="flex:1;padding:13px;font-size:12px">DO'STGA ULASHISH</button>
     </div>
   </div>
 </div>
@@ -327,6 +369,8 @@ input{font-family:inherit}
    1) HOLAT
    ===================================================================== */
 var KEY = 'one_stickers_v1';
+var BOT = 'OnesuperApp';           /* bizning bot */
+var SUFFIX = ' @' + BOT;           /* reklama uchun qo'shimcha */
 var state = { packs: [], premium: false, tab: 'sticker' };
 
 function load(){
@@ -717,21 +761,102 @@ function openExistingPicker(){
   };
 }
 
-/* yaratish */
+/* yaratish — nom oxiriga @OnesuperApp qo'shiladi, so'ng ONE BOT keladi */
 $('#createGo').onclick = function(){
   var name = ($('#packName').value || '').trim();
   if(!draft.items.length){ haptic('err'); toast('Kamida bitta rasm qo\'shing'); return; }
   if(name.length < 2){ haptic('err'); toast('To\'plam nomini kiriting'); return; }
-  state.packs.unshift({
+  // foydalanuvchi o'zi @ bilan yozmagan bo'lsa — bot manzilini qo'shamiz
+  if(name.indexOf('@') === -1) name = name + SUFFIX;
+  var pack = {
     id: uid(), name: name, type: draft.type, items: draft.items.slice(),
     created: Date.now()
-  });
+  };
+  state.packs.unshift(pack);
   save();
   var t = draft.type;
   closeCreate();
   setTab(t);
   haptic('ok');
-  toast('To\'plam yaratildi 🎉');
+  openBot(pack, true);
+};
+
+/* =====================================================================
+   6b) ONE BOT — paket "botdan keladi"
+   ===================================================================== */
+var botPack = null;
+
+function packStartParam(pack){
+  return ('pk_' + pack.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+}
+function packDeepLink(pack){
+  return 'https://t.me/' + BOT + '?start=' + packStartParam(pack);
+}
+function openTgLink(url){
+  try{
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if(tg && tg.openTelegramLink){ tg.openTelegramLink(url); return; }
+  }catch(e){}
+  try{ window.open(url, '_blank'); }catch(e){ location.href = url; }
+}
+
+function openBot(pack, fresh){
+  botPack = pack;
+  var n = pack.items.length;
+  var kind = pack.type === 'emoji' ? 'emoji' : 'stiker';
+  var size = pack.type === 'emoji' ? '100×100' : '512×512';
+  var prev = pack.items.slice(0, 5).map(function(it){
+    return '<span><img src="' + it.data + '" alt=""></span>';
+  }).join('');
+  $('#botChat').innerHTML =
+    '<div class="bbub"><div class="who"><i></i>ONE BOT</div>' +
+      (fresh ? 'Salom! Paketingiz tayyor ✅' : 'Paket:') +
+      '<div style="margin-top:8px"><b>' + esc(pack.name) + '</b><br>' +
+      n + ' ta ' + kind + ' · ' + size + '</div>' +
+      '<div class="packline">' + prev + '</div>' +
+    '</div>' +
+    '<div class="bbub"><div class="who"><i></i>ONE BOT</div>' +
+      'Paketni Telegram\'ga qo\'shish uchun pastdagi <b>«TELEGRAM\'DA QO\'SHISH»</b> tugmasini bosing — ' +
+      '@' + BOT + ' boti ochiladi va paketni qo\'shib beradi.' +
+    '</div>' +
+    '<div class="bbub"><div class="who"><i></i>ONE BOT</div>' +
+      'Muammo bo\'lsa <b>.ZIP</b> faylni yuklab, rasmiy @Stickers botiga yuborishingiz mumkin. ' +
+      'Fayllar Telegram talabiga mos tayyorlangan (' + size + ').' +
+    '</div>';
+  $('#botview').classList.add('on');
+  haptic('ok');
+  beepAdd();
+}
+function beepAdd(){ try{ sfxPing(); }catch(e){} }
+function sfxPing(){
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ctx = new AC(); var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0005, ctx.currentTime + 0.25);
+    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.27);
+  }catch(e){}
+}
+
+$('#botBack').onclick = function(){ $('#botview').classList.remove('on'); };
+$('#botOpen').onclick = function(){
+  if(!botPack) return;
+  haptic('ok');
+  openTgLink(packDeepLink(botPack));
+  toast('ONE BOT ochilmoqda…');
+};
+$('#botZip').onclick = function(){
+  if(!botPack) return;
+  downloadZip(botPack);
+};
+$('#botShare').onclick = function(){
+  if(!botPack) return;
+  var url = packDeepLink(botPack);
+  var text = '«' + botPack.name + '» — ONE STIKER bilan yasaldi';
+  haptic('light');
+  openTgLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text));
 };
 
 /* =====================================================================
@@ -747,25 +872,33 @@ function openDetail(p){
   var size = p.type === 'emoji' ? '100×100' : '512×512';
   $('#detailHint').innerHTML = p.imported
     ? 'Telegram havolasi: <b>' + esc(p.link || '') + '</b>'
-    : p.items.length + ' ta ' + (p.type === 'emoji' ? 'emoji' : 'stiker') + ' · ' + size + ' · «@Stickers» botiga yuborish uchun .zip yuklab oling.';
+    : p.items.length + ' ta ' + (p.type === 'emoji' ? 'emoji' : 'stiker') + ' · ' + size + ' · Telegram\'ga qo\'shish: <b>@' + BOT + '</b>';
   $('#detail').classList.add('on');
 }
 $('#detailBack').onclick = function(){ $('#detail').classList.remove('on'); };
 
-$('#detailZip').onclick = function(){
-  if(!openedPack || !openedPack.items.length){ toast('Yuklash uchun stiker yo\'q'); return; }
-  var files = openedPack.items.map(function(it, i){
+/* ZIP yuklash — paket uchun umumiy funksiya */
+function downloadZip(pack){
+  if(!pack || !pack.items.length){ toast('Yuklash uchun stiker yo\'q'); haptic('err'); return; }
+  var files = pack.items.map(function(it, i){
     var ext = it.data.indexOf('image/webp') > -1 ? 'webp' : 'png';
     return { name: 'sticker_' + (i + 1) + '.' + ext, u8: dataUrlToBytes(it.data) };
   });
   var blob = makeZip(files);
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = (openedPack.name || 'one-stickers').replace(/[^\w\u0400-\u04FF-]+/g, '_') + '.zip';
+  a.download = (pack.name || 'one-stickers').replace(/[^\w\u0400-\u04FF-]+/g, '_') + '.zip';
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   haptic('ok');
   toast('ZIP tayyor — @Stickers botiga yuboring');
+}
+
+$('#detailZip').onclick = function(){ downloadZip(openedPack); };
+$('#detailBot').onclick = function(){
+  if(!openedPack) return;
+  if(openedPack.imported && openedPack.link){ openTgLink(openedPack.link); return; }
+  openBot(openedPack, false);
 };
 
 $('#detailDel').onclick = function(){
