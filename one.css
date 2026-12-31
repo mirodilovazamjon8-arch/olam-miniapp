@@ -95,68 +95,107 @@ a{color:inherit;text-decoration:none;}
   padding:36px 44px 56px;
 }
 
-.banner{
+/* ---------------- BANNER: REKLAMA KARUSELI (3 sekundda) ---------------- */
+.slider{
   position:relative;
-  min-height:190px;
-  display:flex;
-  align-items:flex-end;
+  height:148px;
   border-radius:var(--radius);
   overflow:hidden;
+  isolation:isolate;
   background:#211913;
   border:1px solid #443930;
-  box-shadow:0 20px 50px #0004;
-  isolation:isolate;
+  box-shadow:0 18px 44px #0000004a;
+  touch-action:pan-y;
 }
 
-.banner-art{
-  position:absolute;
-  inset:0;
+.slides{
+  display:flex;
+  height:100%;
+  transition:transform .5s cubic-bezier(.4,0,.2,1);
+  will-change:transform;
+}
+
+.slide{
+  position:relative;
+  flex:0 0 100%;
+  height:100%;
+  display:flex;
+  align-items:flex-end;
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.slide-bg{
+  position:absolute;inset:0;z-index:0;
+  width:100%;height:100%;object-fit:cover;
+}
+.slide::after{
+  content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(90deg,#0c0603f5 0%,#0c0603b8 46%,#0c06030d 82%,#0c06034d 100%);
+}
+
+.slide-tx{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;gap:3px;
+  max-width:82%;
+  padding:12px 16px 15px;
+}
+
+.slide-tag{
+  align-self:flex-start;
+  font-size:9.5px;font-weight:900;letter-spacing:1.6px;
+  color:#2a1708;background:#e9b98a;
+  padding:3px 8px;border-radius:999px;
+  margin-bottom:1px;
+}
+
+.slide-tx b{
+  font-size:17px;font-weight:900;letter-spacing:.3px;
+  color:#fff6e8;line-height:1.15;
+  text-shadow:0 3px 14px #000a;
+}
+
+.slide-tx i{
+  font-style:normal;font-size:11.5px;font-weight:500;
+  color:#e9d5c0;line-height:1.3;
+}
+
+.slide-cta{
+  margin-top:4px;
+  font-size:11.5px;font-weight:900;color:#f0c79b;
+}
+
+/* brend slaydi (rasmsiz) */
+.brand-slide{
   background:
-    radial-gradient(circle at 80% 18%,#d9a8703d 0%,transparent 55%),
-    radial-gradient(circle at 12% 88%,#a0673a40 0%,transparent 60%),
-    linear-gradient(100deg,#2b170f 0%,#20130e 48%,#191009 100%);
+    radial-gradient(circle at 82% 18%,#a0673a4d 0%,transparent 58%),
+    linear-gradient(100deg,#2b170f 0%,#20130e 52%,#191009 100%);
+}
+.brand-slide::after{background:linear-gradient(100deg,#0c06034d 0%,transparent 70%)}
+.slide-logo{
+  position:absolute;z-index:2;right:18px;top:14px;
+  width:auto !important;height:15px !important;
+  max-width:96px;opacity:.9;
 }
 
-.banner-art::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  background-image:
-    linear-gradient(#ffffff08 1px,transparent 1px),
-    linear-gradient(90deg,#ffffff08 1px,transparent 1px);
-  background-size:64px 64px;
-  mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 20%,transparent 100%);
-  -webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 20%,transparent 100%);
-  opacity:.5;
+/* nuqtalar */
+.dots{
+  position:absolute;z-index:5;
+  right:12px;bottom:12px;
+  display:flex;align-items:center;gap:5px;
+}
+.dot{
+  width:6px;height:6px;padding:0;border:0;border-radius:99px;
+  background:#ffffff55;cursor:pointer;
+  transition:width .25s,background .25s;
+}
+.dot.on{width:18px;background:#f4d9b6;}
+
+@media(prefers-reduced-motion:reduce){
+  .slides{transition:none}
 }
 
-.banner-mark{
-  position:absolute;
-  right:clamp(20px,6%,64px);
-  bottom:clamp(16px,5%,40px);
-  width:clamp(64px,12vw,120px);
-  height:auto;
-  border-radius:22px;
-  opacity:.9;
-  filter:drop-shadow(0 14px 34px #0009);
-}
-
-.banner-tag{
-  position:absolute;
-  left:clamp(20px,5%,56px);
-  bottom:clamp(22px,5%,44px);
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:2.4px;
-  color:#f4d9b6;
-  padding:8px 12px;
-  border-radius:8px;
-  background:#0000004d;
-  border:1px solid #ffffff1f;
-  backdrop-filter:blur(6px);
-}
-
-.content{min-height:120px;}
+.content{min-height:120px;margin-top:0;}
 
 /* ---------------- FOOTER ---------------- */
 .footer{
@@ -177,30 +216,25 @@ a{color:inherit;text-decoration:none;}
   .topbar{height:67px;padding:0 19px;}
   .brand-word{height:26px;}
   .page{padding:22px 18px 40px;}
-  .banner{min-height:220px;border-radius:20px;}
+  .slider{height:136px;border-radius:20px;}
   .footer{padding:0 20px max(22px,env(safe-area-inset-bottom));}
 }
 
-/* ---------------- SARLAVHA (banner ichida) ---------------- */
-.banner-copy{
-  position:relative;z-index:2;
-  padding:clamp(20px,4%,34px);
+/* ---------------- BO'LIMLAR SARLAVHASI ---------------- */
+.sec-title{
+  margin:18px 0 12px;
+  font-size:22px;font-weight:900;letter-spacing:-.4px;
+  color:var(--text);line-height:1.15;
 }
-.banner-eyebrow{
-  margin:0 0 6px;
-  font-size:11px;font-weight:800;letter-spacing:2.2px;
+.sec-title span{
+  display:block;
+  margin-bottom:5px;
+  font-size:10.5px;font-weight:800;letter-spacing:2.2px;
   color:#d9a870;text-transform:uppercase;
-}
-.banner-copy h1{
-  margin:0;
-  font-size:clamp(26px,5vw,40px);
-  font-weight:900;letter-spacing:-.6px;
-  color:var(--text);
-  text-shadow:0 6px 24px #0008;
 }
 
 /* ---------------- BO'LIMLAR: RASMLI KARTALAR ---------------- */
-.content{margin-top:16px;}
+
 
 .tiles{
   display:grid;
@@ -287,7 +321,6 @@ a{color:inherit;text-decoration:none;}
 .tile.soon .tile-body{text-align:center;align-items:center;}
 
 @media(max-width:700px){
-  .banner{min-height:150px;}
   .tile{border-radius:19px;min-height:162px;}
   .tile.lg{min-height:215px;}
 }

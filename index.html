@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="One">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="application-name" content="One">
-<link rel="stylesheet" href="./one.css?v=2">
+<link rel="stylesheet" href="./one.css?v=3">
 </head>
 <body>
 <div class="app">
@@ -27,15 +27,46 @@
   </header>
 
   <main class="page" id="main">
-    <!-- BANNER: sarlavha + umumiy dizayn elementi -->
-    <section class="banner" aria-label="One banner">
-      <div class="banner-art" aria-hidden="true"></div>
-      <img class="banner-mark" src="./assets/one-icon.png" alt="" aria-hidden="true">
-      <div class="banner-copy">
-        <p class="banner-eyebrow">2 TA BO'LIM</p>
-        <h1>Nima qilamiz?</h1>
+
+    <!-- BANNER: 3 sekundda almashadigan reklama karuseli -->
+    <section class="slider" id="slider" aria-roledescription="karusel" aria-label="ONE bo'limlari haqida">
+      <div class="slides" id="slides">
+
+        <a class="slide" href="./tillar/">
+          <img class="slide-bg" src="./assets/one-tillar.jpg" alt="ONE Ta'lim" loading="eager">
+          <span class="slide-tx">
+            <span class="slide-tag">YANGI</span>
+            <b>ONE TA'LIM</b>
+            <i>Ingliz, rus va turk tillari — noldan</i>
+            <span class="slide-cta">Boshlash ›</span>
+          </span>
+        </a>
+
+        <a class="slide" href="./tarjimon">
+          <img class="slide-bg" src="./assets/one-tarjimon.jpg" alt="ONE Tarjima" loading="eager">
+          <span class="slide-tx">
+            <span class="slide-tag">24 TIL</span>
+            <b>ONE TARJIMA</b>
+            <i>Matn va ovozni bir zumda tarjima qiling</i>
+            <span class="slide-cta">Ochish ›</span>
+          </span>
+        </a>
+
+        <div class="slide brand-slide">
+          <img class="slide-logo" src="./assets/one-logo-white.png" alt="One" width="761" height="233">
+          <span class="slide-tx">
+            <span class="slide-tag">SUPER APP</span>
+            <b>Bitta ilova — ko'p imkoniyat</b>
+            <i>Yangi bo'limlar tez orada qo'shiladi</i>
+          </span>
+        </div>
+
       </div>
+      <div class="dots" id="dots"></div>
     </section>
+
+    <!-- BO'LIMLAR sarlavhasi -->
+    <h2 class="sec-title"><span>2 TA BO'LIM</span>Nima qilamiz?</h2>
 
     <!-- BO'LIMLAR: rasmli kartalar -->
     <div class="content" id="content">
@@ -80,5 +111,70 @@
   </footer>
 
 </div>
+
+<script>
+/* ============ BANNER KARUSELI — har 3 sekundda almashadi ============ */
+(function () {
+  var slider = document.getElementById('slider');
+  var track  = document.getElementById('slides');
+  var dotsBox = document.getElementById('dots');
+  if (!slider || !track || !dotsBox) return;
+
+  var total = track.children.length;
+  var i = 0, timer = null, dragX = null, dragged = false;
+  var DELAY = 3000;
+
+  for (var k = 0; k < total; k++) {
+    (function (n) {
+      var d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'dot';
+      d.setAttribute('aria-label', (n + 1) + '-slayd');
+      d.addEventListener('click', function () { go(n); start(); });
+      dotsBox.appendChild(d);
+    })(k);
+  }
+  var dots = dotsBox.children;
+
+  function go(n) {
+    i = (n + total) % total;
+    track.style.transform = 'translateX(' + (-i * 100) + '%)';
+    for (var j = 0; j < total; j++) dots[j].classList.toggle('on', j === i);
+  }
+  function start() { stop(); timer = setInterval(function () { go(i + 1); }, DELAY); }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+  go(0);
+  start();
+
+  /* boshqa oynaga o'tilganda to'xtatamiz */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stop(); else start();
+  });
+
+  /* surish (swipe) */
+  slider.addEventListener('pointerdown', function (e) { dragX = e.clientX; dragged = false; stop(); });
+  slider.addEventListener('pointermove', function (e) {
+    if (dragX !== null && Math.abs(e.clientX - dragX) > 12) dragged = true;
+  });
+  slider.addEventListener('pointerup', function (e) {
+    if (dragX === null) return;
+    var dx = e.clientX - dragX;
+    dragX = null;
+    if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1));
+    start();
+  });
+  slider.addEventListener('pointercancel', function () { dragX = null; start(); });
+
+  /* surilgandan keyin havola bosilmasin */
+  slider.addEventListener('click', function (e) {
+    if (dragged) { e.preventDefault(); dragged = false; }
+  }, true);
+
+  /* kompyuterda: ustiga kelganda to'xtaydi */
+  slider.addEventListener('mouseenter', stop);
+  slider.addEventListener('mouseleave', start);
+})();
+</script>
 </body>
 </html>
