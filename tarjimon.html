@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Tarjimon — One | Super App</title>
+<title>One Tarjima — Super App</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
@@ -73,11 +73,12 @@
     padding:14px 16px 10px;
   }
   .mark{
-    width:44px;height:44px;border-radius:14px;flex:0 0 auto;
+    height:44px;min-width:66px;padding:0 12px;border-radius:14px;flex:0 0 auto;
     display:grid;place-items:center;color:#fff;
     background:linear-gradient(140deg,var(--accent),var(--accent-2));
     box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 38%,transparent);
   }
+  .mark-logo{height:16px;width:auto;display:block}
   .mark .ico{width:24px;height:24px;stroke-width:2}
   /* orqaga (ONE bosh sahifasiga) */
   .back{
@@ -310,10 +311,10 @@
     <button class="back" id="backBtn" type="button" aria-label="Orqaga — ONE bosh sahifa">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg>
     </button>
-    <div class="mark"><svg class="ico"><use href="#i-globe"/></svg></div>
+    <div class="mark"><img class="mark-logo" src="./assets/one-logo-white.png" alt="One" width="761" height="233"></div>
     <div class="brand">
-      <h1>Tarjimon</h1>
-      <p>One | Super App</p>
+      <h1>One Tarjima</h1>
+      <p>Super App</p>
     </div>
   </header>
 

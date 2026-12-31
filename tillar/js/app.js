@@ -613,6 +613,12 @@
     return '<button class="icon-btn" id="backBtn" aria-label="Orqaga">‹</button>';
   }
 
+  /* ONE logotipi — har bir ekran sarlavhasida */
+  function brandMark() {
+    return '<div class="brand-mark" aria-label="One">' +
+      '<img src="assets/one-logo-white.png" alt="One" width="761" height="233"></div>';
+  }
+
   /* ONE bosh sahifasiga qaytish (Tillar ildiz ekranida) */
   const HUB_URL = new URL('../', location.href).href;
   function hubButton() {
@@ -732,12 +738,12 @@
       }).join('');
       return '<div class="streak-card">' +
         '<div class="sc-top"><span class="em">🔥</span><b>Seriya: ' + liveStreak() + ' kun</b>' +
-        '<span class="sc-hint">' + (liveStreak() > 0 ? 'Davom eting!' : 'Bugun birinchi darsni boshlang') + '</span></div>' +
+        '<span class="sc-xp"><span class="em">⭐</span>' + S.xp + ' XP</span></div>' +
         '<div class="sc-days">' + dots + '</div></div>';
     })();
 
     const nodesHtml = '<div class="screen">' +
-      '<div class="topbar">' + hubButton() + '<div class="grow"><h1>Tillar</h1><p>ONE | SUPER APP</p></div>' + chips() + menuButton() + '</div>' +
+      '<div class="topbar">' + hubButton() + brandMark() + '<div class="grow"><h1>One Ta\'lim</h1><p>SUPER APP</p></div>' + menuButton() + '</div>' +
       '<div class="hero">' + mascot('cheer', 62) +
       '<div><h2>Salom! Men Zira.</h2><p>Kuniga 5 daqiqa — va sen noldan gapiradigan bo\'lasan. Qaysi tilni boshlaymiz?</p></div>' +
       '</div>' + streakCard + cards +

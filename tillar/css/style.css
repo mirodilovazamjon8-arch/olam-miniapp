@@ -83,7 +83,7 @@ input,textarea,select{font-family:inherit}
 .topbar{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
 .topbar .grow{flex:1;min-width:0}
 .topbar h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.topbar p{margin:2px 0 0;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase}
+.topbar p{margin:2px 0 0;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{
   width:38px;height:38px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;
   background:var(--card);box-shadow:var(--shadow-sm);font-size:17px;font-weight:800;
@@ -167,6 +167,12 @@ html[data-theme="dark"] .chip.streak{color:var(--orange)}
 .sc-top .em{font-size:16px;line-height:1}
 .sc-top b{font-size:14px;font-weight:900}
 .sc-hint{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--muted)}
+.sc-xp{
+  margin-left:auto;display:flex;align-items:center;gap:5px;
+  padding:5px 10px;border-radius:999px;background:var(--card-2,#f6efe4);
+  font-size:12.5px;font-weight:900;color:var(--teal,#2f9e8f);
+}
+.sc-xp .em{font-size:13px;line-height:1}
 .sc-days{display:flex;justify-content:space-between;gap:6px}
 .sc-day{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
 .sc-day i{
@@ -500,3 +506,12 @@ html[data-theme="dark"] #toast{background:#F8EFE2;color:#241A11}
 @media (min-width:560px){
   .app{border-left:1px solid var(--line);border-right:1px solid var(--line)}
 }
+
+/* ---------- BREND BELGISI (ONE logotipi) ---------- */
+.brand-mark{
+  height:38px;min-width:58px;padding:0 11px;flex:0 0 auto;
+  border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(140deg,var(--orange),var(--orange-d,#c0561c));
+  box-shadow:0 6px 16px rgba(194,92,30,.30);
+}
+.brand-mark img{height:14px;width:auto;display:block}
