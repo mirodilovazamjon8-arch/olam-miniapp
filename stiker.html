@@ -172,6 +172,16 @@ input{font-family:inherit}
 .cta:active{transform:scale(.98);filter:brightness(1.06)}
 .cta.ghost{background:#fff6e80d;color:var(--sand-soft);border:1px solid var(--line);box-shadow:none}
 
+.chatprev{margin-top:16px;padding:12px;border-radius:17px;background:#00000030;border:1px solid var(--line)}
+.chatprev .cap{font-size:9.5px;font-weight:900;letter-spacing:1.1px;color:var(--muted);margin-bottom:9px}
+.chatprev .row{display:flex;align-items:flex-end;gap:8px;margin-bottom:7px}
+.chatprev .row.me{justify-content:flex-end}
+.chatprev .bub{width:62px;height:62px;border-radius:16px;display:grid;place-items:center;
+  background:#2b1a12;border:1px solid #a0673a44;overflow:hidden}
+.chatprev .row.me .bub{background:#3b2a1c;border-color:#e6c29455;border-bottom-right-radius:6px}
+.chatprev .row.them .bub{border-bottom-left-radius:6px}
+.chatprev .bub img{width:100%;height:100%;object-fit:contain;padding:4px}
+.chatprev .empty-b{width:62px;height:62px;border-radius:16px;border:1px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:18px}
 .hint{font-size:11px;line-height:1.5;color:var(--muted);margin:10px 2px 0}
 .hint b{color:var(--sand-soft)}
 
@@ -282,6 +292,7 @@ input{font-family:inherit}
     <button class="add-tile" id="addExist" style="margin-top:8px;border-style:solid;background:#fff6e80a;color:var(--muted)">Mavjudidan qo'shish</button>
 
     <p class="hint" id="createHint">Stiker uchun <b>512×512</b> o'lcham, fon avtomatik shaffof bo'ladi.</p>
+    <div class="chatprev" id="chatPrev"></div>
   </div>
   <div class="sheet-foot"><button class="cta" id="createGo">YARATISH</button></div>
 </div>
@@ -591,6 +602,15 @@ function syncCreate(){
     : 'Stiker uchun <b>512×512</b> o\'lcham, fon avtomatik shaffof bo\'ladi.';
   $('#createTitle').textContent = draft.items.length ? 'Yangi to\'plam · ' + draft.items.length + ' ta' : 'Yangi to\'plam';
 }
+function renderChatPreview(){
+  var box = $('#chatPrev');
+  if(!box) return;
+  var a = draft.items[0], b = draft.items[1] || draft.items[0];
+  box.innerHTML = '<div class="cap">CHATDA SHUNDAY KO\'RINADI</div>' +
+    '<div class="row them"><div class="bub">' + (a ? '<img src="' + a.data + '" alt="">' : '<span>🖼</span>') + '</div></div>' +
+    '<div class="row me"><div class="bub">' + (b ? '<img src="' + b.data + '" alt="">' : '<span>✨</span>') + '</div></div>';
+}
+
 $('#items').addEventListener('click', function(e){
   var d = e.target.closest('[data-del]');
   if(!d) return;
