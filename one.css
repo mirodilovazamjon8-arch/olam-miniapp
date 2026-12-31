@@ -97,7 +97,9 @@ a{color:inherit;text-decoration:none;}
 
 .banner{
   position:relative;
-  min-height:300px;
+  min-height:190px;
+  display:flex;
+  align-items:flex-end;
   border-radius:var(--radius);
   overflow:hidden;
   background:#211913;
@@ -179,19 +181,113 @@ a{color:inherit;text-decoration:none;}
   .footer{padding:0 20px max(22px,env(safe-area-inset-bottom));}
 }
 
-/* ---------------- BO'LIMLAR (Tarjimon, Tillar) ---------------- */
-.sections{display:flex;flex-direction:column;gap:12px;padding:0 0 8px;}
-.section-card{
-  display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--radius);
-  background:#2a1a12cc;border:1px solid var(--line);
-  transition:transform .12s,border-color .15s,background .15s;
+/* ---------------- SARLAVHA (banner ichida) ---------------- */
+.banner-copy{
+  position:relative;z-index:2;
+  padding:clamp(20px,4%,34px);
 }
-.section-card:active{transform:scale(.985);border-color:var(--line-strong);background:#33201590;}
-.sc-ico{
-  width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:24px;
-  background:#3a2418;border:1px solid var(--line);flex:0 0 auto;
+.banner-eyebrow{
+  margin:0 0 6px;
+  font-size:11px;font-weight:800;letter-spacing:2.2px;
+  color:#d9a870;text-transform:uppercase;
 }
-.sc-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
-.sc-tx b{font-size:16.5px;font-weight:800;color:var(--text);}
-.sc-tx i{font-style:normal;font-size:12.5px;color:var(--muted);}
-.sc-go{font-size:22px;color:var(--muted);flex:0 0 auto;}
+.banner-copy h1{
+  margin:0;
+  font-size:clamp(26px,5vw,40px);
+  font-weight:900;letter-spacing:-.6px;
+  color:var(--text);
+  text-shadow:0 6px 24px #0008;
+}
+
+/* ---------------- BO'LIMLAR: RASMLI KARTALAR ---------------- */
+.content{margin-top:16px;}
+
+.tiles{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.tile{
+  position:relative;
+  display:block;
+  min-height:178px;
+  border-radius:22px;
+  overflow:hidden;
+  isolation:isolate;
+  background:#211913;
+  border:1px solid #443930;
+  box-shadow:0 16px 34px #00000040;
+  transition:transform .14s,border-color .18s;
+  -webkit-tap-highlight-color:transparent;
+}
+.tile:active{transform:scale(.975);border-color:#a0673a;}
+
+.tile.lg{grid-column:1 / -1;min-height:250px;}
+.tile .tile-img,
+.tile img{
+  position:absolute;inset:0;z-index:0;
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .6s ease;
+}
+.tile:active img{transform:scale(1.04);}
+
+.tile::after{
+  content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(180deg,#0c0603cc 0%,#0c060300 26%,#0c06031a 44%,#0b0603f2 100%);
+}
+
+.tile-num{
+  position:absolute;top:13px;left:13px;z-index:3;
+  width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;
+  font-size:13.5px;font-weight:900;color:#2a1708;
+  background:linear-gradient(160deg,#f4d9b6,#d9a870);
+  box-shadow:0 6px 16px #00000055;
+}
+.tile-badge{
+  position:absolute;top:15px;right:13px;z-index:3;
+  padding:5px 10px;border-radius:999px;
+  font-size:10.5px;font-weight:900;letter-spacing:.9px;
+  color:#2a1708;background:#e9b98a;
+  box-shadow:0 6px 16px #00000055;
+}
+.tile-body{
+  position:absolute;left:0;right:0;bottom:0;z-index:3;
+  display:flex;flex-direction:column;gap:4px;
+  padding:16px 15px 15px;
+}
+.tile.lg .tile-body{padding:20px 22px 20px;}
+.tile-body b{
+  font-size:17px;font-weight:900;letter-spacing:.2px;color:#fff6e8;
+  line-height:1.15;text-shadow:0 3px 14px #000a;
+}
+.tile.lg .tile-body b{font-size:23px;letter-spacing:.4px;}
+.tile-body i{
+  font-style:normal;font-size:12px;line-height:1.35;color:#e4cdb6;font-weight:500;
+}
+.tile.lg .tile-body i{font-size:13.5px;}
+
+/* "Tez orada" kartasi */
+.tile.soon{
+  background:
+    radial-gradient(circle at 78% 12%,#a0673a33 0%,transparent 60%),
+    linear-gradient(155deg,#2e1c12 0%,#1d120c 100%);
+  border:1px dashed #6b4a32;
+  display:grid;place-items:center;
+}
+.tile.soon::after{
+  background:linear-gradient(180deg,#0c060333 0%,#0b0603cc 100%);
+}
+.soon-ico{
+  position:relative;z-index:2;
+  font-size:34px;color:#d9a870;opacity:.85;
+  transform:translateY(-12px);
+}
+.tile.soon .tile-body{text-align:center;align-items:center;}
+
+@media(max-width:700px){
+  .banner{min-height:150px;}
+  .tile{border-radius:19px;min-height:162px;}
+  .tile.lg{min-height:215px;}
+}

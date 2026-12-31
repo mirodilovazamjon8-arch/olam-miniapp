@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="One">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="application-name" content="One">
-<link rel="stylesheet" href="./one.css?v=1">
+<link rel="stylesheet" href="./one.css?v=2">
 </head>
 <body>
 <div class="app">
@@ -26,25 +26,49 @@
     <span class="status-pill"><i></i>ONE</span>
   </header>
 
-  <!-- BANNER: umumiy dizayn elementi (kontent yo'q) -->
   <main class="page" id="main">
+    <!-- BANNER: sarlavha + umumiy dizayn elementi -->
     <section class="banner" aria-label="One banner">
       <div class="banner-art" aria-hidden="true"></div>
       <img class="banner-mark" src="./assets/one-icon.png" alt="" aria-hidden="true">
-      <span class="banner-tag">ONE</span>
+      <div class="banner-copy">
+        <p class="banner-eyebrow">2 TA BO'LIM</p>
+        <h1>Nima qilamiz?</h1>
+      </div>
     </section>
+
+    <!-- BO'LIMLAR: rasmli kartalar -->
     <div class="content" id="content">
-      <nav class="sections" aria-label="Bo'limlar">
-        <a class="section-card" href="./tarjimon">
-          <span class="sc-ico">🌐</span>
-          <span class="sc-tx"><b>Tarjimon</b><i>24 til · ovozli o'qish · sevimlilar</i></span>
-          <span class="sc-go">›</span>
+      <nav class="tiles" aria-label="Bo'limlar">
+
+        <a class="tile lg" href="./tillar/">
+          <img src="./assets/one-tillar.jpg" alt="Kitoblar va tillar" loading="lazy">
+          <span class="tile-num">1</span>
+          <span class="tile-badge">YANGI</span>
+          <span class="tile-body">
+            <b>ONE TILLAR</b>
+            <i>Ingliz, rus va turk tillarini noldan o'rganing</i>
+          </span>
         </a>
-        <a class="section-card" href="./tillar/">
-          <span class="sc-ico">🎯</span>
-          <span class="sc-tx"><b>Tillar</b><i>Ingliz tili A1 · 5 dars · testlar · XP</i></span>
-          <span class="sc-go">›</span>
+
+        <a class="tile" href="./tarjimon">
+          <img src="./assets/one-tarjimon.jpg" alt="Globus va tarjima" loading="lazy">
+          <span class="tile-num">2</span>
+          <span class="tile-body">
+            <b>ONE TARJIMON</b>
+            <i>24 tilda matn va ovoz</i>
+          </span>
         </a>
+
+        <div class="tile soon" aria-label="Yangi bo'limlar tez orada">
+          <span class="tile-num">3</span>
+          <span class="soon-ico" aria-hidden="true">✦</span>
+          <span class="tile-body">
+            <b>Tez orada</b>
+            <i>Keyingi bo'limlar yo'lda</i>
+          </span>
+        </div>
+
       </nav>
     </div>
   </main>
