@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080c14">
+<title>One Pool — 8 Ball</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --navy:#16223a; --navy2:#0e1728; --line:#2a3d5e; --gold:#f2c96a; --cyan:#67d6ff;
+  --txt:#eaf1ff; --dim:#8fa2c0; --ok:#4ade80; --bad:#ff6b6b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05070c;color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-user-select:none;user-select:none;touch-action:none}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px);max-width:520px;margin:0 auto}
+
+/* ---------------- panel ---------------- */
+.panel{position:relative;flex:1;min-height:0;border-radius:26px;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 0%,#24344f 0%,#16223a 45%,#0b1422 100%);
+  box-shadow:0 18px 46px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(120,160,220,.16)}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vig{position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(90% 62% at 50% 44%,rgba(0,0,0,0) 42%,rgba(4,8,16,.34) 100%)}
+
+/* top hud */
+.hud-top{position:absolute;top:10px;left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:5;pointer-events:none}
+.cue-avatar{width:36px;height:36px;border-radius:50%;flex:0 0 auto;
+  background:radial-gradient(circle at 32% 28%,#fff 0%,#f3f2ea 42%,#c9c7bb 100%);
+  box-shadow:0 3px 10px rgba(0,0,0,.5),inset -2px -3px 6px rgba(0,0,0,.14);position:relative}
+.cue-avatar::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#dc4a3a;box-shadow:inset 0 -1px 2px rgba(0,0,0,.35)}
+.power-wrap{flex:1;height:12px;border-radius:8px;background:rgba(8,14,24,.75);box-shadow:inset 0 1px 3px rgba(0,0,0,.7);overflow:hidden;position:relative}
+#powerFill{height:100%;width:0%;border-radius:8px;transition:width .07s linear;
+  background:linear-gradient(90deg,#ffe066,#ffb020 55%,#ff5b3d);box-shadow:0 0 10px rgba(255,170,60,.55)}
+#powerFill.hot{background:linear-gradient(90deg,#ffb020,#ff5b3d 60%,#ff2d55)}
+.hud-btn{pointer-events:auto;width:38px;height:38px;border-radius:12px;border:1px solid rgba(140,180,255,.22);
+  background:linear-gradient(180deg,#243a5c,#152238);color:#cfe2ff;font-size:17px;display:grid;place-items:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.hud-btn:active{transform:scale(.92)}
+
+/* player cards */
+.players{position:absolute;left:8px;top:56px;z-index:5;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:118px}
+.players .player{border-radius:14px;padding:6px 7px;background:linear-gradient(180deg,rgba(28,44,70,.92),rgba(14,24,40,.92));
+  border:1px solid rgba(110,150,210,.18);box-shadow:0 6px 16px rgba(0,0,0,.45);display:flex;flex-wrap:wrap;gap:5px;align-items:center;
+  transition:box-shadow .25s,border-color .25s,transform .25s}
+.player.active{border-color:rgba(103,214,255,.65);box-shadow:0 0 0 1px rgba(103,214,255,.35),0 8px 20px rgba(24,120,180,.45);transform:translateX(2px)}
+.player .ava{width:26px;height:26px;border-radius:50%;flex:0 0 auto;font-size:12px;font-weight:800;display:grid;place-items:center;color:#0b1422;
+  background:linear-gradient(160deg,#9fe8ff,#4fb6e8);box-shadow:inset 0 -2px 4px rgba(0,0,0,.25)}
+.player:nth-child(2) .ava{background:linear-gradient(160deg,#ffd9a0,#f0a04b)}
+.pinfo{flex:1;min-width:0}
+.pinfo b{display:block;font-size:10px;letter-spacing:.4px;color:#dbe9ff;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinfo span{display:flex;align-items:center;gap:4px;font-size:9.5px;color:var(--dim);font-weight:700}
+.pinfo .star{color:var(--gold);font-style:normal;font-size:9px}
+.pinfo em{font-style:normal;color:#a9e6ff}
+.dots{display:flex;gap:2.5px;flex-wrap:wrap;width:100%;margin-top:3px}
+.dots .dot{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:inset 0 -1px 1px rgba(0,0,0,.45)}
+.dots .dot.gone{background:rgba(255,255,255,.09);box-shadow:none}
+
+/* bottom */
+.turn-badge{position:absolute;left:50%;bottom:14px;transform:translateX(-50%) translateY(20px);z-index:5;opacity:0;
+  padding:7px 16px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.8px;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(30,150,210,.95),rgba(16,90,140,.95));color:#fff;
+  box-shadow:0 8px 22px rgba(0,80,140,.55),inset 0 1px 0 rgba(255,255,255,.25);transition:all .28s;pointer-events:none}
+.turn-badge.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.turn-badge.theirs{background:linear-gradient(180deg,rgba(70,80,100,.95),rgba(40,48,64,.95));box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15)}
+.msg{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) scale(.9);z-index:6;opacity:0;pointer-events:none;
+  padding:9px 18px;border-radius:14px;font-weight:900;font-size:13px;letter-spacing:.5px;color:#fff;text-align:center;
+  background:rgba(10,18,30,.82);border:1px solid rgba(120,200,255,.35);box-shadow:0 10px 30px rgba(0,0,0,.5);transition:all .3s}
+.msg.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.pause{position:absolute;left:10px;bottom:12px;z-index:5;width:40px;height:40px;border-radius:13px;border:1px solid rgba(140,180,255,.2);
+  background:linear-gradient(180deg,#22344f,#101a2b);color:#bcd4f5;font-size:16px;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.pause:active{transform:scale(.92)}
+
+/* ---------------- overlays ---------------- */
+.overlay{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:22px;background:radial-gradient(120% 70% at 50% 0%,rgba(22,34,58,.96),rgba(6,10,18,.97));
+  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.overlay.on{display:flex;animation:fade .22s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{width:100%;max-width:380px;max-height:100%;overflow-y:auto;border-radius:24px;padding:20px 18px 18px;
+  background:linear-gradient(180deg,#1b2a44,#0f1828);border:1px solid rgba(120,165,225,.2);
+  box-shadow:0 26px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.07)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.brand img{height:26px;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.brand .sep{width:1px;height:20px;background:rgba(255,255,255,.16)}
+.brand .ttl{font-size:15px;font-weight:900;letter-spacing:1.2px;background:linear-gradient(90deg,#ffe6a8,#f2c96a 45%,#e0a63c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sheet h2{margin:10px 0 2px;font-size:19px;font-weight:900;letter-spacing:.3px}
+.sheet p.sub{margin:0 0 14px;font-size:12px;color:var(--dim);line-height:1.45}
+.mode{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;margin-bottom:9px;border-radius:16px;border:1px solid rgba(120,165,225,.16);
+  background:linear-gradient(180deg,#22375a,#16233a);color:#eaf1ff;text-align:left;font-family:inherit;transition:transform .12s,box-shadow .2s}
+.mode:active{transform:scale(.975);box-shadow:0 0 0 1px rgba(103,214,255,.4)}
+.mode .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:0 0 auto;
+  background:linear-gradient(160deg,#3a5f92,#1e3556);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.mode.gold .ico{background:linear-gradient(160deg,#8a6a2c,#5a4318)}
+.mode b{display:block;font-size:14px;font-weight:800}
+.mode span{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+.backline{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.backbtn{width:34px;height:34px;border-radius:11px;border:1px solid rgba(140,180,255,.2);background:rgba(255,255,255,.05);color:#cfe2ff;font-size:17px;display:grid;place-items:center}
+.backbtn:active{transform:scale(.92)}
+.codebox{margin:10px 0;padding:14px;border-radius:16px;text-align:center;background:rgba(103,214,255,.08);border:1px dashed rgba(103,214,255,.4)}
+.codebox .code{font-size:30px;font-weight:900;letter-spacing:7px;color:#9fe8ff;text-shadow:0 0 18px rgba(103,214,255,.5)}
+.joinrow{display:flex;gap:8px;margin-top:8px}
+.joinrow input{flex:1;min-width:0;padding:12px 14px;border-radius:13px;border:1px solid rgba(120,165,225,.24);
+  background:rgba(8,14,24,.85);color:#eaf1ff;font-size:16px;font-weight:800;letter-spacing:3px;text-transform:uppercase;font-family:inherit;text-align:center}
+.joinrow input:focus{outline:none;border-color:rgba(103,214,255,.6)}
+.btn{padding:12px 18px;border-radius:13px;border:none;font-family:inherit;font-weight:900;font-size:13px;letter-spacing:.3px;
+  background:linear-gradient(180deg,#39b7e8,#1e7fb0);color:#fff;box-shadow:0 8px 20px rgba(30,127,176,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:rgba(255,255,255,.07);color:#cfe2ff;box-shadow:none;border:1px solid rgba(140,180,255,.18)}
+.nstat{font-size:12px;color:var(--dim);min-height:34px;text-align:center;line-height:1.45;margin-top:6px}
+.nstat b{color:#9fe8ff;letter-spacing:4px;font-size:16px}
+#roomBox{display:none}
+#roomBox.on{display:block}
+
+/* result */
+#result .sheet{text-align:center}
+#resultTitle{font-size:30px;font-weight:900;letter-spacing:1px;margin:6px 0}
+#resultTitle.win{background:linear-gradient(90deg,#ffe6a8,#f2c96a,#ffb020);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 14px rgba(242,201,106,.5))}
+#resultTitle.lose{color:#ff8f8f}
+#resultSub{font-size:12.5px;color:var(--dim);margin:0 0 16px}
+.trophy{font-size:46px;line-height:1;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="panel" id="panel">
+    <canvas id="view"></canvas>
+    <div class="vig"></div>
+
+    <div class="hud-top">
+      <div class="cue-avatar"></div>
+      <div class="power-wrap"><div id="powerFill"></div></div>
+      <button class="hud-btn" id="settingsBtn" aria-label="Sozlamalar">⚙</button>
+    </div>
+
+    <div class="players">
+      <div class="player active" id="p0">
+        <div class="ava">S</div>
+        <div class="pinfo"><b id="p0name">SIZ</b><span><i class="star">★</i> 1240 <em id="p0left">7</em></span></div>
+        <div class="dots" id="p0dots"></div>
+      </div>
+      <div class="player" id="p1">
+        <div class="ava">B</div>
+        <div class="pinfo"><b id="p1name">ONE BOT</b><span><i class="star">★</i> 1180 <em id="p1left">7</em></span></div>
+        <div class="dots" id="p1dots"></div>
+      </div>
+    </div>
+
+    <div class="turn-badge" id="turnBadge">SIZNING NAVBAT</div>
+    <div class="msg" id="msg"></div>
+    <button class="pause" id="pauseBtn" aria-label="Menyu">☰</button>
+  </div>
+</div>
+
+<!-- bosh menyu -->
+<div class="overlay on" id="home">
+  <div class="sheet">
+    <div class="brand">
+      <img src="../assets/one-logo-white.png" alt="ONE">
+      <div class="sep"></div>
+      <div class="ttl">ONE POOL</div>
+    </div>
+    <h2>8 BALL POOL</h2>
+    <p class="sub">Haqiqiy 3D bilyard. Do'stlar bilan yoki botga qarshi o'ynang.</p>
+
+    <button class="mode gold" id="btnQuick"><div class="ico">⚡</div><div><b>Tezkor o'yin</b><span>Tasodifiy raqib bilan onlayn 1v1</span></div></button>
+    <button class="mode" id="btnOnline"><div class="ico">🌐</div><div><b>Do'st bilan / Xona</b><span>Xona yaratish yoki kod bilan kirish</span></div></button>
+    <button class="mode" id="btnPractice"><div class="ico">🤖</div><div><b>Mashq / Bot</b><span>ONE BOT ga qarshi 8 ball</span></div></button>
+    <button class="mode" id="btnLocal"><div class="ico">👥</div><div><b>2 o'yinchi</b><span>Bitta telefonda navbatma-navbat</span></div></button>
+    <div class="backline" style="margin-top:12px">
+      <button class="backbtn" onclick="location.href='../'">‹</button>
+      <span style="font-size:11px;color:var(--dim)">ONE Super App ga qaytish</span>
+    </div>
+  </div>
+</div>
+
+<!-- online -->
+<div class="overlay" id="onlinePanel">
+  <div class="sheet">
+    <div class="backline"><button class="backbtn" id="onlineClose">‹</button><b style="font-size:13px">ONLAYN O'YIN</b></div>
+    <p class="sub">Xona yarating yoki do'stingiz kodini kiriting.</p>
+    <button class="mode" id="btnHost"><div class="ico">➕</div><div><b>Xona yaratish</b><span>Kod oling va do'stga yuboring</span></div></button>
+    <div class="joinrow" id="joinRow">
+      <input id="joinCode" placeholder="KOD" maxlength="6" autocomplete="off">
+      <button class="btn" id="btnJoin">Kirish</button>
+    </div>
+    <div class="codebox" id="roomBox"><div style="font-size:11px;color:var(--dim);margin-bottom:4px">XONA KODI</div><div class="code" id="roomCode">—</div></div>
+    <div class="nstat" id="netStatus"></div>
+  </div>
+</div>
+
+<!-- natija -->
+<div class="overlay" id="result">
+  <div class="sheet">
+    <div class="trophy" id="trophy">🏆</div>
+    <div id="resultTitle">G'ALABA!</div>
+    <p id="resultSub"></p>
+    <button class="btn" id="btnRematch" style="width:100%;margin-bottom:9px">YANA O'YNASH</button>
+    <button class="btn ghost" id="resultClose" style="width:100%">MENYU</button>
+  </div>
+</div>
+
+<script src="./game.js"></script>
+</body>
+</html>
