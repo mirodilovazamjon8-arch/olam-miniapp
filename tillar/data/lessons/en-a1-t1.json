@@ -1,0 +1,191 @@
+{
+  "id": "en-a1-t1",
+  "kind": "test",
+  "title": "Bo'lim testi: Birinchi qadamlar",
+  "subtitle": "Salomlashuv, tanishuv, hol-ahvol",
+  "minutes": 5,
+  "xp": 40,
+  "passRate": 0.8,
+  "teach": [
+    {
+      "title": "Test haqida",
+      "text": "Bu — birinchi bo'lim testi. 12 ta savol, o'tish uchun **80%** to'g'ri javob kerak. Xato qilsangiz, xavotir olmang: o'sha so'zlar keyinroq takrorlashga qaytadi.",
+      "examples": [
+        {
+          "en": "Good luck!",
+          "uz": "Omad!"
+        }
+      ]
+    }
+  ],
+  "items": [],
+  "exercises": [
+    {
+      "type": "choice",
+      "q": "«Hello» qanday tarjima qilinadi?",
+      "options": [
+        "Salom",
+        "Xayr",
+        "Rahmat",
+        "Iltimos"
+      ],
+      "answer": "Salom",
+      "exp": null,
+      "item": "hello",
+      "id": "en-a1-t1-1"
+    },
+    {
+      "type": "choice",
+      "q": "«Mening ismim …» to'g'ri varianti qaysi?",
+      "options": [
+        "My name is …",
+        "I name …",
+        "Me name is …",
+        "My from …"
+      ],
+      "answer": "My name is …",
+      "exp": null,
+      "item": "my name is",
+      "id": "en-a1-t1-2"
+    },
+    {
+      "type": "translate",
+      "q": "«Men O'zbekistondanman.» — inglizchada yozing.",
+      "answers": [
+        "I am from Uzbekistan",
+        "I'm from Uzbekistan"
+      ],
+      "exp": null,
+      "item": "i'm from",
+      "id": "en-a1-t1-3"
+    },
+    {
+      "type": "translate",
+      "q": "«Qalaysiz?» — inglizchada yozing.",
+      "answers": [
+        "How are you"
+      ],
+      "exp": "how are you",
+      "item": null,
+      "id": "en-a1-t1-4"
+    },
+    {
+      "type": "build",
+      "q": "Gapni tuzing: «Men Azizaman.»",
+      "tiles": [
+        "I",
+        "am",
+        "Aziza"
+      ],
+      "extra": [
+        "is",
+        "you"
+      ],
+      "exp": "I am Aziza.",
+      "item": "i am",
+      "id": "en-a1-t1-5"
+    },
+    {
+      "type": "match",
+      "q": "Juftlarni toping",
+      "pairs": [
+        [
+          "good evening",
+          "xayrli kech"
+        ],
+        [
+          "nice to meet you",
+          "tanishganimdan xursandman"
+        ],
+        [
+          "I'm fine",
+          "yaxshiman"
+        ],
+        [
+          "and you",
+          "o'zingiz-chi"
+        ]
+      ],
+      "exp": null,
+      "id": "en-a1-t1-6"
+    },
+    {
+      "type": "listen",
+      "q": "Eshitganingizni yozing",
+      "audio": "Good morning",
+      "answers": [
+        "Good morning"
+      ],
+      "exp": null,
+      "item": "good morning",
+      "id": "en-a1-t1-7"
+    },
+    {
+      "type": "choice",
+      "q": "«And you?» nima degani?",
+      "options": [
+        "O'zingiz-chi?",
+        "Va siz kim?",
+        "Siz qayerdansiz?",
+        "Yana nima?"
+      ],
+      "answer": "O'zingiz-chi?",
+      "exp": null,
+      "item": "and you",
+      "id": "en-a1-t1-8"
+    },
+    {
+      "type": "translate",
+      "q": "«Yaxshi, rahmat!» — inglizchada yozing.",
+      "answers": [
+        "I am fine, thanks",
+        "I'm fine, thanks",
+        "I am fine thanks",
+        "I'm fine thanks"
+      ],
+      "exp": null,
+      "item": "i'm fine",
+      "id": "en-a1-t1-9"
+    },
+    {
+      "type": "choice",
+      "q": "«Nice to meet you» qachon aytiladi?",
+      "options": [
+        "Tanishganda",
+        "Xayrlashganda",
+        "Rahmat aytganda",
+        "Kechirim so'raganda"
+      ],
+      "answer": "Tanishganda",
+      "exp": null,
+      "item": "nice to meet you",
+      "id": "en-a1-t1-10"
+    },
+    {
+      "type": "speak",
+      "text": "Hello, my name is Aziza",
+      "uz": "Salom, mening ismim Aziza",
+      "exp": null,
+      "item": null,
+      "id": "en-a1-t1-11"
+    },
+    {
+      "type": "build",
+      "q": "Gapni tuzing: «Men yaxshiman, o'zingiz-chi?»",
+      "tiles": [
+        "I",
+        "am",
+        "fine",
+        "and",
+        "you"
+      ],
+      "extra": [
+        "are",
+        "thanks"
+      ],
+      "exp": "I am fine, and you?",
+      "item": "i'm fine",
+      "id": "en-a1-t1-12"
+    }
+  ]
+}

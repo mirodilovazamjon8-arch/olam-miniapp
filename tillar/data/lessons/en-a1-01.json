@@ -1,0 +1,203 @@
+{
+  "id": "en-a1-01",
+  "kind": "lesson",
+  "title": "Salomlashish",
+  "subtitle": "Hello, Hi, Good morning",
+  "minutes": 5,
+  "xp": 20,
+  "passRate": 0.7,
+  "teach": [
+    {
+      "title": "Salom aytish",
+      "text": "Inglizchada eng universal salomlashish — **Hello**. Do'stlar va tengdoshlar orasida qisqaroq **Hi** ishlatiladi. Ikkisi ham «salom» degani.",
+      "examples": [
+        {
+          "en": "Hello!",
+          "uz": "Salom!"
+        },
+        {
+          "en": "Hi, Aziza!",
+          "uz": "Salom, Aziza!"
+        }
+      ]
+    },
+    {
+      "title": "Kunning vaqti",
+      "text": "Kunning vaqtiga qarab salomlashish mumkin: ertalab **Good morning**, tushdan keyin **Good afternoon**, kechqurun **Good evening**. Eslab qoling: *Good night* — bu salomlashish emas, u «xayrli tun», ya'ni uxlashdan oldin aytiladi.",
+      "examples": [
+        {
+          "en": "Good morning, teacher!",
+          "uz": "Xayrli tong, o'qituvchi!"
+        },
+        {
+          "en": "Good evening, Aziza!",
+          "uz": "Xayrli kech, Aziza!"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "en": "hello",
+      "uz": "salom"
+    },
+    {
+      "en": "hi",
+      "uz": "salom (norasmiy)"
+    },
+    {
+      "en": "good morning",
+      "uz": "xayrli tong"
+    },
+    {
+      "en": "good afternoon",
+      "uz": "xayrli kun"
+    },
+    {
+      "en": "good evening",
+      "uz": "xayrli kech"
+    },
+    {
+      "en": "goodbye",
+      "uz": "xayr"
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "q": "«Hello» qanday tarjima qilinadi?",
+      "options": [
+        "Salom",
+        "Xayr",
+        "Rahmat",
+        "Kechirasiz"
+      ],
+      "answer": "Salom",
+      "exp": "Hello — «salom». «Xayr» esa goodbye.",
+      "item": "hello",
+      "id": "en-a1-01-1"
+    },
+    {
+      "type": "choice",
+      "q": "«Xayrli tong!» inglizchada qanday aytiladi?",
+      "options": [
+        "Good morning!",
+        "Good evening!",
+        "Good night!",
+        "Good afternoon!"
+      ],
+      "answer": "Good morning!",
+      "exp": "morning — tong, evening — kech.",
+      "item": "good morning",
+      "id": "en-a1-01-2"
+    },
+    {
+      "type": "match",
+      "q": "Juftlarni toping",
+      "pairs": [
+        [
+          "hello",
+          "salom"
+        ],
+        [
+          "good morning",
+          "xayrli tong"
+        ],
+        [
+          "good evening",
+          "xayrli kech"
+        ],
+        [
+          "goodbye",
+          "xayr"
+        ]
+      ],
+      "exp": null,
+      "id": "en-a1-01-3"
+    },
+    {
+      "type": "translate",
+      "q": "«Salom!» — inglizchada yozing.",
+      "answers": [
+        "Hello",
+        "Hi"
+      ],
+      "exp": "Hello yoki Hi — ikkisi ham to'g'ri.",
+      "item": "hello",
+      "id": "en-a1-01-4"
+    },
+    {
+      "type": "choice",
+      "q": "Do'stingizga norasmiy salom berish uchun qaysi so'z mos?",
+      "options": [
+        "Hi",
+        "Good evening",
+        "Excuse me",
+        "Goodbye"
+      ],
+      "answer": "Hi",
+      "exp": "Hi — yaqin odamlar orasidagi qisqa «salom».",
+      "item": "hi",
+      "id": "en-a1-01-5"
+    },
+    {
+      "type": "listen",
+      "q": "Eshitganingizni yozing",
+      "audio": "Good evening",
+      "answers": [
+        "Good evening"
+      ],
+      "exp": "Evening — kech. Kechqurun aytiladi.",
+      "item": "good evening",
+      "id": "en-a1-01-6"
+    },
+    {
+      "type": "build",
+      "q": "Gapni tuzing: «Xayrli tong, Aziza!»",
+      "tiles": [
+        "Good",
+        "morning",
+        "Aziza"
+      ],
+      "extra": [
+        "evening",
+        "Hi"
+      ],
+      "exp": "Good morning, Aziza! — «Xayrli tong, Aziza!»",
+      "item": "good morning",
+      "id": "en-a1-01-7"
+    },
+    {
+      "type": "translate",
+      "q": "«Xayrli kech!» — inglizchada yozing.",
+      "answers": [
+        "Good evening"
+      ],
+      "exp": "Evening — kech.",
+      "item": "good evening",
+      "id": "en-a1-01-8"
+    },
+    {
+      "type": "speak",
+      "text": "Good morning",
+      "uz": "Xayrli tong",
+      "exp": null,
+      "item": null,
+      "id": "en-a1-01-9"
+    },
+    {
+      "type": "choice",
+      "q": "Kechqurun qaysi salomlashish ishlatiladi?",
+      "options": [
+        "Good evening",
+        "Good morning",
+        "Good afternoon",
+        "Hi"
+      ],
+      "answer": "Good evening",
+      "exp": "Evening — kechqurun.",
+      "item": "good evening",
+      "id": "en-a1-01-10"
+    }
+  ]
+}

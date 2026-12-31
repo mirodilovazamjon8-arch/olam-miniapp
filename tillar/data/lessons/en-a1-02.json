@@ -1,0 +1,204 @@
+{
+  "id": "en-a1-02",
+  "kind": "lesson",
+  "title": "O'zimni tanishtirish",
+  "subtitle": "My name is…, I'm from…",
+  "minutes": 5,
+  "xp": 20,
+  "passRate": 0.7,
+  "teach": [
+    {
+      "title": "Ismingizni aytish",
+      "text": "O'zingizni tanishtirishning ikki yo'li bor:\n**My name is Aziza.** — «Mening ismim Aziza.»\n**I'm Aziza.** — «Men Azizaman.»\nIkkisi ham to'g'ri, ikkinchisi qisqaroq va suhbatda ko'proq ishlatiladi.",
+      "examples": [
+        {
+          "en": "My name is Ali.",
+          "uz": "Mening ismim Ali."
+        },
+        {
+          "en": "I'm Ali.",
+          "uz": "Men Aliman."
+        }
+      ]
+    },
+    {
+      "title": "Qayerdansiz?",
+      "text": "**I'm from Uzbekistan.** — «Men O'zbekistondanman.» «…dan» ma'nosini **from** so'zi beradi. Tanishganingizda **Nice to meet you** deng — «Tanishganimdan xursandman».",
+      "examples": [
+        {
+          "en": "I'm from Uzbekistan.",
+          "uz": "Men O'zbekistondanman."
+        },
+        {
+          "en": "Nice to meet you, Ali!",
+          "uz": "Tanishganimdan xursandman, Ali!"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "en": "my name is",
+      "uz": "mening ismim"
+    },
+    {
+      "en": "i am",
+      "uz": "men …man"
+    },
+    {
+      "en": "i'm from",
+      "uz": "men …danman"
+    },
+    {
+      "en": "nice to meet you",
+      "uz": "tanishganimdan xursandman"
+    },
+    {
+      "en": "friend",
+      "uz": "do'st"
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "q": "«Mening ismim …» gap qanday boshlanadi?",
+      "options": [
+        "My name is …",
+        "I from …",
+        "Name my …",
+        "My from …"
+      ],
+      "answer": "My name is …",
+      "exp": "So'z tartibi: My (mening) + name (ism) + is (…dir).",
+      "item": "my name is",
+      "id": "en-a1-02-1"
+    },
+    {
+      "type": "build",
+      "q": "Gapni tuzing: «Mening ismim Ali.»",
+      "tiles": [
+        "My",
+        "name",
+        "is",
+        "Ali"
+      ],
+      "extra": [
+        "am",
+        "you"
+      ],
+      "exp": "My name is Ali.",
+      "item": "my name is",
+      "id": "en-a1-02-2"
+    },
+    {
+      "type": "translate",
+      "q": "«Men Azizaman.» — inglizchada yozing.",
+      "answers": [
+        "I am Aziza",
+        "I'm Aziza"
+      ],
+      "exp": "I am = I'm.",
+      "item": "i am",
+      "id": "en-a1-02-3"
+    },
+    {
+      "type": "translate",
+      "q": "«Men O'zbekistondanman.» — inglizchada yozing.",
+      "answers": [
+        "I am from Uzbekistan",
+        "I'm from Uzbekistan"
+      ],
+      "exp": "from — «…dan».",
+      "item": "i'm from",
+      "id": "en-a1-02-4"
+    },
+    {
+      "type": "match",
+      "q": "Juftlarni toping",
+      "pairs": [
+        [
+          "my name is",
+          "mening ismim"
+        ],
+        [
+          "I am",
+          "men …man"
+        ],
+        [
+          "from",
+          "…dan"
+        ],
+        [
+          "nice to meet you",
+          "tanishganimdan xursandman"
+        ]
+      ],
+      "exp": null,
+      "id": "en-a1-02-5"
+    },
+    {
+      "type": "listen",
+      "q": "Eshitganingizni yozing",
+      "audio": "Nice to meet you",
+      "answers": [
+        "Nice to meet you"
+      ],
+      "exp": "Tanishganda aytiladigan ibora.",
+      "item": "nice to meet you",
+      "id": "en-a1-02-6"
+    },
+    {
+      "type": "build",
+      "q": "Gapni tuzing: «Men O'zbekistondanman.»",
+      "tiles": [
+        "I",
+        "am",
+        "from",
+        "Uzbekistan"
+      ],
+      "extra": [
+        "is",
+        "to"
+      ],
+      "exp": "I am from Uzbekistan.",
+      "item": "i'm from",
+      "id": "en-a1-02-7"
+    },
+    {
+      "type": "speak",
+      "text": "My name is Aziza",
+      "uz": "Mening ismim Aziza",
+      "exp": null,
+      "item": null,
+      "id": "en-a1-02-8"
+    },
+    {
+      "type": "choice",
+      "q": "«Tanishganimdan xursandman» inglizchada qanday?",
+      "options": [
+        "Nice to meet you",
+        "Good morning",
+        "And you?",
+        "Thank you"
+      ],
+      "answer": "Nice to meet you",
+      "exp": "So'zma-so'z: «siz bilan tanishish yoqimli».",
+      "item": "nice to meet you",
+      "id": "en-a1-02-9"
+    },
+    {
+      "type": "choice",
+      "q": "«My friend» nima degani?",
+      "options": [
+        "Mening do'stim",
+        "Mening ismim",
+        "Men …danman",
+        "Siz"
+      ],
+      "answer": "Mening do'stim",
+      "exp": "my — mening, friend — do'st.",
+      "item": "friend",
+      "id": "en-a1-02-10"
+    }
+  ]
+}

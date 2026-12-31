@@ -1,0 +1,209 @@
+{
+  "id": "en-a1-05",
+  "kind": "lesson",
+  "title": "Minnatdorchilik va xayrlashuv",
+  "subtitle": "Thank you, Sorry, See you",
+  "minutes": 5,
+  "xp": 20,
+  "passRate": 0.7,
+  "teach": [
+    {
+      "title": "Rahmat va kechirim",
+      "text": "Minnatdorchilik: **Thank you** (to'liq) yoki **Thanks** (norasmiy) — «rahmat». Oldiga **very much** qo'shsangiz «katta rahmat» bo'ladi. Kechirim so'rash: **Sorry** — xato qilganingizda, **Excuse me** — e'tiborni tortish uchun («kechirasiz»).",
+      "examples": [
+        {
+          "en": "Thank you very much!",
+          "uz": "Katta rahmat!"
+        },
+        {
+          "en": "Excuse me, where is the bank?",
+          "uz": "Kechirasiz, bank qayerda?"
+        }
+      ]
+    },
+    {
+      "title": "Xayrlashuv",
+      "text": "**Goodbye** — rasmiy «xayr», **Bye** — norasmiy. **See you!** — «ko'rishguncha». Uxlashdan oldin **Good night** — «xayrli tun». **Please** — «iltimos»: har qanday so'rovni odobli qiladi.",
+      "examples": [
+        {
+          "en": "See you tomorrow!",
+          "uz": "Ertaga ko'rishguncha!"
+        },
+        {
+          "en": "Good night, Aziza!",
+          "uz": "Xayrli tun, Aziza!"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "en": "thank you",
+      "uz": "rahmat"
+    },
+    {
+      "en": "thanks",
+      "uz": "rahmat (norasmiy)"
+    },
+    {
+      "en": "sorry",
+      "uz": "kechirasiz (xato uchun)"
+    },
+    {
+      "en": "excuse me",
+      "uz": "kechirasiz (e'tibor uchun)"
+    },
+    {
+      "en": "please",
+      "uz": "iltimos"
+    },
+    {
+      "en": "goodbye",
+      "uz": "xayr"
+    },
+    {
+      "en": "see you",
+      "uz": "ko'rishguncha"
+    },
+    {
+      "en": "good night",
+      "uz": "xayrli tun"
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "q": "«Rahmat» inglizchada qanday?",
+      "options": [
+        "Thank you",
+        "Sorry",
+        "Please",
+        "Goodbye"
+      ],
+      "answer": "Thank you",
+      "exp": "Thank you — rahmat.",
+      "item": "thank you",
+      "id": "en-a1-05-1"
+    },
+    {
+      "type": "translate",
+      "q": "«Kechirasiz» (e'tiborni tortish uchun) — inglizchada yozing.",
+      "answers": [
+        "Excuse me"
+      ],
+      "exp": "Excuse me — suhbat yoki e'tiborni boshlash uchun.",
+      "item": "excuse me",
+      "id": "en-a1-05-2"
+    },
+    {
+      "type": "build",
+      "q": "Gapni tuzing: «Katta rahmat!»",
+      "tiles": [
+        "Thank",
+        "you",
+        "very",
+        "much"
+      ],
+      "extra": [
+        "please",
+        "sorry"
+      ],
+      "exp": "Thank you very much!",
+      "item": "thank you",
+      "id": "en-a1-05-3"
+    },
+    {
+      "type": "match",
+      "q": "Juftlarni toping",
+      "pairs": [
+        [
+          "thank you",
+          "rahmat"
+        ],
+        [
+          "sorry",
+          "kechirasiz"
+        ],
+        [
+          "please",
+          "iltimos"
+        ],
+        [
+          "good night",
+          "xayrli tun"
+        ]
+      ],
+      "exp": null,
+      "id": "en-a1-05-4"
+    },
+    {
+      "type": "listen",
+      "q": "Eshitganingizni yozing",
+      "audio": "See you",
+      "answers": [
+        "See you"
+      ],
+      "exp": "See you — ko'rishguncha.",
+      "item": "see you",
+      "id": "en-a1-05-5"
+    },
+    {
+      "type": "choice",
+      "q": "«Please» nima degani?",
+      "options": [
+        "Iltimos",
+        "Rahmat",
+        "Kechirasiz",
+        "Xayr"
+      ],
+      "answer": "Iltimos",
+      "exp": "Please — iltimos.",
+      "item": "please",
+      "id": "en-a1-05-6"
+    },
+    {
+      "type": "translate",
+      "q": "«Xayrli tun!» — inglizchada yozing.",
+      "answers": [
+        "Good night"
+      ],
+      "exp": "Good night — uxlashdan oldin.",
+      "item": "good night",
+      "id": "en-a1-05-7"
+    },
+    {
+      "type": "speak",
+      "text": "Thank you",
+      "uz": "Rahmat",
+      "exp": null,
+      "item": null,
+      "id": "en-a1-05-8"
+    },
+    {
+      "type": "choice",
+      "q": "«See you!» qanday tarjima qilinadi?",
+      "options": [
+        "Ko'rishguncha!",
+        "Xayrli tong!",
+        "Rahmat!",
+        "Kechirasiz!"
+      ],
+      "answer": "Ko'rishguncha!",
+      "exp": "see — ko'rish, you — siz.",
+      "item": "see you",
+      "id": "en-a1-05-9"
+    },
+    {
+      "type": "translate",
+      "q": "«Katta rahmat!» — inglizchada yozing.",
+      "answers": [
+        "Thank you very much",
+        "Thanks a lot",
+        "Thank you so much"
+      ],
+      "exp": "very much — juda katta.",
+      "item": "thank you",
+      "id": "en-a1-05-10"
+    }
+  ]
+}

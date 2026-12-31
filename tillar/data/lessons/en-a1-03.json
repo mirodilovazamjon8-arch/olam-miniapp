@@ -1,0 +1,207 @@
+{
+  "id": "en-a1-03",
+  "kind": "lesson",
+  "title": "Qalaysiz?",
+  "subtitle": "How are you? — I'm fine, thanks",
+  "minutes": 5,
+  "xp": 20,
+  "passRate": 0.7,
+  "teach": [
+    {
+      "title": "Hol-ahvol so'rash",
+      "text": "**How are you?** — «Qalaysiz?». Bu eng ko'p ishlatiladigan savol. Javob berish uchun **I'm fine, thanks** («Yaxshi, rahmat») yoki **I'm good** («Yaxshi») deyish mumkin.",
+      "examples": [
+        {
+          "en": "How are you?",
+          "uz": "Qalaysiz?"
+        },
+        {
+          "en": "I'm fine, thanks!",
+          "uz": "Yaxshi, rahmat!"
+        }
+      ]
+    },
+    {
+      "title": "Savolni qaytarish",
+      "text": "Suhbatni davom ettirish uchun javobdan keyin **And you?** («O'zingiz-chi?») deb so'rang — bu odobli suhbat belgisi. **I'm not bad** esa «Yomon emasman» degani.",
+      "examples": [
+        {
+          "en": "I'm fine, and you?",
+          "uz": "Yaxshiman, o'zingiz-chi?"
+        },
+        {
+          "en": "Not bad, thanks.",
+          "uz": "Yomon emas, rahmat."
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "en": "how are you",
+      "uz": "qalaysiz"
+    },
+    {
+      "en": "i'm fine",
+      "uz": "yaxshiman"
+    },
+    {
+      "en": "thanks",
+      "uz": "rahmat"
+    },
+    {
+      "en": "and you",
+      "uz": "o'zingiz-chi"
+    },
+    {
+      "en": "not bad",
+      "uz": "yomon emas"
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "q": "«How are you?» nima degani?",
+      "options": [
+        "Qalaysiz?",
+        "Ismingiz nima?",
+        "Qayerdansiz?",
+        "Yoshingiz nechada?"
+      ],
+      "answer": "Qalaysiz?",
+      "exp": "How — qanday, are you — siz.",
+      "item": "how are you",
+      "id": "en-a1-03-1"
+    },
+    {
+      "type": "translate",
+      "q": "«Yaxshi, rahmat!» — inglizchada yozing.",
+      "answers": [
+        "I am fine, thanks",
+        "I'm fine, thanks",
+        "I am fine thanks",
+        "I'm fine thanks",
+        "I'm good, thanks"
+      ],
+      "exp": "fine — yaxshi, thanks — rahmat.",
+      "item": "i'm fine",
+      "id": "en-a1-03-2"
+    },
+    {
+      "type": "build",
+      "q": "Gapni tuzing: «Men yaxshiman, rahmat.»",
+      "tiles": [
+        "I",
+        "am",
+        "fine",
+        "thanks"
+      ],
+      "extra": [
+        "you",
+        "is"
+      ],
+      "exp": "I am fine, thanks.",
+      "item": "i'm fine",
+      "id": "en-a1-03-3"
+    },
+    {
+      "type": "listen",
+      "q": "Eshitganingizni yozing",
+      "audio": "How are you?",
+      "answers": [
+        "How are you"
+      ],
+      "exp": "Savol oxirida «?» bo'ladi, yozishda shart emas.",
+      "item": "how are you",
+      "id": "en-a1-03-4"
+    },
+    {
+      "type": "speak",
+      "text": "I'm fine, thanks",
+      "uz": "Yaxshiman, rahmat",
+      "exp": null,
+      "item": null,
+      "id": "en-a1-03-5"
+    },
+    {
+      "type": "match",
+      "q": "Juftlarni toping",
+      "pairs": [
+        [
+          "how are you",
+          "qalaysiz"
+        ],
+        [
+          "I'm fine",
+          "yaxshiman"
+        ],
+        [
+          "and you",
+          "o'zingiz-chi"
+        ],
+        [
+          "not bad",
+          "yomon emas"
+        ]
+      ],
+      "exp": null,
+      "id": "en-a1-03-6"
+    },
+    {
+      "type": "translate",
+      "q": "«O'zingiz-chi?» — inglizchada yozing.",
+      "answers": [
+        "And you"
+      ],
+      "exp": "Qisqa va odobli savol.",
+      "item": "and you",
+      "id": "en-a1-03-7"
+    },
+    {
+      "type": "choice",
+      "q": "«I'm not bad» qanday tarjima qilinadi?",
+      "options": [
+        "Yomon emasman",
+        "Yaxshiman",
+        "Charchadim",
+        "Xursandman"
+      ],
+      "answer": "Yomon emasman",
+      "exp": "not — emas, bad — yomon.",
+      "item": "not bad",
+      "id": "en-a1-03-8"
+    },
+    {
+      "type": "build",
+      "q": "Gapni tuzing: «Men yaxshiman, o'zingiz-chi?»",
+      "tiles": [
+        "I",
+        "am",
+        "good",
+        "and",
+        "you"
+      ],
+      "extra": [
+        "are",
+        "fine"
+      ],
+      "exp": "I am good, and you?",
+      "item": "and you",
+      "id": "en-a1-03-9"
+    },
+    {
+      "type": "choice",
+      "q": "Suhbatdoshga savolni qaytarish uchun nima deyiladi?",
+      "options": [
+        "And you?",
+        "How old are you?",
+        "Nice to meet you",
+        "Good night"
+      ],
+      "answer": "And you?",
+      "exp": "So'zma-so'z: «va siz?».",
+      "item": "and you",
+      "id": "en-a1-03-10"
+    }
+  ]
+}

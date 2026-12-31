@@ -1,0 +1,215 @@
+{
+  "id": "en-a1-04",
+  "kind": "lesson",
+  "title": "Raqamlar va yosh",
+  "subtitle": "one–ten, How old are you?",
+  "minutes": 5,
+  "xp": 20,
+  "passRate": 0.7,
+  "teach": [
+    {
+      "title": "1 dan 10 gacha",
+      "text": "Raqamlarni yodlab olish juda muhim: **one** (1), **two** (2), **three** (3), **four** (4), **five** (5), **six** (6), **seven** (7), **eight** (8), **nine** (9), **ten** (10).",
+      "examples": [
+        {
+          "en": "five",
+          "uz": "besh"
+        },
+        {
+          "en": "nine",
+          "uz": "to'qqiz"
+        }
+      ]
+    },
+    {
+      "title": "Yoshni aytish",
+      "text": "Yoshni so'rash: **How old are you?** — «Yoshingiz nechada?». Javob: **I'm ten.** yoki to'liqroq **I am ten years old.** («Men o'n yoshdaman»).",
+      "examples": [
+        {
+          "en": "How old are you?",
+          "uz": "Yoshingiz nechada?"
+        },
+        {
+          "en": "I am ten years old.",
+          "uz": "Men o'n yoshdaman."
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "en": "one",
+      "uz": "bir"
+    },
+    {
+      "en": "three",
+      "uz": "uch"
+    },
+    {
+      "en": "five",
+      "uz": "besh"
+    },
+    {
+      "en": "seven",
+      "uz": "yetti"
+    },
+    {
+      "en": "nine",
+      "uz": "to'qqiz"
+    },
+    {
+      "en": "ten",
+      "uz": "o'n"
+    },
+    {
+      "en": "how old are you",
+      "uz": "yoshingiz nechada"
+    },
+    {
+      "en": "years old",
+      "uz": "yoshda"
+    }
+  ],
+  "exercises": [
+    {
+      "type": "choice",
+      "q": "«five» qaysi raqam?",
+      "options": [
+        "5",
+        "4",
+        "9",
+        "7"
+      ],
+      "answer": "5",
+      "exp": "five — besh.",
+      "item": "five",
+      "id": "en-a1-04-1"
+    },
+    {
+      "type": "match",
+      "q": "Juftlarni toping",
+      "pairs": [
+        [
+          "one",
+          "bir"
+        ],
+        [
+          "three",
+          "uch"
+        ],
+        [
+          "seven",
+          "yetti"
+        ],
+        [
+          "ten",
+          "o'n"
+        ]
+      ],
+      "exp": null,
+      "id": "en-a1-04-2"
+    },
+    {
+      "type": "listen",
+      "q": "Eshitganingizni yozing",
+      "audio": "seven",
+      "answers": [
+        "seven"
+      ],
+      "exp": "seven — yetti.",
+      "item": "seven",
+      "id": "en-a1-04-3"
+    },
+    {
+      "type": "build",
+      "q": "Gapni tuzing: «Men o'n yoshdaman.»",
+      "tiles": [
+        "I",
+        "am",
+        "ten",
+        "years",
+        "old"
+      ],
+      "extra": [
+        "year",
+        "is"
+      ],
+      "exp": "I am ten years old.",
+      "item": "years old",
+      "id": "en-a1-04-4"
+    },
+    {
+      "type": "translate",
+      "q": "«Men o'n yoshdaman.» — inglizchada yozing.",
+      "answers": [
+        "I am ten years old",
+        "I'm ten years old",
+        "I am ten",
+        "I'm ten"
+      ],
+      "exp": "years old — «yoshda».",
+      "item": "years old",
+      "id": "en-a1-04-5"
+    },
+    {
+      "type": "choice",
+      "q": "«How old are you?» nima haqida so'raladi?",
+      "options": [
+        "Yosh",
+        "Ism",
+        "Manzil",
+        "Kasb"
+      ],
+      "answer": "Yosh",
+      "exp": "old — qari/yosh, how old — necha yosh.",
+      "item": "how old are you",
+      "id": "en-a1-04-6"
+    },
+    {
+      "type": "speak",
+      "text": "I am ten years old",
+      "uz": "Men o'n yoshdaman",
+      "exp": null,
+      "item": null,
+      "id": "en-a1-04-7"
+    },
+    {
+      "type": "choice",
+      "q": "«nine» qaysi raqam?",
+      "options": [
+        "9",
+        "6",
+        "8",
+        "10"
+      ],
+      "answer": "9",
+      "exp": "nine — to'qqiz.",
+      "item": "nine",
+      "id": "en-a1-04-8"
+    },
+    {
+      "type": "listen",
+      "q": "Eshitganingizni yozing",
+      "audio": "three",
+      "answers": [
+        "three"
+      ],
+      "exp": "three — uch.",
+      "item": "three",
+      "id": "en-a1-04-9"
+    },
+    {
+      "type": "translate",
+      "q": "«Men to'qqiz yoshdaman.» — inglizchada yozing.",
+      "answers": [
+        "I am nine years old",
+        "I'm nine years old",
+        "I am nine",
+        "I'm nine"
+      ],
+      "exp": "nine — to'qqiz.",
+      "item": "nine",
+      "id": "en-a1-04-10"
+    }
+  ]
+}

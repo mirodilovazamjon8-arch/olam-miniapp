@@ -1,0 +1,191 @@
+{
+  "id": "en-a1-t2",
+  "kind": "test",
+  "title": "Bo'lim testi: Kundalik so'zlar",
+  "subtitle": "Raqamlar, rahmat, xayrlashuv",
+  "minutes": 5,
+  "xp": 40,
+  "passRate": 0.8,
+  "teach": [
+    {
+      "title": "Test haqida",
+      "text": "Ikkinchi bo'lim testi. Raqamlar, yosh, minnatdorchilik va xayrlashuv so'zlari tekshiriladi. O'tish darajasi — **80%**.",
+      "examples": [
+        {
+          "en": "You can do it!",
+          "uz": "Siz buni uddalaysiz!"
+        }
+      ]
+    }
+  ],
+  "items": [],
+  "exercises": [
+    {
+      "type": "choice",
+      "q": "«seven» qaysi raqam?",
+      "options": [
+        "7",
+        "6",
+        "9",
+        "3"
+      ],
+      "answer": "7",
+      "exp": null,
+      "item": "seven",
+      "id": "en-a1-t2-1"
+    },
+    {
+      "type": "translate",
+      "q": "«Men o'n yoshdaman.» — inglizchada yozing.",
+      "answers": [
+        "I am ten years old",
+        "I'm ten years old",
+        "I am ten",
+        "I'm ten"
+      ],
+      "exp": null,
+      "item": "years old",
+      "id": "en-a1-t2-2"
+    },
+    {
+      "type": "choice",
+      "q": "«Thank you» nima degani?",
+      "options": [
+        "Rahmat",
+        "Kechirasiz",
+        "Iltimos",
+        "Salom"
+      ],
+      "answer": "Rahmat",
+      "exp": null,
+      "item": "thank you",
+      "id": "en-a1-t2-3"
+    },
+    {
+      "type": "match",
+      "q": "Juftlarni toping",
+      "pairs": [
+        [
+          "five",
+          "besh"
+        ],
+        [
+          "nine",
+          "to'qqiz"
+        ],
+        [
+          "please",
+          "iltimos"
+        ],
+        [
+          "see you",
+          "ko'rishguncha"
+        ]
+      ],
+      "exp": null,
+      "id": "en-a1-t2-4"
+    },
+    {
+      "type": "listen",
+      "q": "Eshitganingizni yozing",
+      "audio": "Good night",
+      "answers": [
+        "Good night"
+      ],
+      "exp": null,
+      "item": "good night",
+      "id": "en-a1-t2-5"
+    },
+    {
+      "type": "build",
+      "q": "Gapni tuzing: «Katta rahmat!»",
+      "tiles": [
+        "Thank",
+        "you",
+        "very",
+        "much"
+      ],
+      "extra": [
+        "sorry",
+        "please"
+      ],
+      "exp": "Thank you very much!",
+      "item": "thank you",
+      "id": "en-a1-t2-6"
+    },
+    {
+      "type": "translate",
+      "q": "«Kechirasiz» (e'tibor tortish uchun) — inglizchada yozing.",
+      "answers": [
+        "Excuse me"
+      ],
+      "exp": null,
+      "item": "excuse me",
+      "id": "en-a1-t2-7"
+    },
+    {
+      "type": "choice",
+      "q": "«How old are you?» nima deb so'raladi?",
+      "options": [
+        "Yosh",
+        "Ism",
+        "Manzil",
+        "Kasb"
+      ],
+      "answer": "Yosh",
+      "exp": null,
+      "item": "how old are you",
+      "id": "en-a1-t2-8"
+    },
+    {
+      "type": "translate",
+      "q": "«Ko'rishguncha!» — inglizchada yozing.",
+      "answers": [
+        "See you",
+        "Goodbye",
+        "Bye"
+      ],
+      "exp": null,
+      "item": "see you",
+      "id": "en-a1-t2-9"
+    },
+    {
+      "type": "choice",
+      "q": "«three» qaysi raqam?",
+      "options": [
+        "3",
+        "8",
+        "1",
+        "10"
+      ],
+      "answer": "3",
+      "exp": null,
+      "item": "three",
+      "id": "en-a1-t2-10"
+    },
+    {
+      "type": "speak",
+      "text": "I am nine years old",
+      "uz": "Men to'qqiz yoshdaman",
+      "exp": null,
+      "item": null,
+      "id": "en-a1-t2-11"
+    },
+    {
+      "type": "build",
+      "q": "Gapni tuzing: «Xayrli tun, Aziza!»",
+      "tiles": [
+        "Good",
+        "night",
+        "Aziza"
+      ],
+      "extra": [
+        "evening",
+        "morning"
+      ],
+      "exp": "Good night, Aziza!",
+      "item": "good night",
+      "id": "en-a1-t2-12"
+    }
+  ]
+}
