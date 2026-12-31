@@ -8,57 +8,91 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
-  --navy:#16223a; --navy2:#0e1728; --line:#2a3d5e; --gold:#f2c96a; --cyan:#67d6ff;
-  --txt:#eaf1ff; --dim:#8fa2c0; --ok:#4ade80; --bad:#ff6b6b;
+  --navy:#241c4e; --navy2:#160f36; --line:#3b2f6b; --gold:#f2c96a; --cyan:#7de3c4;
+  --txt:#f0ecff; --dim:#a99ecb; --ok:#45e0a0; --bad:#ff6b8a;
+  --bg1:#1a1240; --bg2:#0b0820; --panel1:#2a1f5e; --panel2:#120c2c;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#05070c;color:var(--txt);
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#1d1446 0%,#0b0820 55%,#05030f 100%);color:var(--txt);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   -webkit-user-select:none;user-select:none;touch-action:none}
 .app{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 6px) 7px calc(env(safe-area-inset-bottom) + 7px);max-width:520px;margin:0 auto}
 
 /* ---------------- panel ---------------- */
 .panel{position:relative;flex:1;min-height:0;border-radius:28px;overflow:hidden;
-  background:radial-gradient(120% 80% at 50% 0%,#22314b 0%,#16223a 45%,#0a1220 100%);
-  box-shadow:0 18px 46px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(120,160,220,.14)}
+  background:
+    radial-gradient(90% 55% at 50% 8%,rgba(120,96,255,.30) 0%,rgba(60,40,140,.12) 45%,rgba(0,0,0,0) 72%),
+    radial-gradient(120% 90% at 50% 100%,#1b1440 0%,#140e33 45%,#0a0722 100%);
+  box-shadow:0 20px 50px rgba(0,0,0,.7),inset 0 1px 0 rgba(190,170,255,.10),0 0 0 1px rgba(124,102,220,.22)}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block}
 .vig{position:absolute;inset:0;pointer-events:none;z-index:2;
-  background:radial-gradient(92% 64% at 50% 46%,rgba(0,0,0,0) 46%,rgba(3,7,14,.42) 100%)}
+  background:radial-gradient(88% 60% at 50% 46%,rgba(0,0,0,0) 52%,rgba(6,3,20,.5) 100%)}
 
 /* ---------------- yuqori panel ---------------- */
-.hud-top{position:absolute;top:9px;left:10px;right:10px;display:flex;align-items:center;gap:8px;z-index:5;pointer-events:none}
+.hud-top{position:absolute;top:9px;left:9px;right:9px;display:flex;align-items:center;gap:7px;z-index:5;pointer-events:none}
 .cue-avatar{width:34px;height:34px;border-radius:50%;flex:0 0 auto;
   background:radial-gradient(circle at 32% 28%,#fff 0%,#f2f1e9 44%,#c6c4b8 100%);
   box-shadow:0 3px 10px rgba(0,0,0,.55),inset -2px -3px 6px rgba(0,0,0,.13);position:relative}
 .cue-avatar::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#d8443a;box-shadow:inset 0 -1px 2px rgba(0,0,0,.35)}
-.power-wrap{flex:1;height:9px;border-radius:7px;background:rgba(6,11,20,.85);box-shadow:inset 0 1px 3px rgba(0,0,0,.8);overflow:hidden;position:relative;border:1px solid rgba(120,160,220,.16)}
-#powerFill{height:100%;width:0%;border-radius:7px;transition:width .07s linear;
-  background:linear-gradient(90deg,#ffe066,#ffb020 55%,#ff5b3d);box-shadow:0 0 10px rgba(255,170,60,.5)}
+.power-wrap{flex:1;height:12px;border-radius:7px;background:rgba(6,11,20,.85);box-shadow:inset 0 1px 3px rgba(0,0,0,.8);overflow:hidden;position:relative;border:1px solid rgba(120,160,220,.16)}
+#powerFill{height:100%;width:0%;border-radius:8px;transition:width .07s linear;
+  background:linear-gradient(90deg,#8effd0,#4be0a8 40%,#ffd166 72%,#ff5b7d);
+  box-shadow:0 0 14px rgba(90,230,180,.55)}
+.power-wrap::after{content:"KUCH";position:absolute;left:8px;top:50%;transform:translateY(-50%);
+  font-size:7px;font-weight:900;letter-spacing:1.6px;color:rgba(255,255,255,.55);pointer-events:none}
+.spin-btn{pointer-events:auto;width:36px;height:36px;border-radius:12px;flex:0 0 auto;position:relative;
+  border:1px solid rgba(150,120,255,.35);background:linear-gradient(180deg,#2b2160,#171034);
+  box-shadow:0 5px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);display:grid;place-items:center}
+.spin-btn:active{transform:scale(.92)}
+.spin-btn .ball{width:20px;height:20px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#fff 0%,#efece2 52%,#c9c5b6 100%);
+  box-shadow:inset -1px -2px 3px rgba(0,0,0,.2);position:relative}
+.spin-btn .dot{position:absolute;width:6px;height:6px;border-radius:50%;background:#ff5b7d;
+  box-shadow:0 0 8px rgba(255,90,125,.9);left:50%;top:50%;transform:translate(-50%,-50%);transition:all .18s}
+.spin-btn .spin-lbl{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);font-size:6.5px;
+  font-weight:900;letter-spacing:.6px;color:var(--dim);white-space:nowrap}
 #powerFill.hot{background:linear-gradient(90deg,#ffb020,#ff5b3d 60%,#ff2d55)}
 .icon-sq{pointer-events:auto;width:34px;height:34px;border-radius:11px;border:1px solid rgba(140,180,255,.2);
   background:linear-gradient(180deg,#243a5c,#152238);color:#cfe2ff;font-size:15px;display:grid;place-items:center;
   box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .icon-sq:active{transform:scale(.92)}
 
-/* ---------------- o'yinchi kartalari (ixcham) ---------------- */
-.pstack{position:absolute;left:9px;top:52px;z-index:5;display:flex;flex-direction:column;gap:7px;pointer-events:none}
-.pcard{display:flex;align-items:center;gap:7px;padding:5px 8px 5px 5px;border-radius:13px;width:max-content;max-width:172px;
-  background:linear-gradient(180deg,rgba(26,41,66,.9),rgba(13,22,37,.9));
-  border:1px solid rgba(110,150,210,.16);box-shadow:0 5px 14px rgba(0,0,0,.42);
+/* ---------------- o'yinchi raili (chap, tor) ---------------- */
+.pstack{position:absolute;left:4px;top:56px;z-index:5;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:40px}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 3px;border-radius:13px;width:40px;
+  background:linear-gradient(180deg,rgba(46,34,96,.82),rgba(20,14,46,.82));
+  border:1px solid rgba(140,115,240,.18);box-shadow:0 6px 16px rgba(0,0,0,.45);
   transition:border-color .25s,box-shadow .25s}
-.pcard.active{border-color:rgba(103,214,255,.6);box-shadow:0 0 0 1px rgba(103,214,255,.28),0 6px 16px rgba(24,120,180,.4)}
-.pcard .ava{width:25px;height:25px;border-radius:50%;flex:0 0 auto;font-size:11px;font-weight:800;display:grid;place-items:center;color:#0b1422;
-  background:linear-gradient(160deg,#9fe8ff,#4fb6e8);box-shadow:inset 0 -2px 4px rgba(0,0,0,.22)}
+.pcard.active{border-color:rgba(125,227,196,.65);box-shadow:0 0 0 1px rgba(125,227,196,.3),0 8px 20px rgba(40,180,140,.32)}
+.pcard .ava{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#0b0722;
+  background:linear-gradient(160deg,#a9f0d8,#48c39c);box-shadow:inset 0 -2px 4px rgba(0,0,0,.22)}
 .pcard.p2 .ava{background:linear-gradient(160deg,#ffd9a0,#f0a04b)}
-.pmeta{min-width:0}
-.pmeta b{display:block;font-size:9.5px;letter-spacing:.3px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:78px}
-.pmeta span{display:flex;align-items:center;gap:3px;font-size:8.5px;color:var(--dim);font-weight:700;margin-top:1px}
-.pmeta .star{color:var(--gold);font-style:normal;font-size:8px}
-.pcard .cnt{font-size:11px;font-weight:900;color:#cfe9ff;padding:2px 6px;border-radius:8px;background:rgba(103,214,255,.12);border:1px solid rgba(103,214,255,.2)}
+.pmeta{display:none}
+.pcard .pnm{font-size:6.5px;font-weight:900;letter-spacing:.3px;color:#cbbdf5;max-width:36px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.pcard .rt{font-size:7.5px;font-weight:900;color:var(--gold);display:flex;align-items:center;gap:1px}
+.pcard .cnt{display:none}
+.pdots{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;width:34px;margin-top:1px}
+.pdots i{width:6px;height:6px;border-radius:50%;display:block;box-shadow:inset -1px -1px 1px rgba(0,0,0,.4)}
+.pnum{position:absolute;top:-4px;right:-4px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;
+  background:linear-gradient(180deg,#7de3c4,#2fae86);color:#04231a;font-size:8.5px;font-weight:900;
+  display:grid;place-items:center;border:1.5px solid rgba(14,9,32,.9)}
+
+/* ---------------- tushgan sharlar novdasi (o'ng) ---------------- */
+.trough{position:absolute;right:4px;top:56px;width:30px;max-height:calc(100% - 152px);z-index:5;border-radius:17px;
+  background:linear-gradient(180deg,rgba(30,22,64,.9),rgba(12,8,30,.94));
+  border:1px solid rgba(140,115,240,.2);box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 8px 20px rgba(0,0,0,.4);
+  display:flex;flex-direction:column;align-items:center;padding:7px 0 6px;gap:5px;overflow:hidden}
+.trough .cap{font-size:6px;font-weight:900;letter-spacing:.8px;color:#8c7fc0;writing-mode:horizontal-tb}
+.trough .slot{width:18px;height:18px;border-radius:50%;border:1px dashed rgba(180,160,255,.16);flex:0 0 auto}
+.trough .tb{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:8px;font-weight:900;
+  color:#0a0716;box-shadow:0 2px 6px rgba(0,0,0,.5),inset -1px -2px 3px rgba(0,0,0,.35);
+  animation:drop .34s cubic-bezier(.2,1.6,.4,1)}
+@keyframes drop{from{transform:translateY(-14px) scale(.6);opacity:0}to{transform:none;opacity:1}}
 
 /* ---------------- pastki boshqaruv ---------------- */
-.round-btn{position:absolute;z-index:6;width:40px;height:40px;border-radius:13px;border:1px solid rgba(140,180,255,.18);
-  background:linear-gradient(180deg,#22344f,#101a2b);color:#bcd4f5;font-size:15px;display:grid;place-items:center;
+.round-btn{position:absolute;z-index:6;width:40px;height:40px;border-radius:13px;border:1px solid rgba(150,125,255,.22);
+  background:linear-gradient(180deg,#2a2058,#130d31);color:#cfc2f7;font-size:15px;display:grid;place-items:center;
   box-shadow:0 6px 16px rgba(0,0,0,.5)}
 .round-btn:active{transform:scale(.92)}
 .pause{left:9px;bottom:10px}
@@ -69,8 +103,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070c;color:var(--tx
 .chatbtn .unread.on{display:grid}
 .turn-badge{position:absolute;left:50%;bottom:14px;transform:translateX(-50%) translateY(18px);z-index:5;opacity:0;
   padding:7px 15px;border-radius:999px;font-size:10.5px;font-weight:900;letter-spacing:.7px;white-space:nowrap;
-  background:linear-gradient(180deg,rgba(30,150,210,.95),rgba(16,90,140,.95));color:#fff;
-  box-shadow:0 8px 22px rgba(0,80,140,.5),inset 0 1px 0 rgba(255,255,255,.22);transition:all .28s;pointer-events:none}
+  background:linear-gradient(180deg,rgba(72,210,170,.96),rgba(28,140,110,.96));color:#03231a;
+  box-shadow:0 8px 22px rgba(20,140,110,.45),inset 0 1px 0 rgba(255,255,255,.35);transition:all .28s;pointer-events:none}
 .turn-badge.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .turn-badge.theirs{background:linear-gradient(180deg,rgba(70,80,100,.95),rgba(40,48,64,.95));box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)}
 .msg{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.92);z-index:6;opacity:0;pointer-events:none;
@@ -102,12 +136,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070c;color:var(--tx
 
 /* ---------------- overlays ---------------- */
 .overlay{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;
-  padding:22px;background:radial-gradient(120% 70% at 50% 0%,rgba(22,34,58,.96),rgba(6,10,18,.97));
+  padding:22px;background:radial-gradient(120% 70% at 50% 0%,rgba(38,26,88,.96),rgba(8,5,22,.97));
   backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 .overlay.on{display:flex;animation:fade .22s ease}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .sheet{width:100%;max-width:380px;max-height:100%;overflow-y:auto;border-radius:24px;padding:20px 18px 18px;
-  background:linear-gradient(180deg,#1b2a44,#0f1828);border:1px solid rgba(120,165,225,.2);
+  background:linear-gradient(180deg,#271c58,#150e33);border:1px solid rgba(150,125,255,.24);
   box-shadow:0 26px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.07)}
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:4px}
 .brand img{height:26px;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
@@ -116,10 +150,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070c;color:var(--tx
 .sheet h2{margin:10px 0 2px;font-size:19px;font-weight:900;letter-spacing:.3px}
 .sheet p.sub{margin:0 0 14px;font-size:12px;color:var(--dim);line-height:1.45}
 .mode{display:flex;align-items:center;gap:12px;width:100%;padding:12px 13px;margin-bottom:8px;border-radius:16px;border:1px solid rgba(120,165,225,.16);
-  background:linear-gradient(180deg,#22375a,#16233a);color:#eaf1ff;text-align:left;font-family:inherit;transition:transform .12s,box-shadow .2s}
+  background:linear-gradient(180deg,#2d2266,#1a1240);color:#f0ecff;text-align:left;font-family:inherit;transition:transform .12s,box-shadow .2s}
 .mode:active{transform:scale(.975);box-shadow:0 0 0 1px rgba(103,214,255,.4)}
 .mode .ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex:0 0 auto;
-  background:linear-gradient(160deg,#3a5f92,#1e3556);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+  background:linear-gradient(160deg,#5b46b8,#2b1f66);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 .mode.gold .ico{background:linear-gradient(160deg,#8a6a2c,#5a4318)}
 .mode b{display:block;font-size:13.5px;font-weight:800}
 .mode span{display:block;font-size:10.5px;color:var(--dim);margin-top:2px}
@@ -158,21 +192,31 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070c;color:var(--tx
     <div class="hud-top">
       <div class="cue-avatar"></div>
       <div class="power-wrap"><div id="powerFill"></div></div>
+      <button class="spin-btn" id="spinBtn" aria-label="Shar burish">
+        <div class="ball"><span class="dot" id="spinDot"></span></div>
+        <span class="spin-lbl" id="spinLbl">MARKAZ</span>
+      </button>
       <button class="icon-sq" id="settingsBtn" aria-label="Sozlamalar">⚙</button>
     </div>
 
     <div class="pstack">
       <div class="pcard active" id="p0">
         <div class="ava">S</div>
-        <div class="pmeta"><b id="p0name">SIZ</b><span><i class="star">★</i>1240</span></div>
-        <div class="cnt" id="p0left">7</div>
+        <div class="pnm" id="p0name">SIZ</div>
+        <div class="rt"><span>★</span><span id="p0rt">1240</span></div>
+        <div class="pdots" id="p0balls"></div>
+        <div class="pnum" id="p0left">7</div>
       </div>
       <div class="pcard p2" id="p1">
         <div class="ava">B</div>
-        <div class="pmeta"><b id="p1name">ONE BOT</b><span><i class="star">★</i>1180</span></div>
-        <div class="cnt" id="p1left">7</div>
+        <div class="pnm" id="p1name">ONE BOT</div>
+        <div class="rt"><span>★</span><span id="p1rt">1180</span></div>
+        <div class="pdots" id="p1balls"></div>
+        <div class="pnum" id="p1left">7</div>
       </div>
     </div>
+
+    <div class="trough" id="trough"><div class="cap">NOVDA</div></div>
 
     <div class="turn-badge" id="turnBadge">SIZNING NAVBAT</div>
     <div class="msg" id="msg"></div>
