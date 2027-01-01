@@ -217,7 +217,9 @@ var SECTIONS = [
     sub: "Til kurslari va boshqa kurslar",
     img: './assets/one-edu.jpg',
     items: [
-      { name: "ONE TA'LIM", sub: "Ingliz, rus va turk tillari — noldan", href: './tillar/', img: './assets/one-tillar.jpg', badge: 'YANGI' }
+      { name: 'ONE INGLIZ TILI', sub: "English · A1 dan noldan · 15 dars", href: './tillar/?c=en', img: './assets/one-en.jpg', badge: 'YANGI' },
+      { name: 'ONE RUS TILI', sub: "Русский · A1–C1 kursi tayyorlanmoqda", href: './tillar/?c=ru', img: './assets/one-ru.jpg', badge: 'TEZ ORADA', soon: true },
+      { name: 'ONE TURK TILI', sub: "Türkçe · A1–C1 kursi tayyorlanmoqda", href: './tillar/?c=tr', img: './assets/one-tr.jpg', badge: 'TEZ ORADA', soon: true }
     ]
   }
 ];
@@ -275,7 +277,7 @@ var SECTIONS = [
     var wideLast = s.items.length % 2 === 1;
     grid.innerHTML = s.items.map(function (it, i) {
       var wide = wideLast && i === s.items.length - 1 ? ' wide' : '';
-      return '<a class="tile' + wide + '" href="' + it.href + '">' +
+      return '<a class="tile' + wide + (it.soon ? ' soon' : '') + '" href="' + it.href + '"' + (it.soon ? ' data-soon="1"' : '') + '>' +
         '<img src="' + it.img + '" alt="' + it.name + '" loading="lazy">' +
         (it.badge ? '<span class="tile-badge">' + it.badge + '</span>' : '') +
         '<span class="tile-body"><b>' + it.name + '</b><i>' + it.sub + '</i></span>' +
@@ -296,6 +298,34 @@ var SECTIONS = [
       showHome();
       if (push) history.pushState({ s: null }, '', location.pathname + location.search);
     }
+  }
+
+  /* "Tez orada" kartalari — bo'sh sahifaga olib bormaymiz */
+  grid.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-soon]');
+    if (!a) return;
+    e.preventDefault();
+    hapticSoon();
+    toastSoon();
+  });
+
+  function hapticSoon() {
+    var t = tg();
+    try { t && t.HapticFeedback && t.HapticFeedback.impactOccurred('light'); } catch (e) {}
+  }
+  var soonTimer = null;
+  function toastSoon() {
+    var box = document.getElementById('hubToast');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'hubToast';
+      box.className = 'hub-toast';
+      document.body.appendChild(box);
+    }
+    box.textContent = 'Bu kurs hozircha tayyorlanmoqda — tez orada!';
+    box.classList.add('on');
+    clearTimeout(soonTimer);
+    soonTimer = setTimeout(function () { box.classList.remove('on'); }, 2200);
   }
 
   cards.addEventListener('click', function (e) {

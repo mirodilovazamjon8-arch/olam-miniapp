@@ -1644,6 +1644,24 @@
   /* ===================================================================
      14. ISHGA TUSHIRISH
      =================================================================== */
+  /* Tashqi havoladan til tanlash: /tillar/?c=en  yoki  #en  yoki Telegram start_param */
+  function wantedCourse() {
+    try {
+      const qs = new URLSearchParams(location.search).get('c');
+      const hs = (location.hash || '').replace(/^#\/?/, '');
+      const cand = [qs, hs].filter(Boolean);
+      for (let i = 0; i < cand.length; i++) {
+        const c = courseById(cand[i]);
+        if (c) return c.id;
+      }
+      if (inTg && tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+        const c2 = courseById(tg.initDataUnsafe.start_param);
+        if (c2) return c2.id;
+      }
+    } catch (e) { /* jim */ }
+    return '';
+  }
+
   async function boot() {
     mount();
     applyTheme();
@@ -1664,10 +1682,28 @@
       return;
     }
 
-    const course = courseById(S.lastCourse);
-    const lvl = levelById(S.lastCourse, S.lastLevel);
-    const started = Object.keys(S.lessons).length > 0;
-    go(started && course && lvl && lvl.status === 'active' ? 'map' : 'home');
+    const want = wantedCourse();
+    if (want) {
+      const wc = courseById(want);
+      const firstActive = (wc.levels || []).filter((l) => l.status === 'active')[0];
+      if (wc.status === 'active' && firstActive) {
+        S.lastCourse = want;
+        S.lastLevel = firstActive.id;
+        save();
+        go('map');
+      } else {
+        S.lastCourse = want;
+        R.course = want;
+        save();
+        go('home');
+        setTimeout(() => toast('Bu kurs hozircha tayyorlanmoqda'), 400);
+      }
+    } else {
+      const course = courseById(S.lastCourse);
+      const lvl = levelById(S.lastCourse, S.lastLevel);
+      const started = Object.keys(S.lessons).length > 0;
+      go(started && course && lvl && lvl.status === 'active' ? 'map' : 'home');
+    }
 
     if (inTg) {
       try {
