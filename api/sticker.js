@@ -6,7 +6,7 @@
    ===================================================================== */
 const crypto = require('crypto');
 
-const TOKEN = process.env.BOT_TOKEN || '';
+const TOKEN = process.env.BOT_TOKEN || process.env.TELEGRAM_TOKEN || '';
 const API = (m) => `https://api.telegram.org/bot${TOKEN}/${m}`;
 const MAX_TOTAL = 4 * 1024 * 1024; // 4 MB (Vercel limiti)
 
@@ -86,7 +86,7 @@ async function main(req, res) {
   if (!TOKEN) {
     return res.status(503).json({
       ok: false,
-      error: 'BOT_TOKEN sozlanmagan',
+      error: 'Bot tokeni sozlanmagan',
       hint: 'Vercel → olam-miniapp → Settings → Environment Variables → BOT_TOKEN qo\'shing va redeploy qiling.'
     });
   }
