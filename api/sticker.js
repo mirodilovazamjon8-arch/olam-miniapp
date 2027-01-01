@@ -116,8 +116,10 @@ async function main(req, res) {
 
     let setName = body.setName && /^[A-Za-z0-9_]{3,64}$/.test(body.setName) ? body.setName : '';
     if (action === 'create') {
-      const base = slugify(title);
-      setName = `${base}_by_${botUsername}`.slice(0, 64);
+      // nom takrorlanmasligi uchun qisqa tasodifiy qo'shimcha
+      const base = slugify(title).slice(0, 40);
+      const rnd = Math.random().toString(36).slice(2, 6);
+      setName = `${base}_${rnd}_by_${botUsername}`.slice(0, 64);
     }
     if (!setName) return res.status(400).json({ ok: false, error: 'To\'plam nomi yo\'q' });
 
