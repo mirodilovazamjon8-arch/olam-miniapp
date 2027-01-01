@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#120a06">
+<title>One Futbol — 1v1</title>
+<script src="/assets/tg.js"></script>
+<script src="/assets/one-tg.js"></script>
+<style>
+:root{
+  --bg1:#1d1209; --bg2:#0d0704;
+  --gold:#e9c08a; --gold2:#c2874a; --line:#a0673a55;
+  --txt:#fdf3e6; --dim:#c9a98b;
+  --ok:#63d68a; --bad:#ff6b6b; --blue:#59b6ff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:radial-gradient(120% 80% at 50% 0%,#2a1a10 0%,#150c07 55%,#080403 100%);
+  -webkit-user-select:none;user-select:none;touch-action:none}
+
+/* ---------- o'yin sahnasi (portretda 90° buriladi) ---------- */
+#stage{position:fixed;inset:0;overflow:hidden;background:#0a0603;z-index:1;display:none}
+#stage.on{display:block}
+body.rotate #stage{
+  width:100vh;height:100vw;
+  top:50%;left:50%;right:auto;bottom:auto;
+  transform:translate(-50%,-50%) rotate(90deg);
+}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* ---------- HUD ---------- */
+.hud{position:absolute;inset:0;z-index:4;pointer-events:none;padding:max(6px,env(safe-area-inset-top)) 10px 8px}
+.hud-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hud-mid{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:14px;
+  background:#120a06d9;border:1px solid #ffffff1f;box-shadow:0 8px 20px #00000066;backdrop-filter:blur(6px)}
+.hud-mid .sc{font-size:17px;font-weight:900;letter-spacing:.4px;font-variant-numeric:tabular-nums}
+.hud-mid .sc b{color:var(--gold)}
+.hud-mid .vr{width:1px;height:16px;background:#ffffff26}
+.hud-mid .tm{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
+.hud-mid .tm.gold{color:#ffd76a;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.hud-brand{display:flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;border-radius:12px;
+  background:#120a06c4;border:1px solid #ffffff14}
+.hud-brand img{height:15px;width:auto;display:block;opacity:.95}
+.hud-brand span{font-size:9.5px;font-weight:900;letter-spacing:1.4px;color:#e9c08a;text-transform:uppercase}
+.icon-btn{pointer-events:auto;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;
+  background:#120a06c4;border:1px solid #ffffff1f;color:#f6e2c8;font-size:15px;font-weight:900;
+  box-shadow:0 6px 14px #00000055}
+.icon-btn:active{transform:scale(.93)}
+
+.superwrap{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;width:min(46%,240px);
+  height:9px;border-radius:99px;background:#0c0604cc;border:1px solid #ffffff1f;overflow:hidden;display:none}
+.superwrap.on{display:block}
+.superfill{height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,#6fd7ff,#7cf5c0 45%,#ffe36a 100%);box-shadow:0 0 10px #7cf5c088;transition:width .12s linear}
+.superwrap.ready{border-color:#ffe36a99;box-shadow:0 0 14px #ffe36a55}
+.superwrap.ready .superfill{background:linear-gradient(90deg,#ffe36a,#ff9d3d)}
+.supertag{position:absolute;left:50%;transform:translateX(-50%);bottom:20px;font-size:8.5px;font-weight:900;
+  letter-spacing:1.6px;color:#ffe36a;text-shadow:0 2px 8px #000;display:none}
+.supertag.on{display:block}
+
+/* ---------- boshqaruv ---------- */
+.pad{position:absolute;bottom:10px;z-index:5;display:flex;gap:10px;pointer-events:none}
+.pad.left{left:12px}
+.pad.right{right:12px}
+.btn{pointer-events:auto;display:grid;place-items:center;border-radius:50%;
+  background:linear-gradient(180deg,#3a241566,#180e0773);border:1px solid #ffffff2e;
+  box-shadow:0 8px 18px #0000005c,inset 0 1px 0 #ffffff1f;color:#fdf3e6;
+  -webkit-user-select:none;user-select:none;touch-action:none;transition:transform .06s}
+.btn:active,.btn.on{transform:scale(.93);background:linear-gradient(180deg,#e9c08a,#c2874a);color:#2a1708}
+.btn.mv{width:62px;height:62px;font-size:24px;font-weight:900}
+.btn.act{width:66px;height:66px;font-size:11px;font-weight:900;letter-spacing:.2px;line-height:1.05;text-align:center}
+.btn.act .ic{font-size:20px;display:block;line-height:1}
+.btn.jump{background:linear-gradient(180deg,#2e5f8a66,#12304973);border-color:#59b6ff5c}
+.btn.hi{background:linear-gradient(180deg,#7a4a1e66,#3d230d73);border-color:#e9c08a5c}
+.btn.super{box-shadow:0 0 18px #ffe36a77,0 8px 18px #0000005c;border-color:#ffe36a99}
+
+/* ---------- xabarlar ---------- */
+#msg{position:absolute;inset:0;z-index:6;display:grid;place-items:center;pointer-events:none;opacity:0}
+#msg.on{opacity:1}
+#msg b{font-size:min(16vw,74px);font-weight:900;letter-spacing:2px;color:#fff;
+  text-shadow:0 6px 0 #b4562a,0 12px 34px #000000aa;transform:scale(.5);
+  animation:pop .55s cubic-bezier(.2,1.6,.4,1) forwards}
+#msg small{display:block;text-align:center;margin-top:6px;font-size:13px;font-weight:900;letter-spacing:3px;color:#ffe36a;text-shadow:0 3px 10px #000}
+@keyframes pop{to{transform:scale(1)}}
+.toast{position:absolute;left:50%;bottom:76px;transform:translate(-50%,12px);z-index:7;
+  padding:9px 16px;border-radius:14px;background:#160c07ee;border:1px solid var(--line);
+  font-size:12.5px;font-weight:700;color:#f6e2c8;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- ekranlar ---------- */
+.screen{position:fixed;inset:0;z-index:8;display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+  padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 68px);
+  background:radial-gradient(120% 70% at 50% 0%,#2b1a10ee 0%,#150c07f5 58%,#0a0503fa 100%)}
+.screen.on{display:flex}
+.s-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.s-head .back{width:40px;height:40px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;
+  border:1px solid var(--line);background:#ffffff0d;color:#f4d9b6;font-size:22px;font-weight:900;padding-bottom:3px}
+.s-head img{height:24px;width:auto}
+.s-head .sp{flex:1}
+.badge{font-size:9.5px;font-weight:900;letter-spacing:1.8px;color:#2a1708;background:linear-gradient(160deg,#f4d9b6,#d9a870);
+  padding:4px 9px;border-radius:99px}
+
+.s-head,.hero,.sec-lbl,.modes,.diffs,.chars,.play{flex:0 0 auto}
+.hero{position:relative;border-radius:22px;overflow:hidden;height:132px;margin-bottom:14px;
+  border:1px solid var(--line);box-shadow:0 18px 38px #00000066}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:60% 42%;display:block}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c0603f2 0%,#0c0603a8 44%,#0c06030d 82%)}
+.hero-tx{position:absolute;inset:auto 0 0 0;z-index:2;padding:12px 14px}
+.hero-tx .t1{font-size:9px;font-weight:900;letter-spacing:2.6px;color:#e8bf93}
+.hero-tx .t2{font-size:26px;font-weight:900;letter-spacing:-.6px;line-height:1.05;margin-top:3px;
+  background:linear-gradient(180deg,#fffaf1,#f0d3ac 60%,#d3a273);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-tx .t3{font-size:10.5px;color:#cdb49c;margin-top:4px}
+
+.sec-lbl{font-size:9.5px;font-weight:900;letter-spacing:2.4px;color:#c9a081;margin:2px 0 8px}
+.modes{display:grid;gap:10px;margin-bottom:14px}
+.mode{position:relative;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:18px;
+  background:linear-gradient(150deg,#2b1a10,#1b1009 70%);border:1px solid var(--line);
+  box-shadow:0 10px 22px #00000045,inset 0 1px 0 #ffffff10;cursor:pointer}
+.mode:active{transform:scale(.985)}
+.mode .m-ic{width:44px;height:44px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(160deg,#ffffff12,#ffffff04);border:1px solid #c08a5659}
+.mode .m-tx{flex:1;min-width:0}
+.mode .m-tx b{display:block;font-size:15.5px;font-weight:900}
+.mode .m-tx i{display:block;font-style:normal;font-size:10.5px;color:#bfa189;margin-top:2px;line-height:1.3}
+.mode .m-go{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:900;
+  color:#2a1708;background:linear-gradient(160deg,#f4d9b6,#d9a870)}
+.mode.soon{opacity:.55}
+.mode .tag{position:absolute;right:12px;top:-8px;font-size:8.5px;font-weight:900;letter-spacing:1.4px;
+  color:#2a1708;background:#e9b98a;padding:3px 7px;border-radius:99px}
+
+.diffs{display:flex;gap:8px;margin-bottom:14px}
+.diff{flex:1;padding:10px 0;border-radius:14px;text-align:center;font-size:12px;font-weight:900;
+  color:#e6cdb4;background:#ffffff0a;border:1px solid var(--line)}
+.diff.on{background:linear-gradient(160deg,#f4d9b6,#d9a870);color:#2a1708;border-color:#e6bc9a}
+
+.chars{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.ch{position:relative;border-radius:16px;padding:8px 6px 7px;text-align:center;cursor:pointer;
+  background:linear-gradient(160deg,#2b1a10,#1b1009);border:1px solid var(--line)}
+.ch.on{border-color:#e9c08a;box-shadow:0 0 0 1px #e9c08a66,0 10px 22px #00000055}
+.ch img,.ch canvas{width:100%;aspect-ratio:1;border-radius:12px;display:block;object-fit:cover;background:#1a0f08}
+.ch b{display:block;margin-top:5px;font-size:11.5px;font-weight:900}
+.ch span{display:block;font-size:9px;color:#b3937a;margin-top:1px}
+
+.play{position:sticky;bottom:0;z-index:3;margin-top:auto;padding:10px 0 2px;
+  background:linear-gradient(180deg,#150c0700 0%,#150c07d9 42%,#150c07 100%)}
+.btn-big{width:100%;height:54px;border-radius:18px;border:0;font-family:inherit;font-size:16px;font-weight:900;
+  color:#2a1708;background:linear-gradient(160deg,#f8ddb8,#dfae76);
+  box-shadow:0 14px 28px #00000066,inset 0 1px 0 #ffffff8a}
+.btn-big:active{transform:scale(.98)}
+.btn-ghost{width:100%;height:46px;border-radius:16px;font-family:inherit;font-size:13.5px;font-weight:800;
+  color:#f4d9b6;background:#ffffff0d;border:1px solid var(--line);margin-top:9px}
+
+/* landshaft (o'yin yo'nalishi) */
+@media (orientation: landscape) and (max-height: 560px){
+  .screen{padding:8px 12px calc(env(safe-area-inset-bottom) + 58px)}
+  .s-head{margin-bottom:6px}
+  .s-head img{height:19px}
+  .hero{height:84px;margin-bottom:8px}
+  .ch img,.ch canvas{width:72px;height:72px;aspect-ratio:1;object-fit:cover;margin:0 auto;border-radius:10px}
+  .hero-tx .t2{font-size:20px}
+  .hero-tx .t3{display:none}
+  .modes{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
+  .mode{padding:9px 10px;gap:9px}
+  .mode .m-ic{width:34px;height:34px;font-size:17px;border-radius:11px}
+  .mode .m-tx b{font-size:13.5px}
+  .mode .m-tx i{font-size:9.5px}
+  .mode .m-go{width:24px;height:24px;font-size:14px}
+  .diffs{margin-bottom:9px}
+  .chars{grid-template-columns:repeat(6,1fr);gap:7px}
+  .ch{padding:5px 4px 5px}
+  .ch b{font-size:10px;margin-top:3px}
+  .ch span{display:none}
+  .sec-lbl{margin:0 0 5px;font-size:8.5px}
+  .play{padding-top:8px}
+  .btn-big{height:44px;font-size:14px;border-radius:14px}
+  .btn-ghost{height:38px;font-size:12px;margin-top:6px}
+}
+
+/* natija */
+#end .res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+#end .res .big{font-size:34px;font-weight:900;letter-spacing:-.5px}
+#end .res .sc{font-size:46px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:2px}
+#end .res .sub{font-size:12.5px;color:#bfa189}
+
+/* yuklanish */
+#boot{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0b0604}
+#boot .b{text-align:center}
+#boot img{height:34px;margin-bottom:14px}
+#boot .bar{width:150px;height:4px;border-radius:99px;background:#ffffff1a;overflow:hidden;margin:0 auto}
+#boot .bar i{display:block;height:100%;width:35%;border-radius:99px;background:linear-gradient(90deg,#e9c08a,#c2874a);
+  animation:load 1s ease-in-out infinite alternate}
+@keyframes load{to{transform:translateX(180%)}}
+#boot.off{display:none}
+</style>
+</head>
+<body>
+
+<div id="boot"><div class="b"><img src="/assets/one-text.png" alt="One"><div class="bar"><i></i></div></div></div>
+
+<!-- ================= O'YIN ================= -->
+<div id="stage">
+  <canvas id="view"></canvas>
+
+  <div class="hud">
+    <div class="hud-row">
+      <div class="hud-brand"><img src="/assets/one-text.png" alt="One"><span>Futbol</span></div>
+      <div class="hud-mid">
+        <div class="sc"><b id="scP">0</b></div>
+        <div class="vr"></div>
+        <div class="tm" id="timer">1:30</div>
+        <div class="vr"></div>
+        <div class="sc"><b id="scB">0</b></div>
+      </div>
+      <div class="icon-btn" id="pauseBtn" role="button" aria-label="Pauza">II</div>
+    </div>
+    <div class="supertag" id="superTag">SUPER TAYYOR</div>
+    <div class="superwrap" id="superWrap"><div class="superfill" id="superFill"></div></div>
+  </div>
+
+  <div class="pad left">
+    <div class="btn mv" id="btnL" data-k="left" aria-label="Chapga">◀</div>
+    <div class="btn mv" id="btnR" data-k="right" aria-label="O'ngga">▶</div>
+  </div>
+  <div class="pad right">
+    <div class="btn act hi" id="btnH" data-k="high" aria-label="Baland tepish"><span class="ic">▲</span>Baland</div>
+    <div class="btn act jump" id="btnJ" data-k="jump" aria-label="Sakrash"><span class="ic">↑</span>Sakrash</div>
+    <div class="btn act" id="btnK" data-k="kick" aria-label="Tepish"><span class="ic">⚽</span>Tepish</div>
+  </div>
+
+  <div id="msg"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- ================= BOSH MENYU ================= -->
+<div class="screen on" id="home">
+  <div class="s-head">
+    <div class="back" id="backHome">‹</div>
+    <img src="/assets/one-text.png" alt="One">
+    <div class="sp"></div>
+    <div class="badge">1v1</div>
+  </div>
+
+  <div class="hero">
+    <img src="/assets/one-futbol.jpg" alt="One Futbol">
+    <div class="hero-tx">
+      <div class="t1">ONE O'YINLAR</div>
+      <div class="t2">One Futbol</div>
+      <div class="t3">Katta boshli futbol · 90 soniya · 1v1</div>
+    </div>
+  </div>
+
+  <div class="sec-lbl">REJIM</div>
+  <div class="modes">
+    <div class="mode" id="modeBot">
+      <div class="m-ic">🤖</div>
+      <div class="m-tx"><b>Bot bilan</b><i>Oson · O'rta · Qiyin</i></div>
+      <div class="m-go">›</div>
+    </div>
+    <div class="mode soon" id="modeFriend">
+      <span class="tag">2-QADAM</span>
+      <div class="m-ic">👥</div>
+      <div class="m-tx"><b>Do'st bilan</b><i>Xona ochish · Kod kiritish (onlayn)</i></div>
+      <div class="m-go">›</div>
+    </div>
+  </div>
+
+  <div class="sec-lbl">QIYINLIK</div>
+  <div class="diffs" id="diffs">
+    <div class="diff" data-d="easy">Oson</div>
+    <div class="diff on" data-d="medium">O'rta</div>
+    <div class="diff" data-d="hard">Qiyin</div>
+  </div>
+
+  <div class="sec-lbl">QAHROMON</div>
+  <div class="chars" id="charGrid"></div>
+
+  <div class="play">
+    <button class="btn-big" id="playBtn">O'ynashni boshlash</button>
+  </div>
+</div>
+
+<!-- ================= NATIJA ================= -->
+<div class="screen" id="end">
+  <div class="s-head">
+    <div class="back" id="backEnd">‹</div>
+    <img src="/assets/one-text.png" alt="One">
+    <div class="sp"></div>
+  </div>
+  <div class="res">
+    <div class="big" id="endTitle">G'alaba!</div>
+    <div class="sc" id="endScore">0 : 0</div>
+    <div class="sub" id="endSub">Ajoyib o'yin!</div>
+  </div>
+  <button class="btn-big" id="againBtn">Yana o'ynash</button>
+  <button class="btn-ghost" id="menuBtn">Menyuga qaytish</button>
+</div>
+
+<!-- ================= PAUZA ================= -->
+<div class="screen" id="pause">
+  <div class="s-head">
+    <div class="back" id="backPause">‹</div>
+    <img src="/assets/one-text.png" alt="One">
+    <div class="sp"></div>
+  </div>
+  <div class="res" style="flex:1;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900">
+    Pauza
+  </div>
+  <button class="btn-big" id="resumeBtn">Davom etish</button>
+  <button class="btn-ghost" id="restartBtn">Boshidan boshlash</button>
+  <button class="btn-ghost" id="quitBtn">Menyuga chiqish</button>
+</div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
