@@ -145,9 +145,9 @@ async function main(req, res) {
     const me = await tg('getMe', {});
     const botUsername = me.username || 'OnesuperApp';
 
-    // diqqat: Telegram to'plam ostida bot nomini (@onesuperapp) O'ZI ko'rsatadi,
-    // shuning uchun sarlavhaga qo'shimcha yozilmaydi — takror bo'lmasin.
-    let title = String(body.title || 'ONE to\'plam').replace(/\s*@\S+\s*$/, '').trim().slice(0, 64) || 'ONE to\'plam';
+    // Bot manzili sarlavhada FAQAT BIR MARTA yoziladi (bitta joy: shu yer).
+    let title = String(body.title || 'ONE to\'plam').replace(/\s*@\S+\s*$/, '').trim().slice(0, 48) || 'ONE to\'plam';
+    title = (title + ' @' + botUsername).slice(0, 64);
 
     let setName = body.setName && /^[A-Za-z0-9_]{3,64}$/.test(body.setName) ? body.setName : '';
     if (action === 'create') {
