@@ -67,5 +67,12 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/bg.py": {
+      "includeFiles": "api/models/**",
+      "memory": 1024,
+      "maxDuration": 60
+    }
+  }
 }
