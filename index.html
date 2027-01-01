@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="One">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="application-name" content="One">
-<link rel="stylesheet" href="./one.css?v=5">
+<link rel="stylesheet" href="./one.css?v=7">
 </head>
 <body>
 <div class="app">
@@ -34,7 +34,12 @@
         </svg>
         <span class="ts-tx">Yordam va fikr</span>
       </button>
-      <span class="status-pill"><i></i>ONE</span>
+      <span class="top-coins" id="coinsChip" title="Coin balansi">
+        <span class="coin-ic" aria-hidden="true">O</span><b id="coinsVal">0</b>
+      </span>
+      <div class="top-user" id="userAva" role="img" aria-label="Foydalanuvchi profili">
+        <span id="userInit">O</span>
+      </div>
     </div>
   </header>
 
@@ -367,5 +372,6 @@ var SECTIONS = [
 })();
 </script>
 <script src="./assets/one-help.js?v=1"></script>
+<script src="./assets/one-user.js?v=1"></script>
 </body>
 </html>
