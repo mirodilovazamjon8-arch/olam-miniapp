@@ -340,9 +340,17 @@ const scene = new THREE.Scene();
 })();
 
 mark('osmon tayyor');
+/* kamera: yon tomondan, sal perspektiva bilan (kichik yaw) */
+const CAM = {
+  dist: 20.5,      // kameradan maydon markazigacha
+  height: 7.0,     // balandlik
+  look: 3.5,       // qarash nuqtasi balandligi
+  fitHalf: 18.2,   // gorizontal sig'adigan yarim kenglik (maydon 14 + darvoza + zaxira)
+  yaw: 2.2         // yon tomonga siljish -> hajmli ko'rinish
+};
 const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 300);
-camera.position.set(0, 7.4, 19.5);
-const camTarget = new THREE.Vector3(0, 3.6, 0);
+camera.position.set(CAM.yaw, CAM.height, CAM.dist);
+const camTarget = new THREE.Vector3(0, CAM.look, 0);
 
 /* yorug'lik */
 const hemi = new THREE.HemisphereLight(0xbcd2ff, 0x2a1a10, 0.85);
@@ -1080,7 +1088,7 @@ function updateBot(dt) {
 }
 
 /* ---------------------------------------------------------------- kadr */
-let lastT = performance.now(), acc = 0, camX = 0, hudTick = 0;
+let lastT = performance.now(), acc = 0, camX = 0, camY = 3.5, hudTick = 0;
 const FIXED = 1 / 120;
 
 let stillFrames = 0;
@@ -1132,18 +1140,18 @@ function frame(now) {
   if (G.shake > 0.001) {
     G.shake *= Math.pow(0.02, dt);
     camera.position.set(
-      Math.sin(t * 61) * G.shake * 0.5,
-      7.4 + Math.cos(t * 77) * G.shake * 0.35,
-      19.5 + Math.sin(t * 53) * G.shake * 0.3
+      CAM.yaw + camX + Math.sin(t * 61) * G.shake * 0.55,
+      CAM.height + Math.cos(t * 77) * G.shake * 0.4,
+      CAM.dist + Math.sin(t * 53) * G.shake * 0.3
     );
   } else {
-    camera.position.x = lerp(camera.position.x, 0, Math.min(1, dt * 6));
-    camera.position.y = lerp(camera.position.y, 7.4, Math.min(1, dt * 6));
-    camera.position.z = lerp(camera.position.z, 19.5, Math.min(1, dt * 6));
+    camera.position.y = lerp(camera.position.y, CAM.height, Math.min(1, dt * 6));
+    camera.position.z = lerp(camera.position.z, CAM.dist, Math.min(1, dt * 6));
   }
-  camX = lerp(camX, ball.x * 0.05, Math.min(1, dt * 3));
-  camera.position.x += camX;
-  camera.lookAt(camTarget.x + ball.x * 0.06, camTarget.y, camTarget.z);
+  camX = lerp(camX, ball.x * 0.055, Math.min(1, dt * 2.6));
+  camY = lerp(camY, clamp(CAM.look + (ball.y - 1) * 0.14, CAM.look, 5.4), Math.min(1, dt * 2.2));
+  if (G.shake <= 0.001) camera.position.x = CAM.yaw + camX;
+  camera.lookAt(camTarget.x + ball.x * 0.07, camY, camTarget.z);
 
   // gol pauzasi
   if (G.state === 'goal') {
@@ -1371,11 +1379,10 @@ function resize() {
   if (w < 2 || h < 2) return;
   renderer.setSize(w, h, false);
   const aspect = w / h;
-  // maydon kengligi sig'ishini ta'minlaymiz
-  const dist = 19.5;
-  const hFov = 2 * Math.atan(17.6 / dist);
+  // maydon kengligi (darvoza bilan) ekranga sig'ishini ta'minlaymiz
+  const hFov = 2 * Math.atan(CAM.fitHalf / CAM.dist);
   const vFov = 2 * Math.atan(Math.tan(hFov / 2) / aspect);
-  camera.fov = clamp(THREE.MathUtils.radToDeg(vFov), 26, 78);
+  camera.fov = clamp(THREE.MathUtils.radToDeg(vFov), 26, 82);
   camera.aspect = aspect;
   camera.updateProjectionMatrix();
 }
@@ -1407,4 +1414,4 @@ requestAnimationFrame(frame);
 
 // tashqi test uchun
 mark('start tugadi');
-window.ONE_FUTBOL = { G, ball, startMatch, kickOff, CHARS, shot: () => { try { return canvasEl.toDataURL('image/png'); } catch (e) { return ''; } }, get player() { return player; }, get bot() { return bot; } };
+window.ONE_FUTBOL = { G, ball, startMatch, kickOff, CHARS, camera, THREE, project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(3), +v.y.toFixed(3)]; }, shot: () => { try { return canvasEl.toDataURL('image/png'); } catch (e) { return ''; } }, get player() { return player; }, get bot() { return bot; } };
