@@ -827,8 +827,14 @@ async function publishToBot(pack, action, items){
   $('#botOpen').textContent = 'YUBORILMOQDA…';
   var initData = getInitData();
   if(!initData){
-    botState(pack, 'err', 'Telegram ma\'lumoti topilmadi. Ilovani @OnesuperApp menyusidan qayta oching.');
-    botPrimary();
+    $('#botChat').innerHTML = packBubble(pack) +
+      botBubble('⚠️ <b>Telegram ma\'lumoti kelmadi</b><br>Bu odatda ilova Telegram tashqarisida ochilganda bo\'ladi.<br><br>' +
+        'Pastdagi tugma bilan @' + BOT + ' botini ochib, <b>menyu tugmasi</b> orqali ilovani qayta oching.');
+    $('#botview').classList.add('on');
+    var b = $('#botOpen');
+    b.textContent = 'BOTNI OCHISH';
+    b.onclick = function(){ openTgLink('https://t.me/' + BOT); };
+    haptic('err');
     return;
   }
   try{
