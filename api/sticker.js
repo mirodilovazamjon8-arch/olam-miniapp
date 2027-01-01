@@ -92,6 +92,14 @@ async function main(req, res) {
   }
 
   const body = req.body || {};
+  if (body.action === 'info') {
+    try {
+      const me = await tg('getMe', {});
+      return res.status(200).json({ ok: true, id: me.id, username: me.username, name: me.first_name, canJoin: me.can_join_groups });
+    } catch (e) {
+      return res.status(400).json({ ok: false, error: String(e.message || e) });
+    }
+  }
   const auth = verifyInitData(body.initData);
   if (!auth.ok) return res.status(401).json({ ok: false, error: auth.error });
   const userId = auth.user.id;

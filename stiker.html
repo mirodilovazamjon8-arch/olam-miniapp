@@ -761,6 +761,23 @@ function openTgLink(url){
   try{ window.open(url, '_blank'); }catch(e){ location.href = url; }
 }
 
+/* initData ni uch xil manbadan olamiz (Telegram ba'zan hash orqali beradi) */
+function getInitData(){
+  try{
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if(tg && tg.initData) return tg.initData;
+    var h = (location.hash || '').replace(/^#/, '');
+    if(h){
+      var p = new URLSearchParams(h);
+      var d = p.get('tgWebAppData');
+      if(d) return d;
+    }
+    var ip = window.Telegram && window.Telegram.WebView && window.Telegram.WebView.initParams;
+    if(ip && ip.tgWebAppData) return decodeURIComponent(ip.tgWebAppData);
+  }catch(e){}
+  return '';
+}
+
 function packSize(pack){ return pack.type === 'emoji' ? '100×100' : '512×512'; }
 
 function botBubble(html){
@@ -808,10 +825,9 @@ async function publishToBot(pack, action, items){
   pack._retry = { action: action, items: items };
   botState(pack, 'sending');
   $('#botOpen').textContent = 'YUBORILMOQDA…';
-  var tgApp = window.Telegram && window.Telegram.WebApp;
-  var initData = (tgApp && tgApp.initData) || '';
+  var initData = getInitData();
   if(!initData){
-    botState(pack, 'err', 'Bu sahifa Telegram ichida ochilishi kerak (initData topilmadi).');
+    botState(pack, 'err', 'Telegram ma\'lumoti topilmadi. Ilovani @OnesuperApp menyusidan qayta oching.');
     botPrimary();
     return;
   }
