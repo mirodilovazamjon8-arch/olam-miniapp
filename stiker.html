@@ -183,6 +183,32 @@ input{font-family:inherit}
 .chatprev .row.them .bub{border-bottom-left-radius:6px}
 .chatprev .bub img{width:100%;height:100%;object-fit:contain;padding:4px}
 .chatprev .empty-b{width:62px;height:62px;border-radius:16px;border:1px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:18px}
+
+/* ---- fonni olib tashlash kartasi ---- */
+.bgcard[hidden]{display:none}
+.bgcard{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.bg-prev{display:grid;grid-template-columns:1fr;gap:8px}
+.bgcard.cut .bg-prev{grid-template-columns:1fr 1fr}
+.bg-prev .half{display:none}
+.bg-prev .half.before,.bgcard.cut .half.after{display:block}
+.bg-prev .half{position:relative}
+.bg-prev .tag{position:absolute;top:6px;left:6px;z-index:2;font-size:9.5px;font-weight:800;letter-spacing:.1em;
+  padding:3px 7px;border-radius:7px;background:#000000a8;color:#fff}
+.chk{border-radius:12px;overflow:hidden;aspect-ratio:1/1;display:grid;place-items:center;padding:8px;
+  background-color:#2b2622;
+  background-image:linear-gradient(45deg,#3a332d 25%,transparent 25%),linear-gradient(-45deg,#3a332d 25%,transparent 25%),
+                   linear-gradient(45deg,transparent 75%,#3a332d 75%),linear-gradient(-45deg,transparent 75%,#3a332d 75%);
+  background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+.chk img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.bg-actions{display:flex;gap:8px;margin-top:10px}
+.bg-actions .cta{flex:1 1 auto;min-width:0;white-space:nowrap;padding:13px 10px;font-size:12px;letter-spacing:.4px}
+.bg-actions .cta.slim{flex:0 0 auto;padding:13px 14px;font-size:12px;letter-spacing:.3px}
+.bg-load[hidden]{display:none}
+.bg-load{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:12px;color:var(--sand-soft)}
+.spin{width:14px;height:14px;border:2px solid #d9a87040;border-top-color:var(--sand);border-radius:50%;
+  display:inline-block;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bg-hint{font-size:10.5px;line-height:1.5;color:var(--muted);margin:8px 2px 0}
 .hint{font-size:11px;line-height:1.5;color:var(--muted);margin:10px 2px 0}
 .hint b{color:var(--sand-soft)}
 
@@ -303,6 +329,19 @@ input{font-family:inherit}
 
     <div class="grid" id="items"></div>
     <button class="add-tile" id="addTile">+ Rasm qo'shish</button>
+
+    <div class="bgcard" id="bgCard" hidden>
+      <div class="bg-prev">
+        <div class="half before"><span class="tag" id="bgTag1">OLDIN</span><div class="chk"><img id="bgBefore" alt=""></div></div>
+        <div class="half after"><span class="tag">KEYIN</span><div class="chk"><img id="bgAfter" alt=""></div></div>
+      </div>
+      <div class="bg-actions">
+        <button class="cta" id="bgCut">🪄 Fonni olib tashlash</button>
+        <button class="cta ghost slim" id="bgUndo" hidden>Bekor qilish</button>
+      </div>
+      <div class="bg-load" id="bgLoad" hidden><span class="spin"></span> Fon olib tashlanmoqda…</div>
+      <p class="bg-hint" id="bgHint">Ochiq fondagi rasm uchun eng yaxshi natija. Shaffoflik saqlanadi, chetlari kesiladi.</p>
+    </div>
 
     <p class="hint" id="createHint">Stiker uchun <b>512×512</b> o'lcham, fon avtomatik shaffof bo'ladi.</p>
     <div class="chatprev" id="chatPrev"></div>
@@ -429,8 +468,16 @@ function loadImg(src){
 
 /* rasmni kvadratga sig'diradi (contain) — fon shaffof qoladi */
 async function processImage(file, type){
+  if(file.size > 10 * 1024 * 1024) throw new Error('Rasm juda katta — 10 MB dan kichik rasm tanlang');
   var dataUrl = await readFile(file);
   var img = await loadImg(dataUrl);
+  /* fonni olib tashlash uchun xom nusxa: uzun tomoni 1024, siqilgan */
+  var rk = Math.min(1, 1024 / Math.max(img.width, img.height));
+  var rc = document.createElement('canvas');
+  rc.width = Math.round(img.width * rk); rc.height = Math.round(img.height * rk);
+  rc.getContext('2d').drawImage(img, 0, 0, rc.width, rc.height);
+  var raw = rc.toDataURL('image/webp', 0.92);
+  if(raw.indexOf('data:image/webp') !== 0) raw = rc.toDataURL('image/png');
   var size = SIZE[type] || 512;
   var c = document.createElement('canvas');
   c.width = size; c.height = size;
@@ -443,7 +490,7 @@ async function processImage(file, type){
   g.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
   var out = c.toDataURL('image/webp', 0.9);
   if(out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/png');
-  return { id: uid(), data: out, w: size, h: size, src: file.name || '', emoji: '😀' };
+  return { id: uid(), data: out, raw: raw, cut: false, w: size, h: size, src: file.name || '', emoji: '😀' };
 }
 
 /* =====================================================================
@@ -651,6 +698,7 @@ function syncCreate(){
     ? ('Qo\'shish · ' + draft.items.length + ' ta yangi')
     : (draft.items.length ? 'Yangi to\'plam · ' + draft.items.length + ' ta' : 'Yangi to\'plam');
   renderChatPreview();
+  bgRender();
 }
 function renderChatPreview(){
   var box = $('#chatPrev');
@@ -663,7 +711,11 @@ function renderChatPreview(){
 
 $('#items').addEventListener('click', function(e){
   var d = e.target.closest('[data-del]');
-  if(!d) return;
+  if(!d){
+    var t = e.target.closest('.tile');
+    if(t){ bgIdx = +t.getAttribute('data-i'); bgRender(); }
+    return;
+  }
   draft.items.splice(+d.getAttribute('data-del'), 1);
   haptic('light');
   syncCreate();
@@ -686,6 +738,79 @@ $('#typeRow').addEventListener('click', function(e){
   syncCreate();
 });
 
+
+/* =====================================================================
+   6b) FONNI OLIB TASHLASH (server: /api/bg — ochiq manbali U2Net)
+   ===================================================================== */
+var bgIdx = 0, bgBusy = false;
+
+function bgCurrent(){
+  if(!draft.items.length){ bgIdx = 0; return null; }
+  if(bgIdx < 0 || bgIdx >= draft.items.length) bgIdx = draft.items.length - 1;
+  return draft.items[bgIdx];
+}
+
+function bgRender(){
+  var card = $('#bgCard');
+  if(!card) return;
+  var it = bgCurrent();
+  if(!it){ card.hidden = true; card.classList.remove('cut'); return; }
+  card.hidden = false;
+  card.classList.toggle('cut', !!it.cut);
+  $('#bgBefore').src = it.raw || it.data;
+  $('#bgAfter').src = it.data;
+  $('#bgUndo').hidden = !it.cut;
+  $('#bgCut').textContent = it.cut ? '🪄 Qayta ishlash' : '🪄 Fonni olib tashlash';
+  $('#bgTag1').textContent = draft.items.length > 1 ? ('OLDIN · ' + (bgIdx + 1) + '/' + draft.items.length) : 'OLDIN';
+}
+
+async function bgRemove(){
+  var it = bgCurrent();
+  if(!it || bgBusy) return;
+  bgBusy = true;
+  $('#bgLoad').hidden = false;
+  $('#bgCut').disabled = true;
+  $('#bgUndo').disabled = true;
+  try{
+    var r = await fetch('/api/bg', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ image: it.raw || it.data, mode: draft.type })
+    });
+    var j = null;
+    try{ j = await r.json(); }catch(e){}
+    if(!r.ok || !j || !j.ok) throw new Error((j && j.error) || 'Server javob bermadi — qaytadan urinib ko\'ring');
+    if(!it.cut) it.orig = it.data;
+    it.data = j.dataUrl;
+    it.cut = true;
+    it.bytes = j.bytes;
+    haptic('ok');
+    toast('Fon olib tashlandi');
+  }catch(e){
+    haptic('err');
+    var m = String(e && e.message || '');
+    if(m === 'Failed to fetch' || m.indexOf('NetworkError') > -1) m = 'Internet aloqasi yo\'q — qaytadan urinib ko\'ring';
+    toast(m);
+  }
+  bgBusy = false;
+  $('#bgLoad').hidden = true;
+  $('#bgCut').disabled = false;
+  $('#bgUndo').disabled = false;
+  syncCreate();
+}
+
+function bgUndoCut(){
+  var it = bgCurrent();
+  if(!it || !it.cut) return;
+  it.data = it.orig || it.data;
+  it.cut = false;
+  haptic('light');
+  syncCreate();
+}
+
+$('#bgCut').onclick = function(){ haptic('light'); bgRemove(); };
+$('#bgUndo').onclick = function(){ bgUndoCut(); };
+
 $('#actFromImage').onclick = function(){ haptic('light'); openCreate('image'); };
 $('#createBack').onclick = function(){ closeCreate(); };
 $('#addTile').onclick = function(){ $('#filePick').click(); };
@@ -700,6 +825,7 @@ $('#filePick').addEventListener('change', async function(e){
     try{
       var it = await processImage(files[i], draft.type);
       draft.items.push(it); added++;
+      bgIdx = draft.items.length - 1;
     }catch(err){}
   }
   if(added){
