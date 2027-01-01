@@ -19,97 +19,104 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 8
 .app{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 6px) 7px calc(env(safe-area-inset-bottom) + 7px);max-width:520px;margin:0 auto}
 
 /* ---------------- panel ---------------- */
-.panel{position:relative;flex:1;min-height:0;border-radius:28px;overflow:hidden;
-  background:
-    radial-gradient(90% 55% at 50% 8%,rgba(120,96,255,.30) 0%,rgba(60,40,140,.12) 45%,rgba(0,0,0,0) 72%),
-    radial-gradient(120% 90% at 50% 100%,#1b1440 0%,#140e33 45%,#0a0722 100%);
-  box-shadow:0 20px 50px rgba(0,0,0,.7),inset 0 1px 0 rgba(190,170,255,.10),0 0 0 1px rgba(124,102,220,.22)}
+.panel{position:relative;flex:1;min-height:0;border-radius:26px;overflow:hidden;
+  background:radial-gradient(120% 85% at 50% 42%,#243352 0%,#1b2740 46%,#101828 100%);
+  box-shadow:0 18px 44px rgba(0,0,0,.7),inset 0 1px 0 rgba(200,220,255,.07),0 0 0 1px rgba(90,120,170,.25)}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block}
 .vig{position:absolute;inset:0;pointer-events:none;z-index:2;
-  background:radial-gradient(88% 60% at 50% 46%,rgba(0,0,0,0) 52%,rgba(6,3,20,.5) 100%)}
+  background:radial-gradient(86% 62% at 50% 48%,rgba(0,0,0,0) 58%,rgba(10,16,28,.55) 100%)}
 
-/* ---------------- yuqori panel ---------------- */
-.hud-top{position:absolute;top:9px;left:9px;right:9px;display:flex;align-items:center;gap:7px;z-index:5;pointer-events:none}
-.cue-avatar{width:34px;height:34px;border-radius:50%;flex:0 0 auto;
-  background:radial-gradient(circle at 32% 28%,#fff 0%,#f2f1e9 44%,#c6c4b8 100%);
-  box-shadow:0 3px 10px rgba(0,0,0,.55),inset -2px -3px 6px rgba(0,0,0,.13);position:relative}
-.cue-avatar::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#d8443a;box-shadow:inset 0 -1px 2px rgba(0,0,0,.35)}
-.power-wrap{flex:1;height:12px;border-radius:7px;background:rgba(6,11,20,.85);box-shadow:inset 0 1px 3px rgba(0,0,0,.8);overflow:hidden;position:relative;border:1px solid rgba(120,160,220,.16)}
-#powerFill{height:100%;width:0%;border-radius:8px;transition:width .07s linear;
-  background:linear-gradient(90deg,#8effd0,#4be0a8 40%,#ffd166 72%,#ff5b7d);
-  box-shadow:0 0 14px rgba(90,230,180,.55)}
-.power-wrap::after{content:"KUCH";position:absolute;left:8px;top:50%;transform:translateY(-50%);
-  font-size:7px;font-weight:900;letter-spacing:1.6px;color:rgba(255,255,255,.55);pointer-events:none}
-.spin-btn{pointer-events:auto;width:36px;height:36px;border-radius:12px;flex:0 0 auto;position:relative;
-  border:1px solid rgba(150,120,255,.35);background:linear-gradient(180deg,#2b2160,#171034);
-  box-shadow:0 5px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);display:grid;place-items:center}
-.spin-btn:active{transform:scale(.92)}
-.spin-btn .ball{width:20px;height:20px;border-radius:50%;
-  background:radial-gradient(circle at 34% 30%,#fff 0%,#efece2 52%,#c9c5b6 100%);
-  box-shadow:inset -1px -2px 3px rgba(0,0,0,.2);position:relative}
-.spin-btn .dot{position:absolute;width:6px;height:6px;border-radius:50%;background:#ff5b7d;
-  box-shadow:0 0 8px rgba(255,90,125,.9);left:50%;top:50%;transform:translate(-50%,-50%);transition:all .18s}
-.spin-btn .spin-lbl{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);font-size:6.5px;
-  font-weight:900;letter-spacing:.6px;color:var(--dim);white-space:nowrap}
-#powerFill.hot{background:linear-gradient(90deg,#ffb020,#ff5b3d 60%,#ff2d55)}
-.icon-sq{pointer-events:auto;width:34px;height:34px;border-radius:11px;border:1px solid rgba(140,180,255,.2);
-  background:linear-gradient(180deg,#243a5c,#152238);color:#cfe2ff;font-size:15px;display:grid;place-items:center;
-  box-shadow:0 4px 12px rgba(0,0,0,.4)}
-.icon-sq:active{transform:scale(.92)}
+/* ---------------- yuqori panel: spin · kuch · tayoq ---------------- */
+.topbar{position:absolute;top:8px;left:8px;right:8px;height:46px;z-index:6;display:flex;align-items:center;gap:8px}
+.spin-btn{width:46px;height:46px;flex:0 0 auto;border-radius:15px;position:relative;
+  border:1px solid rgba(150,180,230,.28);background:linear-gradient(180deg,#2b3c5e,#18243a);
+  box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1);display:grid;place-items:center}
+.spin-btn:active{transform:scale(.93)}
+.spin-btn .ball{width:26px;height:26px;border-radius:50%;position:relative;
+  background:radial-gradient(circle at 34% 28%,#fff 0%,#efece2 55%,#c8c4b4 100%);
+  box-shadow:inset -1px -2px 4px rgba(0,0,0,.25),0 1px 3px rgba(0,0,0,.4)}
+.spin-btn .dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#e8443a;
+  box-shadow:0 0 7px rgba(232,68,58,.9);left:50%;top:50%;transform:translate(-50%,-50%);transition:all .16s}
 
-/* ---------------- o'yinchi raili (chap, tor) ---------------- */
-.pstack{position:absolute;left:4px;top:56px;z-index:5;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:40px}
-.pcard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 3px;border-radius:13px;width:40px;
-  background:linear-gradient(180deg,rgba(46,34,96,.82),rgba(20,14,46,.82));
-  border:1px solid rgba(140,115,240,.18);box-shadow:0 6px 16px rgba(0,0,0,.45);
-  transition:border-color .25s,box-shadow .25s}
-.pcard.active{border-color:rgba(125,227,196,.65);box-shadow:0 0 0 1px rgba(125,227,196,.3),0 8px 20px rgba(40,180,140,.32)}
-.pcard .ava{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#0b0722;
-  background:linear-gradient(160deg,#a9f0d8,#48c39c);box-shadow:inset 0 -2px 4px rgba(0,0,0,.22)}
-.pcard.p2 .ava{background:linear-gradient(160deg,#ffd9a0,#f0a04b)}
-.pmeta{display:none}
-.pcard .pnm{font-size:6.5px;font-weight:900;letter-spacing:.3px;color:#cbbdf5;max-width:36px;overflow:hidden;
-  text-overflow:ellipsis;white-space:nowrap}
-.pcard .rt{font-size:7.5px;font-weight:900;color:var(--gold);display:flex;align-items:center;gap:1px}
-.pcard .cnt{display:none}
-.pdots{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;width:34px;margin-top:1px}
-.pdots i{width:6px;height:6px;border-radius:50%;display:block;box-shadow:inset -1px -1px 1px rgba(0,0,0,.4)}
-.pnum{position:absolute;top:-4px;right:-4px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;
-  background:linear-gradient(180deg,#7de3c4,#2fae86);color:#04231a;font-size:8.5px;font-weight:900;
-  display:grid;place-items:center;border:1.5px solid rgba(14,9,32,.9)}
+.powerbox{flex:1;min-width:0;height:46px;border-radius:15px;position:relative;
+  background:linear-gradient(180deg,#1a2338,#0c1421);border:1px solid rgba(150,180,230,.22);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.6);display:flex;align-items:center;padding:0 9px;touch-action:none}
+.power-track{position:relative;flex:1;height:18px;border-radius:9px;overflow:hidden;
+  background:linear-gradient(180deg,#0e1726,#0a1220);box-shadow:inset 0 1px 3px rgba(0,0,0,.75)}
+#powerFill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:9px;
+  background:linear-gradient(90deg,#f7e15a 0%,#f0b429 42%,#f97316 72%,#e33b2c 100%);
+  box-shadow:0 0 12px rgba(240,160,40,.55);transition:width .05s linear}
+.power-ticks{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 1px,rgba(0,0,0,0) 1px 10%)}
+.cue-knob{position:absolute;top:50%;width:26px;height:8px;border-radius:4px;transform:translate(-50%,-50%);
+  background:linear-gradient(180deg,#e9c78e,#a8763a);box-shadow:0 1px 4px rgba(0,0,0,.6);
+  pointer-events:none;left:0}
+.cue-knob::after{content:"";position:absolute;right:-3px;top:-3px;bottom:-3px;width:5px;border-radius:3px;background:#3a6bd6}
 
-/* ---------------- tushgan sharlar novdasi (o'ng) ---------------- */
-.trough{position:absolute;right:4px;top:56px;width:30px;max-height:calc(100% - 152px);z-index:5;border-radius:17px;
-  background:linear-gradient(180deg,rgba(30,22,64,.9),rgba(12,8,30,.94));
-  border:1px solid rgba(140,115,240,.2);box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 8px 20px rgba(0,0,0,.4);
-  display:flex;flex-direction:column;align-items:center;padding:7px 0 6px;gap:5px;overflow:hidden}
-.trough .cap{font-size:6px;font-weight:900;letter-spacing:.8px;color:#8c7fc0;writing-mode:horizontal-tb}
-.trough .slot{width:18px;height:18px;border-radius:50%;border:1px dashed rgba(180,160,255,.16);flex:0 0 auto}
-.trough .tb{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:8px;font-weight:900;
-  color:#0a0716;box-shadow:0 2px 6px rgba(0,0,0,.5),inset -1px -2px 3px rgba(0,0,0,.35);
-  animation:drop .34s cubic-bezier(.2,1.6,.4,1)}
-@keyframes drop{from{transform:translateY(-14px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.cuesel{width:46px;height:46px;flex:0 0 auto;border-radius:15px;
+  border:1px solid rgba(150,180,230,.28);background:linear-gradient(180deg,#2b3c5e,#18243a);
+  box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1);display:grid;place-items:center;position:relative}
+.cuesel:active{transform:scale(.93)}
+.cuesel i{display:block;width:30px;height:5px;border-radius:3px;transform:rotate(-38deg);
+  background:linear-gradient(90deg,#f0d7a8 0%,#f0d7a8 62%,#c08a45 62%,#8a5a28 100%);
+  box-shadow:0 1px 3px rgba(0,0,0,.55)}
 
-/* ---------------- pastki boshqaruv ---------------- */
-.round-btn{position:absolute;z-index:6;width:40px;height:40px;border-radius:13px;border:1px solid rgba(150,125,255,.22);
-  background:linear-gradient(180deg,#2a2058,#130d31);color:#cfc2f7;font-size:15px;display:grid;place-items:center;
-  box-shadow:0 6px 16px rgba(0,0,0,.5)}
+/* ---------------- metall rels (tushgan sharlar) ---------------- */
+.railbar{position:absolute;left:8px;right:8px;top:60px;height:30px;z-index:6;border-radius:9px;
+  background:linear-gradient(180deg,#8d97a8,#5a6474 46%,#39414f 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 5px rgba(0,0,0,.5),0 5px 14px rgba(0,0,0,.45);
+  display:flex;align-items:center;gap:3px;padding:0 7px;overflow:hidden}
+.railbar::after{content:"";position:absolute;left:6px;right:6px;top:3px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.05));pointer-events:none}
+.railbar .rb{width:19px;height:19px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  font-size:8px;font-weight:900;color:#0a0f18;box-shadow:inset -1px -2px 3px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.5);
+  animation:rollin .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes rollin{from{transform:translateX(-26px) rotate(-140deg) scale(.5);opacity:0}to{transform:none;opacity:1}}
+.railbar .rslot{width:19px;height:19px;border-radius:50%;flex:0 0 auto;
+  background:radial-gradient(circle at 50% 40%,#3c4553,#262d38);box-shadow:inset 0 2px 4px rgba(0,0,0,.65)}
+
+/* ---------------- chap kolonka: o'yinchilar ---------------- */
+.players{position:absolute;left:7px;top:98px;bottom:56px;width:66px;z-index:6;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;pointer-events:none}
+.pcard{width:66px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 4px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(36,50,80,.92),rgba(16,24,40,.92));
+  border:1px solid rgba(110,145,200,.22);box-shadow:0 7px 18px rgba(0,0,0,.45);transition:border-color .25s,box-shadow .25s}
+.pcard.active{border-color:rgba(242,201,106,.75);box-shadow:0 0 0 1px rgba(242,201,106,.3),0 8px 22px rgba(160,120,20,.35)}
+.ava-wrap{position:relative;width:44px;height:44px}
+.ava{position:absolute;inset:3px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;color:#0b1422;
+  background:linear-gradient(160deg,#a9e8ff,#4f9fd8);box-shadow:inset 0 -2px 5px rgba(0,0,0,.25)}
+.pcard.p2 .ava{background:linear-gradient(160deg,#ffd9a0,#e59a45)}
+.ring{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(#f2c96a 0deg,rgba(242,201,106,0) 0deg);
+  -webkit-mask:radial-gradient(circle,transparent 0 19px,#000 20px);
+  mask:radial-gradient(circle,transparent 0 19px,#000 20px)}
+.pcard.active .ring{animation:tik 20s linear forwards}
+@keyframes tik{from{background:conic-gradient(#f2c96a 360deg,rgba(242,201,106,0) 360deg)}
+  to{background:conic-gradient(#f2c96a 0deg,rgba(242,201,106,0) 0deg)}}
+.pnm{font-size:8px;font-weight:900;letter-spacing:.3px;color:#dbe6ff;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plv{font-size:7px;font-weight:800;color:#8fa2c0}
+.pdots{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;width:50px}
+.pdots i{width:9px;height:9px;border-radius:50%;display:block;background:rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.pdots i.on{box-shadow:inset -1px -1px 2px rgba(0,0,0,.45),0 0 6px rgba(255,255,255,.18)}
+.stake{display:flex;align-items:center;gap:3px;padding:3px 6px;border-radius:9px;
+  background:linear-gradient(180deg,#2a334f,#151d2e);border:1px solid rgba(242,201,106,.35);
+  font-size:8px;font-weight:900;color:#f2c96a}
+
+/* ---------------- pastki ---------------- */
+.round-btn{position:absolute;z-index:6;width:42px;height:42px;border-radius:14px;border:1px solid rgba(150,180,230,.24);
+  background:linear-gradient(180deg,#2b3c5e,#131c2d);color:#cfe0ff;font-size:16px;display:grid;place-items:center;
+  box-shadow:0 7px 18px rgba(0,0,0,.55)}
 .round-btn:active{transform:scale(.92)}
-.pause{left:9px;bottom:10px}
-.chatbtn{right:9px;bottom:10px;font-size:17px}
+.pause{left:8px;bottom:8px}
+.chatbtn{right:8px;bottom:8px;font-size:17px}
 .chatbtn .unread{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
   background:linear-gradient(180deg,#ff6b6b,#e03e3e);color:#fff;font-size:9.5px;font-weight:900;display:none;place-items:center;
   box-shadow:0 3px 8px rgba(0,0,0,.5);border:1.5px solid #101a2b}
 .chatbtn .unread.on{display:grid}
-.turn-badge{position:absolute;left:50%;bottom:14px;transform:translateX(-50%) translateY(18px);z-index:5;opacity:0;
-  padding:7px 15px;border-radius:999px;font-size:10.5px;font-weight:900;letter-spacing:.7px;white-space:nowrap;
-  background:linear-gradient(180deg,rgba(72,210,170,.96),rgba(28,140,110,.96));color:#03231a;
-  box-shadow:0 8px 22px rgba(20,140,110,.45),inset 0 1px 0 rgba(255,255,255,.35);transition:all .28s;pointer-events:none}
-.turn-badge.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.turn-badge.theirs{background:linear-gradient(180deg,rgba(70,80,100,.95),rgba(40,48,64,.95));box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)}
-.msg{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.92);z-index:6;opacity:0;pointer-events:none;
+.msg{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.92);z-index:7;opacity:0;pointer-events:none;
   padding:9px 17px;border-radius:13px;font-weight:900;font-size:12.5px;letter-spacing:.4px;color:#fff;text-align:center;
-  background:rgba(8,15,26,.86);border:1px solid rgba(120,200,255,.3);box-shadow:0 10px 28px rgba(0,0,0,.5);transition:all .3s}
+  background:rgba(8,15,26,.88);border:1px solid rgba(120,200,255,.3);box-shadow:0 10px 28px rgba(0,0,0,.5);transition:all .3s}
 .msg.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
 /* ---------------- chat ---------------- */
@@ -189,36 +196,38 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 8
     <canvas id="view"></canvas>
     <div class="vig"></div>
 
-    <div class="hud-top">
-      <div class="cue-avatar"></div>
-      <div class="power-wrap"><div id="powerFill"></div></div>
+    <div class="topbar">
       <button class="spin-btn" id="spinBtn" aria-label="Shar burish">
         <div class="ball"><span class="dot" id="spinDot"></span></div>
-        <span class="spin-lbl" id="spinLbl">MARKAZ</span>
       </button>
-      <button class="icon-sq" id="settingsBtn" aria-label="Sozlamalar">⚙</button>
+      <div class="powerbox" id="powerBox">
+        <div class="power-track">
+          <div id="powerFill"></div>
+          <div class="power-ticks"></div>
+          <div class="cue-knob" id="cueKnob"></div>
+        </div>
+      </div>
+      <button class="cuesel" id="cueBtn" aria-label="Tayoq tanlash"><i id="cueIcon"></i></button>
     </div>
 
-    <div class="pstack">
+    <div class="railbar" id="railbar"></div>
+
+    <div class="players">
       <div class="pcard active" id="p0">
-        <div class="ava">S</div>
+        <div class="ava-wrap"><div class="ava">S</div><div class="ring" id="p0ring"></div></div>
         <div class="pnm" id="p0name">SIZ</div>
-        <div class="rt"><span>★</span><span id="p0rt">1240</span></div>
+        <div class="plv" id="p0lv">LVL 7</div>
         <div class="pdots" id="p0balls"></div>
-        <div class="pnum" id="p0left">7</div>
       </div>
+      <div class="stake"><span>🪙</span><span>50</span></div>
       <div class="pcard p2" id="p1">
-        <div class="ava">B</div>
+        <div class="ava-wrap"><div class="ava">B</div><div class="ring" id="p1ring"></div></div>
         <div class="pnm" id="p1name">ONE BOT</div>
-        <div class="rt"><span>★</span><span id="p1rt">1180</span></div>
+        <div class="plv" id="p1lv">LVL 6</div>
         <div class="pdots" id="p1balls"></div>
-        <div class="pnum" id="p1left">7</div>
       </div>
     </div>
 
-    <div class="trough" id="trough"><div class="cap">NOVDA</div></div>
-
-    <div class="turn-badge" id="turnBadge">SIZNING NAVBAT</div>
     <div class="msg" id="msg"></div>
     <button class="round-btn pause" id="pauseBtn" aria-label="Menyu">☰</button>
     <button class="round-btn chatbtn" id="chatBtn" aria-label="Chat">💬<span class="unread" id="unread">0</span></button>
