@@ -386,6 +386,7 @@ a{color:inherit;text-decoration:none;}
 .sec-head-tx b{display:block;font-size:21px;font-weight:900;letter-spacing:-.2px;line-height:1.15}
 .sec-head-tx span{display:block;margin-top:3px;font-size:11.5px;color:var(--muted);line-height:1.3}
 #section .tiles .tile{min-height:188px}
+#section .tile.wide{grid-column:1 / -1}
 #section .tiles .tile-body{padding:13px 13px 13px}
 #section .tiles .tile-body b{font-size:15px;letter-spacing:0;line-height:1.2}
 #section .tiles .tile-body i{font-size:10.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

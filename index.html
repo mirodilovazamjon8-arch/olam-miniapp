@@ -272,8 +272,10 @@ var SECTIONS = [
     current = s.id;
     secTitle.textContent = s.title;
     secSub.textContent = s.sub;
-    grid.innerHTML = s.items.map(function (it) {
-      return '<a class="tile" href="' + it.href + '">' +
+    var wideLast = s.items.length % 2 === 1;
+    grid.innerHTML = s.items.map(function (it, i) {
+      var wide = wideLast && i === s.items.length - 1 ? ' wide' : '';
+      return '<a class="tile' + wide + '" href="' + it.href + '">' +
         '<img src="' + it.img + '" alt="' + it.name + '" loading="lazy">' +
         (it.badge ? '<span class="tile-badge">' + it.badge + '</span>' : '') +
         '<span class="tile-body"><b>' + it.name + '</b><i>' + it.sub + '</i></span>' +
