@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="One">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="application-name" content="One">
-<link rel="stylesheet" href="./one.css?v=3">
+<link rel="stylesheet" href="./one.css?v=4">
 </head>
 <body>
 <div class="app">
@@ -28,10 +28,10 @@
     <span class="status-pill"><i></i>ONE</span>
   </header>
 
-  <main class="page" id="main">
+  <main class="page" id="home">
 
     <!-- BANNER: 3 sekundda almashadigan reklama karuseli -->
-    <section class="slider" id="slider" aria-roledescription="karusel" aria-label="ONE bo'limlari haqida">
+    <section class="slider" id="slider" aria-roledescription="karusel" aria-label="ONE imkoniyatlari">
       <div class="slides" id="slides">
 
         <a class="slide" href="./tillar/">
@@ -39,8 +39,8 @@
           <span class="slide-tx">
             <span class="slide-tag">YANGI</span>
             <b>ONE TA'LIM</b>
-            <i>Ingliz, rus va turk tillari — noldan</i>
-            <span class="slide-cta">Boshlash ›</span>
+            <i>Ingliz, rus va turk tillarini noldan o'rganing</i>
+            <span class="slide-cta">Boshlash</span>
           </span>
         </a>
 
@@ -49,8 +49,8 @@
           <span class="slide-tx">
             <span class="slide-tag">24 TIL</span>
             <b>ONE TARJIMA</b>
-            <i>Matn va ovozni bir zumda tarjima qiling</i>
-            <span class="slide-cta">Ochish ›</span>
+            <i>24 tilda matn va ovoz bilan tarjima</i>
+            <span class="slide-cta">Ochish</span>
           </span>
         </a>
 
@@ -59,8 +59,8 @@
           <span class="slide-tx">
             <span class="slide-tag">YANGI O'YIN</span>
             <b>ONE PUZZLE</b>
-            <i>8×8 blok puzzle — miyani charxlang</i>
-            <span class="slide-cta">O'ynash ›</span>
+            <i>8×8 blok o'yini · rekordlar</i>
+            <span class="slide-cta">O'ynash</span>
           </span>
         </a>
 
@@ -68,9 +68,9 @@
           <img class="slide-bg" src="./assets/one-pool.jpg" alt="ONE Pool" loading="eager">
           <span class="slide-tx">
             <span class="slide-tag">YANGI O'YIN</span>
-            <b>ONE POOL<br>3D bilyard</b>
-            <i>8 ball · do'stlar bilan onlayn</i>
-            <span class="slide-cta">O'ynash ›</span>
+            <b>ONE POOL</b>
+            <i>Haqiqiy 3D bilyard · onlayn</i>
+            <span class="slide-cta">O'ynash</span>
           </span>
         </a>
 
@@ -78,9 +78,9 @@
           <img class="slide-bg" src="./assets/one-stiker.jpg" alt="ONE Stiker" loading="eager">
           <span class="slide-tx">
             <span class="slide-tag">YANGI</span>
-            <b>ONE STIKER<br>Stiker &amp; emoji</b>
-            <i>Rasmingizdan bir daqiqada yasang</i>
-            <span class="slide-cta">Yaratish ›</span>
+            <b>ONE STIKER</b>
+            <i>Rasmdan stiker va emoji · fon olib tashlash</i>
+            <span class="slide-cta">Yaratish</span>
           </span>
         </a>
 
@@ -97,73 +97,21 @@
       <div class="dots" id="dots"></div>
     </section>
 
-    <!-- BO'LIMLAR sarlavhasi -->
-    <h2 class="sec-title"><span>5 TA BO'LIM</span>Nima qilamiz?</h2>
+    <!-- BO'LIM KARTALARI (config: SECTIONS) -->
+    <div class="dash" id="secCards"></div>
+  </main>
 
-    <!-- BO'LIMLAR: rasmli kartalar -->
-    <div class="content" id="content">
-      <nav class="tiles" aria-label="Bo'limlar">
-
-        <a class="tile lg" href="./tillar/">
-          <img src="./assets/one-tillar.jpg" alt="Kitoblar va tillar" loading="lazy">
-          <span class="tile-num">1</span>
-          <span class="tile-badge">YANGI</span>
-          <span class="tile-body">
-            <b>ONE TA'LIM</b>
-            <i>Ingliz, rus va turk tillarini noldan o'rganing</i>
-          </span>
-        </a>
-
-        <a class="tile" href="./tarjimon">
-          <img src="./assets/one-tarjimon.jpg" alt="Globus va tarjima" loading="lazy">
-          <span class="tile-num">2</span>
-          <span class="tile-body">
-            <b>ONE TARJIMA</b>
-            <i>24 tilda matn va ovoz</i>
-          </span>
-        </a>
-
-        <a class="tile" href="./puzzle">
-          <img src="./assets/one-puzzle.jpg" alt="Blok puzzle" loading="lazy">
-          <span class="tile-num">3</span>
-          <span class="tile-badge">YANGI</span>
-          <span class="tile-body">
-            <b>ONE PUZZLE</b>
-            <i>8×8 blok o'yini · rekord</i>
-          </span>
-        </a>
-
-        <a class="tile lg" href="./pool/">
-          <img src="./assets/one-pool.jpg" alt="3D bilyard stoli" loading="lazy">
-          <span class="tile-num">4</span>
-          <span class="tile-badge">YANGI</span>
-          <span class="tile-body">
-            <b>ONE POOL</b>
-            <i>Haqiqiy 3D bilyard · 8 ball · onlayn</i>
-          </span>
-        </a>
-
-        <a class="tile" href="./stiker">
-          <img src="./assets/one-stiker.jpg" alt="Stiker va emoji" loading="lazy">
-          <span class="tile-num">5</span>
-          <span class="tile-badge">YANGI</span>
-          <span class="tile-body">
-            <b>ONE STIKER</b>
-            <i>Rasmdan stiker va emoji · to'plam</i>
-          </span>
-        </a>
-
-        <div class="tile soon" aria-label="Yangi bo'limlar tez orada">
-          <span class="tile-num">6</span>
-          <span class="soon-ico" aria-hidden="true">✦</span>
-          <span class="tile-body">
-            <b>Tez orada</b>
-            <i>Keyingi bo'limlar yo'lda</i>
-          </span>
-        </div>
-
-      </nav>
+  <!-- BO'LIM SAHIFASI -->
+  <main class="page sec" id="section" hidden>
+    <div class="sec-head">
+      <button class="back-btn" id="backBtn" type="button" aria-label="Orqaga">&#8249;</button>
+      <div class="sec-head-tx">
+        <b id="secTitle"></b>
+        <span id="secSub"></span>
+      </div>
     </div>
+    <div class="tiles" id="secGrid"></div>
+    <p class="sec-note">Yangi bo'limlar <b>tez orada</b> qo'shiladi ✦</p>
   </main>
 
   <!-- FOOTER: umumiy dizayn elementi -->
@@ -236,6 +184,144 @@
   /* kompyuterda: ustiga kelganda to'xtaydi */
   slider.addEventListener('mouseenter', stop);
   slider.addEventListener('mouseleave', start);
+})();
+</script>
+<script>
+/* =====================================================================
+   BO'LIMLAR — yagona konfiguratsiya (yangi bo'lim/ilova shu yerga yoziladi)
+   ===================================================================== */
+var SECTIONS = [
+  {
+    id: 'oyinlar',
+    title: "One O'yinlar",
+    sub: "Puzzle, bilyard va boshqa o'yinlar",
+    img: './assets/one-games.jpg',
+    items: [
+      { name: 'ONE PUZZLE', sub: "8×8 blok o'yini · rekordlar", href: './puzzle', img: './assets/one-puzzle.jpg', badge: 'YANGI' },
+      { name: 'ONE POOL', sub: 'Haqiqiy 3D bilyard · 8 ball · onlayn', href: './pool/', img: './assets/one-pool.jpg', badge: 'YANGI' }
+    ]
+  },
+  {
+    id: 'ilovalar',
+    title: 'One Ilovalar',
+    sub: "Tarjima, stiker, emoji va boshqa vositalar",
+    img: './assets/one-apps.jpg',
+    items: [
+      { name: 'ONE TARJIMA', sub: '24 tilda matn va ovoz', href: './tarjimon', img: './assets/one-tarjimon.jpg' },
+      { name: 'ONE STIKER', sub: "Rasmdan stiker va emoji · fon olib tashlash", href: './stiker', img: './assets/one-stiker.jpg', badge: 'YANGI' }
+    ]
+  },
+  {
+    id: 'talim',
+    title: "One Ta'lim",
+    sub: "Til kurslari va boshqa kurslar",
+    img: './assets/one-edu.jpg',
+    items: [
+      { name: "ONE TA'LIM", sub: "Ingliz, rus va turk tillari — noldan", href: './tillar/', img: './assets/one-tillar.jpg', badge: 'YANGI' }
+    ]
+  }
+];
+
+(function () {
+  var home = document.getElementById('home');
+  var section = document.getElementById('section');
+  var cards = document.getElementById('secCards');
+  var grid = document.getElementById('secGrid');
+  var secTitle = document.getElementById('secTitle');
+  var secSub = document.getElementById('secSub');
+  var backBtn = document.getElementById('backBtn');
+  var current = null;
+
+  /* --- kartalar --- */
+  cards.innerHTML = SECTIONS.map(function (s) {
+    return '<a class="scard" href="#/' + s.id + '" data-sec="' + s.id + '">' +
+      '<img src="' + s.img + '" alt="' + s.title + '" loading="lazy">' +
+      '<span class="scard-tx"><b>' + s.title + '</b><i>' + s.sub + '</i></span>' +
+      '<span class="scard-go">&#8250;</span>' +
+      '</a>';
+  }).join('');
+
+  function findSection(id) {
+    for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].id === id) return SECTIONS[i];
+    return null;
+  }
+
+  function tg() { return (window.Telegram && window.Telegram.WebApp) || null; }
+
+  function setBack(show) {
+    var t = tg();
+    if (!t || !t.BackButton) return;
+    try { show ? t.BackButton.show() : t.BackButton.hide(); } catch (e) {}
+  }
+
+  function stopSlider() {
+    document.dispatchEvent(new Event('visibilitychange'));
+  }
+
+  function showHome() {
+    current = null;
+    section.hidden = true;
+    home.hidden = false;
+    setBack(false);
+    window.scrollTo(0, 0);
+  }
+
+  function showSection(id) {
+    var s = findSection(id);
+    if (!s) { showHome(); return; }
+    current = s.id;
+    secTitle.textContent = s.title;
+    secSub.textContent = s.sub;
+    grid.innerHTML = s.items.map(function (it) {
+      return '<a class="tile" href="' + it.href + '">' +
+        '<img src="' + it.img + '" alt="' + it.name + '" loading="lazy">' +
+        (it.badge ? '<span class="tile-badge">' + it.badge + '</span>' : '') +
+        '<span class="tile-body"><b>' + it.name + '</b><i>' + it.sub + '</i></span>' +
+        '</a>';
+    }).join('');
+    home.hidden = true;
+    section.hidden = false;
+    setBack(true);
+    window.scrollTo(0, 0);
+  }
+
+  function route(push) {
+    var id = (location.hash || '').replace(/^#\/?/, '');
+    if (id && findSection(id)) {
+      showSection(id);
+      if (push) history.pushState({ s: id }, '', '#/' + id);
+    } else {
+      showHome();
+      if (push) history.pushState({ s: null }, '', location.pathname + location.search);
+    }
+  }
+
+  cards.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-sec]');
+    if (!a) return;
+    e.preventDefault();
+    var id = a.getAttribute('data-sec');
+    history.pushState({ s: id }, '', '#/' + id);
+    showSection(id);
+  });
+
+  backBtn.addEventListener('click', function () {
+    if (history.length > 1) history.back(); else { history.replaceState({ s: null }, '', location.pathname); showHome(); }
+  });
+
+  window.addEventListener('popstate', function () { route(false); });
+
+  var t = tg();
+  if (t && t.BackButton) {
+    try {
+      t.BackButton.onClick(function () {
+        if (history.length > 1) history.back(); else { history.replaceState({ s: null }, '', location.pathname); showHome(); }
+      });
+    } catch (e) {}
+  }
+
+  /* boshlang'ich holat: #/id bo'lsa o'sha bo'lim */
+  route(false);
 })();
 </script>
 </body>
