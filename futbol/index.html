@@ -33,13 +33,22 @@ body.rotate #stage{
 /* ---------- HUD ---------- */
 .hud{position:absolute;inset:0;z-index:4;pointer-events:none;padding:max(6px,env(safe-area-inset-top)) 10px 8px}
 .hud-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.hud-mid{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:14px;
-  background:#120a06d9;border:1px solid #ffffff1f;box-shadow:0 8px 20px #00000066;backdrop-filter:blur(6px)}
-.hud-mid .sc{font-size:17px;font-weight:900;letter-spacing:.4px;font-variant-numeric:tabular-nums}
-.hud-mid .sc b{color:var(--gold)}
-.hud-mid .vr{width:1px;height:16px;background:#ffffff26}
-.hud-mid .tm{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
-.hud-mid .tm.gold{color:#ffd76a;animation:blink 1s steps(2) infinite}
+.scoreboard{display:flex;align-items:stretch;border-radius:15px;overflow:hidden;
+  background:#0b0704e6;border:1px solid #ffffff2b;box-shadow:0 10px 24px #00000073,inset 0 1px 0 #ffffff17;
+  backdrop-filter:blur(7px)}
+.scoreboard .team{display:flex;align-items:center;gap:8px;padding:3px 10px 3px 11px;min-width:0;position:relative}
+.scoreboard .team::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px}
+.scoreboard .team.p::before{background:linear-gradient(180deg,#8fd0ff,#3f7fd8)}
+.scoreboard .team.b::before{background:linear-gradient(180deg,#ffb98f,#d8663f)}
+.scoreboard .team .nm{font-size:9px;font-weight:900;letter-spacing:1.1px;color:#d9b894;
+  max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
+.scoreboard .team .sc{font-size:24px;font-weight:900;line-height:1;color:#fff;
+  font-variant-numeric:tabular-nums;text-shadow:0 2px 10px #000000cc;min-width:16px;text-align:center}
+.scoreboard .clock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  padding:2px 9px;background:#ffffff0d;border-left:1px solid #ffffff1f;border-right:1px solid #ffffff1f}
+.scoreboard .clock .tm{font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1;color:#ffe9cd}
+.scoreboard .clock .tm.gold{color:#ffd76a;animation:blink 1s steps(2) infinite}
+.scoreboard .clock i{font-style:normal;font-size:6.5px;font-weight:900;letter-spacing:1px;color:#a98f78}
 @keyframes blink{50%{opacity:.35}}
 .hud-brand{display:flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;border-radius:12px;
   background:#120a06c4;border:1px solid #ffffff14}
@@ -50,13 +59,21 @@ body.rotate #stage{
   box-shadow:0 6px 14px #00000055}
 .icon-btn:active{transform:scale(.93)}
 
-.superwrap{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;width:min(46%,240px);
-  height:9px;border-radius:99px;background:#0c0604cc;border:1px solid #ffffff1f;overflow:hidden;display:none}
-.superwrap.on{display:block}
+.superwrap{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;width:min(52%,260px);
+  display:none;flex-direction:column;gap:3px;align-items:center}
+.superwrap.on{display:flex}
+.superwrap .lb{font-size:7.5px;font-weight:900;letter-spacing:1.8px;color:#c9b49c;text-shadow:0 2px 6px #000;
+  padding:2px 8px;border-radius:99px;background:#0b0704cc;border:1px solid #ffffff1f;white-space:nowrap}
+.superwrap .track{width:100%;height:11px;border-radius:99px;background:#0b0704d9;border:1px solid #ffffff2b;
+  overflow:hidden;box-shadow:inset 0 1px 3px #000000aa}
 .superfill{height:100%;width:0%;border-radius:99px;
   background:linear-gradient(90deg,#6fd7ff,#7cf5c0 45%,#ffe36a 100%);box-shadow:0 0 10px #7cf5c088;transition:width .12s linear}
-.superwrap.ready{border-color:#ffe36a99;box-shadow:0 0 14px #ffe36a55}
+.superwrap.ready{border-color:transparent}
+.superwrap.ready .lb{background:linear-gradient(90deg,#ffe36a,#ff9d3d);color:#2a1708;border-color:#ffe9a8;
+  box-shadow:0 0 16px #ffe36a8c;animation:pulseLb 1s ease-in-out infinite alternate}
+.superwrap.ready .track{border-color:#ffe36a99;box-shadow:0 0 14px #ffe36a55}
 .superwrap.ready .superfill{background:linear-gradient(90deg,#ffe36a,#ff9d3d)}
+@keyframes pulseLb{to{transform:scale(1.04)}}
 .supertag{position:absolute;left:50%;transform:translateX(-50%);bottom:20px;font-size:8.5px;font-weight:900;
   letter-spacing:1.6px;color:#ffe36a;text-shadow:0 2px 8px #000;display:none}
 .supertag.on{display:block}
@@ -207,17 +224,17 @@ body.rotate #stage{
   <div class="hud">
     <div class="hud-row">
       <div class="hud-brand"><img src="/assets/one-text.png" alt="One"><span>Futbol</span></div>
-      <div class="hud-mid">
-        <div class="sc"><b id="scP">0</b></div>
-        <div class="vr"></div>
-        <div class="tm" id="timer">1:30</div>
-        <div class="vr"></div>
-        <div class="sc"><b id="scB">0</b></div>
+      <div class="scoreboard">
+        <div class="team p"><b class="nm" id="nameP">BEKZOD</b><span class="sc" id="scP">0</span></div>
+        <div class="clock"><span class="tm" id="timer">1:30</span><i>90 SONIYA</i></div>
+        <div class="team b"><span class="sc" id="scB">0</span><b class="nm" id="nameB">SARDOR</b></div>
       </div>
       <div class="icon-btn" id="pauseBtn" role="button" aria-label="Pauza">II</div>
     </div>
-    <div class="supertag" id="superTag">SUPER TAYYOR</div>
-    <div class="superwrap" id="superWrap"><div class="superfill" id="superFill"></div></div>
+    <div class="superwrap" id="superWrap">
+      <span class="lb" id="superTag">SUPER ZARBA</span>
+      <div class="track"><div class="superfill" id="superFill"></div></div>
+    </div>
   </div>
 
   <div class="pad left">

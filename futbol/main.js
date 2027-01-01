@@ -1,12 +1,9 @@
 /* =====================================================================
-   ONE FUTBOL — katta boshli 3D futbol (Three.js)
-   1-qadam: bot rejimi, sayqallangan grafika.
+   ONE FUTBOL v2 — katta boshli 3D futbol (Three.js)
+   Vizual qayta qurildi: rigli qahramonlar, yaqin yon kamera, hajmli stadion.
+   Fizika, hisob va boshqaruv saqlangan.
    ===================================================================== */
 import * as THREE from '../assets/three.module.min.js';
-
-const QS0 = new URLSearchParams(location.search);
-const DBG = QS0.get('debug') === '1';
-const mark = (m) => { if (DBG) console.log('[boot] ' + m + ' @' + Math.round(performance.now())); };
 
 /* ---------------------------------------------------------------- utils */
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -14,6 +11,11 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[(Math.random() * arr.length) | 0];
 const TAU = Math.PI * 2;
+const DEG = Math.PI / 180;
+
+const QS0 = new URLSearchParams(location.search);
+const DBG = QS0.get('debug') === '1';
+const mark = (m) => { if (DBG) console.log('[boot] ' + m + ' @' + Math.round(performance.now())); };
 
 /* ---------------------------------------------------------------- hooks */
 const tgApp = () => (window.Telegram && window.Telegram.WebApp) || null;
@@ -23,10 +25,9 @@ function haptic(kind) {
     if (!h) return;
     if (kind === 'goal') h.notificationOccurred('success');
     else if (kind === 'tap') h.selectionChanged();
-    else h.impactOccurred(kind); // light | medium | heavy | rigid | soft
+    else h.impactOccurred(kind);
   } catch (e) {}
 }
-function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
 
 /* ---------------------------------------------------------------- sound */
 class Sfx {
@@ -37,24 +38,16 @@ class Sfx {
     if (!AC) return;
     this.ctx = new AC();
     this.master = this.ctx.createGain();
-    this.master.gain.value = 0.55;
+    this.master.gain.value = 0.5;
     this.master.connect(this.ctx.destination);
-    // stadion shovqini (loop)
     const len = this.ctx.sampleRate * 2;
     const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
     const d = buf.getChannelData(0);
     let last = 0;
-    for (let i = 0; i < len; i++) {
-      const w = Math.random() * 2 - 1;
-      last = (last + 0.02 * w) / 1.02;
-      d[i] = last * 3.2;
-    }
-    const src = this.ctx.createBufferSource();
-    src.buffer = buf; src.loop = true;
-    const bp = this.ctx.createBiquadFilter();
-    bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 0.7;
-    this.crowdGain = this.ctx.createGain();
-    this.crowdGain.gain.value = 0.06;
+    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+    const src = this.ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 0.7;
+    this.crowdGain = this.ctx.createGain(); this.crowdGain.gain.value = 0.05;
     src.connect(bp).connect(this.crowdGain).connect(this.master);
     src.start();
   }
@@ -75,73 +68,71 @@ class Sfx {
     if (!this.ctx || !this.enabled) return;
     const t0 = this.ctx.currentTime;
     const n = Math.floor(this.ctx.sampleRate * dur);
-    const buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
-    const d = buf.getChannelData(0);
+    const b = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
+    const d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
-    const src = this.ctx.createBufferSource(); src.buffer = buf;
-    const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
+    const s = this.ctx.createBufferSource(); s.buffer = b;
+    const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
     const g = this.ctx.createGain(); g.gain.value = gain;
-    src.connect(bp).connect(g).connect(this.master);
-    src.start(t0);
+    s.connect(f).connect(g).connect(this.master);
+    s.start(t0);
   }
-  kick(power = 1) {
-    this.noise(0.11, 0.34 * power, 900, 1.2);
-    this.tone(150, 0.13, 'triangle', 0.3 * power, -70);
-  }
-  head() { this.noise(0.08, 0.22, 1600, 1.6); this.tone(430, 0.07, 'sine', 0.14, -160); }
-  whistle() { this.tone(2100, 0.10, 'square', 0.09, 60); this.tone(2400, 0.13, 'square', 0.07, -80, 0.11); }
+  kick(p = 1) { this.noise(0.1, 0.32 * p, 950, 1.2); this.tone(150, 0.12, 'triangle', 0.3 * p, -70); }
+  head() { this.noise(0.07, 0.2, 1700, 1.6); this.tone(430, 0.07, 'sine', 0.13, -160); }
+  whistle() { this.tone(2100, 0.1, 'square', 0.08, 60); this.tone(2400, 0.13, 'square', 0.06, -80, 0.11); }
   goal() {
-    [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.3, 'triangle', 0.22, 0, i * 0.085));
+    [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.3, 'triangle', 0.2, 0, i * 0.08));
     if (this.crowdGain) {
       const g = this.crowdGain.gain, t = this.ctx.currentTime;
-      g.cancelScheduledValues(t); g.setValueAtTime(0.34, t); g.linearRampToValueAtTime(0.07, t + 2.6);
+      g.cancelScheduledValues(t); g.setValueAtTime(0.3, t); g.linearRampToValueAtTime(0.06, t + 2.6);
     }
   }
-  superShot() {
-    this.tone(320, 0.42, 'sawtooth', 0.16, 900);
-    this.noise(0.3, 0.2, 2400, 0.8);
-  }
-  jump() { this.tone(560, 0.12, 'sine', 0.16, 240); }
-  ui() { this.tone(660, 0.06, 'sine', 0.13); }
+  superShot() { this.tone(320, 0.4, 'sawtooth', 0.15, 900); this.noise(0.3, 0.18, 2400, 0.8); }
+  jump() { this.tone(560, 0.11, 'sine', 0.14, 240); }
+  ui() { this.tone(660, 0.06, 'sine', 0.12); }
 }
 const sfx = new Sfx();
 
-/* ---------------------------------------------------------------- matnlar */
+/* ---------------------------------------------------------------- qahramonlar */
 const CHARS = [
-  { id: 'bek', name: 'Bekzod', sub: 'Temir bosh', skin: '#f2c39c', hair: '#3a2213', style: 'spiky', jersey: '#22406e', accent: '#8fc6ff', boot: '#f0f3f7', bootAcc: '#d7dee8' },
-  { id: 'sar', name: 'Sardor', sub: 'Qoya', skin: '#cf9a6e', hair: '#171310', style: 'beard', jersey: '#1d6b48', accent: '#66e0a3', boot: '#f4f6f8', bootAcc: '#2fbf74' },
-  { id: 'jas', name: 'Jasur', sub: 'Chaqmoq', skin: '#f6ceaa', hair: '#f2c531', style: 'mohawk', jersey: '#8f2233', accent: '#ffd76a', boot: '#ffe9a8', bootAcc: '#e8483c' },
-  { id: 'dil', name: 'Dilshod', sub: 'Ko\u2019zoynak', skin: '#e8b98f', hair: '#241a14', style: 'shades', jersey: '#4a2c86', accent: '#b48cff', boot: '#f2f4f8', bootAcc: '#8b6bff' },
-  { id: 'tem', name: 'Temur', sub: 'Sardor', skin: '#dba87e', hair: '#1d1512', style: 'band', jersey: '#a35a1c', accent: '#ffb066', boot: '#faf1e2', bootAcc: '#e07a2c' },
-  { id: 'azi', name: 'Aziz', sub: 'Snayper', skin: '#f4c7a0', hair: '#2c1b10', style: 'cap', jersey: '#1f6f86', accent: '#63d6d0', boot: '#eef6f7', bootAcc: '#22b9b3' }
+  { id: 'bek', name: 'Bekzod', sub: 'Temir bosh', skin: '#f2c39c', hair: '#3a2213', hairType: 'spiky', kit: '#2a5aa8', kit2: '#f0f4ff', boot: '#f7fafc', bootAcc: '#2a5aa8' },
+  { id: 'sar', name: 'Sardor', sub: 'Qoya', skin: '#c98f61', hair: '#161210', hairType: 'afro', kit: '#1f7d54', kit2: '#eafff2', boot: '#f7fafc', bootAcc: '#1f7d54' },
+  { id: 'jas', name: 'Jasur', sub: 'Chaqmoq', skin: '#f6ceaa', hair: '#f2c531', hairType: 'mohawk', kit: '#a92537', kit2: '#fff3d0', boot: '#ffe9a8', bootAcc: '#e8483c' },
+  { id: 'dil', name: 'Dilshod', sub: 'Snayper', skin: '#e0ac82', hair: '#241a14', hairType: 'short', kit: '#5a3a9e', kit2: '#e9ddff', boot: '#f2f4f8', bootAcc: '#8b6bff' },
+  { id: 'tem', name: 'Temur', sub: 'Sardor', skin: '#dba87e', hair: '#1d1512', hairType: 'bun', kit: '#b8641f', kit2: '#ffe6cc', boot: '#faf1e2', bootAcc: '#e07a2c' },
+  { id: 'azi', name: 'Aziz', sub: 'Kapitan', skin: '#f4c7a0', hair: '#2c1b10', hairType: 'curly', kit: '#1b7d94', kit2: '#dffbff', boot: '#eef6f7', bootAcc: '#22b9b3' }
 ];
 
 /* ---------------------------------------------------------------- teksturalar */
 function cv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
 function grassTexture() {
-  const c = cv(512, 512), x = c.getContext('2d');
-  x.fillStyle = '#2f7d3a'; x.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 8; i++) {
-    x.fillStyle = i % 2 ? '#2b7636' : '#348a41';
-    x.fillRect(0, i * 64, 512, 64);
+  const c = cv(256, 256), x = c.getContext('2d');
+  x.fillStyle = '#2f7d3a'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 8; i++) {                    // o'rish chiziqlari
+    x.fillStyle = i % 2 ? '#276b32' : '#3a9146';
+    x.fillRect(0, i * 32, 256, 32);
   }
-  for (let i = 0; i < 5200; i++) {
-    x.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.045) + ')';
-    x.fillRect(Math.random() * 512, Math.random() * 512, 2, 3);
+  for (let i = 0; i < 2400; i++) {
+    x.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.05) + ')';
+    x.fillRect(Math.random() * 256, Math.random() * 256, 1, 2);
+  }
+  for (let i = 0; i < 1400; i++) {
+    x.fillStyle = 'rgba(0,40,0,' + (Math.random() * 0.08) + ')';
+    x.fillRect(Math.random() * 256, Math.random() * 256, 1, 2);
   }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(6, 4);
-  t.anisotropy = 4;
+  t.repeat.set(5, 5);
+  t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
 function netTexture() {
   const c = cv(128, 128), x = c.getContext('2d');
   x.clearRect(0, 0, 128, 128);
-  x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 2;
-  for (let i = 0; i <= 128; i += 16) {
+  x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 3;
+  for (let i = 0; i <= 128; i += 21) {
     x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 128); x.stroke();
     x.beginPath(); x.moveTo(0, i); x.lineTo(128, i); x.stroke();
   }
@@ -151,13 +142,8 @@ function netTexture() {
 }
 
 function ballTexture() {
-  const c = cv(512, 256), x = c.getContext('2d');
-  x.fillStyle = '#f7f7f2'; x.fillRect(0, 0, 512, 256);
-  // soyali qirralar
-  const g = x.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, 'rgba(0,0,0,.16)'); g.addColorStop(.45, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.22)');
-  x.fillStyle = g; x.fillRect(0, 0, 512, 256);
-  // qora beshburchaklar (oddiy naqsh)
+  const c = cv(256, 128), x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, 256, 128);
   const pent = (cx0, cy0, r, rot) => {
     x.beginPath();
     for (let i = 0; i < 5; i++) {
@@ -167,568 +153,677 @@ function ballTexture() {
     }
     x.closePath(); x.fillStyle = '#15161a'; x.fill();
   };
-  for (let i = 0; i < 5; i++) pent(52 + i * 102, 78 + (i % 2) * 100, 30, i * 0.9);
-  for (let i = 0; i < 5; i++) pent(103 + i * 102, 178 - (i % 2) * 100, 30, i * 1.3 + .5);
+  for (let i = 0; i < 4; i++) pent(32 + i * 64, 34, 20, i * 0.9);
+  for (let i = 0; i < 4; i++) pent(64 + i * 64, 96, 20, i * 1.3 + .5);
   const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
-function adTexture(text) {
-  const c = cv(512, 128), x = c.getContext('2d');
-  x.fillStyle = '#160d08'; x.fillRect(0, 0, 512, 128);
-  x.strokeStyle = '#a0673a'; x.lineWidth = 6; x.strokeRect(3, 3, 506, 122);
+function adTexture() {
+  const c = cv(512, 96), x = c.getContext('2d');
+  x.fillStyle = '#120a06'; x.fillRect(0, 0, 512, 96);
   x.fillStyle = '#e9c08a';
-  x.font = '900 58px -apple-system,Segoe UI,Roboto,sans-serif';
+  x.font = '900 46px -apple-system,Segoe UI,Roboto,sans-serif';
   x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillText(text, 256, 68);
-  return new THREE.CanvasTexture(c);
-}
-
-/* yuz teksturasi: sfera uchun (u bo'ylab o'raladi) */
-function drawFace(def) {
-  const c = cv(512, 512), x = c.getContext('2d');
-  const cx = 256;
-  // teri
-  x.fillStyle = def.skin; x.fillRect(0, 0, 512, 512);
-  // yonidagi soya (sfera bo'ylab)
-  const sh = x.createLinearGradient(0, 0, 512, 0);
-  sh.addColorStop(0, 'rgba(0,0,0,.18)'); sh.addColorStop(.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.18)');
-  x.fillStyle = sh; x.fillRect(0, 0, 512, 512);
-
-  // quloqlar
-  x.fillStyle = def.skin;
-  x.beginPath(); x.ellipse(cx - 132, 300, 26, 38, 0, 0, TAU); x.fill();
-  x.beginPath(); x.ellipse(cx + 132, 300, 26, 38, 0, 0, TAU); x.fill();
-  x.strokeStyle = 'rgba(0,0,0,.16)'; x.lineWidth = 4;
-  x.beginPath(); x.ellipse(cx - 132, 300, 12, 18, 0, 0, TAU); x.stroke();
-  x.beginPath(); x.ellipse(cx + 132, 300, 12, 18, 0, 0, TAU); x.stroke();
-
-  // soch (butun yuqori qism)
-  x.fillStyle = def.hair;
-  x.beginPath();
-  x.moveTo(0, 0); x.lineTo(512, 0); x.lineTo(512, 168);
-  x.quadraticCurveTo(430, 130, 380, 160);
-  x.quadraticCurveTo(320, 190, cx, 186);
-  x.quadraticCurveTo(200, 190, 132, 160);
-  x.quadraticCurveTo(82, 132, 0, 168);
-  x.closePath(); x.fill();
-
-  if (def.style === 'spiky') {
-    x.fillStyle = def.hair;
-    for (let i = 0; i < 11; i++) {
-      const px = i * 48 + 8;
-      x.beginPath();
-      x.moveTo(px, 150); x.lineTo(px + 26, 54 + (i % 3) * 22); x.lineTo(px + 50, 150);
-      x.closePath(); x.fill();
-    }
-  } else if (def.style === 'mohawk') {
-    x.fillStyle = def.hair;
-    x.beginPath(); x.moveTo(cx - 34, 176); x.lineTo(cx - 22, 34); x.lineTo(cx + 22, 30); x.lineTo(cx + 34, 176);
-    x.closePath(); x.fill();
-  } else if (def.style === 'cap') {
-    x.fillStyle = def.accent;
-    x.beginPath(); x.moveTo(0, 0); x.lineTo(512, 0); x.lineTo(512, 150);
-    x.quadraticCurveTo(380, 120, 256, 128); x.quadraticCurveTo(132, 120, 0, 150);
-    x.closePath(); x.fill();
-    x.fillStyle = '#0f3a44';
-    x.beginPath(); x.ellipse(cx, 150, 148, 30, 0, 0, TAU); x.fill();
-    x.fillStyle = def.accent;
-    x.beginPath(); x.ellipse(cx, 142, 62, 24, 0, 0, TAU); x.fill();
-  } else if (def.style === 'band') {
-    x.fillStyle = def.accent;
-    x.fillRect(0, 208, 512, 40);
-    x.fillStyle = 'rgba(255,255,255,.35)';
-    x.fillRect(0, 214, 512, 6);
-  }
-
-  // qosh
-  x.strokeStyle = def.style === 'mohawk' ? '#7a5a10' : '#241610';
-  x.lineWidth = 13; x.lineCap = 'round';
-  x.beginPath(); x.moveTo(cx - 96, 258); x.quadraticCurveTo(cx - 58, 240, cx - 22, 254); x.stroke();
-  x.beginPath(); x.moveTo(cx + 96, 258); x.quadraticCurveTo(cx + 58, 240, cx + 22, 254); x.stroke();
-
-  // ko'zlar
-  const eye = (ex) => {
-    x.fillStyle = '#ffffff';
-    x.beginPath(); x.ellipse(ex, 300, 34, 40, 0, 0, TAU); x.fill();
-    x.fillStyle = '#2a1a10';
-    x.beginPath(); x.ellipse(ex + 4, 306, 17, 21, 0, 0, TAU); x.fill();
-    x.fillStyle = '#fff';
-    x.beginPath(); x.ellipse(ex + 11, 296, 6, 7, 0, 0, TAU); x.fill();
-  };
-  if (def.style === 'shades') {
-    x.fillStyle = '#141018';
-    x.fillRect(cx - 138, 268, 276, 66);
-    x.fillStyle = 'rgba(255,255,255,.55)';
-    x.fillRect(cx - 116, 280, 34, 10);
-    x.fillRect(cx + 40, 292, 26, 8);
-  } else { eye(cx - 60); eye(cx + 60); }
-
-  // burun
-  x.fillStyle = 'rgba(0,0,0,.22)';
-  x.beginPath(); x.ellipse(cx, 348, 15, 11, 0, 0, TAU); x.fill();
-
-  // yonoq
-  x.fillStyle = 'rgba(226,92,72,.24)';
-  x.beginPath(); x.ellipse(cx - 104, 352, 30, 20, 0, 0, TAU); x.fill();
-  x.beginPath(); x.ellipse(cx + 104, 352, 30, 20, 0, 0, TAU); x.fill();
-
-  // og'iz
-  x.fillStyle = '#7d2b28';
-  x.beginPath(); x.moveTo(cx - 52, 384); x.quadraticCurveTo(cx, 442, cx + 52, 384);
-  x.quadraticCurveTo(cx, 404, cx - 52, 384); x.closePath(); x.fill();
-  x.fillStyle = '#fff';
-  x.beginPath(); x.moveTo(cx - 46, 386); x.quadraticCurveTo(cx, 398, cx + 46, 386);
-  x.quadraticCurveTo(cx, 392, cx - 46, 386); x.closePath(); x.fill();
-
-  if (def.style === 'beard') {
-    x.fillStyle = def.hair;
-    x.beginPath();
-    x.moveTo(cx - 132, 340); x.quadraticCurveTo(cx - 120, 460, cx, 470);
-    x.quadraticCurveTo(cx + 120, 460, cx + 132, 340);
-    x.quadraticCurveTo(cx + 100, 420, cx, 422);
-    x.quadraticCurveTo(cx - 100, 420, cx - 132, 340);
-    x.closePath(); x.fill();
-  }
-  return c;
-}
-
-function thumbFromFace(canvas) {
-  const t = cv(256, 256), x = t.getContext('2d');
-  // yuz markazidan kvadrat kesim (toDataURL'siz — tezroq)
-  x.drawImage(canvas, 101, 140, 310, 310, 0, 0, 256, 256);
-  t.className = 'chimg';
+  x.fillText('ONE FUTBOL', 256, 50);
+  x.fillStyle = '#c2874a';
+  x.fillRect(0, 0, 512, 5); x.fillRect(0, 91, 512, 5);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
 /* ---------------------------------------------------------------- scena */
-const QS = QS0;
-const LITE = QS.get('lite') === '1';   // sekin qurilmalar / test uchun yengil rejim
-const STILL = parseInt(QS.get('still') || '0', 10) || 0; // test: N kadr chizib to'xtaydi
-const NOFX = QS.get('nofx') === '1';   // test: WebGL'siz (faqat mantiq) 
+const LITE = QS0.get('lite') === '1';
+const STILL = parseInt(QS0.get('still') || '0', 10) || 0;
+const NOFX = QS0.get('nofx') === '1';
+const NOLOOP = QS0.get('loop') === '0';
 const canvasEl = document.getElementById('view');
+
 const renderer = NOFX ? {
-  render() {}, setSize() {}, setPixelRatio() {}, setAnimationLoop() {},
-  shadowMap: { enabled: false, type: 0 }, domElement: canvasEl
-} : new THREE.WebGLRenderer({ canvas: canvasEl, antialias: !LITE, powerPreference: 'high-performance', preserveDrawingBuffer: LITE });
+  render() {}, setSize() {}, setPixelRatio() {}, shadowMap: { enabled: false, type: 0 }, domElement: canvasEl
+} : new THREE.WebGLRenderer({ canvas: canvasEl, antialias: !LITE, powerPreference: 'high-performance' });
 if (!NOFX) {
-  renderer.setPixelRatio(LITE ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LITE ? 1.25 : 2));
   renderer.shadowMap.enabled = !LITE;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
 }
-mark('renderer tayyor');
+mark('renderer');
 
 const scene = new THREE.Scene();
 
-/* osmon */
+/* osmon gradienti */
 (function sky() {
-  const c = cv(64, 256), x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, '#0b1430');
-  g.addColorStop(.45, '#1b2b52');
-  g.addColorStop(.75, '#2c3a63');
-  g.addColorStop(1, '#15203c');
-  x.fillStyle = g; x.fillRect(0, 0, 64, 256);
-  for (let i = 0; i < 90; i++) {
-    x.fillStyle = 'rgba(255,255,255,' + (0.15 + Math.random() * 0.5) + ')';
-    x.fillRect(Math.random() * 64, Math.random() * 120, 1, 1);
-  }
+  const c = cv(8, 128), x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, '#1c2f5e');
+  g.addColorStop(.5, '#3d5a92');
+  g.addColorStop(.82, '#8f7fa8');
+  g.addColorStop(1, '#d9a86e');
+  x.fillStyle = g; x.fillRect(0, 0, 8, 128);
   const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
   t.mapping = THREE.EquirectangularReflectionMapping;
   scene.background = t;
+  scene.fog = new THREE.Fog(0x2c3f66, 40, 95);
 })();
 
-mark('osmon tayyor');
-/* kamera: yon tomondan, sal perspektiva bilan (kichik yaw) */
-const CAM = {
-  dist: 20.5,      // kameradan maydon markazigacha
-  height: 7.0,     // balandlik
-  look: 3.5,       // qarash nuqtasi balandligi
-  fitHalf: 18.2,   // gorizontal sig'adigan yarim kenglik (maydon 14 + darvoza + zaxira)
-  yaw: 2.2         // yon tomonga siljish -> hajmli ko'rinish
-};
-const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 300);
+/* o'lchovlar */
+const FIELD_HALF = 11;      // darvoza chizig'i (x)
+const GOAL_H = 3.4;
+const GOAL_D = 1.4;
+const BALL_R = 0.5;
+const PLAY_TOP = 7.5;
+
+const CAM = { dist: 15.6, height: 6.7, look: 2.45, fitHalf: 13.9, yaw: 0 };
+const camera = new THREE.PerspectiveCamera(46, 16 / 9, 0.1, 160);
 camera.position.set(CAM.yaw, CAM.height, CAM.dist);
 const camTarget = new THREE.Vector3(0, CAM.look, 0);
 
 /* yorug'lik */
-const hemi = new THREE.HemisphereLight(0xbcd2ff, 0x2a1a10, 0.85);
-scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff2d8, 1.55);
-sun.position.set(9, 24, 13);
-sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
-sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
-sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -8;
-sun.shadow.camera.near = 1; sun.shadow.camera.far = 60;
-sun.shadow.bias = -0.0009;
-sun.shadow.radius = 2.6;
-scene.add(sun);
-const fill1 = new THREE.DirectionalLight(0x9fc0ff, 0.5); fill1.position.set(-16, 10, 12); scene.add(fill1);
-const fill2 = new THREE.DirectionalLight(0xffb066, 0.42); fill2.position.set(16, 8, -10); scene.add(fill2);
-
-/* ---------------------------------------------------------------- maydon */
-const FIELD_HALF = 14;     // darvoza chizig'i
-const GOAL_H = 4.3;
-const BALL_R = 0.52;
-const PLAY_TOP = 11;
+scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x3a2a18, 0.55));
+const key = new THREE.DirectionalLight(0xffe0b0, 2.1);
+key.position.set(7, 16, 11);
+key.castShadow = !LITE;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.camera.left = -16; key.shadow.camera.right = 16;
+key.shadow.camera.top = 14; key.shadow.camera.bottom = -6;
+key.shadow.camera.near = 2; key.shadow.camera.far = 50;
+key.shadow.bias = -0.0012;
+key.shadow.radius = 3;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x9dc4ff, 1.15);   // orqa tomondan kontur yorug'ligi
+rim.position.set(-9, 7, -13);
+scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffb070, 0.5);
+fill.position.set(12, 5, 8);
+scene.add(fill);
+mark('yoruglik');
 
 const world = new THREE.Group();
 scene.add(world);
 
-// o't
-const pitchMat = new THREE.MeshStandardMaterial({ map: grassTexture(), roughness: 0.95, metalness: 0 });
-const pitch = new THREE.Mesh(new THREE.PlaneGeometry(74, 46), pitchMat);
+/* ---------------- maydon ---------------- */
+const pitch = new THREE.Mesh(
+  new THREE.PlaneGeometry(52, 34),
+  new THREE.MeshStandardMaterial({ map: grassTexture(), roughness: 0.96, metalness: 0 })
+);
 pitch.rotation.x = -Math.PI / 2;
 pitch.receiveShadow = true;
 world.add(pitch);
 
-// oq chiziqlar
-const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 });
-function addStrip(w, h, x, y, z, rotY = 0) {
+const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+function strip(w, h, x, z, rotZ = 0) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), lineMat);
-  m.rotation.x = -Math.PI / 2; m.rotation.z = rotY;
-  m.position.set(x, 0.02, z || 0.001);
+  m.rotation.x = -Math.PI / 2; m.rotation.z = rotZ;
+  m.position.set(x, 0.015, z);
   world.add(m);
 }
-addStrip(0.22, 32, 0, 0, 0, 0);                       // o'rta chiziq
-addStrip(0.18, 30, -FIELD_HALF, 0, 0, 0);             // chap chiziq
-addStrip(0.18, 30, FIELD_HALF, 0, 0, 0);              // o'ng chiziq
-// o'rta doira
-const circle = new THREE.Mesh(new THREE.RingGeometry(4.4, 4.62, 48), lineMat);
-circle.rotation.x = -Math.PI / 2; circle.position.set(0, 0.02, 0);
+strip(0.16, 11.8, 0, 0);                     // o'rta chiziq
+strip(0.14, 11.8, -FIELD_HALF, 0);           // darvoza chiziqlari
+strip(0.14, 11.8, FIELD_HALF, 0);
+strip(23, 0.14, 0, -5.9);                    // uzoq yon chiziq
+strip(23, 0.14, 0, 5.9);
+const circle = new THREE.Mesh(new THREE.RingGeometry(2.9, 3.08, 44), lineMat);
+circle.rotation.x = -Math.PI / 2; circle.position.y = 0.015;
 world.add(circle);
-const centerDot = new THREE.Mesh(new THREE.CircleGeometry(0.22, 16), lineMat);
-centerDot.rotation.x = -Math.PI / 2; centerDot.position.set(0, 0.02, 0);
-world.add(centerDot);
+[-1, 1].forEach(s => {
+  strip(0.12, 5.4, s * (FIELD_HALF - 3.2), 0);       // jarima maydoni oldi
+  strip(3.2, 0.12, s * (FIELD_HALF - 1.6), -2.7);
+  strip(3.2, 0.12, s * (FIELD_HALF - 1.6), 2.7);
+  strip(0.12, 1.9, s * (FIELD_HALF - 0.9), 0);       // darvoza oldi maydoni
+});
+mark('maydon');
 
-// darvoza maydonchalari
-function goalArea(sign) {
-  const w = 0.18;
-  addStrip(w, 9, sign * (FIELD_HALF - 4.4), 0, 4.6, Math.PI / 2);
-  addStrip(w, 9, sign * (FIELD_HALF - 4.4), 0, -4.6, Math.PI / 2);
-  addStrip(4.4, w, sign * (FIELD_HALF - 2.2), 0, 0, Math.PI / 2);
-}
-goalArea(-1); goalArea(1);
-
-/* reklama taxtalari */
-(function boards() {
-  const tex = adTexture('ONE FUTBOL');
-  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: .7, emissive: 0x3a2410, emissiveIntensity: .55 });
-  for (let i = -3; i <= 3; i++) {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.5, 0.24), mat);
-    b.position.set(i * 5.6, 0.75, -7.2);
-    world.add(b);
+/* ---------------- tribunalar (qiyalik) + muxlislar ---------------- */
+const fans = [];
+let fansMesh = null;
+const TIERS = 7, TIER_H = 1.25, TIER_D = 1.35, STAND_FRONT = -6.4, STAND_W = 58;
+function buildStands() {
+  const standMat = new THREE.MeshStandardMaterial({ color: 0x1d2534, roughness: 0.94 });
+  const rowGeo = new THREE.BoxGeometry(STAND_W, TIER_H, TIER_D + 0.1);
+  for (let i = 0; i < TIERS; i++) {
+    const row = new THREE.Mesh(rowGeo, standMat);
+    row.position.set(0, TIER_H / 2 + i * TIER_H, STAND_FRONT - i * TIER_D);
+    row.receiveShadow = true;
+    world.add(row);
   }
+  const topY = TIERS * TIER_H, backZ = STAND_FRONT - TIERS * TIER_D;
+  // tom (kanop) — tribunalar ustida, osmon yorig'i qoladi
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x151b28, roughness: 0.82, metalness: 0.25 });
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(STAND_W, 0.45, 7.5), roofMat);
+  roof.position.set(0, topY + 0.75, backZ + 2.9);
+  roof.rotation.x = -0.1;
+  world.add(roof);
+  const roofFront = new THREE.Mesh(new THREE.BoxGeometry(STAND_W, 0.9, 0.45), roofMat);
+  roofFront.position.set(0, topY + 0.5, backZ + 6.5);
+  world.add(roofFront);
+  // tom tayanchlari
+  for (let i = -2; i <= 2; i++) {
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, topY + 0.9, 6),
+      new THREE.MeshStandardMaterial({ color: 0x2a3446, roughness: .7, metalness: .35 }));
+    col.position.set(i * 13, (topY + 0.9) / 2, backZ + 6.4);
+    world.add(col);
+  }
+
+  // muxlislar — bitta instanced mesh
+  const fanGeo = new THREE.BoxGeometry(0.5, 0.78, 0.42);
+  const fanMat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
+  const N = 760;
+  fansMesh = new THREE.InstancedMesh(fanGeo, fanMat, N);
+  fansMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const palette = [0xe2b25a, 0xd8663f, 0x4a7fd6, 0x59c08a, 0xe8e2d4, 0x9a6bd6, 0xf0d8a8, 0xef7a7a, 0x5f7fa8];
+  const dummy = new THREE.Object3D();
+  const col = new THREE.Color();
+  for (let i = 0; i < N; i++) {
+    const tier = (Math.random() * TIERS) | 0;
+    const px = rnd(-24, 24);
+    const py = TIER_H + tier * TIER_H + 0.36;
+    const pz = STAND_FRONT - tier * TIER_D + rnd(-0.35, 0.35);
+    fans.push({ x: px, y: py, z: pz, ph: Math.random() * TAU, tier });
+    fansMesh.setColorAt(i, col.setHex(pick(palette)));
+    dummy.position.set(px, py, pz);
+    dummy.rotation.y = rnd(-0.35, 0.35);
+    dummy.scale.setScalar(rnd(0.92, 1.1));
+    dummy.updateMatrix();
+    fansMesh.setMatrixAt(i, dummy.matrix);
+  }
+  fansMesh.instanceColor.needsUpdate = true;
+  world.add(fansMesh);
+}
+buildStands();
+
+const _fd = new THREE.Object3D();
+let crowdBoost = 0;
+function animateCrowd(t) {
+  if (!fansMesh) return;
+  const hot = crowdBoost > 0;
+  for (let i = 0; i < fans.length; i++) {
+    const f = fans[i];
+    const bob = Math.sin(t * 3 + f.ph) * 0.06;
+    const jump = hot ? Math.abs(Math.sin(t * 11 + f.ph)) * 0.62 * crowdBoost : 0;
+    _fd.position.set(f.x, f.y + bob + jump, f.z);
+    _fd.rotation.set(0, Math.sin(t * 1.5 + f.ph) * 0.22, 0);
+    _fd.scale.setScalar(1);
+    _fd.updateMatrix();
+    fansMesh.setMatrixAt(i, _fd.matrix);
+  }
+  fansMesh.instanceMatrix.needsUpdate = true;
+  if (crowdBoost > 0) crowdBoost = Math.max(0, crowdBoost - 0.006);
+}
+mark('tribuna');
+
+/* ---------------- reklama taxtalari (maydon orqasida) ---------------- */
+(function boards() {
+  const tex = adTexture();
+  tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(8, 1);
+  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: .62, emissive: 0x2a1a0c, emissiveIntensity: .9 });
+  const far = new THREE.Mesh(new THREE.BoxGeometry(44, 1.15, 0.22), mat);
+  far.position.set(0, 0.58, -6.15);
+  world.add(far);
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(44, 0.1, 0.3),
+    new THREE.MeshStandardMaterial({ color: 0xe9c08a, emissive: 0x6b451c, emissiveIntensity: 1, roughness: .5 }));
+  lip.position.set(0, 1.18, -6.15);
+  world.add(lip);
 })();
 
-/* tribunalar + olomon */
-const crowdUniforms = [];
-function buildStands() {
-  const seatMat = new THREE.MeshStandardMaterial({ color: 0x1a2438, roughness: 0.9 });
-  const tiers = LITE ? [
-    { y: 1.1, z: -9.2, h: 1.5, d: 2.6, n: 34, count: 70 },
-    { y: 2.9, z: -12.0, h: 1.6, d: 2.6, n: 40, count: 80 },
-    { y: 4.8, z: -14.8, h: 1.7, d: 2.6, n: 44, count: 90 }
-  ] : [
-    { y: 1.1, z: -9.2, h: 1.5, d: 2.6, n: 34, count: 300 },
-    { y: 2.9, z: -12.0, h: 1.6, d: 2.6, n: 40, count: 360 },
-    { y: 4.8, z: -14.8, h: 1.7, d: 2.6, n: 44, count: 400 }
-  ];
-  const palette = [0xe2b25a, 0xd8663f, 0x4a7fd6, 0x59c08a, 0xe8e2d4, 0x9a6bd6, 0xf0d8a8];
-  tiers.forEach((t, ti) => {
-    const base = new THREE.Mesh(new THREE.BoxGeometry(58, t.h, t.d), seatMat);
-    base.position.set(0, t.y + t.h / 2 - t.h, t.z);
-    base.receiveShadow = true;
-    world.add(base);
+/* ---------------- darvozalar ---------------- */
+const goals = [];
+function buildGoal(sign) {
+  const g = new THREE.Group();
+  const white = new THREE.MeshStandardMaterial({ color: 0xf6f9fc, roughness: .35, metalness: .05 });
+  const R = 0.16, W = 3.2;                                 // ustun qalinligi / og'iz kengligi
+  const post1 = new THREE.Mesh(new THREE.CylinderGeometry(R, R, GOAL_H, 14), white);
+  post1.position.set(0, GOAL_H / 2, -W / 2); post1.castShadow = true;
+  const post2 = post1.clone(); post2.position.z = W / 2;
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(R, R, W + R * 2, 14), white);
+  bar.rotation.x = Math.PI / 2; bar.position.set(0, GOAL_H, 0); bar.castShadow = true;
+  g.add(post1, post2, bar);
 
-    const geo = new THREE.BoxGeometry(0.36, 0.56, 0.32);
-    const mat = new THREE.MeshStandardMaterial({ roughness: .85 });
-    const inst = new THREE.InstancedMesh(geo, mat, t.count);
-    inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    const dummy = new THREE.Object3D();
-    const col = new THREE.Color();
-    const data = [];
-    for (let i = 0; i < t.count; i++) {
-      const px = rnd(-27, 27);
-      const py = t.y + 0.28;
-      const pz = t.z + rnd(-1.0, 1.0);
-      inst.setColorAt(i, col.setHex(pick(palette)));
-      data.push({ x: px, y: py, z: pz, ph: Math.random() * TAU, amp: rnd(0.03, 0.12) });
-      dummy.position.set(px, py, pz);
-      dummy.rotation.y = rnd(-0.3, 0.3);
-      dummy.scale.setScalar(rnd(0.85, 1.15));
-      dummy.updateMatrix();
-      inst.setMatrixAt(i, dummy.matrix);
-    }
-    inst.instanceColor.needsUpdate = true;
-    world.add(inst);
-    crowdUniforms.push({ inst, data, dummy, group: 0 });
+  // to'r — hajmli (orqa + yon + tepa) va tebrandiriladigan
+  const nt = netTexture();
+  const netMat = new THREE.MeshBasicMaterial({
+    map: nt, transparent: true, opacity: .85, side: THREE.DoubleSide, depthWrite: false, color: 0xdfeaf5
   });
-}
-mark('maydon tayyor');
-buildStands();
-mark('tribuna tayyor');
-
-// olomon tebranishi (kadr bo'yicha bo'lib yangilanadi)
-let crowdTick = 0;
-function animateCrowd(t) {
-  crowdTick++;
-  crowdUniforms.forEach((c, ci) => {
-    if ((crowdTick + ci) % 2) return;
-    const d = c.dummy;
-    for (let i = 0; i < c.data.length; i += 2) {
-      const p = c.data[i];
-      d.position.set(p.x, p.y + Math.sin(t * 3.1 + p.ph) * p.amp, p.z);
-      d.rotation.set(0, Math.sin(t * 1.7 + p.ph) * 0.25, 0);
-      d.scale.setScalar(1);
-      d.updateMatrix();
-      c.inst.setMatrixAt(i, d.matrix);
-    }
-    for (let i = 1; i < c.data.length; i += 2) {
-      const p = c.data[i];
-      d.position.set(p.x, p.y + Math.sin(t * 3.1 + p.ph + 1.2) * p.amp, p.z);
-      d.rotation.set(0, Math.sin(t * 1.7 + p.ph) * 0.25, 0);
-      d.scale.setScalar(1);
-      d.updateMatrix();
-      c.inst.setMatrixAt(i, d.matrix);
-    }
-    c.inst.instanceMatrix.needsUpdate = true;
+  const backGeo = new THREE.PlaneGeometry(W, GOAL_H, 10, 8);
+  const back = new THREE.Mesh(backGeo, netMat);
+  back.position.set(sign * GOAL_D, GOAL_H / 2, 0);
+  back.rotation.y = Math.PI / 2 * -sign;
+  back.userData.base = backGeo.attributes.position.array.slice();
+  g.add(back);
+  const sideGeo = new THREE.PlaneGeometry(GOAL_D, GOAL_H, 4, 8);
+  [-1, 1].forEach(s => {
+    const side = new THREE.Mesh(sideGeo, netMat);
+    side.position.set(sign * GOAL_D / 2, GOAL_H / 2, s * W / 2);
+    g.add(side);
   });
-}
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(GOAL_D, W, 4, 6), netMat);
+  top.rotation.x = -Math.PI / 2; top.position.set(sign * GOAL_D / 2, GOAL_H, 0);
+  top.rotation.z = Math.PI / 2;
+  g.add(top);
 
-/* projektorlar */
+  g.position.x = sign * FIELD_HALF;
+  world.add(g);
+  goals.push({ g, back, sign, wob: 0 });
+}
+buildGoal(-1); buildGoal(1);
+mark('darvoza');
+
+/* ---------------- projektorlar ---------------- */
 function floodlight(x, z, ry) {
   const g = new THREE.Group();
-  const poleMat = new THREE.MeshStandardMaterial({ color: 0x2a3346, roughness: .8, metalness: .35 });
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 17, 8), poleMat);
-  pole.position.y = 8.5;
-  g.add(pole);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.7, 0.7), poleMat);
-  head.position.set(0, 17.1, 0);
-  g.add(head);
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
-    const lamp = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.7),
-      new THREE.MeshBasicMaterial({ color: 0xfff6d8 }));
-    lamp.position.set(-1.7 + i * 1.7, 16.8 + j * 0.8, 0.37);
-    g.add(lamp);
-  }
-  // glow
-  const gc = cv(128, 128), gx = gc.getContext('2d');
-  const rg = gx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  rg.addColorStop(0, 'rgba(255,246,214,.95)'); rg.addColorStop(.35, 'rgba(255,230,170,.35)');
-  rg.addColorStop(1, 'rgba(255,230,170,0)');
-  gx.fillStyle = rg; gx.fillRect(0, 0, 128, 128);
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x2b3448, roughness: .75, metalness: .4 });
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.24, 8.6, 8), poleMat);
+  pole.position.y = 4.3;
+  const head = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.1, 0.45), poleMat);
+  head.position.set(0, 8.7, 0);
+  g.add(pole, head);
+  const lamp = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 0.9),
+    new THREE.MeshBasicMaterial({ color: 0xfff4d6 }));
+  lamp.position.set(0, 8.7, 0.25);
+  g.add(lamp);
+  const c = cv(64, 64), cx0 = c.getContext('2d');
+  const rg = cx0.createRadialGradient(32, 32, 0, 32, 32, 32);
+  rg.addColorStop(0, 'rgba(255,246,214,.9)'); rg.addColorStop(.4, 'rgba(255,230,170,.28)'); rg.addColorStop(1, 'rgba(255,230,170,0)');
+  cx0.fillStyle = rg; cx0.fillRect(0, 0, 64, 64);
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: new THREE.CanvasTexture(gc), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true
+    map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true
   }));
-  spr.scale.set(13, 13, 1);
-  spr.position.set(0, 17, 0.6);
-  if (!LITE) g.add(spr);
+  spr.scale.set(7, 7, 1);
+  spr.position.set(0, 8.7, 0.45);
+  g.add(spr);
   g.position.set(x, 0, z);
   g.rotation.y = ry;
   world.add(g);
 }
-floodlight(-24, -16, 0.5);
-floodlight(24, -16, -0.5);
-floodlight(-24, 12, 2.6);
-floodlight(24, 12, -2.6);
+floodlight(-14.2, -5.4, 0.5);
+floodlight(14.2, -5.4, -0.5);
+mark('projektor');
 
-/* darvozalar */
-const nets = [];
-function buildGoal(sign) {
-  const g = new THREE.Group();
-  const white = new THREE.MeshStandardMaterial({ color: 0xf2f5f8, roughness: .5, metalness: .1 });
-  const postR = 0.14, gw = 3.0; // z bo'ylab kenglik
-  const p1 = new THREE.Mesh(new THREE.CylinderGeometry(postR, postR, GOAL_H, 12), white);
-  p1.position.set(0, GOAL_H / 2, -gw / 2); p1.castShadow = true; g.add(p1);
-  const p2 = p1.clone(); p2.position.z = gw / 2; g.add(p2);
-  const bar = new THREE.Mesh(new THREE.CylinderGeometry(postR, postR, gw + postR * 2, 12), white);
-  bar.rotation.x = Math.PI / 2; bar.position.set(0, GOAL_H, 0); bar.castShadow = true; g.add(bar);
-
-  const nt = netTexture(); nt.repeat.set(6, 3);
-  const netMat = new THREE.MeshBasicMaterial({ map: nt, transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false });
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(gw, GOAL_H), netMat);
-  back.position.set(sign * 1.7, GOAL_H / 2, 0);
-  back.rotation.y = Math.PI / 2 * -sign;
-  g.add(back);
-  const top = new THREE.Mesh(new THREE.PlaneGeometry(gw, 1.7), netMat);
-  top.rotation.x = -Math.PI / 2; top.rotation.z = Math.PI / 2;
-  top.position.set(sign * 0.85, GOAL_H, 0);
-  g.add(top);
-  const st = netTexture(); st.repeat.set(3, 3);
-  const sideMat = new THREE.MeshBasicMaterial({ map: st, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false });
-  [-1, 1].forEach(s => {
-    const side = new THREE.Mesh(new THREE.PlaneGeometry(1.7, GOAL_H), sideMat);
-    side.position.set(sign * 0.85, GOAL_H / 2, s * gw / 2);
-    g.add(side);
-  });
-  g.position.x = sign * FIELD_HALF;
-  world.add(g);
-  nets.push({ g, back, sign, wob: 0 });
-}
-buildGoal(-1); buildGoal(1);
-mark('darvoza tayyor');
-
-/* to'p */
+/* ---------------- to'p ---------------- */
 const ballMesh = new THREE.Mesh(
-  new THREE.SphereGeometry(BALL_R, 28, 20),
-  new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: .42, metalness: .02 })
+  new THREE.SphereGeometry(BALL_R, 24, 18),
+  new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: .38, metalness: .02 })
 );
 ballMesh.castShadow = true;
 world.add(ballMesh);
 
-/* to'p izi */
-const TRAIL_N = 26;
+/* iz (qisqa trail) */
+const TRAIL_N = 14;
 const trailGeo = new THREE.BufferGeometry();
 const trailPos = new Float32Array(TRAIL_N * 3);
 const trailCol = new Float32Array(TRAIL_N * 3);
 trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
 trailGeo.setAttribute('color', new THREE.BufferAttribute(trailCol, 3));
 const trail = new THREE.Points(trailGeo, new THREE.PointsMaterial({
-  size: 0.55, vertexColors: true, transparent: true, depthWrite: false,
+  size: 0.42, vertexColors: true, transparent: true, depthWrite: false,
   blending: THREE.AdditiveBlending, sizeAttenuation: true
 }));
 world.add(trail);
-mark('to\u2019p tayyor');
 const trailHistory = [];
 
-/* konfetti */
-const CONF_N = 150;
-const confGeo = new THREE.PlaneGeometry(0.26, 0.36);
-const confMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true });
-const confetti = new THREE.InstancedMesh(confGeo, confMat, CONF_N);
+/* zarralar: uchqun + chang */
+function makeParticles(count, size, color, additive) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = additive
+    ? new THREE.PointsMaterial({ size, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+    : new THREE.PointsMaterial({ size, color, transparent: true, opacity: .7, depthWrite: false });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  world.add(pts);
+  const data = [];
+  for (let i = 0; i < count; i++) data.push({ p: new THREE.Vector3(), v: new THREE.Vector3(), life: 0 });
+  return { pts, pos, geo, data, count };
+}
+const sparks = makeParticles(40, 0.24, 0xffd06a, true);
+const dust = makeParticles(30, 0.5, 0xd9cbb5, false);
+const confettiN = 120;
+const confGeo = new THREE.PlaneGeometry(0.22, 0.3);
+const confetti = new THREE.InstancedMesh(confGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true }), confettiN);
 confetti.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-confetti.count = CONF_N;
+confetti.frustumCulled = false;
 world.add(confetti);
 const confData = [];
 const confColors = [0xffd76a, 0xff7a5a, 0x63d6d0, 0xff9de0, 0x8fc6ff, 0xb6f06a];
-for (let i = 0; i < CONF_N; i++) {
+for (let i = 0; i < confettiN; i++) {
   confetti.setColorAt(i, new THREE.Color(confColors[i % confColors.length]));
   confData.push({ p: new THREE.Vector3(), v: new THREE.Vector3(), r: new THREE.Vector3(), s: 0 });
 }
 confetti.instanceColor.needsUpdate = true;
 let confLife = 0;
 
-mark('konfetti tayyor');
-/* ---------------------------------------------------------------- o'yinchi */
-const HEAD_R = 1.02;
-const HEAD_Y = 2.25;
+function burst(sys, x, y, n, spread, up) {
+  let used = 0;
+  for (let i = 0; i < sys.count && used < n; i++) {
+    const d = sys.data[i];
+    if (d.life > 0) continue;
+    d.p.set(x, y, rnd(-0.3, 0.3));
+    d.v.set(rnd(-spread, spread), rnd(0.2, up), rnd(-spread * 0.4, spread * 0.4));
+    d.life = rnd(0.3, 0.65);
+    used++;
+  }
+}
+function updateParticles(sys, dt) {
+  const arr = sys.pos;
+  for (let i = 0; i < sys.count; i++) {
+    const d = sys.data[i];
+    if (d.life > 0) {
+      d.life -= dt;
+      d.v.y -= 9 * dt;
+      d.p.addScaledVector(d.v, dt);
+      if (d.p.y < 0.02) { d.p.y = 0.02; d.v.y *= -0.35; d.v.x *= 0.7; }
+    }
+    arr[i * 3] = d.life > 0 ? d.p.x : 0;
+    arr[i * 3 + 1] = d.life > 0 ? d.p.y : -50;
+    arr[i * 3 + 2] = d.life > 0 ? d.p.z : 0;
+  }
+  sys.geo.attributes.position.needsUpdate = true;
+}
+mark('to\u2019p');
 
-function makePlayer(def, side) {
+/* ---------------------------------------------------------------- qahramon rigi */
+const HEAD_R = 0.66;          // bosh radiusi (katta bosh)
+const HIP_Y = 1.02;
+
+function skinMat(hex) { return new THREE.MeshStandardMaterial({ color: hex, roughness: .72 }); }
+
+function buildCharacter(def) {
+  const kit = new THREE.MeshStandardMaterial({ color: def.kit, roughness: .68 });
+  const kit2 = new THREE.MeshStandardMaterial({ color: def.kit2, roughness: .6 });
+  const skin = skinMat(def.skin);
+  const hairM = new THREE.MeshStandardMaterial({ color: def.hair, roughness: .8 });
+  const bootM = new THREE.MeshStandardMaterial({ color: def.boot, roughness: .45 });
+  const boot2 = new THREE.MeshStandardMaterial({ color: def.bootAcc, roughness: .45 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x14161c, roughness: .5 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .35 });
+
   const root = new THREE.Group();
-  const body = new THREE.Group();
-  root.add(body);
+  const hips = new THREE.Group();
+  hips.position.y = HIP_Y;
+  root.add(hips);
 
-  const jerseyMat = new THREE.MeshStandardMaterial({ color: def.jersey, roughness: .72 });
-  const accentMat = new THREE.MeshStandardMaterial({ color: def.accent, roughness: .6 });
-  const skinMat = new THREE.MeshStandardMaterial({ color: def.skin, roughness: .78 });
+  // tana (ko'ylak)
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.86, 12), kit);
+  torso.position.y = 0.36; torso.castShadow = true;
+  hips.add(torso);
+  const shorts = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.38, 0.34, 12), kit2);
+  shorts.position.y = -0.16; shorts.castShadow = true;
+  hips.add(shorts);
+  // yelka
+  const chest = new THREE.Group();
+  chest.position.y = 0.78;
+  hips.add(chest);
+  const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 10), kit);
+  shoulder.scale.set(1, .55, .9); shoulder.position.y = 0.02; shoulder.castShadow = true;
+  chest.add(shoulder);
+
+  // qo'llar (yelkadan)
+  function makeArm(sx) {
+    const g = new THREE.Group();
+    g.position.set(sx * 0.42, 0.0, 0);
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.34, 4, 8), skin);
+    upper.position.y = -0.22; upper.castShadow = true;
+    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.13, 0.18, 10), kit);
+    sleeve.position.y = -0.05;
+    g.add(sleeve, upper);
+    chest.add(g);
+    return g;
+  }
+  const armL = makeArm(-1), armR = makeArm(1);
+
+  // oyoqlar (chanoqdan)
+  function makeLeg(sx) {
+    const g = new THREE.Group();
+    g.position.set(sx * 0.19, -0.34, 0);
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.34, 4, 8), skin);
+    thigh.position.y = -0.24; thigh.castShadow = true;
+    const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.13, 0.26, 10), kit);
+    sock.position.y = -0.52; sock.castShadow = true;
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.2, 4, 8), skin);
+    shin.position.y = -0.62;
+    // butsa
+    const boot = new THREE.Group();
+    boot.position.y = -0.78;
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, 0.4), bootM);
+    shoe.position.set(0, 0, 0.08); shoe.castShadow = true;
+    const toe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), boot2);
+    toe.position.set(0, 0.015, 0.26); toe.scale.set(1, .8, 1.1); toe.castShadow = true;
+    boot.add(shoe, toe);
+    g.add(thigh, sock, shin, boot);
+    hips.add(g);
+    return { g, boot };
+  }
+  const legL = makeLeg(-1), legR = makeLeg(1);
+
+  // KATTA BOSH
+  const headPivot = new THREE.Group();
+  headPivot.position.y = 0.52;
+  chest.add(headPivot);
+  const head = new THREE.Group();
+  head.position.y = HEAD_R * 0.92;
+  headPivot.add(head);
+
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(HEAD_R, 26, 20), skin);
+  skull.scale.set(1, 1.04, 0.94);
+  skull.castShadow = true;
+  head.add(skull);
+  // iyak / yonoq
+  const jaw = new THREE.Mesh(new THREE.SphereGeometry(HEAD_R * 0.78, 18, 14), skin);
+  jaw.position.set(0, -HEAD_R * 0.34, HEAD_R * 0.14);
+  jaw.scale.set(0.92, 0.72, 0.92);
+  head.add(jaw);
+  // quloqlar
+  [-1, 1].forEach(s => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), skin);
+    ear.position.set(s * HEAD_R * 0.94, -0.03, 0);
+    ear.scale.set(0.7, 1, 0.9);
+    head.add(ear);
+  });
+  // ko'zlar
+  const eyeY = 0.1, eyeZ = HEAD_R * 0.82;
+  const eyes = [];
+  [-1, 1].forEach(s => {
+    const white_ = new THREE.Mesh(new THREE.SphereGeometry(0.155, 14, 12), white);
+    white_.position.set(s * 0.235, eyeY, eyeZ);
+    white_.scale.set(1, 1.12, 0.72);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), dark);
+    pupil.position.set(s * 0.235, eyeY, eyeZ + 0.1);
+    pupil.scale.set(1, 1.15, 0.7);
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), white);
+    glint.position.set(s * 0.235 + 0.03, eyeY + 0.045, eyeZ + 0.16);
+    head.add(white_, pupil, glint);
+    eyes.push(pupil);
+  });
+  // qosh
+  [-1, 1].forEach(s => {
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.045, 0.05), hairM);
+    brow.position.set(s * 0.235, eyeY + 0.19, eyeZ + 0.02);
+    brow.rotation.z = s * 0.18;
+    head.add(brow);
+  });
+  // burun
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), skin);
+  nose.position.set(0, -0.02, HEAD_R * 0.98);
+  nose.scale.set(1, 0.85, 0.9);
+  head.add(nose);
+  // og'iz (tabassum)
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.028, 8, 14, Math.PI), dark);
+  mouth.position.set(0, -0.3, HEAD_R * 0.86);
+  mouth.rotation.set(Math.PI, 0, Math.PI);
+  head.add(mouth);
+
+  // soch
+  const hairGroup = new THREE.Group();
+  head.add(hairGroup);
+  if (def.hairType === 'spiky') {
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(HEAD_R * 1.01, 18, 12, 0, TAU, 0, Math.PI * 0.55), hairM);
+    cap.position.y = 0.06; hairGroup.add(cap);
+    for (let i = 0; i < 8; i++) {
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.34, 6), hairM);
+      const a = (i / 8) * TAU;
+      spike.position.set(Math.cos(a) * 0.36, 0.52 + (i % 2) * 0.08, Math.sin(a) * 0.3);
+      spike.rotation.z = Math.cos(a) * 0.5; spike.rotation.x = Math.sin(a) * 0.5;
+      hairGroup.add(spike);
+    }
+  } else if (def.hairType === 'mohawk') {
+    for (let i = 0; i < 5; i++) {
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.3, 6), hairM);
+      spike.position.set(0, 0.56 + Math.sin(i) * 0.04, -0.24 + i * 0.12);
+      spike.rotation.z = 0;
+      hairGroup.add(spike);
+    }
+  } else if (def.hairType === 'afro') {
+    const afro = new THREE.Mesh(new THREE.SphereGeometry(HEAD_R * 1.14, 16, 12), hairM);
+    afro.position.y = 0.16; afro.scale.set(1.05, 0.9, 1.05);
+    hairGroup.add(afro);
+  } else if (def.hairType === 'bun') {
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(HEAD_R * 1.02, 18, 12, 0, TAU, 0, Math.PI * 0.5), hairM);
+    cap.position.y = 0.05; hairGroup.add(cap);
+    const bun = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 8), hairM);
+    bun.position.set(0, 0.5, -0.42); hairGroup.add(bun);
+  } else if (def.hairType === 'curly') {
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * TAU;
+      const curl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), hairM);
+      curl.position.set(Math.cos(a) * 0.42, 0.34 + Math.sin(i) * 0.12, Math.sin(a) * 0.4);
+      hairGroup.add(curl);
+    }
+  } else {
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(HEAD_R * 1.02, 18, 12, 0, TAU, 0, Math.PI * 0.52), hairM);
+    cap.position.y = 0.04; hairGroup.add(cap);
+  }
+  // bosh bog'ich (Temur)
+  if (def.id === 'tem') {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(HEAD_R * 0.99, 0.07, 8, 24), new THREE.MeshStandardMaterial({ color: 0xe8483c, roughness: .6 }));
+    band.rotation.x = Math.PI / 2; band.position.y = 0.2;
+    head.add(band);
+  }
+  // ko'zoynak (Dilshod)
+  if (def.id === 'dil') {
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x141018, roughness: .25, metalness: .5 });
+    [-1, 1].forEach(s => {
+      const lens = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.17, 0.05), glassMat);
+      lens.position.set(s * 0.235, eyeY + 0.01, eyeZ + 0.1);
+      head.add(lens);
+    });
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.04, 0.04), glassMat);
+    bridge.position.set(0, eyeY + 0.02, eyeZ + 0.11);
+    head.add(bridge);
+  }
+
+  root.traverse(o => { if (o.isMesh) o.castShadow = !LITE; });
+
+  return { root, hips, chest, headPivot, head, hairGroup, armL, armR, legL, legR, eyes, mouth, def };
+}
+
+/* o'yinchilar */
+const players = [];
+function makePlayer(def, side) {
+  const rig = buildCharacter(def);
+  world.add(rig.root);
+  const p = {
+    rig, def, side,
+    x: side * 4.2, y: 0, vy: 0, vx: 0,
+    facing: -side,                 // chap o'yinchi +1 (o'ngga), o'ng o'yinchi -1
+    onGround: true, kickCd: 0, speed: 6.4,
+    anim: { t: 0, kick: 0, high: 0, jump: 0, celeb: 0, sad: 0, run: 0 },
+    isBot: false
+  };
+  players.push(p);
+  return p;
+}
+
+/* qarash burchagi: 3/4 profil (yuzi raqibga, lekin kameraga ham qaragan) */
+const FACE_3Q = 0.95;   // rad (~54°)
+function applyFacing(p) {
+  const a = p.facing > 0 ? FACE_3Q : -FACE_3Q;
+  p.rig.root.rotation.y = a;
+}
+
+function posePlayer(p, dt) {
+  const r = p.rig, a = p.anim;
+  a.t += dt;
+  a.kick = Math.max(0, a.kick - dt * 3.4);
+  a.high = Math.max(0, a.high - dt * 2.6);
+  a.jump = lerp(a.jump, p.onGround ? 0 : 1, Math.min(1, dt * 12));
+  a.celeb = Math.max(0, a.celeb - dt * 0.7);
+  a.sad = Math.max(0, a.sad - dt * 0.7);
+  const runSpeed = Math.min(1, Math.abs(p.vx) / 6);
+  a.run = lerp(a.run, runSpeed, Math.min(1, dt * 9));
+
+  const ph = a.t * (7 + a.run * 6);
+  const swing = Math.sin(ph) * 0.85 * a.run;
+
+  // oyoqlar
+  const kickA = Math.sin(a.kick * Math.PI) * 1.5;
+  const highA = Math.sin(a.high * Math.PI) * 2.3;
+  r.legR.g.rotation.x = -swing * 0.8 - kickA - highA * 0.9;
+  r.legL.g.rotation.x = swing * 0.9;
+  r.legR.boot.rotation.x = kickA * 0.5 + highA * 0.6;
+  r.legL.boot.rotation.x = -swing * 0.25;
+
+  // qo'llar
+  r.armR.rotation.x = swing * 0.7 - kickA * 0.4;
+  r.armL.rotation.x = -swing * 0.9;
+  const celebUp = a.celeb > 0 ? 2.4 : 0;
+  if (celebUp) {
+    r.armR.rotation.z = -celebUp;
+    r.armL.rotation.z = celebUp;
+  } else {
+    r.armR.rotation.z = -0.12 - a.sad * 0.5;
+    r.armL.rotation.z = 0.12 + a.sad * 0.5;
+  }
 
   // tana
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.46, 0.5, 6, 14), jerseyMat);
-  torso.position.y = 1.12; torso.castShadow = true;
-  body.add(torso);
-  // yelka
-  const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10), accentMat);
-  shoulder.position.y = 1.46; shoulder.scale.set(1.15, .55, 1); shoulder.castShadow = true;
-  body.add(shoulder);
-  // qo'llar
-  const armGeo = new THREE.CapsuleGeometry(0.13, 0.46, 4, 8);
-  const armL = new THREE.Mesh(armGeo, accentMat); armL.position.set(-0.56, 1.2, 0.02); armL.castShadow = true;
-  const armR = new THREE.Mesh(armGeo, accentMat); armR.position.set(0.56, 1.2, 0.02); armR.castShadow = true;
-  body.add(armL, armR);
-  // oyoqlar
-  const legGeo = new THREE.CapsuleGeometry(0.15, 0.34, 4, 8);
-  const legL = new THREE.Mesh(legGeo, skinMat); legL.position.set(-0.22, 0.55, 0.02); legL.castShadow = true;
-  const legR = new THREE.Mesh(legGeo, skinMat); legR.position.set(0.22, 0.55, 0.02); legR.castShadow = true;
-  body.add(legL, legR);
-  // b o o t (bitta katta)
-  const bootMat = new THREE.MeshStandardMaterial({ color: def.boot, roughness: .45 });
-  const bootAccMat = new THREE.MeshStandardMaterial({ color: def.bootAcc, roughness: .4 });
-  const bootR = new THREE.Group();
-  const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.24, 0.34), bootMat);
-  shoe.position.set(0.06, -0.03, 0);
-  const toe = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), bootAccMat);
-  toe.position.set(0.3, -0.02, 0); toe.scale.set(1.1, .8, 1);
-  bootR.add(shoe, toe);
-  bootR.position.set(0.22, 0.22, 0.02);
-  bootR.traverse(o => { o.castShadow = true; });
-  body.add(bootR);
-  // ikkinchi oyoq uchun kichik krossovka
-  const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.17, 0.26), bootAccMat);
-  bootL.position.set(-0.22, 0.16, 0.02); bootL.castShadow = true;
-  body.add(bootL);
+  const lean = -a.run * 0.16 + (a.kick + a.high) * 0.22;
+  r.hips.rotation.x = lean;
+  r.hips.position.y = HIP_Y + Math.abs(Math.sin(ph)) * 0.05 * a.run + (a.celeb > 0 ? Math.abs(Math.sin(a.t * 9)) * 0.12 : 0) - a.sad * 0.06;
+  r.hips.rotation.z = Math.sin(ph * 0.5) * 0.03 * a.run;
 
-  // katta bosh
-  const faceCan = drawFace(def);
-  const headGroup = new THREE.Group();
-  const head = new THREE.Mesh(
-    new THREE.SphereGeometry(HEAD_R, 30, 24),
-    new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(faceCan), roughness: .62 })
-  );
-  head.rotation.y = -Math.PI / 2; // yuz +z tomonga
-  head.castShadow = true;
-  headGroup.add(head);
-  headGroup.position.y = HEAD_Y;
-  body.add(headGroup);
-
-  root.position.y = 0;
-  world.add(root);
-
-  return {
-    def, side, root, body, headGroup, head, armL, armR, legL, legR, bootR, bootL,
-    x: side * 4.5, y: 0, vy: 0, vx: 0, facing: -side, // side -1: chapda turadi, o'ngga qaraydi
-    onGround: true, kickCd: 0, animT: 0, kickAnim: 0, highAnim: 0, jumpAnim: 0,
-    speed: 7.2, isBot: false, bob: Math.random() * TAU
-  };
+  // bosh
+  r.headPivot.rotation.x = -0.06 + a.sad * 0.4 - a.celeb * 0.25 + (a.high * 0.3);
+  r.headPivot.rotation.y = Math.sin(a.t * 1.6) * 0.06;
+  // ko'z qisish (gol urilganda)
+  const blink = (Math.sin(a.t * 1.7) > 0.985) ? 0.15 : 1;
+  r.eyes.forEach(e => { e.scale.y = 1.15 * blink * (a.celeb > 0 ? 1.1 : 1); });
 }
 
 function placePlayer(p) {
-  p.root.position.set(p.x, p.y, 0);
-  p.body.rotation.y = p.facing >= 0 ? 0 : Math.PI;
-  p.headGroup.rotation.y = p.facing >= 0 ? -0.32 : 0.32;
-  p.headGroup.rotation.z = 0;
-  p.armL.rotation.z = 0; p.armR.rotation.z = 0;
-  p.bootR.rotation.z = 0;
-  p.body.scale.set(1, 1, 1);
+  p.rig.root.position.set(p.x, p.y, 0);
+  applyFacing(p);
 }
 
 /* ---------------------------------------------------------------- holat */
 const DIFF = {
-  easy: { speed: 5.6, react: 0.34, err: 1.5, jump: 0.35, kickCd: 0.55 },
-  medium: { speed: 6.9, react: 0.20, err: 0.85, jump: 0.6, kickCd: 0.42 },
-  hard: { speed: 8.1, react: 0.11, err: 0.35, jump: 0.85, kickCd: 0.3 }
+  easy: { speed: 4.6, react: 0.42, err: 2.2, jump: 0.28, kickCd: 0.85, lazy: 0.35 },
+  medium: { speed: 5.9, react: 0.24, err: 1.0, jump: 0.55, kickCd: 0.5, lazy: 0.15 },
+  hard: { speed: 7.1, react: 0.13, err: 0.45, jump: 0.8, kickCd: 0.34, lazy: 0.04 }
 };
 
 const G = {
-  state: 'menu',        // menu | play | goal | over | pause
-  diff: 'medium',
-  charIndex: 0,
-  time: 90,
-  golden: false,
+  state: 'menu', diff: 'medium', charIndex: 0,
+  time: 90, golden: false,
   scoreP: 0, scoreB: 0,
-  superCharge: 0,
-  shake: 0,
-  goalTimer: 0
+  superCharge: 0, shake: 0, goalTimer: 0, slowmo: 0
 };
 
-const ball = {
-  x: 0, y: 6, vx: 0, vy: 0,
-  spin: new THREE.Vector3()
-};
-
+const ball = { x: 0, y: 5.5, vx: 0, vy: 0 };
 let player = null, bot = null;
-let botThink = 0, botTarget = 0, botKickT = 0;
+let botThink = 0, botTarget = 0;
 
 const held = { left: false, right: false };
-const press = { kick: false, high: false, jump: false };
 
-mark('fabrika tayyor');
-/* ---------------------------------------------------------------- HUD */
+/* ---------------------------------------------------------------- UI */
 const el = (id) => document.getElementById(id);
 const ui = {
-  scP: el('scP'), scB: el('scB'), timer: el('timer'),
+  scP: el('scP'), scB: el('scB'), nameP: el('nameP'), nameB: el('nameB'),
+  timer: el('timer'),
   superWrap: el('superWrap'), superFill: el('superFill'), superTag: el('superTag'),
   msg: el('msg'), toast: el('toast'), stage: el('stage'),
   home: el('home'), end: el('end'), pause: el('pause'), boot: el('boot'),
@@ -739,21 +834,25 @@ const ui = {
 };
 
 let toastTimer = 0;
-function toast(text, ms = 1800) {
+function toast(text, ms = 1900) {
   ui.toast.textContent = text;
   ui.toast.classList.add('on');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => ui.toast.classList.remove('on'), ms);
 }
 
+let hudCache = '';
 function updHUD() {
+  const t = Math.max(0, Math.ceil(G.time));
+  const key = G.scoreP + ':' + G.scoreB + ':' + t + ':' + G.golden + ':' + Math.round(G.superCharge);
+  if (key === hudCache) return;
+  hudCache = key;
   ui.scP.textContent = G.scoreP;
   ui.scB.textContent = G.scoreB;
   if (G.golden) {
     ui.timer.textContent = 'OLTIN';
     ui.timer.classList.add('gold');
   } else {
-    const t = Math.max(0, Math.ceil(G.time));
     ui.timer.textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
     ui.timer.classList.toggle('gold', t <= 10);
   }
@@ -761,98 +860,86 @@ function updHUD() {
   ui.superFill.style.width = pct + '%';
   const ready = pct >= 100;
   ui.superWrap.classList.toggle('ready', ready);
-  ui.superTag.classList.toggle('on', ready);
+  ui.superTag.textContent = ready ? 'SUPER TAYYOR!' : 'SUPER ZARBA';
   el('btnK').classList.toggle('super', ready);
 }
 
-/* ---------------------------------------------------------------- mansablar */
 function showScreen(name) {
   [ui.home, ui.end, ui.pause].forEach(s => s.classList.remove('on'));
   if (name === 'home') ui.home.classList.add('on');
   if (name === 'end') ui.end.classList.add('on');
   if (name === 'pause') ui.pause.classList.add('on');
-  document.body.classList.toggle('rotate', name === 'none' && window.innerHeight > window.innerWidth);
 }
 
 /* ---------------------------------------------------------------- oqim */
 function startMatch() {
   sfx.init();
   G.scoreP = 0; G.scoreB = 0; G.time = 90; G.golden = false;
-  G.superCharge = 0; G.shake = 0; G.state = 'play';
+  G.superCharge = 0; G.shake = 0; G.state = 'play'; G.slowmo = 0;
   ui.stage.classList.add('on');
   showScreen('none');
   document.body.classList.toggle('rotate', window.innerHeight > window.innerWidth);
   ui.superWrap.classList.add('on');
 
-  if (!player) {
-    player = makePlayer(CHARS[G.charIndex], -1);
-    bot = makePlayer(CHARS[(G.charIndex + 3) % CHARS.length], 1);
-    bot.isBot = true;
-  } else {
-    // yangi qahramon bilan qayta qurish
-    world.remove(player.root); world.remove(bot.root);
-    player = makePlayer(CHARS[G.charIndex], -1);
-    bot = makePlayer(CHARS[(G.charIndex + 3) % CHARS.length], 1);
-    bot.isBot = true;
-  }
-  const d = DIFF[G.diff];
-  bot.speed = d.speed;
+  if (player) { world.remove(player.rig.root); world.remove(bot.rig.root); players.length = 0; }
+  player = makePlayer(CHARS[G.charIndex], -1);
+  const botDef = CHARS[(G.charIndex + 3) % CHARS.length];
+  bot = makePlayer(botDef, 1);
+  bot.isBot = true;
+  bot.speed = DIFF[G.diff].speed;
+  ui.nameP.textContent = player.def.name.toUpperCase();
+  ui.nameB.textContent = bot.def.name.toUpperCase();
+  hudCache = '';
 
-  kickOff(0);
+  kickOff();
   updHUD();
-  if (STILL) { stillFrames = 0; requestAnimationFrame(frame); }
   setTimeout(resize, 30);
   sfx.whistle();
   haptic('medium');
 }
 
-function kickOff(dir) {
-  ball.x = 0; ball.y = 6.5; ball.vx = 0; ball.vy = 0;
+function kickOff() {
+  ball.x = 0; ball.y = 5.2; ball.vx = 0; ball.vy = 0;
   trailHistory.length = 0;
-  player.x = -4.6; player.y = 0; player.vy = 0; player.facing = 1; player.kickCd = 0;
-  bot.x = 4.6; bot.y = 0; bot.vy = 0; bot.facing = -1; bot.kickCd = 0;
+  player.x = -3.6; player.y = 0; player.vy = 0; player.facing = 1; player.kickCd = 0;
+  bot.x = 3.6; bot.y = 0; bot.vy = 0; bot.facing = -1; bot.kickCd = 0;
+  player.anim.celeb = 0; bot.anim.celeb = 0; player.anim.sad = 0; bot.anim.sad = 0;
   placePlayer(player); placePlayer(bot);
   G.state = 'play';
 }
 
 function scoreGoal(who) {
-  if (who === 'p') G.scoreP++; else G.scoreB++;
+  if (who === 'p') { G.scoreP++; player.anim.celeb = 2.4; bot.anim.sad = 2.4; }
+  else { G.scoreB++; bot.anim.celeb = 2.4; player.anim.sad = 2.4; }
   updHUD();
   G.state = 'goal';
-  G.goalTimer = 1.9;
+  G.goalTimer = 2.1;
+  G.slowmo = 0.42;
   G.shake = 1;
+  crowdBoost = 1;
   sfx.goal();
   haptic('goal');
   spawnConfetti();
-  nets.forEach(n => { n.wob = 1; });
-  showMsg(who === 'p' ? 'GOL!' : 'GOL!', who === 'p' ? "SEN YUTDING · TO'P KIRDI" : "RAQIB TO'P KIRITDI");
-  if (G.golden) {
-    G.state = 'goal';
-    G.goalTimer = 1.9;
-  }
+  goals.forEach(g => { g.wob = 1; });
+  showMsg('GOL!', who === 'p' ? player.def.name.toUpperCase() + ' URDI' : bot.def.name.toUpperCase() + ' URDI');
 }
 
 function showMsg(big, small) {
-  ui.msg.innerHTML = '<div><b style="display:block;text-align:center">' + big + '</b>' +
-    (small ? '<small>' + small + '</small>' : '') + '</div>';
+  ui.msg.innerHTML = '<div><b>' + big + '</b>' + (small ? '<small>' + small + '</small>' : '') + '</div>';
   ui.msg.classList.add('on');
-  // qayta animatsiya
   const b = ui.msg.querySelector('b');
   if (b) { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }
 }
-
 function hideMsg() { ui.msg.classList.remove('on'); ui.msg.innerHTML = ''; }
 
 function spawnConfetti() {
-  confLife = 2.6;
-  confData.forEach((c, i) => {
-    c.p.set(ball.x + rnd(-3, 3), rnd(5, 12), rnd(-2, 2));
-    c.v.set(rnd(-5, 5), rnd(-1, 3), rnd(-3, 3));
+  confLife = 2.4;
+  confData.forEach((c) => {
+    c.p.set(rnd(-4, 4), rnd(4, 9), rnd(-1.5, 1.5));
+    c.v.set(rnd(-4, 4), rnd(0, 3), rnd(-2, 2));
     c.r.set(rnd(0, TAU), rnd(0, TAU), rnd(0, TAU));
     c.s = rnd(3, 9);
-    confetti.setColorAt(i, new THREE.Color(pick(confColors)));
   });
-  confetti.instanceColor.needsUpdate = true;
 }
 
 function endMatch() {
@@ -864,115 +951,76 @@ function endMatch() {
   ui.endTitle.textContent = d > 0 ? "G'alaba! 🏆" : d === 0 ? 'Durang' : "Mag'lubiyat";
   ui.endTitle.style.color = d > 0 ? '#7cf5c0' : d === 0 ? '#f0d3ac' : '#ff8f8f';
   ui.endScore.textContent = G.scoreP + ' : ' + G.scoreB;
-  ui.endSub.textContent = d > 0 ? "Zo'r o'yin! Botni yutding." : d === 0 ? "Oltin gol ham hal qilmadi." : "Yana urinib ko'r — botni yutasan.";
+  ui.endSub.textContent = d > 0 ? "Zo'r o'yin!" : d === 0 ? "Oltin gol ham hal qilmadi." : "Yana urinib ko'r!";
   ui.end.classList.add('on');
   sfx.whistle();
 }
 
-mark('holat tayyor');
 /* ---------------------------------------------------------------- fizika */
 function updatePlayer(p, dt, dir) {
-  const accel = 46, fr = 12;
-  if (dir !== 0) {
-    p.vx += (dir * p.speed - p.vx) * Math.min(1, accel * dt / p.speed);
-  } else {
-    p.vx = lerp(p.vx, 0, Math.min(1, fr * dt));
-  }
-  p.x += p.vx * dt;
-  p.x = clamp(p.x, -FIELD_HALF + 1.1, FIELD_HALF - 1.1);
+  if (dir !== 0) p.vx += (dir * p.speed - p.vx) * Math.min(1, 9 * dt);
+  else p.vx = lerp(p.vx, 0, Math.min(1, 13 * dt));
+  p.x = clamp(p.x + p.vx * dt, -FIELD_HALF + 0.9, FIELD_HALF - 0.9);
 
-  // sakrash
   if (!p.onGround) {
     p.vy -= 26 * dt;
     p.y += p.vy * dt;
-    if (p.y <= 0) { p.y = 0; p.vy = 0; p.onGround = true; }
+    if (p.y <= 0) {
+      p.y = 0; p.vy = 0; p.onGround = true;
+      burst(dust, p.x, 0.15, 8, 1.6, 1.4);
+    }
   }
   p.kickCd = Math.max(0, p.kickCd - dt);
-  p.animT += dt;
-  p.kickAnim = Math.max(0, p.kickAnim - dt * 3.2);
-  p.highAnim = Math.max(0, p.highAnim - dt * 2.4);
-  p.jumpAnim = lerp(p.jumpAnim, p.onGround ? 0 : 1, Math.min(1, dt * 10));
-
-  // animatsiya
-  const run = Math.abs(p.vx) / 8;
-  p.bob += dt * (6 + run * 9);
-  const bobY = Math.sin(p.bob) * 0.045 * (0.4 + run);
-  p.body.position.y = bobY;
-  p.body.rotation.z = clamp(-p.vx * 0.012, -0.12, 0.12);
-  p.armL.rotation.z = Math.sin(p.bob) * 0.5 * (0.3 + run);
-  p.armR.rotation.z = -Math.sin(p.bob) * 0.5 * (0.3 + run);
-  p.legL.rotation.z = Math.sin(p.bob + 1) * 0.35 * (0.3 + run);
-  // tepish animatsiyasi
-  const ka = p.kickAnim;
-  const ha = p.highAnim;
-  p.bootR.rotation.z = -Math.sin(ka * Math.PI) * 1.5 - Math.sin(ha * Math.PI) * 2.4;
-  p.legR.rotation.z = p.bootR.rotation.z * 0.4;
-  p.headGroup.rotation.z = Math.sin(p.bob * 0.5) * 0.03 - ha * 0.25;
-
-  placePlayerBase(p);
-}
-
-function placePlayerBase(p) {
-  p.root.position.set(p.x, p.y, 0);
-  if (p.facing >= 0) {
-    p.body.rotation.y = 0;
-  } else {
-    p.body.rotation.y = Math.PI;
-  }
-  p.headGroup.rotation.y = (p.facing >= 0 ? -0.3 : 0.3);
+  posePlayer(p, dt);
+  placePlayer(p);
 }
 
 function headCenter(p, out) {
-  out.set(p.x + p.facing * 0.12, p.y + HEAD_Y, 0);
+  out.set(p.x + p.facing * 0.1, p.y + HIP_Y + 0.52 + HEAD_R * 0.92, 0);
   return out;
 }
 
 const _v = new THREE.Vector3();
 function updateBall(dt) {
-  ball.vy -= 22 * dt;
-  ball.vx *= (1 - 0.35 * dt);
+  ball.vy -= 21 * dt;
+  ball.vx *= (1 - 1.0 * dt);
   ball.x += ball.vx * dt;
   ball.y += ball.vy * dt;
 
-  // yer
   if (ball.y < BALL_R) {
     ball.y = BALL_R;
     if (ball.vy < 0) {
-      if (Math.abs(ball.vy) > 1.2) { sfx.tone(120, 0.05, 'sine', 0.06); }
-      ball.vy = -ball.vy * 0.62;
-      ball.vx *= 0.9;
+      if (Math.abs(ball.vy) > 1.4) burst(dust, ball.x, 0.12, 5, 1.2, 1.0);
+      ball.vy = -ball.vy * 0.6;
+      ball.vx *= 0.92;
       if (Math.abs(ball.vy) < 1.0) ball.vy = 0;
     }
   }
-  // shift
-  if (ball.y > PLAY_TOP) { ball.y = PLAY_TOP; ball.vy = -Math.abs(ball.vy) * 0.5; }
+  if (ball.y > PLAY_TOP) { ball.y = PLAY_TOP; ball.vy = -Math.abs(ball.vy) * 0.45; }
 
-  // darvoza / devor
-  const inGoalMouth = ball.y < GOAL_H - BALL_R * 0.4;
+  const inMouth = ball.y < GOAL_H - BALL_R * 0.3;
   if (ball.x > FIELD_HALF) {
-    if (inGoalMouth) {
+    if (inMouth) {
       if (G.state === 'play') scoreGoal('p');
-      // to'r ichida to'xtaydi
-      if (ball.x > FIELD_HALF + 1.5) { ball.x = FIELD_HALF + 1.5; ball.vx = -Math.abs(ball.vx) * 0.15; }
-    } else { ball.x = FIELD_HALF; ball.vx = -Math.abs(ball.vx) * 0.72; sfx.noise(0.05, 0.12, 800, 1); }
+      if (ball.x > FIELD_HALF + GOAL_D * 0.8) { ball.x = FIELD_HALF + GOAL_D * 0.8; ball.vx = -Math.abs(ball.vx) * 0.12; }
+    } else { ball.x = FIELD_HALF; ball.vx = -Math.abs(ball.vx) * 0.7; sfx.noise(0.05, 0.1, 800, 1); }
   }
   if (ball.x < -FIELD_HALF) {
-    if (inGoalMouth) {
+    if (inMouth) {
       if (G.state === 'play') scoreGoal('b');
-      if (ball.x < -FIELD_HALF - 1.5) { ball.x = -FIELD_HALF - 1.5; ball.vx = Math.abs(ball.vx) * 0.15; }
-    } else { ball.x = -FIELD_HALF; ball.vx = Math.abs(ball.vx) * 0.72; sfx.noise(0.05, 0.12, 800, 1); }
+      if (ball.x < -FIELD_HALF - GOAL_D * 0.8) { ball.x = -FIELD_HALF - GOAL_D * 0.8; ball.vx = Math.abs(ball.vx) * 0.12; }
+    } else { ball.x = -FIELD_HALF; ball.vx = Math.abs(ball.vx) * 0.7; sfx.noise(0.05, 0.1, 800, 1); }
   }
   // to'sin
-  [[FIELD_HALF], [-FIELD_HALF]].forEach(([gx]) => {
+  [FIELD_HALF, -FIELD_HALF].forEach((gx) => {
     if (Math.abs(ball.x - gx) < BALL_R + 0.16 && Math.abs(ball.y - GOAL_H) < BALL_R + 0.16) {
-      ball.vy = -Math.abs(ball.vy) * 0.6 - 1;
+      ball.vy = -Math.abs(ball.vy) * 0.55 - 1;
       ball.vx *= 0.8;
-      sfx.tone(700, 0.09, 'square', 0.12, -300);
-      haptic('light');
+      sfx.tone(700, 0.09, 'square', 0.11, -300);
     }
   });
 
-  // o'yinchilar bilan to'qnashuv (bosh)
+  // bosh bilan to'qnashuv
   [player, bot].forEach(p => {
     if (!p) return;
     headCenter(p, _v);
@@ -981,63 +1029,59 @@ function updateBall(dt) {
     const minD = HEAD_R + BALL_R * 0.9;
     if (d < minD && d > 0.001) {
       const nx = dx / d, ny = dy / d;
-      const push = (minD - d) + 0.02;
-      ball.x += nx * push; ball.y += ny * push;
+      ball.x += nx * (minD - d + 0.02);
+      ball.y += ny * (minD - d + 0.02);
       const rel = ball.vx * nx + ball.vy * ny;
-      if (rel < 0) {
-        ball.vx -= 1.7 * rel * nx;
-        ball.vy -= 1.7 * rel * ny;
-      }
-      ball.vx += nx * (3.4 + Math.abs(p.vx) * 0.5) + p.vx * 0.5;
-      ball.vy += Math.max(0.6, ny * 3.2);
-      ball.vx = clamp(ball.vx, -26, 26);
-      ball.vy = clamp(ball.vy, -18, 20);
+      if (rel < 0) { ball.vx -= 1.65 * rel * nx; ball.vy -= 1.65 * rel * ny; }
+      ball.vx += nx * 3.0 + p.vx * 0.45;
+      ball.vy += Math.max(0.5, ny * 2.8);
+      ball.vx = clamp(ball.vx, -22, 22);
+      ball.vy = clamp(ball.vy, -16, 17);
       sfx.head();
       haptic('light');
+      burst(sparks, ball.x, ball.y, 6, 2.2, 2.0);
     }
   });
 
-  // to'p aylanishi
-  ballMesh.rotation.z -= ball.vx * dt * 1.1;
-  ballMesh.rotation.x += ball.vy * dt * 0.5;
+  ballMesh.rotation.z -= ball.vx * dt * 1.3;
+  ballMesh.rotation.x += ball.vy * dt * 0.6;
 }
+
+const KICK = { range: 2.3, highRange: 2.8, power: 6.6, highPower: 8.2, lift: 4.2, highLift: 8.2 };
 
 function tryKick(p, high) {
   if (p.kickCd > 0) return false;
+  p.kickCd = p.isBot ? DIFF[G.diff].kickCd * (high ? 1.4 : 1) : (high ? 0.85 : 0.55);
+  if (high) p.anim.high = 1; else p.anim.kick = 1;
+
   const d = DIFF[G.diff];
   const isP = p === player;
-  const range = high ? 3.3 : 2.6;
-  const ky = p.y + (high ? 2.1 : 0.75);
-  const dx = ball.x - p.x, dy = ball.y - ky;
-  const dist = Math.hypot(dx, dy);
-  p.kickCd = high ? 0.62 : 0.42;
-  if (high) p.highAnim = 1; else p.kickAnim = 1;
-
-  if (dist > range) return false;
+  const ky = p.y + (high ? 1.9 : 0.7);
+  const dist = Math.hypot(ball.x - p.x, ball.y - ky);
+  if (dist > (high ? KICK.highRange : KICK.range)) return false;
 
   const superReady = isP && G.superCharge >= 100;
-  const mult = superReady ? 1.62 : 1;
-  let dir = p.facing;
-  let power = (high ? 15.2 : 12.4) * mult;
-  let lift = (high ? 10.4 : 5.4) * (superReady ? 0.95 : 1);
+  const mult = superReady ? 1.6 : 1;
+  let power = (high ? KICK.highPower : KICK.power) * mult;
+  let lift = (high ? KICK.highLift : KICK.lift) * (superReady ? 0.95 : 1);
 
   if (!isP) {
-    // bot xatosi
-    power *= 1 + rnd(-d.err, d.err) * 0.09;
-    lift *= 1 + rnd(-d.err, d.err) * 0.12;
+    power *= 1 + rnd(-d.err, d.err) * 0.1;
+    lift *= 1 + rnd(-d.err, d.err) * 0.13;
   }
 
-  ball.vx = dir * power;
+  ball.vx = p.facing * power;
   ball.vy = lift;
-  ball.y = Math.max(ball.y, BALL_R + 0.1);
+  ball.y = Math.max(ball.y, BALL_R + 0.05);
 
+  burst(sparks, ball.x, ball.y, 12, 2.6, 2.6);
   if (superReady) {
     G.superCharge = 0;
-    G.shake = Math.max(G.shake, 0.55);
+    G.shake = Math.max(G.shake, 0.5);
     sfx.superShot();
     haptic('heavy');
     showMsg('SUPER!', '');
-    setTimeout(hideMsg, 700);
+    setTimeout(hideMsg, 650);
   } else {
     sfx.kick(high ? 1.2 : 1);
     haptic(high ? 'medium' : 'light');
@@ -1048,8 +1092,7 @@ function tryKick(p, high) {
 
 function doJump(p) {
   if (!p.onGround) return;
-  p.vy = 11.2; p.onGround = false;
-  p.jumpAnim = 1;
+  p.vy = 10.4; p.onGround = false;
   if (p === player) { sfx.jump(); haptic('light'); }
 }
 
@@ -1058,121 +1101,101 @@ function updateBot(dt) {
   const d = DIFF[G.diff];
   botThink -= dt;
   if (botThink <= 0) {
-    botThink = d.react;
-    // to'pni qayerda kutib olish kerak
-    const pred = ball.x + ball.vx * 0.22;
-    botTarget = clamp(pred + 1.6, -FIELD_HALF + 1.2, FIELD_HALF - 1.2);
-    bot.facing = -1;
-
-    // zarba qarori
-    const dx = ball.x - bot.x;
-    const ky = bot.y + (ball.y > 2.6 ? 2.1 : 0.75);
-    const dist = Math.hypot(ball.x - bot.x, ball.y - ky);
-    if (dist < (ball.y > 2.6 ? 3.2 : 2.5) && ball.x < bot.x + 1.4 && bot.kickCd <= 0) {
-      const high = ball.y > 2.2;
-      if (Math.random() < d.jump) tryKick(bot, high);
+    botThink = d.react * rnd(0.8, 1.3);
+    if (Math.random() < d.lazy) { botTarget = bot.x; }
+    else {
+      const pred = ball.x + ball.vx * 0.2;
+      botTarget = clamp(pred + 1.5, -FIELD_HALF + 1.0, FIELD_HALF - 1.0);
+      const ky = bot.y + (ball.y > 2.2 ? 1.9 : 0.7);
+      const dist = Math.hypot(ball.x - bot.x, ball.y - ky);
+      if (dist < (ball.y > 2.2 ? KICK.highRange : KICK.range) && ball.x < bot.x + 1.2 && bot.kickCd <= 0) {
+        if (Math.random() < 0.55 + d.jump * 0.35) tryKick(bot, ball.y > 1.9);
+      }
+      if (ball.y > 2.6 && ball.y < 5.4 && Math.abs(ball.x - bot.x) < 2.2 && bot.onGround && Math.random() < d.jump * 0.5) doJump(bot);
     }
-    // sakrash
-    if (ball.y > 3.2 && ball.y < 6.2 && Math.abs(dx) < 2.6 && bot.onGround && Math.random() < d.jump) {
-      doJump(bot);
-    }
-    // sekin to'pni ta'qib qilish
-    if (ball.x > bot.x + 2.4 && G.state === 'play') botTarget = clamp(ball.x - 2.4, -FIELD_HALF + 1.2, FIELD_HALF - 1.2);
   }
   const diff = botTarget - bot.x;
-  const dir = Math.abs(diff) > 0.22 ? Math.sign(diff) : 0;
-  updatePlayer(bot, dt, dir);
-
-  // bot doim chapga (raqib darvozasi tomon) qaraydi
+  updatePlayer(bot, dt, Math.abs(diff) > 0.2 ? Math.sign(diff) : 0);
   bot.facing = -1;
 }
 
 /* ---------------------------------------------------------------- kadr */
-let lastT = performance.now(), acc = 0, camX = 0, camY = 3.5, hudTick = 0;
+let lastT = performance.now(), acc = 0, camX = 0, camY = CAM.look, hudTick = 0;
 const FIXED = 1 / 120;
-
 let stillFrames = 0;
+
 function frame(now) {
-  if (STILL && stillFrames >= STILL) { renderer.render(scene, camera); if (LITE) { try { window.__SHOT = canvasEl.toDataURL('image/png'); } catch (e) {} } return; }
+  if (STILL && stillFrames >= STILL) { renderer.render(scene, camera); return; }
   requestAnimationFrame(frame);
   stillFrames++;
   let dt = STILL ? 1 / 60 : (now - lastT) / 1000;
   lastT = now;
   if (dt > 0.25) dt = 0.25;
 
+  // slow-motion (gol paytida)
+  if (G.slowmo > 0) { G.slowmo -= dt; dt *= 0.35; }
+
   const t = now / 1000;
 
   if (G.state === 'play' || G.state === 'goal') {
-    // timer
-    if (G.state === 'play') {
-      if (!G.golden) {
-        G.time -= dt;
-        G.superCharge = Math.min(100, G.superCharge + dt * 9.5);
-        if (G.time <= 0) {
-          G.time = 0;
-          if (G.scoreP === G.scoreB) {
-            G.golden = true;
-            showMsg('OLTIN GOL', 'KIM BIRINCHI URSA — O\u2019SHA YUTADI');
-            setTimeout(hideMsg, 1800);
-            sfx.whistle();
-          } else { endMatch(); }
-        }
+    if (G.state === 'play' && !G.golden) {
+      G.time -= dt;
+      G.superCharge = Math.min(100, G.superCharge + dt * 9);
+      if (G.time <= 0) {
+        G.time = 0;
+        if (G.scoreP === G.scoreB) {
+          G.golden = true;
+          showMsg('OLTIN GOL', 'KIM BIRINCHI URSA — O\u2019SHA YUTADI');
+          setTimeout(hideMsg, 1900);
+          sfx.whistle();
+        } else endMatch();
       }
-      hudTick += dt; if (hudTick > 0.1) { hudTick = 0; updHUD(); }
     }
+    hudTick += dt;
+    if (hudTick > 0.1) { hudTick = 0; updHUD(); }
 
-    // fixed step
     acc += dt;
     let steps = 0;
-    while (acc >= FIXED && steps < 6) {
-      simStep(FIXED);
-      acc -= FIXED; steps++;
-    }
-  } else {
-    acc = 0;
-  }
+    while (acc >= FIXED && steps < 6) { simStep(FIXED); acc -= FIXED; steps++; }
+  } else acc = 0;
 
-  // animatsiyalar (doim)
+  const _p0 = DBG ? performance.now() : 0;
   animateCrowd(t);
+  const _p1 = DBG ? performance.now() : 0;
+  updateParticles(sparks, dt);
+  updateParticles(dust, dt);
+  const _p2 = DBG ? performance.now() : 0;
   updateVisuals(dt, t);
+  const _p3 = DBG ? performance.now() : 0;
+  if (DBG) { const P = window.__T || (window.__T = {n:0,crowd:0,part:0,vis:0,cam:0,snap:0}); P.n++; P.crowd+=_p1-_p0; P.part+=_p2-_p1; P.vis+=_p3-_p2; P.snap += _p0; }
 
-  // kamera silkinishi
+  // kamera
   if (G.shake > 0.001) {
     G.shake *= Math.pow(0.02, dt);
-    camera.position.set(
-      CAM.yaw + camX + Math.sin(t * 61) * G.shake * 0.55,
-      CAM.height + Math.cos(t * 77) * G.shake * 0.4,
-      CAM.dist + Math.sin(t * 53) * G.shake * 0.3
-    );
+    camera.position.set(camX + Math.sin(t * 61) * G.shake * 0.45, CAM.height + Math.cos(t * 77) * G.shake * 0.32, CAM.dist + Math.sin(t * 53) * G.shake * 0.25);
   } else {
     camera.position.y = lerp(camera.position.y, CAM.height, Math.min(1, dt * 6));
     camera.position.z = lerp(camera.position.z, CAM.dist, Math.min(1, dt * 6));
+    camera.position.x = camX;
   }
-  camX = lerp(camX, ball.x * 0.055, Math.min(1, dt * 2.6));
-  camY = lerp(camY, clamp(CAM.look + (ball.y - 1) * 0.14, CAM.look, 5.4), Math.min(1, dt * 2.2));
-  if (G.shake <= 0.001) camera.position.x = CAM.yaw + camX;
-  camera.lookAt(camTarget.x + ball.x * 0.07, camY, camTarget.z);
+  camX = lerp(camX, ball.x * 0.05, Math.min(1, dt * 2.4));
+  camY = lerp(camY, clamp(CAM.look + (ball.y - 1) * 0.12, CAM.look, 4.1), Math.min(1, dt * 2.2));
+  camera.lookAt(ball.x * 0.06, camY, 0);
 
-  // gol pauzasi
   if (G.state === 'goal') {
     G.goalTimer -= dt;
-    if (G.goalTimer <= 0.9 && ui.msg.classList.contains('on')) hideMsg();
+    if (G.goalTimer <= 1.0 && ui.msg.classList.contains('on')) hideMsg();
     if (G.goalTimer <= 0) {
-      if (G.golden) { endMatch(); }
-      else { kickOff(Math.random() < 0.5 ? -1 : 1); }
+      if (G.golden) endMatch();
+      else kickOff();
     }
   }
 
   renderer.render(scene, camera);
-  if (fpsEl) {
-    fpsAcc += dt; fpsCnt++;
-    if (fpsAcc > 0.5) { fpsEl.textContent = 'fps ' + Math.round(fpsCnt / fpsAcc); fpsAcc = 0; fpsCnt = 0; }
-  }
 }
 
 function simStep(dt) {
   if (!player || !bot) return;
-  // o'yinchi harakati
   const dir = (held.right ? 1 : 0) + (held.left ? -1 : 0);
   updatePlayer(player, dt, dir);
   updateBot(dt);
@@ -1180,34 +1203,35 @@ function simStep(dt) {
 }
 
 function updateVisuals(dt, t) {
-  if (player) placePlayerBase(player);
-  if (bot) placePlayerBase(bot);
-
   ballMesh.position.set(ball.x, ball.y, 0);
 
-  // to'p izi
-  trailHistory.push(ball.x, ball.y, 0);
-  if (trailHistory.length > TRAIL_N * 3) trailHistory.splice(0, 3);
+  // iz
+  trailHistory.push(ball.x, ball.y);
+  if (trailHistory.length > TRAIL_N * 2) trailHistory.splice(0, 2);
   for (let i = 0; i < TRAIL_N; i++) {
-    const idx = Math.max(0, trailHistory.length / 3 - TRAIL_N + i);
-    const px = trailHistory[idx * 3] || 0, py = trailHistory[idx * 3 + 1] || 0;
-    trailPos[i * 3] = px; trailPos[i * 3 + 1] = py; trailPos[i * 3 + 2] = 0;
-    const f = i / TRAIL_N;
-    const glow = clamp(1 - f, 0, 1) * (G.superCharge >= 100 ? 1.0 : 0.55);
-    trailCol[i * 3] = glow * 1.0; trailCol[i * 3 + 1] = glow * 0.72; trailCol[i * 3 + 2] = glow * 0.32;
+    const idx = Math.max(0, trailHistory.length / 2 - TRAIL_N + i);
+    trailPos[i * 3] = trailHistory[idx * 2] || 0;
+    trailPos[i * 3 + 1] = trailHistory[idx * 2 + 1] || 0;
+    trailPos[i * 3 + 2] = 0;
+    const f = clamp(1 - i / TRAIL_N, 0, 1);
+    const gl = f * f * 0.55;
+    trailCol[i * 3] = gl; trailCol[i * 3 + 1] = gl * 0.85; trailCol[i * 3 + 2] = gl * 0.6;
   }
   trailGeo.attributes.position.needsUpdate = true;
   trailGeo.attributes.color.needsUpdate = true;
 
-  // darvoza to'ri tebranishi
-  nets.forEach(n => {
-    if (n.wob > 0) {
-      n.wob = Math.max(0, n.wob - dt * 1.6);
-      n.back.position.x = n.sign * (1.7 + Math.sin(t * 30) * 0.18 * n.wob);
-      n.back.position.y = GOAL_H / 2 + Math.sin(t * 26) * 0.1 * n.wob;
-    } else {
-      n.back.position.x = n.sign * 1.7;
-      n.back.position.y = GOAL_H / 2;
+  // to'r tebranishi (gol)
+  goals.forEach(g => {
+    if (g.wob > 0) {
+      g.wob = Math.max(0, g.wob - dt * 1.5);
+      const pos = g.back.geometry.attributes.position;
+      const base = g.back.userData.base;
+      for (let i = 0; i < pos.count; i++) {
+        const bx = base[i * 3], by = base[i * 3 + 1];
+        const w = Math.sin(t * 26 + by * 3 + bx * 2) * 0.16 * g.wob;
+        pos.array[i * 3 + 2] = w;
+      }
+      pos.needsUpdate = true;
     }
   });
 
@@ -1216,7 +1240,7 @@ function updateVisuals(dt, t) {
     confLife -= dt;
     const d = new THREE.Object3D();
     confData.forEach((c, i) => {
-      c.v.y -= 12 * dt;
+      c.v.y -= 10 * dt;
       c.p.addScaledVector(c.v, dt);
       c.r.x += c.s * dt; c.r.y += c.s * 0.8 * dt;
       d.position.copy(c.p);
@@ -1227,32 +1251,18 @@ function updateVisuals(dt, t) {
     });
     confetti.instanceMatrix.needsUpdate = true;
     confetti.visible = true;
-  } else {
-    confetti.visible = false;
-  }
-
-  // o'yinchilar "nafas olishi"
-  [player, bot].forEach(p => {
-    if (!p) return;
-    p.headGroup.scale.setScalar(1 + Math.sin(t * 2 + p.bob) * 0.012);
-  });
+  } else confetti.visible = false;
 }
 
-mark('bot tayyor');
 /* ---------------------------------------------------------------- boshqaruv */
-function bindHold(id, key) {
+function bindHold(id, keyName) {
   const b = el(id);
-  const on = (e) => {
-    e.preventDefault();
-    held[key] = true; b.classList.add('on');
-    try { b.setPointerCapture(e.pointerId); } catch (err) {}
-  };
-  const off = (e) => { held[key] = false; b.classList.remove('on'); };
+  const on = (e) => { e.preventDefault(); held[keyName] = true; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (err) {} };
+  const off = () => { held[keyName] = false; b.classList.remove('on'); };
   b.addEventListener('pointerdown', on);
   b.addEventListener('pointerup', off);
   b.addEventListener('pointercancel', off);
   b.addEventListener('pointerleave', off);
-  b.addEventListener('lostpointercapture', off);
 }
 bindHold('btnL', 'left');
 bindHold('btnR', 'right');
@@ -1283,15 +1293,36 @@ window.addEventListener('keyup', (e) => {
 });
 
 /* ---------------------------------------------------------------- menyu */
-mark('boshqaruv bog\u2019landi');
+function thumbCanvas(canvas) {
+  const t = cv(256, 256), x = t.getContext('2d');
+  x.drawImage(canvas, 101, 140, 310, 310, 0, 0, 256, 256);
+  return t;
+}
+function faceCanvas(def) {
+  const c = cv(256, 256), x = c.getContext('2d');
+  x.fillStyle = def.skin; x.fillRect(0, 0, 256, 256);
+  x.fillStyle = 'rgba(0,0,0,.10)'; x.beginPath(); x.ellipse(128, 250, 120, 60, 0, 0, TAU); x.fill();
+  x.fillStyle = def.hair; x.beginPath(); x.arc(128, 96, 92, Math.PI, 0); x.fill();
+  // ko'zlar
+  [-1, 1].forEach(s => {
+    x.fillStyle = '#fff'; x.beginPath(); x.ellipse(128 + s * 40, 128, 26, 30, 0, 0, TAU); x.fill();
+    x.fillStyle = '#241a10'; x.beginPath(); x.ellipse(128 + s * 40 + 3, 132, 13, 16, 0, 0, TAU); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.ellipse(128 + s * 40 + 8, 124, 5, 6, 0, 0, TAU); x.fill();
+  });
+  x.strokeStyle = def.hair; x.lineWidth = 7; x.lineCap = 'round';
+  [-1, 1].forEach(s => { x.beginPath(); x.moveTo(128 + s * 62, 92); x.lineTo(128 + s * 20, 86); x.stroke(); });
+  x.fillStyle = 'rgba(0,0,0,.2)'; x.beginPath(); x.ellipse(128, 154, 10, 8, 0, 0, TAU); x.fill();
+  x.fillStyle = '#83342f'; x.beginPath(); x.moveTo(104, 176); x.quadraticCurveTo(128, 200, 152, 176);
+  x.quadraticCurveTo(128, 186, 104, 176); x.closePath(); x.fill();
+  return c;
+}
+
 (function buildChars() {
   CHARS.forEach((c, i) => {
-    mark('ch ' + i + ' bosh');
     const d = document.createElement('div');
     d.className = 'ch' + (i === 0 ? ' on' : '');
     d.dataset.i = i;
-    mark('ch ' + i + ' rasm');
-    d.appendChild(thumbFromFace(drawFace(c)));
+    d.appendChild(thumbCanvas(faceCanvas(c)));
     const b = document.createElement('b'); b.textContent = c.name; d.appendChild(b);
     const s = document.createElement('span'); s.textContent = c.sub; d.appendChild(s);
     d.addEventListener('click', () => {
@@ -1302,7 +1333,6 @@ mark('boshqaruv bog\u2019landi');
     ui.charGrid.appendChild(d);
   });
 })();
-mark('menyu tayyor');
 
 ui.diffs.addEventListener('click', (e) => {
   const d = e.target.closest('.diff');
@@ -1322,52 +1352,34 @@ ui.playBtn.addEventListener('click', () => { sfx.init(); startMatch(); });
 ui.againBtn.addEventListener('click', () => { startMatch(); });
 ui.menuBtn.addEventListener('click', () => {
   G.state = 'menu';
-  ui.stage.classList.remove('on');
-  ui.superWrap.classList.remove('on');
+  ui.stage.classList.remove('on'); ui.superWrap.classList.remove('on');
   document.body.classList.remove('rotate');
   showScreen('home');
 });
 ui.pauseBtn.addEventListener('click', () => {
   if (G.state !== 'play') return;
-  G.state = 'pause';
-  ui.pause.classList.add('on');
+  G.state = 'pause'; ui.pause.classList.add('on');
 });
-ui.resumeBtn.addEventListener('click', () => {
-  ui.pause.classList.remove('on');
-  G.state = 'play';
-});
+ui.resumeBtn.addEventListener('click', () => { ui.pause.classList.remove('on'); G.state = 'play'; });
 ui.restartBtn.addEventListener('click', () => { ui.pause.classList.remove('on'); startMatch(); });
 ui.quitBtn.addEventListener('click', () => {
   ui.pause.classList.remove('on');
-  ui.stage.classList.remove('on');
-  ui.superWrap.classList.remove('on');
-  G.state = 'menu';
-  document.body.classList.remove('rotate');
+  ui.stage.classList.remove('on'); ui.superWrap.classList.remove('on');
+  G.state = 'menu'; document.body.classList.remove('rotate');
   showScreen('home');
 });
 
-function goHub() {
-  haptic('tap');
-  try {
-    const t = tgApp();
-    if (t && t.close) { /* hub ichida bo'lsa orqaga */ }
-  } catch (e) {}
-  location.href = '../';
-}
+function goHub() { haptic('tap'); location.href = '../'; }
 el('backHome').addEventListener('click', goHub);
 el('backEnd').addEventListener('click', goHub);
 el('backPause').addEventListener('click', goHub);
 
-/* Telegram back tugmasi */
 try {
   const t = tgApp();
   if (t) {
     t.ready && t.ready();
     t.expand && t.expand();
-    if (t.BackButton) {
-      t.BackButton.show();
-      t.BackButton.onClick(goHub);
-    }
+    if (t.BackButton) { t.BackButton.show(); t.BackButton.onClick(goHub); }
   }
 } catch (e) {}
 
@@ -1379,25 +1391,20 @@ function resize() {
   if (w < 2 || h < 2) return;
   renderer.setSize(w, h, false);
   const aspect = w / h;
-  // maydon kengligi (darvoza bilan) ekranga sig'ishini ta'minlaymiz
   const hFov = 2 * Math.atan(CAM.fitHalf / CAM.dist);
   const vFov = 2 * Math.atan(Math.tan(hFov / 2) / aspect);
-  camera.fov = clamp(THREE.MathUtils.radToDeg(vFov), 26, 82);
+  camera.fov = clamp(THREE.MathUtils.radToDeg(vFov), 24, 84);
   camera.aspect = aspect;
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 260));
-if (window.visualViewport) window.visualViewport.addEventListener('resize', () => setTimeout(resize, 60));
 
 /* ---------------------------------------------------------------- xato / FPS */
 window.addEventListener('error', (e) => {
-  try {
-    const m = (e && e.message) ? e.message : 'xato';
-    toast('Xatolik: ' + String(m).slice(0, 60), 4000);
-  } catch (err) {}
+  try { toast('Xatolik: ' + String((e && e.message) || 'xato').slice(0, 60), 4000); } catch (err) {}
 });
-const SHOW_FPS = QS.get('fps') === '1';
+const SHOW_FPS = QS0.get('fps') === '1';
 let fpsAcc = 0, fpsCnt = 0, fpsEl = null;
 if (SHOW_FPS) {
   fpsEl = document.createElement('div');
@@ -1405,13 +1412,50 @@ if (SHOW_FPS) {
   fpsEl.textContent = 'fps …';
   document.body.appendChild(fpsEl);
 }
+const _fpsHook = () => {
+  if (!fpsEl) return;
+  fpsAcc += 1 / 60; fpsCnt++;
+  if (fpsAcc > 0.5) { fpsEl.textContent = 'fps ' + Math.round(fpsCnt / fpsAcc); fpsAcc = 0; fpsCnt = 0; }
+};
+setInterval(_fpsHook, 16);
 
 /* ---------------------------------------------------------------- start */
 resize();
 ui.boot.classList.add('off');
-mark('birinchi kadr');
-requestAnimationFrame(frame);
+mark('start');
+if (!NOLOOP) requestAnimationFrame(frame);
 
-// tashqi test uchun
-mark('start tugadi');
-window.ONE_FUTBOL = { G, ball, startMatch, kickOff, CHARS, camera, THREE, project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(3), +v.y.toFixed(3)]; }, shot: () => { try { return canvasEl.toDataURL('image/png'); } catch (e) { return ''; } }, get player() { return player; }, get bot() { return bot; } };
+function syncCam() {
+  camera.position.set(camX, CAM.height, CAM.dist);
+  camera.lookAt(ball.x * 0.06, clamp(CAM.look + (ball.y - 1) * 0.12, CAM.look, 4.1), 0);
+  camera.updateMatrixWorld(true);
+  camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+}
+
+window.ONE_FUTBOL = {
+  G, ball, startMatch, kickOff, CHARS, camera, THREE, scene, renderer,
+  project: (x, y, z) => { syncCam(); const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(3), +v.y.toFixed(3)]; },
+  // sinov uchun: kadrga bog'lanmagan deterministik qadam
+  sim: (n = 1, dt = 1 / 120) => { for (let i = 0; i < n; i++) simStep(dt); },
+  vis: (dt = 1 / 60) => updateVisuals(dt, performance.now() / 1000),
+  kick: (high) => (player ? tryKick(player, !!high) : false),
+  jump: () => (player ? doJump(player) : false),
+  hold: (dir) => { held.left = dir === 'left'; held.right = dir === 'right'; },
+  goalsInfo: () => goals.map(g => ({
+    sign: g.sign,
+    whitePosts: g.g.children.filter(c => c.isMesh && c.geometry.type === 'CylinderGeometry').length,
+    nets: g.g.children.filter(c => c.isMesh && c.material.map && c.material.transparent).length,
+    wob: +g.wob.toFixed(2)
+  })),
+  netWobble: () => Math.max(0, ...goals.map(g => g.wob)),
+  crowdBoost: () => crowdBoost,
+  ballScreen: () => { syncCam(); const a = new THREE.Vector3(ball.x, ball.y - BALL_R, 0).project(camera), b = new THREE.Vector3(ball.x, ball.y + BALL_R, 0).project(camera); return +Math.abs(b.y - a.y).toFixed(4); },
+  resize,
+  get player() { return player; }, get bot() { return bot; },
+  get faces() { return [player, bot].map(p => Math.round(p.rig.root.rotation.y * 1000) / 1000); },
+  get stats() {
+    let meshes = 0, calls = 0, tris = 0;
+    scene.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite) { meshes++; if (o.geometry && o.geometry.index) tris += o.geometry.index.count / 3; } });
+    return { meshes, drawCalls: renderer.info ? renderer.info.render.calls : -1, triangles: renderer.info ? renderer.info.render.triangles : -1 };
+  }
+};
