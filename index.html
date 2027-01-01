@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="One">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="application-name" content="One">
-<link rel="stylesheet" href="./one.css?v=4">
+<link rel="stylesheet" href="./one.css?v=5">
 </head>
 <body>
 <div class="app">
@@ -25,7 +25,17 @@
     <a class="brand" href="./" aria-label="One">
       <img class="brand-word" src="./assets/one-text.png" alt="One" width="96" height="32">
     </a>
-    <span class="status-pill"><i></i>ONE</span>
+    <div class="top-actions">
+      <button type="button" class="top-support" id="helpBtn" aria-label="Yordam va fikr" aria-haspopup="dialog" title="Yordam va fikr">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.7"></circle>
+          <circle cx="12" cy="12" r="3.6"></circle>
+          <path d="M6.1 6.1l3.6 3.6M14.3 14.3l3.6 3.6M17.9 6.1l-3.6 3.6M9.7 14.3l-3.6 3.6"></path>
+        </svg>
+        <span class="ts-tx">Yordam va fikr</span>
+      </button>
+      <span class="status-pill"><i></i>ONE</span>
+    </div>
   </header>
 
   <main class="page" id="home">
@@ -356,5 +366,6 @@ var SECTIONS = [
   route(false);
 })();
 </script>
+<script src="./assets/one-help.js?v=1"></script>
 </body>
 </html>
