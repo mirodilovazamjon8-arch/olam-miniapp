@@ -365,13 +365,18 @@ input{font-family:inherit}
    ===================================================================== */
 var KEY = 'one_stickers_v1';
 var BOT = 'OnesuperApp';           /* bizning bot */
-var SUFFIX = ' @' + BOT;           /* reklama uchun qo'shimcha */
+var SUFFIX = ' @' + BOT;           /* eski yozuvlarni tozalash uchun */
 var state = { packs: [], premium: false, tab: 'sticker' };
 
 function load(){
   try{
     var raw = localStorage.getItem(KEY);
     if(raw){ var d = JSON.parse(raw); if(d && d.packs) state = Object.assign(state, d); }
+    /* eski yozuvlar: nom oxiridagi "@OnesuperApp" ni olib tashlaymiz */
+    if(state.packs && state.packs.length){
+      var re = new RegExp('\\s*@' + BOT + '\\s*$', 'i');
+      state.packs.forEach(function(p){ if(p && p.name) p.name = String(p.name).replace(re, '').trim(); });
+    }
   }catch(e){}
 }
 function save(){
@@ -734,7 +739,6 @@ $('#createGo').onclick = function(){
 
   /* yangi to'plam */
   if(name.length < 2){ haptic('err'); toast('To\'plam nomini kiriting'); return; }
-  if(name.indexOf('@') === -1) name = name + SUFFIX;
   var p2 = {
     id: uid(), name: name, type: draft.type, items: draft.items.slice(),
     created: Date.now()
