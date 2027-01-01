@@ -951,3 +951,243 @@ a{color:inherit;text-decoration:none;}
 
   .footer{padding:8px 14px max(10px,env(safe-area-inset-bottom));font-size:10.5px;}
 }
+
+/* =====================================================================
+   BOSH SAHIFA v3 — "Vibo" uslubidagi tartib:
+   tezkor qator (til + ruletka), salomlash kartasi, banner, "Bo'limlar"
+   sarlavhasi, ismni o'zgartirish katagi, bo'lim kartalari.
+   Rasmlar o'zgartirilmagan.
+   ===================================================================== */
+
+/* ---------------- HEADER: ikki qatorli yordam tugmasi ---------------- */
+.help-pill{padding:0 14px 0 6px;height:42px;gap:8px;}
+.help-tx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.12;}
+.help-tx b{font-size:12.5px;font-weight:900;letter-spacing:.1px;color:#fdf0de;}
+.help-tx i{font-style:normal;font-size:9.5px;font-weight:600;color:#bd9f83;margin-top:1px;}
+
+/* ---------------- TEZKOR QATOR ---------------- */
+.quickrow{
+  display:flex;align-items:stretch;gap:10px;margin-bottom:12px;
+}
+.langseg{
+  display:flex;align-items:center;gap:2px;flex:0 0 auto;
+  padding:4px;border-radius:14px;
+  background:linear-gradient(160deg,#3a231455,#1a0f0966);
+  border:1px solid #dfa87840;
+  box-shadow:inset 0 1px 0 #ffffff10;
+}
+.langseg button{
+  border:0;cursor:pointer;font-family:inherit;
+  padding:8px 13px;border-radius:11px;
+  font-size:11.5px;font-weight:900;letter-spacing:.6px;
+  color:#c9a98b;background:transparent;
+  transition:background .16s,color .16s,transform .12s;
+  -webkit-tap-highlight-color:transparent;
+}
+.langseg button.on{
+  color:#2a1708;
+  background:linear-gradient(160deg,#f4d9b6,#d9a870);
+  box-shadow:0 4px 12px #0000004d;
+}
+.langseg button:active{transform:scale(.94);}
+
+.roul{
+  margin-left:auto;cursor:pointer;font-family:inherit;
+  display:flex;align-items:center;gap:9px;
+  padding:6px 14px 6px 7px;border-radius:16px;
+  background:linear-gradient(150deg,#2b1a10 0%,#1b100a 70%);
+  border:1px solid #c08a5666;
+  box-shadow:0 10px 24px #0000004d, inset 0 1px 0 #ffffff10;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .12s,border-color .18s;
+}
+.roul:active{transform:scale(.96);border-color:#e8bb8f8c;}
+.roul-ic{
+  flex:0 0 auto;width:38px;height:38px;border-radius:12px;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 30% 25%,#5a3a22,#2a1810);
+  border:1px solid #e0ad8459;
+  box-shadow:inset 0 1px 0 #ffffff1a;
+}
+.roul-ic svg{display:block;}
+.roul.spin .roul-ic svg{animation:roulSpin .85s cubic-bezier(.2,.9,.2,1);}
+@keyframes roulSpin{to{transform:rotate(720deg)}}
+.roul-tx{display:flex;flex-direction:column;line-height:1.14;text-align:left;}
+.roul-tx b{font-size:13px;font-weight:900;color:#fdf0de;}
+.roul-tx i{font-style:normal;font-size:10px;font-weight:600;color:#bda184;margin-top:2px;}
+
+/* ---------------- SALOMLASH KARTASI ---------------- */
+.hello{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 15px;margin-bottom:12px;
+  border-radius:20px;
+  background:linear-gradient(150deg,#2d1b11 0%,#1d110a 68%,#180e08 100%);
+  border:1px solid #c08a5666;
+  box-shadow:0 12px 28px #0000004a, inset 0 1px 0 #ffffff0f;
+}
+.hello-ic{
+  flex:0 0 auto;width:44px;height:44px;border-radius:14px;
+  display:grid;place-items:center;font-size:22px;line-height:1;
+  background:linear-gradient(160deg,#ffffff14,#ffffff05);
+  border:1px solid #c08a5666;
+  box-shadow:inset 0 1px 0 #ffffff17;
+}
+.hello-tx{min-width:0;display:flex;flex-direction:column;gap:3px;}
+.hello-eyebrow{
+  font-size:8.5px;font-weight:900;letter-spacing:2px;color:#c9a081;
+  text-transform:uppercase;
+}
+.hello-name{
+  font-size:19px;font-weight:900;letter-spacing:-.3px;line-height:1.1;
+  background:linear-gradient(180deg,#fffaf1,#f0d3ac 62%,#d3a273);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;
+}
+
+/* ---------------- SLAYD HISOBLAGICHI ---------------- */
+.slide-count{
+  position:absolute;z-index:5;right:10px;top:9px;
+  padding:3px 9px;border-radius:999px;
+  font-size:10px;font-weight:900;letter-spacing:.6px;color:#f6e6d2;
+  background:#150c07c4;border:1px solid #ffffff1f;
+  backdrop-filter:blur(4px);
+}
+.slide-tag{
+  display:inline-flex;align-items:center;gap:6px;
+}
+.slide-tag::before{
+  content:"";width:5px;height:5px;border-radius:50%;
+  background:#e9b98a;box-shadow:0 0 8px #e9b98a99;
+}
+
+/* ---------------- "BO'LIMLAR" SARLAVHASI ---------------- */
+.sechead{margin:20px 2px 11px;}
+.sechead .eyebrow{
+  display:block;font-size:9.5px;font-weight:900;letter-spacing:2.4px;
+  color:#c9a081;text-transform:uppercase;
+}
+.sechead .h1{
+  margin:5px 0 0;font-size:30px;font-weight:900;letter-spacing:-.8px;
+  line-height:1.05;color:var(--text);
+}
+
+/* ---------------- ISMNI O'ZGARTIRISH KATAGI ---------------- */
+.namecard{
+  width:100%;cursor:pointer;font-family:inherit;text-align:left;
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;margin-bottom:12px;border-radius:18px;
+  background:linear-gradient(150deg,#291a11e6 0%,#1a100ae6 68%);
+  border:1px solid #c08a5652;
+  box-shadow:0 10px 22px #00000040, inset 0 1px 0 #ffffff0d;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .12s,border-color .18s;
+}
+.namecard:active{transform:scale(.985);border-color:#e8bb8f8c;}
+.namecard-ic{
+  flex:0 0 auto;width:40px;height:40px;border-radius:13px;
+  display:grid;place-items:center;font-size:18px;line-height:1;
+  background:linear-gradient(160deg,#ffffff12,#ffffff04);
+  border:1px solid #c08a5659;
+}
+.namecard-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.namecard-tx b{font-size:14.5px;font-weight:900;color:#fdf0de;letter-spacing:-.1px;}
+.namecard-tx i{
+  font-style:normal;font-size:10.5px;font-weight:600;color:#bfa189;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.namecard-go{flex:0 0 auto;font-size:22px;font-weight:900;color:#e6bc9a99;line-height:1;}
+
+/* ---------------- ISM OYNASI (bottom sheet) ---------------- */
+.nm{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;}
+.nm-veil{position:absolute;inset:0;background:#0a0503cc;backdrop-filter:blur(3px);}
+.nm-sheet{
+  position:relative;width:100%;max-width:520px;
+  padding:16px 18px calc(18px + env(safe-area-inset-bottom));
+  border-radius:26px 26px 0 0;
+  background:linear-gradient(170deg,#2b1a10,#170d08 70%);
+  border:1px solid #c08a5666;border-bottom:0;
+  box-shadow:0 -20px 50px #000000a8;
+  transform:translateY(18px);opacity:0;
+  transition:transform .26s cubic-bezier(.2,.9,.2,1),opacity .2s;
+}
+.nm.on .nm-sheet{transform:none;opacity:1;}
+.nm-grab{display:block;width:38px;height:4px;border-radius:99px;background:#ffffff2e;margin:0 auto 14px;}
+.nm-sheet h2{margin:0 0 6px;font-size:18px;font-weight:900;letter-spacing:-.3px;color:#fdf0de;}
+.nm-sub{margin:0 0 12px;font-size:11.5px;line-height:1.4;color:#bda184;}
+.nm-cur{
+  display:block;padding:12px 14px;margin-bottom:14px;border-radius:16px;
+  font-size:17px;font-weight:900;color:#ffe9cd;
+  background:#ffffff0a;border:1px dashed #c08a5666;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.nm-ask{display:flex;gap:9px;}
+.nm-btn{
+  flex:1;cursor:pointer;font-family:inherit;
+  padding:13px 12px;border-radius:15px;
+  font-size:13px;font-weight:900;letter-spacing:.1px;
+  transition:transform .12s,filter .16s;
+  -webkit-tap-highlight-color:transparent;
+}
+.nm-btn:active{transform:scale(.97);}
+.nm-btn.ghost{
+  color:#f0dbc4;background:#ffffff0d;border:1px solid #c08a5659;
+}
+.nm-btn.main{
+  color:#2a1708;border:1px solid #f0cfa8;
+  background:linear-gradient(160deg,#f4d9b6,#d9a870);
+  box-shadow:0 8px 20px #0000004d, inset 0 1px 0 #ffffff8c;
+}
+.nm-form{display:flex;flex-direction:column;gap:10px;}
+.nm-form input{
+  width:100%;font-family:inherit;font-size:16px;font-weight:800;color:#fff6e8;
+  padding:14px 14px;border-radius:15px;background:#140b06;
+  border:1px solid #c08a5666;outline:none;
+}
+.nm-form input:focus{border-color:#e8bb8f99;box-shadow:0 0 0 3px #e0ad8422;}
+.nm-form input::placeholder{color:#8d7a68;font-weight:600;}
+
+/* ---------------- MOBIL ---------------- */
+@media(max-width:700px){
+  .help-pill{height:40px;padding:0 12px 0 5px;}
+  .help-tx b{font-size:11.5px;}
+  .help-tx i{font-size:9px;}
+
+  #home{padding:10px 14px 0;display:block;}
+  .quickrow{gap:8px;margin-bottom:10px;}
+  .langseg{padding:3px;border-radius:13px;}
+  .langseg button{padding:7px 10px;font-size:10.5px;}
+  .roul{padding:5px 12px 5px 6px;border-radius:15px;}
+  .roul-ic{width:34px;height:34px;border-radius:11px;}
+  .roul-ic svg{width:26px;height:26px;}
+  .roul-tx b{font-size:12px;}
+  .roul-tx i{font-size:9.5px;}
+
+  .hello{padding:11px 13px;border-radius:18px;margin-bottom:10px;gap:10px;}
+  .hello-ic{width:40px;height:40px;border-radius:13px;font-size:20px;}
+  .hello-name{font-size:17px;}
+
+  .slider{height:clamp(146px,22dvh,190px);}
+
+  .sechead{margin:16px 2px 10px;}
+  .sechead .h1{font-size:26px;}
+  .sechead .eyebrow{font-size:8.5px;letter-spacing:2.1px;}
+
+  .namecard{padding:11px 12px;border-radius:17px;margin-bottom:11px;}
+  .namecard-ic{width:37px;height:37px;border-radius:12px;font-size:17px;}
+
+  .dash{display:flex;flex-direction:column;gap:10px;margin-top:0;}
+  .scard{flex:0 0 auto;min-height:104px;max-height:none;}
+}
+
+/* toast (ism saqlandi / ruletka) */
+.one-toast{
+  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));
+  transform:translate(-50%,14px);z-index:130;
+  padding:11px 16px;border-radius:14px;
+  background:#170e08f2;border:1px solid #c08a5673;
+  color:#fdf0de;font-size:12.5px;font-weight:800;letter-spacing:.1px;
+  box-shadow:0 14px 34px #000000a8;
+  opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
+  max-width:calc(100vw - 40px);text-align:center;
+}
+.one-toast.on{opacity:1;transform:translate(-50%,0);}

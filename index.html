@@ -15,12 +15,12 @@
 <meta name="apple-mobile-web-app-title" content="One">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="application-name" content="One">
-<link rel="stylesheet" href="./one.css?v=11">
+<link rel="stylesheet" href="./one.css?v=12">
 </head>
 <body>
 <div class="app">
 
-  <!-- HEADER: ONE logotipi -->
+  <!-- HEADER: logotip + yordam -->
   <header class="topbar">
     <a class="brand" href="./" aria-label="One">
       <img class="brand-word" src="./assets/one-text.png" alt="One" width="96" height="32">
@@ -28,17 +28,57 @@
     <div class="top-actions">
       <button type="button" class="help-pill" id="helpBtn" aria-label="Yordam va fikr" aria-haspopup="dialog">
         <span class="help-ic" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9.2 9a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.3-2.8 4"></path>
-            <circle cx="12" cy="18" r=".9" fill="currentColor" stroke="none"></circle>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.6 7.5A2.5 2.5 0 0 1 7.1 5h9.8a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1-2.5 2.5H9.4L5.7 19.2c-.4.3-.9 0-.9-.5V7.5Z"></path>
+            <path d="M9 9.6h6M9 12.3h4"></path>
           </svg>
         </span>
-        <span class="help-tx">Yordam</span>
+        <span class="help-tx">
+          <b data-t="help">Yordam va fikr</b>
+          <i data-t="helpSub">Support · FAQ</i>
+        </span>
       </button>
     </div>
   </header>
 
   <main class="page" id="home">
+
+    <!-- TEZKOR QATOR: til + ruletka -->
+    <section class="quickrow" aria-label="Tezkor">
+      <div class="langseg" id="langSeg" role="group" aria-label="Til">
+        <button type="button" data-lang="uz" class="on">UZ</button>
+        <button type="button" data-lang="ru">RU</button>
+        <button type="button" data-lang="en">ENG</button>
+      </div>
+      <button type="button" class="roul" id="ruletkaBtn" aria-label="Ruletka">
+        <span class="roul-ic" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="30" height="30">
+            <circle cx="20" cy="20" r="17.5" fill="#f0d7b4"></circle>
+            <path d="M20 20 L37.5 20 A17.5 17.5 0 0 0 28.75 4.84 Z" fill="#b9713a"></path>
+            <path d="M20 20 L28.75 35.16 A17.5 17.5 0 0 0 37.5 20 Z" fill="#8a4a22"></path>
+            <path d="M20 20 L11.25 35.16 A17.5 17.5 0 0 0 28.75 35.16 Z" fill="#d99a5e"></path>
+            <path d="M20 20 L11.25 4.84 A17.5 17.5 0 0 0 11.25 35.16 Z" fill="#c8873f"></path>
+            <path d="M20 20 L28.75 4.84 A17.5 17.5 0 0 0 20 2.5 Z" fill="#e3b177"></path>
+            <path d="M20 20 L20 2.5 A17.5 17.5 0 0 0 11.25 4.84 Z" fill="#a75f2a"></path>
+            <circle cx="20" cy="20" r="3.1" fill="#2b1a10"></circle>
+            <path d="M20 1.4 L22.4 5.6 H17.6 Z" fill="#2b1a10"></path>
+          </svg>
+        </span>
+        <span class="roul-tx">
+          <b data-t="ruletka">Ruletka</b>
+          <i data-t="ruletkaSub">Bugun bepul</i>
+        </span>
+      </button>
+    </section>
+
+    <!-- SALOMLASH KARTASI -->
+    <section class="hello" aria-live="polite">
+      <span class="hello-ic" aria-hidden="true">👋</span>
+      <span class="hello-tx">
+        <span class="hello-eyebrow" data-t="welcome">ONE'GA XUSH KELIBSIZ</span>
+        <b class="hello-name" id="helloName">Salom, Mehmon!</b>
+      </span>
+    </section>
 
     <!-- BANNER: 3 sekundda almashadigan reklama karuseli -->
     <section class="slider" id="slider" aria-roledescription="karusel" aria-label="ONE imkoniyatlari">
@@ -105,8 +145,25 @@
         </div>
 
       </div>
+      <span class="slide-count" id="slideCount">1 / 6</span>
       <div class="dots" id="dots"></div>
     </section>
+
+    <!-- BO'LIMLAR SARLAVHASI -->
+    <div class="sechead">
+      <span class="eyebrow" data-t="pick">O'ZINGIZGA YOQQANINI TANLANG</span>
+      <h1 class="h1" data-t="sections">Bo'limlar</h1>
+    </div>
+
+    <!-- ISMNI O'ZGARTIRISH KATAGI -->
+    <button type="button" class="namecard" id="nameCard">
+      <span class="namecard-ic" aria-hidden="true">✏️</span>
+      <span class="namecard-tx">
+        <b data-t="edit">Ismni o'zgartirish</b>
+        <i id="nameCurrent">Hozir: Mehmon</i>
+      </span>
+      <span class="namecard-go" aria-hidden="true">›</span>
+    </button>
 
     <!-- BO'LIM KARTALARI (config: SECTIONS) -->
     <div class="dash" id="secCards"></div>
@@ -124,6 +181,30 @@
     <div class="tiles" id="secGrid"></div>
     <p class="sec-note">Yangi bo'limlar <b>tez orada</b> qo'shiladi ✦</p>
   </main>
+
+
+  <!-- ISM OYNASI -->
+  <div class="nm" id="nameSheet" hidden>
+    <div class="nm-veil" id="nmVeil"></div>
+    <div class="nm-sheet" role="dialog" aria-modal="true" aria-labelledby="nmTitle">
+      <span class="nm-grab" aria-hidden="true"></span>
+      <h2 id="nmTitle" data-t="sheetT">Ismingizni tasdiqlang</h2>
+      <p class="nm-sub" id="nmSub"></p>
+      <div class="nm-cur" id="nmCurrentBig">Mehmon</div>
+      <div class="nm-ask" id="nmAsk">
+        <button type="button" class="nm-btn ghost" id="nmKeep" data-t="keep">Shu ism bilan qolaman</button>
+        <button type="button" class="nm-btn main" id="nmChange" data-t="change">O&#39;zgartirish</button>
+      </div>
+      <div class="nm-form" id="nmForm" hidden>
+        <input type="text" id="nmInput" maxlength="24" autocomplete="off" spellcheck="false"
+               placeholder="Ismingiz" aria-label="Ismingiz">
+        <div class="nm-ask">
+          <button type="button" class="nm-btn ghost" id="nmCancel" data-t="cancel">Bekor qilish</button>
+          <button type="button" class="nm-btn main" id="nmSave" data-t="save">Saqlash</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- FOOTER: umumiy dizayn elementi -->
   <footer class="footer">
@@ -160,6 +241,8 @@
     i = (n + total) % total;
     track.style.transform = 'translateX(' + (-i * 100) + '%)';
     for (var j = 0; j < total; j++) dots[j].classList.toggle('on', j === i);
+    var cnt = document.getElementById('slideCount');
+    if (cnt) cnt.textContent = (i + 1) + ' / ' + total;
   }
   function start() { stop(); timer = setInterval(function () { go(i + 1); }, DELAY); }
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
@@ -376,6 +459,7 @@ var SECTIONS = [
   route(false);
 })();
 </script>
+<script src="./assets/one-home.js?v=1"></script>
 <script src="./assets/one-help.js?v=2"></script>
 </body>
 </html>
