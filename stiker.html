@@ -262,11 +262,6 @@ input{font-family:inherit}
       <span><b>Rasmdan yaratish</b><i>Telefondan rasm tanlab stiker yoki emoji yasang</i></span>
       <span class="act-go">›</span>
     </button>
-    <button class="act" id="actExisting">
-      <span class="act-ico"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M7 9h10"/><rect x="3" y="15" width="18" height="5.5" rx="2.5"/></svg></span>
-      <span><b>Mavjudini qo'shish</b><i>Telegram to'plami yoki o'z to'plamingizdan qo'shing</i></span>
-      <span class="act-go">›</span>
-    </button>
   </div>
 
   <div class="seg" id="seg" data-tab="sticker">
@@ -281,7 +276,7 @@ input{font-family:inherit}
     <h2>Qanday ishlaydi?</h2>
     <div class="step"><span class="n">1</span><div><b>Rasm tanlang</b><i>Galereya yoki kameradan — bir nechta rasmni birdan qo'shsangiz ham bo'ladi.</i></div></div>
     <div class="step"><span class="n">2</span><div><b>Avtomatik tayyorlanadi</b><i>Rasm 512×512 (emoji 100×100) o'lchamga keltiriladi, fon shaffof bo'ladi.</i></div></div>
-    <div class="step"><span class="n">3</span><div><b>Telegram'ga qo'shing</b><i>To'plamni .zip qilib yuklab, rasmiy «@Stickers» botiga yuboring — to'plam chatlarda ko'rinadi.</i></div></div>
+    <div class="step"><span class="n">3</span><div><b>Bot o'zi yuboradi</b><i>To'plam @OnesuperApp orqali keladi — chatdagi tugma bilan bir bosishda qo'shasiz.</i></div></div>
   </section>
 </div>
 
@@ -294,7 +289,7 @@ input{font-family:inherit}
     <b id="createTitle">Yangi to'plam</b>
   </div>
   <div class="sheet-body">
-    <label class="field">
+    <label class="field" id="nameLabel">
       <span>TO'PLAM NOMI</span>
       <input id="packName" placeholder="Masalan: Mening stikerlarim" maxlength="30" autocomplete="off">
     </label>
@@ -307,7 +302,6 @@ input{font-family:inherit}
 
     <div class="grid" id="items"></div>
     <button class="add-tile" id="addTile">+ Rasm qo'shish</button>
-    <button class="add-tile" id="addExist" style="margin-top:8px;border-style:solid;background:#fff6e80a;color:var(--muted)">Mavjudidan qo'shish</button>
 
     <p class="hint" id="createHint">Stiker uchun <b>512×512</b> o'lcham, fon avtomatik shaffof bo'ladi.</p>
     <div class="chatprev" id="chatPrev"></div>
@@ -330,8 +324,8 @@ input{font-family:inherit}
   </div>
   <div class="sheet-foot">
     <div class="detail-bar">
-      <button class="cta" id="detailBot">TELEGRAM'GA QO'SHISH</button>
-      <button class="cta ghost" id="detailZip" style="flex:0 0 92px">.ZIP</button>
+      <button class="cta" id="detailAdd" style="flex:1">+ QO'SHISH</button>
+      <button class="cta ghost" id="detailBot" style="flex:1.1">BOTGA YUBORISH</button>
     </div>
   </div>
 </div>
@@ -353,8 +347,8 @@ input{font-family:inherit}
   <div class="sheet-foot">
     <button class="cta" id="botOpen">TELEGRAM'DA QO'SHISH</button>
     <div style="display:flex;gap:8px;margin-top:8px">
-      <button class="cta ghost" id="botZip" style="flex:1;padding:13px;font-size:12px">ZIP YUKLAB OLISH</button>
       <button class="cta ghost" id="botShare" style="flex:1;padding:13px;font-size:12px">DO'STGA ULASHISH</button>
+      <button class="cta ghost" id="botBack2" style="flex:1;padding:13px;font-size:12px">TO'PLAMLARIM</button>
     </div>
   </div>
 </div>
@@ -443,7 +437,7 @@ async function processImage(file, type){
   g.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
   var out = c.toDataURL('image/webp', 0.9);
   if(out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/png');
-  return { id: uid(), data: out, w: size, h: size, src: file.name || '' };
+  return { id: uid(), data: out, w: size, h: size, src: file.name || '', emoji: '😀' };
 }
 
 /* =====================================================================
@@ -616,20 +610,23 @@ $('#dlg').addEventListener('click', function(e){ if(e.target === $('#dlg')) $('#
    ===================================================================== */
 var draft = { name: '', type: 'sticker', items: [] };
 
-function openCreate(mode, seed){
-  draft = { name: '', type: state.tab === 'emoji' ? 'emoji' : 'sticker', items: [] };
-  if(mode === 'existing'){ draft.type = state.tab; }
-  $('#packName').value = '';
+function openCreate(mode, seed, target){
+  draft = {
+    name: target ? target.name : '',
+    type: target ? target.type : (state.tab === 'emoji' ? 'emoji' : 'sticker'),
+    items: [],
+    target: target ? target.id : null
+  };
+  $('#packName').value = target ? target.name : '';
+  $('#nameLabel').style.display = target ? 'none' : '';
+  $('#nameHint').style.display = target ? 'none' : '';
+  $('#typeRow').style.display = target ? 'none' : '';
+  $('#createGo').textContent = target ? "TO'PLAMGA QO'SHISH" : 'YARATISH';
   syncCreate();
   $('#create').classList.add('on');
-  if(mode === 'image'){
-    setTimeout(function(){ $('#filePick').click(); }, 220);
-  }else if(mode === 'existing'){
-    setTimeout(openExistingPicker, 260);
-  }
+  if(mode === 'image') setTimeout(function(){ $('#filePick').click(); }, 220);
   if(seed) draft.items = seed.slice();
   syncCreate();
-  void seed;
 }
 function closeCreate(){ $('#create').classList.remove('on'); }
 
@@ -644,7 +641,9 @@ function syncCreate(){
   $('#createHint').innerHTML = draft.type === 'emoji'
     ? 'Emoji uchun <b>100×100</b> o\'lcham, Premium tasdiqlangan.'
     : 'Stiker uchun <b>512×512</b> o\'lcham, fon avtomatik shaffof bo\'ladi.';
-  $('#createTitle').textContent = draft.items.length ? 'Yangi to\'plam · ' + draft.items.length + ' ta' : 'Yangi to\'plam';
+  $('#createTitle').textContent = draft.target
+    ? ('Qo\'shish · ' + draft.items.length + ' ta yangi')
+    : (draft.items.length ? 'Yangi to\'plam · ' + draft.items.length + ' ta' : 'Yangi to\'plam');
   renderChatPreview();
 }
 function renderChatPreview(){
@@ -682,10 +681,8 @@ $('#typeRow').addEventListener('click', function(e){
 });
 
 $('#actFromImage').onclick = function(){ haptic('light'); openCreate('image'); };
-$('#actExisting').onclick = function(){ haptic('light'); openCreate('existing'); };
 $('#createBack').onclick = function(){ closeCreate(); };
 $('#addTile').onclick = function(){ $('#filePick').click(); };
-$('#addExist').onclick = function(){ openExistingPicker(); };
 
 /* fayl tanlash */
 $('#filePick').addEventListener('change', async function(e){
@@ -713,72 +710,42 @@ $('#filePick').addEventListener('change', async function(e){
   }
 });
 
-/* mavjudidan qo'shish */
-function openExistingPicker(){
-  var packs = state.packs.filter(function(p){ return p.items.length; });
-  var box = $('#dlgBox');
-  var rows = packs.map(function(p){
-    return '<button class="picker-item" data-copy="' + p.id + '">' +
-      '<span class="pv">' + (p.items[0] ? '<img src="' + p.items[0].data + '" alt="">' : '🖼') + '</span>' +
-      '<span><b>' + esc(p.name) + '</b><span>' + p.items.length + ' ta · ' + (p.type === 'emoji' ? 'emoji' : 'stiker') + '</span></span>' +
-      '<span class="act-go" style="margin-left:auto">›</span></button>';
-  }).join('');
-  box.innerHTML =
-    '<div class="dlg-ico">📚</div>' +
-    '<h3>Mavjudini qo\'shish</h3>' +
-    '<p style="margin-bottom:12px">O\'z to\'plamingizdan nusxa oling yoki Telegram havolasini kiriting.</p>' +
-    '<div class="picker-list" style="max-height:38vh;overflow:auto;margin-bottom:12px">' +
-      (rows || '<div class="empty" style="padding:14px">Hozircha bo\'sh</div>') + '</div>' +
-    '<input id="linkInp" placeholder="t.me/addstickers/havola" style="width:100%;padding:12px;border-radius:13px;background:#fff6e80d;border:1px solid var(--line);color:var(--text);font-size:12.5px;margin-bottom:10px">' +
-    '<button class="cta" data-act="link" style="width:100%">HAVOLADAN QO\'SHISH</button>';
-  $('#dlg').classList.add('on');
-  box.querySelectorAll('[data-copy]').forEach(function(btn){
-    btn.onclick = function(){
-      var p = state.packs.filter(function(x){ return x.id === btn.getAttribute('data-copy'); })[0];
-      p.items.forEach(function(it){ draft.items.push({ id: uid(), data: it.data, w: it.w, h: it.h, src: it.src }); });
-      $('#dlg').classList.remove('on');
-      haptic('ok'); syncCreate();
-      toast(p.items.length + ' ta qo\'shildi');
-    };
-  });
-  box.querySelector('[data-act="link"]').onclick = function(){
-    var v = ($('#linkInp').value || '').trim();
-    if(!v){ toast('Havolani kiriting'); return; }
-    var m = v.match(/addstickers\/([A-Za-z0-9_]+)/) || v.match(/addemoji\/([A-Za-z0-9_]+)/) || v.match(/^([A-Za-z0-9_]{3,})$/);
-    if(!m){ toast('Havola noto\'g\'ri'); haptic('err'); return; }
-    var name = m[1];
-    var emoji = /addemoji\//.test(v);
-    state.packs.push({
-      id: uid(), name: name, type: emoji ? 'emoji' : 'sticker', items: [],
-      imported: true, link: (emoji ? 'https://t.me/addemoji/' : 'https://t.me/addstickers/') + name,
-      created: Date.now()
-    });
-    save();
-    $('#dlg').classList.remove('on');
-    haptic('ok');
-    setTab(emoji ? 'emoji' : 'sticker');
-    toast('«' + name + '» kutubxonaga qo\'shildi');
-  };
-}
-
-/* yaratish — nom oxiriga @OnesuperApp qo'shiladi, so'ng ONE BOT keladi */
+/* yaratish yoki mavjud to'plamga qo'shish */
 $('#createGo').onclick = function(){
   var name = ($('#packName').value || '').trim();
   if(!draft.items.length){ haptic('err'); toast('Kamida bitta rasm qo\'shing'); return; }
+
+  /* mavjud to'plamga qo'shish */
+  if(draft.target){
+    var pack = state.packs.filter(function(x){ return x.id === draft.target; })[0];
+    if(!pack){ toast('To\'plam topilmadi'); return; }
+    var added = draft.items.slice();
+    added.forEach(function(it){ pack.items.push(it); });
+    pack.updated = Date.now();
+    save();
+    closeCreate();
+    renderList();
+    haptic('ok');
+    if(openedPack && openedPack.id === pack.id) openDetail(pack);
+    publishToBot(pack, pack.setName ? 'add' : 'create', pack.setName ? added : pack.items);
+    return;
+  }
+
+  /* yangi to'plam */
   if(name.length < 2){ haptic('err'); toast('To\'plam nomini kiriting'); return; }
-  // foydalanuvchi o'zi @ bilan yozmagan bo'lsa — bot manzilini qo'shamiz
   if(name.indexOf('@') === -1) name = name + SUFFIX;
-  var pack = {
+  var p2 = {
     id: uid(), name: name, type: draft.type, items: draft.items.slice(),
     created: Date.now()
   };
-  state.packs.unshift(pack);
+  state.packs.unshift(p2);
   save();
   var t = draft.type;
   closeCreate();
   setTab(t);
+  renderList();
   haptic('ok');
-  openBot(pack, true);
+  publishToBot(p2, 'create', p2.items);
 };
 
 /* =====================================================================
@@ -786,12 +753,6 @@ $('#createGo').onclick = function(){
    ===================================================================== */
 var botPack = null;
 
-function packStartParam(pack){
-  return ('pk_' + pack.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
-}
-function packDeepLink(pack){
-  return 'https://t.me/' + BOT + '?start=' + packStartParam(pack);
-}
 function openTgLink(url){
   try{
     var tg = window.Telegram && window.Telegram.WebApp;
@@ -800,64 +761,113 @@ function openTgLink(url){
   try{ window.open(url, '_blank'); }catch(e){ location.href = url; }
 }
 
-function openBot(pack, fresh){
-  botPack = pack;
-  var n = pack.items.length;
-  var kind = pack.type === 'emoji' ? 'emoji' : 'stiker';
-  var size = pack.type === 'emoji' ? '100×100' : '512×512';
-  var prev = pack.items.slice(0, 5).map(function(it){
+function packSize(pack){ return pack.type === 'emoji' ? '100×100' : '512×512'; }
+
+function botBubble(html){
+  return '<div class="bbub"><div class="who"><i></i>ONE BOT</div>' + html + '</div>';
+}
+function packBubble(pack, extra){
+  var prev = pack.items.slice(0, 6).map(function(it){
     return '<span><img src="' + it.data + '" alt=""></span>';
   }).join('');
-  $('#botChat').innerHTML =
-    '<div class="bbub"><div class="who"><i></i>ONE BOT</div>' +
-      (fresh ? 'Salom! Paketingiz tayyor ✅' : 'Paket:') +
-      '<div style="margin-top:8px"><b>' + esc(pack.name) + '</b><br>' +
-      n + ' ta ' + kind + ' · ' + size + '</div>' +
-      '<div class="packline">' + prev + '</div>' +
-    '</div>' +
-    '<div class="bbub"><div class="who"><i></i>ONE BOT</div>' +
-      'Paketni Telegram\'ga qo\'shish uchun pastdagi <b>«TELEGRAM\'DA QO\'SHISH»</b> tugmasini bosing — ' +
-      '@' + BOT + ' boti ochiladi va paketni qo\'shib beradi.' +
-    '</div>' +
-    '<div class="bbub"><div class="who"><i></i>ONE BOT</div>' +
-      'Muammo bo\'lsa <b>.ZIP</b> faylni yuklab, rasmiy @Stickers botiga yuborishingiz mumkin. ' +
-      'Fayllar Telegram talabiga mos tayyorlangan (' + size + ').' +
-    '</div>';
-  $('#botview').classList.add('on');
-  haptic('ok');
-  beepAdd();
+  return botBubble('📦 <b>' + esc(pack.name) + '</b><br>' + pack.items.length + ' ta ' +
+    (pack.type === 'emoji' ? 'emoji' : 'stiker') + ' · ' + packSize(pack) + (extra || '') +
+    '<div class="packline">' + prev + '</div>');
 }
-function beepAdd(){ try{ sfxPing(); }catch(e){} }
-function sfxPing(){
+
+function botState(pack, kind, data){
+  botPack = pack;
+  var chat = $('#botChat');
+  var head = packBubble(pack);
+  var body = '';
+  if(kind === 'sending'){
+    body = botBubble('⏳ To\'plam Telegram\'ga yuborilmoqda…<br><span style="opacity:.7">Bot paketni yaratmoqda, bir necha soniya.</span>');
+  }else if(kind === 'ok'){
+    body = botBubble('✅ <b>Tayyor!</b> Paket bot orqali yuborildi.<br>' +
+      (data && data.action === 'add' ? 'Yangi ' : '') + (data ? data.added : pack.items.length) +
+      ' ta ' + (pack.type === 'emoji' ? 'emoji' : 'stiker') + ' qo\'shildi.<br><br>' +
+      'Telegram chatida <b>@' + BOT + '</b> xabarini ko\'ring — ichidagi tugma bilan to\'plamni bitta bosishda qo\'shasiz.');
+  }else if(kind === 'err'){
+    body = botBubble('⚠️ <b>Yuborilmadi</b><br>' + esc(String(data || 'xato')) +
+      '<br><br>Qaytadan urinib ko\'ring.');
+  }
+  chat.innerHTML = head + body;
+  $('#botview').classList.add('on');
+  if(kind === 'ok'){ haptic('ok'); try{ sfxPing(); }catch(e){} }
+  if(kind === 'err') haptic('err');
+}
+
+function botPrimary(){
+  var b = $('#botOpen');
+  if(botPack && botPack.link){ b.textContent = "PAKETNI QO'SHISH"; }
+  else if(botPack && botPack._retry){ b.textContent = 'QAYTA YUBORISH'; }
+  else { b.textContent = "TELEGRAM'GA QO'SHISH"; }
+}
+
+async function publishToBot(pack, action, items){
+  pack._retry = { action: action, items: items };
+  botState(pack, 'sending');
+  $('#botOpen').textContent = 'YUBORILMOQDA…';
+  var tgApp = window.Telegram && window.Telegram.WebApp;
+  var initData = (tgApp && tgApp.initData) || '';
+  if(!initData){
+    botState(pack, 'err', 'Bu sahifa Telegram ichida ochilishi kerak (initData topilmadi).');
+    botPrimary();
+    return;
+  }
   try{
-    var AC = window.AudioContext || window.webkitAudioContext;
-    var ctx = new AC(); var o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine'; o.frequency.value = 880;
-    g.gain.setValueAtTime(0.0001, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0005, ctx.currentTime + 0.25);
-    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.27);
-  }catch(e){}
+    var res = await fetch('/api/sticker', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        initData: initData,
+        action: action,
+        title: pack.name,
+        type: pack.type,
+        setName: pack.setName || '',
+        items: items.map(function(it){ return { dataUrl: it.data, emoji: it.emoji || '😀' }; })
+      })
+    });
+    var j = await res.json().catch(function(){ return { ok: false, error: 'Server javobi o\'qilmadi' }; });
+    if(!j.ok) throw new Error(j.error || 'Server xatosi');
+    pack.setName = j.name;
+    pack.link = j.link;
+    pack.published = true;
+    pack._retry = null;
+    save();
+    botState(pack, 'ok', { added: j.added, action: action });
+  }catch(e){
+    var msg = String(e.message || e);
+    if(msg === 'BOT_TOKEN sozlanmagan'){
+      msg = 'Bot hali ulanmagan (BOT_TOKEN). Administrator Vercel\'da BOT_TOKEN qo\'shishi kerak.';
+    }
+    botState(pack, 'err', msg);
+  }
+  botPrimary();
+}
+
+function openBot(pack){
+  if(pack.link){ botState(pack, 'ok', { added: pack.items.length, action: 'create' }); }
+  else { botState(pack, 'sending'); publishToBot(pack, 'create', pack.items); }
+  botPrimary();
 }
 
 $('#botBack').onclick = function(){ $('#botview').classList.remove('on'); };
 $('#botOpen').onclick = function(){
   if(!botPack) return;
   haptic('ok');
-  openTgLink(packDeepLink(botPack));
-  toast('ONE BOT ochilmoqda…');
-};
-$('#botZip').onclick = function(){
-  if(!botPack) return;
-  downloadZip(botPack);
+  if(botPack.link){ openTgLink(botPack.link); return; }
+  if(botPack._retry){ publishToBot(botPack, botPack._retry.action, botPack._retry.items); return; }
+  publishToBot(botPack, 'create', botPack.items);
 };
 $('#botShare').onclick = function(){
   if(!botPack) return;
-  var url = packDeepLink(botPack);
-  var text = '«' + botPack.name + '» — ONE STIKER bilan yasaldi';
+  if(!botPack.link){ toast('Avval botga yuboring'); return; }
   haptic('light');
-  openTgLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text));
+  openTgLink('https://t.me/share/url?url=' + encodeURIComponent(botPack.link) +
+    '&text=' + encodeURIComponent('«' + botPack.name + '» — ONE STIKER bilan yasaldi'));
 };
+$('#botBack2').onclick = function(){ $('#botview').classList.remove('on'); };
 
 /* =====================================================================
    7) TO'PLAM DETALI
@@ -870,35 +880,25 @@ function openDetail(p){
     ? p.items.map(function(it){ return '<div class="tile"><img src="' + it.data + '" alt=""></div>'; }).join('')
     : '<div class="empty" style="grid-column:1/-1"><b>Bu to\'plam havola orqali qo\'shilgan</b>Telegram\'da ochib, stikerlarni ko\'ring.</div>';
   var size = p.type === 'emoji' ? '100×100' : '512×512';
-  $('#detailHint').innerHTML = p.imported
-    ? 'Telegram havolasi: <b>' + esc(p.link || '') + '</b>'
-    : p.items.length + ' ta ' + (p.type === 'emoji' ? 'emoji' : 'stiker') + ' · ' + size + ' · Telegram\'ga qo\'shish: <b>@' + BOT + '</b>';
+  $('#detailHint').innerHTML = p.items.length + ' ta ' + (p.type === 'emoji' ? 'emoji' : 'stiker') + ' · ' + size +
+    (p.link ? '<br>Telegram: <b>' + esc(p.link) + '</b>'
+            : '<br>Hali botga yuborilmagan — <b>BOTGA YUBORISH</b> tugmasini bosing');
   $('#detail').classList.add('on');
 }
 $('#detailBack').onclick = function(){ $('#detail').classList.remove('on'); };
 
-/* ZIP yuklash — paket uchun umumiy funksiya */
-function downloadZip(pack){
-  if(!pack || !pack.items.length){ toast('Yuklash uchun stiker yo\'q'); haptic('err'); return; }
-  var files = pack.items.map(function(it, i){
-    var ext = it.data.indexOf('image/webp') > -1 ? 'webp' : 'png';
-    return { name: 'sticker_' + (i + 1) + '.' + ext, u8: dataUrlToBytes(it.data) };
-  });
-  var blob = makeZip(files);
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = (pack.name || 'one-stickers').replace(/[^\w\u0400-\u04FF-]+/g, '_') + '.zip';
-  document.body.appendChild(a); a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-  haptic('ok');
-  toast('ZIP tayyor — @Stickers botiga yuboring');
-}
-
-$('#detailZip').onclick = function(){ downloadZip(openedPack); };
 $('#detailBot').onclick = function(){
   if(!openedPack) return;
-  if(openedPack.imported && openedPack.link){ openTgLink(openedPack.link); return; }
-  openBot(openedPack, false);
+  haptic('light');
+  if(!openedPack.items.length){ toast('Bu to\'plam bo\'sh'); return; }
+  if(openedPack.published && openedPack.link){ openTgLink(openedPack.link); return; }
+  openBot(openedPack);
+};
+
+$('#detailAdd').onclick = function(){
+  if(!openedPack) return;
+  haptic('light');
+  openCreate('image', null, openedPack);
 };
 
 $('#detailDel').onclick = function(){
@@ -960,7 +960,7 @@ setTab(state.packs.some(function(p){ return p.type === 'emoji'; }) ? 'emoji' : '
   if(sp && sp.indexOf('pk_') === 0){
     var id = sp.slice(3);
     var pk = state.packs.filter(function(x){ return x.id === id; })[0];
-    if(pk){ setTimeout(function(){ openBot(pk, false); }, 350); }
+    if(pk){ setTimeout(function(){ openDetail(pk); }, 350); }
   }
 })();
 
