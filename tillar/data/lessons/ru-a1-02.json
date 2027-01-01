@@ -1,0 +1,188 @@
+{
+ "id": "ru-a1-02",
+ "kind": "lesson",
+ "title": "Tanishuv",
+ "subtitle": "Как тебя зовут? Меня зовут…",
+ "minutes": 5,
+ "xp": 20,
+ "passRate": 0.7,
+ "teach": [
+  {
+   "title": "Ism so'rash",
+   "text": "Norasmiy: **Как тебя зовут?** — «isming nima?». Rasmiy: **Как вас зовут?** — «ismingiz nima?».",
+   "examples": [
+    {
+     "en": "Как тебя зовут?",
+     "uz": "Isming nima?"
+    },
+    {
+     "en": "Как вас зовут?",
+     "uz": "Ismingiz nima?"
+    }
+   ]
+  },
+  {
+   "title": "Javob berish",
+   "text": "O'z ismingizni aytish uchun: **Меня зовут …** — «mening ismim …». Tanishgandan keyin **Очень приятно** — «juda yoqimli» deyiladi.",
+   "examples": [
+    {
+     "en": "Меня зовут Азиза.",
+     "uz": "Mening ismim Aziza."
+    },
+    {
+     "en": "Очень приятно!",
+     "uz": "Juda yoqimli!"
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "en": "как тебя зовут",
+   "uz": "isming nima"
+  },
+  {
+   "en": "как вас зовут",
+   "uz": "ismingiz nima (rasmiy)"
+  },
+  {
+   "en": "меня зовут",
+   "uz": "mening ismim"
+  },
+  {
+   "en": "очень приятно",
+   "uz": "juda yoqimli"
+  },
+  {
+   "en": "давай познакомимся",
+   "uz": "kel, tanishaylik"
+  },
+  {
+   "en": "кто ты",
+   "uz": "sen kimsan"
+  }
+ ],
+ "exercises": [
+  {
+   "type": "choice",
+   "q": "«Как тебя зовут?» nimani so'raydi?",
+   "options": [
+    "Ismni",
+    "Yoshni",
+    "Manzilni",
+    "Vaqtni"
+   ],
+   "answer": "Ismni",
+   "exp": "зовут — «chaqirishadi», ya'ni ism so'raladi.",
+   "item": "как тебя зовут",
+   "id": "ru-a1-02-1"
+  },
+  {
+   "type": "translate",
+   "q": "«Mening ismim Aziza» — ruschada yozing.",
+   "answers": [
+    "Меня зовут Азиза"
+   ],
+   "exp": "Меня зовут + ism.",
+   "item": "меня зовут",
+   "id": "ru-a1-02-2"
+  },
+  {
+   "type": "match",
+   "q": "Juftlarni toping",
+   "pairs": [
+    [
+     "как тебя зовут",
+     "isming nima"
+    ],
+    [
+     "меня зовут",
+     "mening ismim"
+    ],
+    [
+     "очень приятно",
+     "juda yoqimli"
+    ],
+    [
+     "кто ты",
+     "sen kimsan"
+    ]
+   ],
+   "exp": null,
+   "id": "ru-a1-02-3"
+  },
+  {
+   "type": "choice",
+   "q": "Rasmiy ism so'rash qaysi?",
+   "options": [
+    "Как вас зовут?",
+    "Как тебя зовут?",
+    "Как дела?",
+    "Кто ты?"
+   ],
+   "answer": "Как вас зовут?",
+   "exp": "вас — rasmiy «siz».",
+   "item": "как вас зовут",
+   "id": "ru-a1-02-4"
+  },
+  {
+   "type": "build",
+   "q": "Gapni tuzing: «Mening ismim Bekzod»",
+   "tiles": [
+    "Меня",
+    "зовут",
+    "Бекзод"
+   ],
+   "extra": [
+    "тебя",
+    "приятно"
+   ],
+   "exp": "Меня зовут Бекзод.",
+   "item": "меня зовут",
+   "id": "ru-a1-02-5"
+  },
+  {
+   "type": "listen",
+   "q": "Eshitganingizni yozing",
+   "audio": "Очень приятно",
+   "answers": [
+    "Очень приятно"
+   ],
+   "exp": "приятно — yoqimli.",
+   "item": "очень приятно",
+   "id": "ru-a1-02-6"
+  },
+  {
+   "type": "translate",
+   "q": "«Isming nima?» — ruschada yozing.",
+   "answers": [
+    "Как тебя зовут"
+   ],
+   "exp": "Как тебя зовут?",
+   "item": "как тебя зовут",
+   "id": "ru-a1-02-7"
+  },
+  {
+   "type": "speak",
+   "text": "Меня зовут Азиза",
+   "uz": "Mening ismim Aziza",
+   "exp": null,
+   "item": null,
+   "id": "ru-a1-02-8"
+  },
+  {
+   "type": "choice",
+   "q": "Tanishgandan keyin nima deyiladi?",
+   "options": [
+    "Очень приятно",
+    "До свидания",
+    "Спасибо",
+    "Пока"
+   ],
+   "answer": "Очень приятно",
+   "exp": "Очень приятно — «juda yoqimli».",
+   "item": "очень приятно",
+   "id": "ru-a1-02-9"
+  }
+ ]
+}

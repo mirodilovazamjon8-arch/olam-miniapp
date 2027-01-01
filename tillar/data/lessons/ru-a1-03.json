@@ -1,0 +1,187 @@
+{
+ "id": "ru-a1-03",
+ "kind": "lesson",
+ "title": "Hol-ahvol",
+ "subtitle": "Как дела? Хорошо, спасибо",
+ "minutes": 5,
+ "xp": 20,
+ "passRate": 0.7,
+ "teach": [
+  {
+   "title": "Hol so'rash",
+   "text": "**Как дела?** — «ishlar qalay?». Norasmiy suhbatda ko'p ishlatiladi. Javob: **Хорошо** (yaxshi), **Нормально** (o'rtacha), **Плохо** (yomon).",
+   "examples": [
+    {
+     "en": "Как дела?",
+     "uz": "Ishlar qalay?"
+    },
+    {
+     "en": "Хорошо, спасибо!",
+     "uz": "Yaxshi, rahmat!"
+    }
+   ]
+  },
+  {
+   "title": "O'zaro so'rash",
+   "text": "Javobdan keyin qarshi so'rash odob: **А у тебя?** — «sen-chi?». Ruschada minnatdorchilik bildirish uchun **Спасибо** deyiladi.",
+   "examples": [
+    {
+     "en": "А у тебя?",
+     "uz": "Sen-chi?"
+    },
+    {
+     "en": "У меня всё хорошо.",
+     "uz": "Menda hammasi yaxshi."
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "en": "как дела",
+   "uz": "ishlar qalay"
+  },
+  {
+   "en": "хорошо",
+   "uz": "yaxshi"
+  },
+  {
+   "en": "нормально",
+   "uz": "o'rtacha"
+  },
+  {
+   "en": "плохо",
+   "uz": "yomon"
+  },
+  {
+   "en": "спасибо",
+   "uz": "rahmat"
+  },
+  {
+   "en": "а у тебя",
+   "uz": "sen-chi"
+  }
+ ],
+ "exercises": [
+  {
+   "type": "choice",
+   "q": "«Как дела?» nima degani?",
+   "options": [
+    "Ishlar qalay?",
+    "Isming nima?",
+    "Qayerdansan?",
+    "Necha yoshdasan?"
+   ],
+   "answer": "Ishlar qalay?",
+   "exp": "дела — «ishlar».",
+   "item": "как дела",
+   "id": "ru-a1-03-1"
+  },
+  {
+   "type": "choice",
+   "q": "«Yaxshi» ruschada qanday?",
+   "options": [
+    "Хорошо",
+    "Плохо",
+    "Нормально",
+    "Спасибо"
+   ],
+   "answer": "Хорошо",
+   "exp": "хорошо — yaxshi.",
+   "item": "хорошо",
+   "id": "ru-a1-03-2"
+  },
+  {
+   "type": "match",
+   "q": "Juftlarni toping",
+   "pairs": [
+    [
+     "хорошо",
+     "yaxshi"
+    ],
+    [
+     "плохо",
+     "yomon"
+    ],
+    [
+     "нормально",
+     "o'rtacha"
+    ],
+    [
+     "спасибо",
+     "rahmat"
+    ]
+   ],
+   "exp": null,
+   "id": "ru-a1-03-3"
+  },
+  {
+   "type": "translate",
+   "q": "«Yaxshi, rahmat!» — ruschada yozing.",
+   "answers": [
+    "Хорошо, спасибо"
+   ],
+   "exp": "Хорошо, спасибо!",
+   "item": "хорошо",
+   "id": "ru-a1-03-4"
+  },
+  {
+   "type": "listen",
+   "q": "Eshitganingizni yozing",
+   "audio": "Как дела",
+   "answers": [
+    "Как дела"
+   ],
+   "exp": "дела — ishlar.",
+   "item": "как дела",
+   "id": "ru-a1-03-5"
+  },
+  {
+   "type": "build",
+   "q": "Gapni tuzing: «Ishlar qalay?»",
+   "tiles": [
+    "Как",
+    "дела"
+   ],
+   "extra": [
+    "спасибо",
+    "хорошо"
+   ],
+   "exp": "Как дела?",
+   "item": "как дела",
+   "id": "ru-a1-03-6"
+  },
+  {
+   "type": "translate",
+   "q": "«Sen-chi?» — ruschada yozing.",
+   "answers": [
+    "А у тебя"
+   ],
+   "exp": "А у тебя?",
+   "item": "а у тебя",
+   "id": "ru-a1-03-7"
+  },
+  {
+   "type": "speak",
+   "text": "Хорошо, спасибо",
+   "uz": "Yaxshi, rahmat",
+   "exp": null,
+   "item": null,
+   "id": "ru-a1-03-8"
+  },
+  {
+   "type": "choice",
+   "q": "«Плохо» qanday tarjima qilinadi?",
+   "options": [
+    "Yomon",
+    "Yaxshi",
+    "Rahmat",
+    "O'rtacha"
+   ],
+   "answer": "Yomon",
+   "exp": "плохо — yomon.",
+   "item": "плохо",
+   "id": "ru-a1-03-9"
+  }
+ ]
+}

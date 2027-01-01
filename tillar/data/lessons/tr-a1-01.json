@@ -1,0 +1,202 @@
+{
+ "id": "tr-a1-01",
+ "kind": "lesson",
+ "title": "Salomlashish",
+ "subtitle": "Merhaba, Selam, Günaydın",
+ "minutes": 5,
+ "xp": 20,
+ "passRate": 0.7,
+ "teach": [
+  {
+   "title": "Salom aytish",
+   "text": "Turkchada eng ko'p ishlatiladigan salom — **Merhaba**. Do'stlar orasida **Selam** ham ishlatiladi. Ikkisi ham «salom» degani.",
+   "examples": [
+    {
+     "en": "Merhaba!",
+     "uz": "Salom!"
+    },
+    {
+     "en": "Selam, Aziza!",
+     "uz": "Salom, Aziza!"
+    }
+   ]
+  },
+  {
+   "title": "Kunning vaqti",
+   "text": "Ertalab **Günaydın**, kunduzi **İyi günler**, kechqurun **İyi akşamlar** deyiladi. *İyi geceler* — «xayrli tun», uxlashdan oldin aytiladi.",
+   "examples": [
+    {
+     "en": "Günaydın, anne!",
+     "uz": "Xayrli tong, onajon!"
+    },
+    {
+     "en": "İyi akşamlar!",
+     "uz": "Xayrli kech!"
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "en": "merhaba",
+   "uz": "salom"
+  },
+  {
+   "en": "selam",
+   "uz": "salom (norasmiy)"
+  },
+  {
+   "en": "günaydın",
+   "uz": "xayrli tong"
+  },
+  {
+   "en": "iyi günler",
+   "uz": "xayrli kun"
+  },
+  {
+   "en": "iyi akşamlar",
+   "uz": "xayrli kech"
+  },
+  {
+   "en": "hoşça kal",
+   "uz": "xayr (ketayotganga)"
+  }
+ ],
+ "exercises": [
+  {
+   "type": "choice",
+   "q": "«Merhaba» qanday tarjima qilinadi?",
+   "options": [
+    "Salom",
+    "Xayr",
+    "Rahmat",
+    "Kechirasiz"
+   ],
+   "answer": "Salom",
+   "exp": "Merhaba — salom.",
+   "item": "merhaba",
+   "id": "tr-a1-01-1"
+  },
+  {
+   "type": "choice",
+   "q": "«Xayrli tong!» turkchada?",
+   "options": [
+    "Günaydın!",
+    "İyi akşamlar!",
+    "İyi günler!",
+    "İyi geceler!"
+   ],
+   "answer": "Günaydın!",
+   "exp": "gün — kun, aydın — yorug', ya'ni «tong».",
+   "item": "günaydın",
+   "id": "tr-a1-01-2"
+  },
+  {
+   "type": "match",
+   "q": "Juftlarni toping",
+   "pairs": [
+    [
+     "merhaba",
+     "salom"
+    ],
+    [
+     "günaydın",
+     "xayrli tong"
+    ],
+    [
+     "iyi akşamlar",
+     "xayrli kech"
+    ],
+    [
+     "hoşça kal",
+     "xayr"
+    ]
+   ],
+   "exp": null,
+   "id": "tr-a1-01-3"
+  },
+  {
+   "type": "translate",
+   "q": "«Salom!» — turkchada yozing.",
+   "answers": [
+    "Merhaba",
+    "Selam"
+   ],
+   "exp": "Merhaba yoki Selam.",
+   "item": "merhaba",
+   "id": "tr-a1-01-4"
+  },
+  {
+   "type": "choice",
+   "q": "Do'stingizga eng norasmiy salom qaysi?",
+   "options": [
+    "Selam",
+    "İyi günler",
+    "Hoşça kal",
+    "Teşekkürler"
+   ],
+   "answer": "Selam",
+   "exp": "Selam — norasmiy salom.",
+   "item": "selam",
+   "id": "tr-a1-01-5"
+  },
+  {
+   "type": "listen",
+   "q": "Eshitganingizni yozing",
+   "audio": "İyi akşamlar",
+   "answers": [
+    "İyi akşamlar"
+   ],
+   "exp": "akşam — kech.",
+   "item": "iyi akşamlar",
+   "id": "tr-a1-01-6"
+  },
+  {
+   "type": "build",
+   "q": "Gapni tuzing: «Xayrli tong, Aziza!»",
+   "tiles": [
+    "Günaydın",
+    "Aziza"
+   ],
+   "extra": [
+    "Selam",
+    "geceler"
+   ],
+   "exp": "Günaydın, Aziza!",
+   "item": "günaydın",
+   "id": "tr-a1-01-7"
+  },
+  {
+   "type": "translate",
+   "q": "«Xayrli kech!» — turkchada yozing.",
+   "answers": [
+    "İyi akşamlar"
+   ],
+   "exp": "İyi akşamlar!",
+   "item": "iyi akşamlar",
+   "id": "tr-a1-01-8"
+  },
+  {
+   "type": "speak",
+   "text": "Merhaba",
+   "uz": "Salom",
+   "exp": null,
+   "item": null,
+   "id": "tr-a1-01-9"
+  },
+  {
+   "type": "choice",
+   "q": "Ketayotgan odamga nima deyiladi?",
+   "options": [
+    "Hoşça kal",
+    "Merhaba",
+    "Günaydın",
+    "Teşekkürler"
+   ],
+   "answer": "Hoşça kal",
+   "exp": "Hoşça kal — «xayr, sog' bo'l».",
+   "item": "hoşça kal",
+   "id": "tr-a1-01-10"
+  }
+ ]
+}

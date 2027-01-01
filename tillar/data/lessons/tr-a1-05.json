@@ -1,0 +1,188 @@
+{
+ "id": "tr-a1-05",
+ "kind": "lesson",
+ "title": "Rahmat va xayrlashuv",
+ "subtitle": "Teşekkürler, lütfen, hoşça kal",
+ "minutes": 5,
+ "xp": 20,
+ "passRate": 0.7,
+ "teach": [
+  {
+   "title": "Minnatdorchilik",
+   "text": "**Teşekkür ederim** yoki **Teşekkürler** — «rahmat». Javoban **Rica ederim** — «arzimaydi». Iltimos: **Lütfen**. Uzr: **Özür dilerim**.",
+   "examples": [
+    {
+     "en": "Çok teşekkürler!",
+     "uz": "Katta rahmat!"
+    },
+    {
+     "en": "Rica ederim.",
+     "uz": "Arzimaydi."
+    }
+   ]
+  },
+  {
+   "title": "Xayrlashuv",
+   "text": "**Hoşça kal** — ketayotgan odamga «xayr». **Görüşürüz** — «ko'rishguncha». **Yarın görüşürüz** — «ertagacha».",
+   "examples": [
+    {
+     "en": "Hoşça kal!",
+     "uz": "Xayr!"
+    },
+    {
+     "en": "Yarın görüşürüz!",
+     "uz": "Ertagacha!"
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "en": "teşekkürler",
+   "uz": "rahmat"
+  },
+  {
+   "en": "lütfen",
+   "uz": "iltimos"
+  },
+  {
+   "en": "özür dilerim",
+   "uz": "kechirasiz"
+  },
+  {
+   "en": "hoşça kal",
+   "uz": "xayr"
+  },
+  {
+   "en": "görüşürüz",
+   "uz": "ko'rishguncha"
+  },
+  {
+   "en": "yarın görüşürüz",
+   "uz": "ertagacha"
+  }
+ ],
+ "exercises": [
+  {
+   "type": "choice",
+   "q": "«Teşekkürler» nima degani?",
+   "options": [
+    "Rahmat",
+    "Kechirasiz",
+    "Iltimos",
+    "Xayr"
+   ],
+   "answer": "Rahmat",
+   "exp": "teşekkür — rahmat.",
+   "item": "teşekkürler",
+   "id": "tr-a1-05-1"
+  },
+  {
+   "type": "choice",
+   "q": "«Iltimos» turkchada?",
+   "options": [
+    "lütfen",
+    "teşekkürler",
+    "hoşça kal",
+    "özür dilerim"
+   ],
+   "answer": "lütfen",
+   "exp": "lütfen — iltimos.",
+   "item": "lütfen",
+   "id": "tr-a1-05-2"
+  },
+  {
+   "type": "match",
+   "q": "Juftlarni toping",
+   "pairs": [
+    [
+     "teşekkürler",
+     "rahmat"
+    ],
+    [
+     "lütfen",
+     "iltimos"
+    ],
+    [
+     "görüşürüz",
+     "ko'rishguncha"
+    ],
+    [
+     "yarın görüşürüz",
+     "ertagacha"
+    ]
+   ],
+   "exp": null,
+   "id": "tr-a1-05-3"
+  },
+  {
+   "type": "translate",
+   "q": "«Katta rahmat!» — turkchada yozing.",
+   "answers": [
+    "Çok teşekkürler",
+    "Çok teşekkür ederim"
+   ],
+   "exp": "Çok teşekkürler!",
+   "item": "teşekkürler",
+   "id": "tr-a1-05-4"
+  },
+  {
+   "type": "listen",
+   "q": "Eshitganingizni yozing",
+   "audio": "Hoşça kal",
+   "answers": [
+    "Hoşça kal"
+   ],
+   "exp": "Hoşça kal — xayr.",
+   "item": "hoşça kal",
+   "id": "tr-a1-05-5"
+  },
+  {
+   "type": "build",
+   "q": "Gapni tuzing: «Ertagacha!»",
+   "tiles": [
+    "Yarın",
+    "görüşürüz"
+   ],
+   "extra": [
+    "lütfen",
+    "teşekkürler"
+   ],
+   "exp": "Yarın görüşürüz!",
+   "item": "yarın görüşürüz",
+   "id": "tr-a1-05-6"
+  },
+  {
+   "type": "translate",
+   "q": "«Kechirasiz» — turkchada yozing.",
+   "answers": [
+    "Özür dilerim"
+   ],
+   "exp": "Özür dilerim.",
+   "item": "özür dilerim",
+   "id": "tr-a1-05-7"
+  },
+  {
+   "type": "speak",
+   "text": "Çok teşekkürler",
+   "uz": "Katta rahmat",
+   "exp": null,
+   "item": null,
+   "id": "tr-a1-05-8"
+  },
+  {
+   "type": "choice",
+   "q": "«Rica ederim» qachon aytiladi?",
+   "options": [
+    "Rahmatga javoban",
+    "Salomlashuvda",
+    "Xayrlashuvda",
+    "Uzr so'raganda"
+   ],
+   "answer": "Rahmatga javoban",
+   "exp": "Rica ederim — «arzimaydi».",
+   "item": "rica ederim",
+   "id": "tr-a1-05-9"
+  }
+ ]
+}

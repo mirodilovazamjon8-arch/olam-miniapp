@@ -1,0 +1,188 @@
+{
+ "id": "tr-a1-02",
+ "kind": "lesson",
+ "title": "Tanishuv",
+ "subtitle": "Adın ne? Benim adım…",
+ "minutes": 5,
+ "xp": 20,
+ "passRate": 0.7,
+ "teach": [
+  {
+   "title": "Ism so'rash",
+   "text": "**Adın ne?** — «isming nima?». Hurmat bilan: **Adınız ne?**. Yana bir shakl: **Senin adın ne?**",
+   "examples": [
+    {
+     "en": "Adın ne?",
+     "uz": "Isming nima?"
+    },
+    {
+     "en": "Adınız ne?",
+     "uz": "Ismingiz nima?"
+    }
+   ]
+  },
+  {
+   "title": "Javob berish",
+   "text": "**Benim adım …** — «mening ismim …». Tanishgandan keyin **Memnun oldum** — «juda yoqimli / xursandman» deyiladi.",
+   "examples": [
+    {
+     "en": "Benim adım Aziza.",
+     "uz": "Mening ismim Aziza."
+    },
+    {
+     "en": "Memnun oldum!",
+     "uz": "Juda yoqimli!"
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "en": "adın ne",
+   "uz": "isming nima"
+  },
+  {
+   "en": "adınız ne",
+   "uz": "ismingiz nima (hurmat)"
+  },
+  {
+   "en": "benim adım",
+   "uz": "mening ismim"
+  },
+  {
+   "en": "memnun oldum",
+   "uz": "juda yoqimli"
+  },
+  {
+   "en": "tanışalım",
+   "uz": "kel, tanishaylik"
+  },
+  {
+   "en": "sen kimsin",
+   "uz": "sen kimsan"
+  }
+ ],
+ "exercises": [
+  {
+   "type": "choice",
+   "q": "«Adın ne?» nimani so'raydi?",
+   "options": [
+    "Ismni",
+    "Yoshni",
+    "Kasbni",
+    "Vaqtni"
+   ],
+   "answer": "Ismni",
+   "exp": "ad — ism.",
+   "item": "adın ne",
+   "id": "tr-a1-02-1"
+  },
+  {
+   "type": "translate",
+   "q": "«Mening ismim Aziza» — turkchada yozing.",
+   "answers": [
+    "Benim adım Aziza"
+   ],
+   "exp": "Benim adım + ism.",
+   "item": "benim adım",
+   "id": "tr-a1-02-2"
+  },
+  {
+   "type": "match",
+   "q": "Juftlarni toping",
+   "pairs": [
+    [
+     "adın ne",
+     "isming nima"
+    ],
+    [
+     "benim adım",
+     "mening ismim"
+    ],
+    [
+     "memnun oldum",
+     "juda yoqimli"
+    ],
+    [
+     "sen kimsin",
+     "sen kimsan"
+    ]
+   ],
+   "exp": null,
+   "id": "tr-a1-02-3"
+  },
+  {
+   "type": "choice",
+   "q": "Hurmat bilan ism so'rash qaysi?",
+   "options": [
+    "Adınız ne?",
+    "Adın ne?",
+    "Nasılsın?",
+    "Sen kimsin?"
+   ],
+   "answer": "Adınız ne?",
+   "exp": "-ınız qo'shimchasi hurmatni bildiradi.",
+   "item": "adınız ne",
+   "id": "tr-a1-02-4"
+  },
+  {
+   "type": "build",
+   "q": "Gapni tuzing: «Mening ismim Bekzod»",
+   "tiles": [
+    "Benim",
+    "adım",
+    "Bekzod"
+   ],
+   "extra": [
+    "senin",
+    "memnun"
+   ],
+   "exp": "Benim adım Bekzod.",
+   "item": "benim adım",
+   "id": "tr-a1-02-5"
+  },
+  {
+   "type": "listen",
+   "q": "Eshitganingizni yozing",
+   "audio": "Memnun oldum",
+   "answers": [
+    "Memnun oldum"
+   ],
+   "exp": "memnun — xursand.",
+   "item": "memnun oldum",
+   "id": "tr-a1-02-6"
+  },
+  {
+   "type": "translate",
+   "q": "«Isming nima?» — turkchada yozing.",
+   "answers": [
+    "Adın ne"
+   ],
+   "exp": "Adın ne?",
+   "item": "adın ne",
+   "id": "tr-a1-02-7"
+  },
+  {
+   "type": "speak",
+   "text": "Benim adım Aziza",
+   "uz": "Mening ismim Aziza",
+   "exp": null,
+   "item": null,
+   "id": "tr-a1-02-8"
+  },
+  {
+   "type": "choice",
+   "q": "Tanishgandan keyin nima deyiladi?",
+   "options": [
+    "Memnun oldum",
+    "Hoşça kal",
+    "Teşekkürler",
+    "Günaydın"
+   ],
+   "answer": "Memnun oldum",
+   "exp": "Memnun oldum — «juda yoqimli».",
+   "item": "memnun oldum",
+   "id": "tr-a1-02-9"
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+{
+ "id": "tr-a1-t1",
+ "kind": "test",
+ "title": "Bo'lim testi: Birinchi qadamlar",
+ "subtitle": "Salomlashuv, tanishuv, hol-ahvol",
+ "minutes": 5,
+ "xp": 40,
+ "passRate": 0.8,
+ "teach": [
+  {
+   "title": "Test haqida",
+   "text": "Bu — birinchi bo'lim testi. 10 ta savol, o'tish uchun **80%** to'g'ri javob kerak.",
+   "examples": []
+  }
+ ],
+ "items": [],
+ "exercises": [
+  {
+   "type": "choice",
+   "q": "«İyi günler» qachon aytiladi?",
+   "options": [
+    "Kunduzi",
+    "Ertalab",
+    "Kechqurun",
+    "Uxlashdan oldin"
+   ],
+   "answer": "Kunduzi",
+   "exp": "gün — kun.",
+   "item": "iyi günler",
+   "id": "tr-a1-t1-1"
+  },
+  {
+   "type": "choice",
+   "q": "«Xayrli tong!» turkchada?",
+   "options": [
+    "Günaydın!",
+    "İyi akşamlar!",
+    "İyi geceler!",
+    "Hoşça kal!"
+   ],
+   "answer": "Günaydın!",
+   "exp": "Günaydın — xayrli tong.",
+   "item": "günaydın",
+   "id": "tr-a1-t1-2"
+  },
+  {
+   "type": "translate",
+   "q": "«Isming nima?» — turkchada yozing.",
+   "answers": [
+    "Adın ne"
+   ],
+   "exp": "Adın ne?",
+   "item": "adın ne",
+   "id": "tr-a1-t1-3"
+  },
+  {
+   "type": "translate",
+   "q": "«Mening ismim Dilnoza» — turkchada yozing.",
+   "answers": [
+    "Benim adım Dilnoza"
+   ],
+   "exp": "Benim adım + ism.",
+   "item": "benim adım",
+   "id": "tr-a1-t1-4"
+  },
+  {
+   "type": "choice",
+   "q": "«Memnun oldum» qachon aytiladi?",
+   "options": [
+    "Tanishganda",
+    "Xayrlashganda",
+    "Uzr so'raganda",
+    "Rahmat deganda"
+   ],
+   "answer": "Tanishganda",
+   "exp": "Tanishuvdan keyin.",
+   "item": "memnun oldum",
+   "id": "tr-a1-t1-5"
+  },
+  {
+   "type": "match",
+   "q": "Juftlarni toping",
+   "pairs": [
+    [
+     "nasılsın",
+     "qalaysan"
+    ],
+    [
+     "iyiyim",
+     "yaxshiman"
+    ],
+    [
+     "teşekkürler",
+     "rahmat"
+    ],
+    [
+     "hoşça kal",
+     "xayr"
+    ]
+   ],
+   "exp": null,
+   "id": "tr-a1-t1-6"
+  },
+  {
+   "type": "listen",
+   "q": "Eshitganingizni yozing",
+   "audio": "Memnun oldum",
+   "answers": [
+    "Memnun oldum"
+   ],
+   "exp": "memnun — xursand.",
+   "item": "memnun oldum",
+   "id": "tr-a1-t1-7"
+  },
+  {
+   "type": "build",
+   "q": "Gapni tuzing: «Qalaysan?»",
+   "tiles": [
+    "Nasılsın"
+   ],
+   "extra": [
+    "teşekkürler",
+    "adım"
+   ],
+   "exp": "Nasılsın?",
+   "item": "nasılsın",
+   "id": "tr-a1-t1-8"
+  },
+  {
+   "type": "choice",
+   "q": "«Sen nasılsın?» nima degani?",
+   "options": [
+    "Sen-chi?",
+    "Isming nima?",
+    "Qayerdasan?",
+    "Necha yoshdasan?"
+   ],
+   "answer": "Sen-chi?",
+   "exp": "Sen nasılsın — «sen-chi?».",
+   "item": "sen nasılsın",
+   "id": "tr-a1-t1-9"
+  },
+  {
+   "type": "speak",
+   "text": "Nasılsın",
+   "uz": "Qalaysan",
+   "exp": null,
+   "item": null,
+   "id": "tr-a1-t1-10"
+  }
+ ]
+}

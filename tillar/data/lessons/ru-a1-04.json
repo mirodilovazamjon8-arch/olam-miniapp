@@ -1,0 +1,189 @@
+{
+ "id": "ru-a1-04",
+ "kind": "lesson",
+ "title": "Raqamlar",
+ "subtitle": "Один, два, три… десять",
+ "minutes": 5,
+ "xp": 20,
+ "passRate": 0.7,
+ "teach": [
+  {
+   "title": "1 dan 5 gacha",
+   "text": "**один** (1), **два** (2), **три** (3), **четыре** (4), **пять** (5). Raqamlar ot bilan kelganda o'zgaradi, lekin sanashda shu shakl ishlatiladi.",
+   "examples": [
+    {
+     "en": "один, два, три",
+     "uz": "bir, ikki, uch"
+    },
+    {
+     "en": "пять",
+     "uz": "besh"
+    }
+   ]
+  },
+  {
+   "title": "6 dan 10 gacha va yosh",
+   "text": "**шесть** (6), **семь** (7), **восемь** (8), **девять** (9), **десять** (10). Yosh so'rash: **Сколько тебе лет?** — «necha yoshdasan?».",
+   "examples": [
+    {
+     "en": "Сколько тебе лет?",
+     "uz": "Necha yoshdasan?"
+    },
+    {
+     "en": "Мне двадцать лет.",
+     "uz": "Men yigirma yoshdaman."
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "en": "один",
+   "uz": "bir"
+  },
+  {
+   "en": "два",
+   "uz": "ikki"
+  },
+  {
+   "en": "три",
+   "uz": "uch"
+  },
+  {
+   "en": "четыре",
+   "uz": "to'rt"
+  },
+  {
+   "en": "пять",
+   "uz": "besh"
+  },
+  {
+   "en": "десять",
+   "uz": "o'n"
+  }
+ ],
+ "exercises": [
+  {
+   "type": "choice",
+   "q": "«три» qaysi raqam?",
+   "options": [
+    "3",
+    "2",
+    "4",
+    "5"
+   ],
+   "answer": "3",
+   "exp": "три — uch.",
+   "item": "три",
+   "id": "ru-a1-04-1"
+  },
+  {
+   "type": "choice",
+   "q": "«Besh» ruschada qanday?",
+   "options": [
+    "пять",
+    "четыре",
+    "шесть",
+    "семь"
+   ],
+   "answer": "пять",
+   "exp": "пять — besh.",
+   "item": "пять",
+   "id": "ru-a1-04-2"
+  },
+  {
+   "type": "match",
+   "q": "Juftlarni toping",
+   "pairs": [
+    [
+     "один",
+     "bir"
+    ],
+    [
+     "два",
+     "ikki"
+    ],
+    [
+     "четыре",
+     "to'rt"
+    ],
+    [
+     "десять",
+     "o'n"
+    ]
+   ],
+   "exp": null,
+   "id": "ru-a1-04-3"
+  },
+  {
+   "type": "translate",
+   "q": "«Bir, ikki, uch» — ruschada yozing.",
+   "answers": [
+    "один, два, три",
+    "один два три"
+   ],
+   "exp": "один, два, три",
+   "item": "один",
+   "id": "ru-a1-04-4"
+  },
+  {
+   "type": "listen",
+   "q": "Eshitganingizni yozing",
+   "audio": "девять",
+   "answers": [
+    "девять"
+   ],
+   "exp": "девять — to'qqiz.",
+   "item": "девять",
+   "id": "ru-a1-04-5"
+  },
+  {
+   "type": "build",
+   "q": "Gapni tuzing: «Men o'n yoshdaman»",
+   "tiles": [
+    "Мне",
+    "десять",
+    "лет"
+   ],
+   "extra": [
+    "пять",
+    "зовут"
+   ],
+   "exp": "Мне десять лет.",
+   "item": "десять",
+   "id": "ru-a1-04-6"
+  },
+  {
+   "type": "choice",
+   "q": "«Сколько тебе лет?» nima so'raladi?",
+   "options": [
+    "Yosh",
+    "Ism",
+    "Manzil",
+    "Telefon"
+   ],
+   "answer": "Yosh",
+   "exp": "лет — «yosh/yillar».",
+   "item": "сколько тебе лет",
+   "id": "ru-a1-04-7"
+  },
+  {
+   "type": "translate",
+   "q": "«To'rt» — ruschada yozing.",
+   "answers": [
+    "четыре"
+   ],
+   "exp": "четыре — to'rt.",
+   "item": "четыре",
+   "id": "ru-a1-04-8"
+  },
+  {
+   "type": "speak",
+   "text": "пять",
+   "uz": "besh",
+   "exp": null,
+   "item": null,
+   "id": "ru-a1-04-9"
+  }
+ ]
+}

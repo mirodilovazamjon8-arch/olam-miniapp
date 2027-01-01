@@ -1,0 +1,155 @@
+{
+ "id": "tr-a1-t2",
+ "kind": "test",
+ "title": "Bo'lim testi: Kundalik so'zlar",
+ "subtitle": "Raqamlar, rahmat, xayrlashuv",
+ "minutes": 5,
+ "xp": 40,
+ "passRate": 0.8,
+ "teach": [
+  {
+   "title": "Test haqida",
+   "text": "Ikkinchi bo'lim testi. 10 ta savol, o'tish uchun **80%** kerak.",
+   "examples": []
+  }
+ ],
+ "items": [],
+ "exercises": [
+  {
+   "type": "choice",
+   "q": "«beş» qaysi raqam?",
+   "options": [
+    "5",
+    "4",
+    "6",
+    "9"
+   ],
+   "answer": "5",
+   "exp": "beş — besh.",
+   "item": "beş",
+   "id": "tr-a1-t2-1"
+  },
+  {
+   "type": "choice",
+   "q": "«To'qqiz» turkchada?",
+   "options": [
+    "dokuz",
+    "on",
+    "sekiz",
+    "yedi"
+   ],
+   "answer": "dokuz",
+   "exp": "dokuz — to'qqiz.",
+   "item": "dokuz",
+   "id": "tr-a1-t2-2"
+  },
+  {
+   "type": "translate",
+   "q": "«Rahmat!» — turkchada yozing.",
+   "answers": [
+    "Teşekkürler",
+    "Teşekkür ederim"
+   ],
+   "exp": "Teşekkürler!",
+   "item": "teşekkürler",
+   "id": "tr-a1-t2-3"
+  },
+  {
+   "type": "translate",
+   "q": "«Ertagacha!» — turkchada yozing.",
+   "answers": [
+    "Yarın görüşürüz"
+   ],
+   "exp": "Yarın görüşürüz!",
+   "item": "yarın görüşürüz",
+   "id": "tr-a1-t2-4"
+  },
+  {
+   "type": "match",
+   "q": "Juftlarni toping",
+   "pairs": [
+    [
+     "bir",
+     "bir"
+    ],
+    [
+     "üç",
+     "uch"
+    ],
+    [
+     "beş",
+     "besh"
+    ],
+    [
+     "on",
+     "o'n"
+    ]
+   ],
+   "exp": null,
+   "id": "tr-a1-t2-5"
+  },
+  {
+   "type": "listen",
+   "q": "Eshitganingizni yozing",
+   "audio": "lütfen",
+   "answers": [
+    "lütfen"
+   ],
+   "exp": "lütfen — iltimos.",
+   "item": "lütfen",
+   "id": "tr-a1-t2-6"
+  },
+  {
+   "type": "build",
+   "q": "Gapni tuzing: «Men besh yoshdaman»",
+   "tiles": [
+    "Ben",
+    "beş",
+    "yaşındayım"
+   ],
+   "extra": [
+    "on",
+    "adım"
+   ],
+   "exp": "Ben beş yaşındayım.",
+   "item": "beş",
+   "id": "tr-a1-t2-7"
+  },
+  {
+   "type": "choice",
+   "q": "«Özür dilerim» nima degani?",
+   "options": [
+    "Kechirasiz",
+    "Rahmat",
+    "Salom",
+    "Xayr"
+   ],
+   "answer": "Kechirasiz",
+   "exp": "özür — uzr.",
+   "item": "özür dilerim",
+   "id": "tr-a1-t2-8"
+  },
+  {
+   "type": "choice",
+   "q": "«Görüşürüz» qanday tarjima qilinadi?",
+   "options": [
+    "Ko'rishguncha",
+    "Xayrli tong",
+    "Rahmat",
+    "Iltimos"
+   ],
+   "answer": "Ko'rishguncha",
+   "exp": "görüşürüz — ko'rishamiz.",
+   "item": "görüşürüz",
+   "id": "tr-a1-t2-9"
+  },
+  {
+   "type": "speak",
+   "text": "Teşekkürler",
+   "uz": "Rahmat",
+   "exp": null,
+   "item": null,
+   "id": "tr-a1-t2-10"
+  }
+ ]
+}

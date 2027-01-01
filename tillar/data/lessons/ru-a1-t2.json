@@ -1,0 +1,154 @@
+{
+ "id": "ru-a1-t2",
+ "kind": "test",
+ "title": "Bo'lim testi: Kundalik so'zlar",
+ "subtitle": "Raqamlar, rahmat, xayrlashuv",
+ "minutes": 5,
+ "xp": 40,
+ "passRate": 0.8,
+ "teach": [
+  {
+   "title": "Test haqida",
+   "text": "Ikkinchi bo'lim testi. 10 ta savol, o'tish uchun **80%** kerak.",
+   "examples": []
+  }
+ ],
+ "items": [],
+ "exercises": [
+  {
+   "type": "choice",
+   "q": "«пять» qaysi raqam?",
+   "options": [
+    "5",
+    "4",
+    "6",
+    "9"
+   ],
+   "answer": "5",
+   "exp": "пять — besh.",
+   "item": "пять",
+   "id": "ru-a1-t2-1"
+  },
+  {
+   "type": "choice",
+   "q": "«To'qqiz» ruschada?",
+   "options": [
+    "девять",
+    "десять",
+    "восемь",
+    "семь"
+   ],
+   "answer": "девять",
+   "exp": "девять — to'qqiz.",
+   "item": "девять",
+   "id": "ru-a1-t2-2"
+  },
+  {
+   "type": "translate",
+   "q": "«Rahmat!» — ruschada yozing.",
+   "answers": [
+    "Спасибо"
+   ],
+   "exp": "Спасибо!",
+   "item": "спасибо",
+   "id": "ru-a1-t2-3"
+  },
+  {
+   "type": "translate",
+   "q": "«Ertagacha!» — ruschada yozing.",
+   "answers": [
+    "До завтра"
+   ],
+   "exp": "До завтра!",
+   "item": "до завтра",
+   "id": "ru-a1-t2-4"
+  },
+  {
+   "type": "match",
+   "q": "Juftlarni toping",
+   "pairs": [
+    [
+     "один",
+     "bir"
+    ],
+    [
+     "три",
+     "uch"
+    ],
+    [
+     "пять",
+     "besh"
+    ],
+    [
+     "десять",
+     "o'n"
+    ]
+   ],
+   "exp": null,
+   "id": "ru-a1-t2-5"
+  },
+  {
+   "type": "listen",
+   "q": "Eshitganingizni yozing",
+   "audio": "пожалуйста",
+   "answers": [
+    "пожалуйста"
+   ],
+   "exp": "пожалуйста — marhamat.",
+   "item": "пожалуйста",
+   "id": "ru-a1-t2-6"
+  },
+  {
+   "type": "build",
+   "q": "Gapni tuzing: «Men besh yoshdaman»",
+   "tiles": [
+    "Мне",
+    "пять",
+    "лет"
+   ],
+   "extra": [
+    "десять",
+    "зовут"
+   ],
+   "exp": "Мне пять лет.",
+   "item": "пять",
+   "id": "ru-a1-t2-7"
+  },
+  {
+   "type": "choice",
+   "q": "«Извините» nima degani?",
+   "options": [
+    "Kechirasiz",
+    "Rahmat",
+    "Salom",
+    "Xayr"
+   ],
+   "answer": "Kechirasiz",
+   "exp": "извините — kechirasiz.",
+   "item": "извините",
+   "id": "ru-a1-t2-8"
+  },
+  {
+   "type": "choice",
+   "q": "«Пока» qanday xayrlashuv?",
+   "options": [
+    "Norasmiy",
+    "Rasmiy",
+    "Salomlashuv",
+    "So'rov"
+   ],
+   "answer": "Norasmiy",
+   "exp": "Пока — do'stlar orasida.",
+   "item": "пока",
+   "id": "ru-a1-t2-9"
+  },
+  {
+   "type": "speak",
+   "text": "Спасибо",
+   "uz": "Rahmat",
+   "exp": null,
+   "item": null,
+   "id": "ru-a1-t2-10"
+  }
+ ]
+}

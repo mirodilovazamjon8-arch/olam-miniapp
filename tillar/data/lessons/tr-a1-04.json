@@ -1,0 +1,189 @@
+{
+ "id": "tr-a1-04",
+ "kind": "lesson",
+ "title": "Raqamlar",
+ "subtitle": "Bir, iki, üç… on",
+ "minutes": 5,
+ "xp": 20,
+ "passRate": 0.7,
+ "teach": [
+  {
+   "title": "1 dan 5 gacha",
+   "text": "**bir** (1), **iki** (2), **üç** (3), **dört** (4), **beş** (5). Turkchada raqamlar o'zgarmaydi — sanash oson.",
+   "examples": [
+    {
+     "en": "bir, iki, üç",
+     "uz": "bir, ikki, uch"
+    },
+    {
+     "en": "beş",
+     "uz": "besh"
+    }
+   ]
+  },
+  {
+   "title": "6 dan 10 gacha va yosh",
+   "text": "**altı** (6), **yedi** (7), **sekiz** (8), **dokuz** (9), **on** (10). Yosh: **Kaç yaşındasın?** — «necha yoshdasan?», javob **Yirmi yaşındayım**.",
+   "examples": [
+    {
+     "en": "Kaç yaşındasın?",
+     "uz": "Necha yoshdasan?"
+    },
+    {
+     "en": "Yirmi yaşındayım.",
+     "uz": "Yigirma yoshdaman."
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "en": "bir",
+   "uz": "bir"
+  },
+  {
+   "en": "iki",
+   "uz": "ikki"
+  },
+  {
+   "en": "üç",
+   "uz": "uch"
+  },
+  {
+   "en": "dört",
+   "uz": "to'rt"
+  },
+  {
+   "en": "beş",
+   "uz": "besh"
+  },
+  {
+   "en": "on",
+   "uz": "o'n"
+  }
+ ],
+ "exercises": [
+  {
+   "type": "choice",
+   "q": "«üç» qaysi raqam?",
+   "options": [
+    "3",
+    "2",
+    "4",
+    "5"
+   ],
+   "answer": "3",
+   "exp": "üç — uch.",
+   "item": "üç",
+   "id": "tr-a1-04-1"
+  },
+  {
+   "type": "choice",
+   "q": "«Besh» turkchada?",
+   "options": [
+    "beş",
+    "dört",
+    "altı",
+    "yedi"
+   ],
+   "answer": "beş",
+   "exp": "beş — besh.",
+   "item": "beş",
+   "id": "tr-a1-04-2"
+  },
+  {
+   "type": "match",
+   "q": "Juftlarni toping",
+   "pairs": [
+    [
+     "bir",
+     "bir"
+    ],
+    [
+     "iki",
+     "ikki"
+    ],
+    [
+     "dört",
+     "to'rt"
+    ],
+    [
+     "on",
+     "o'n"
+    ]
+   ],
+   "exp": null,
+   "id": "tr-a1-04-3"
+  },
+  {
+   "type": "translate",
+   "q": "«Bir, ikki, uch» — turkchada yozing.",
+   "answers": [
+    "bir, iki, üç",
+    "bir iki üç"
+   ],
+   "exp": "bir, iki, üç",
+   "item": "bir",
+   "id": "tr-a1-04-4"
+  },
+  {
+   "type": "listen",
+   "q": "Eshitganingizni yozing",
+   "audio": "dokuz",
+   "answers": [
+    "dokuz"
+   ],
+   "exp": "dokuz — to'qqiz.",
+   "item": "dokuz",
+   "id": "tr-a1-04-5"
+  },
+  {
+   "type": "build",
+   "q": "Gapni tuzing: «Men on yoshdaman»",
+   "tiles": [
+    "Ben",
+    "on",
+    "yaşındayım"
+   ],
+   "extra": [
+    "beş",
+    "adım"
+   ],
+   "exp": "Ben on yaşındayım.",
+   "item": "on",
+   "id": "tr-a1-04-6"
+  },
+  {
+   "type": "choice",
+   "q": "«Kaç yaşındasın?» nima so'raladi?",
+   "options": [
+    "Yosh",
+    "Ism",
+    "Manzil",
+    "Telefon"
+   ],
+   "answer": "Yosh",
+   "exp": "yaş — yosh.",
+   "item": "kaç yaşındasın",
+   "id": "tr-a1-04-7"
+  },
+  {
+   "type": "translate",
+   "q": "«To'rt» — turkchada yozing.",
+   "answers": [
+    "dört"
+   ],
+   "exp": "dört — to'rt.",
+   "item": "dört",
+   "id": "tr-a1-04-8"
+  },
+  {
+   "type": "speak",
+   "text": "beş",
+   "uz": "besh",
+   "exp": null,
+   "item": null,
+   "id": "tr-a1-04-9"
+  }
+ ]
+}

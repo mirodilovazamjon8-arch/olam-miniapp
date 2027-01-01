@@ -1,0 +1,203 @@
+{
+ "id": "ru-a1-01",
+ "kind": "lesson",
+ "title": "Salomlashish",
+ "subtitle": "Привет, Здравствуйте, Доброе утро",
+ "minutes": 5,
+ "xp": 20,
+ "passRate": 0.7,
+ "teach": [
+  {
+   "title": "Salom aytish",
+   "text": "Ruschada norasmiy salom — **Привет**. Rasmiy, kattalar yoki notanish odam bilan — **Здравствуйте**. Ikkisi ham «salom» ma'nosini beradi.",
+   "examples": [
+    {
+     "en": "Привет!",
+     "uz": "Salom!"
+    },
+    {
+     "en": "Здравствуйте, Иван!",
+     "uz": "Assalomu alaykum, Ivan!"
+    }
+   ]
+  },
+  {
+   "title": "Kunning vaqti",
+   "text": "Kunning vaqtiga qarab: ertalab — **Доброе утро**, kunduzi — **Добрый день**, kechqurun — **Добрый вечер**. *Спокойной ночи* — «xayrli tun», u xayrlashuvda aytiladi.",
+   "examples": [
+    {
+     "en": "Доброе утро, мама!",
+     "uz": "Xayrli tong, onajon!"
+    },
+    {
+     "en": "Добрый вечер, друзья!",
+     "uz": "Xayrli kech, do'stlar!"
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "en": "привет",
+   "uz": "salom (norasmiy)"
+  },
+  {
+   "en": "здравствуйте",
+   "uz": "assalomu alaykum (rasmiy)"
+  },
+  {
+   "en": "доброе утро",
+   "uz": "xayrli tong"
+  },
+  {
+   "en": "добрый день",
+   "uz": "xayrli kun"
+  },
+  {
+   "en": "добрый вечер",
+   "uz": "xayrli kech"
+  },
+  {
+   "en": "до свидания",
+   "uz": "xayr"
+  }
+ ],
+ "exercises": [
+  {
+   "type": "choice",
+   "q": "«Привет» qanday tarjima qilinadi?",
+   "options": [
+    "Salom",
+    "Xayr",
+    "Rahmat",
+    "Kechirasiz"
+   ],
+   "answer": "Salom",
+   "exp": "Привет — «salom». «Xayr» esa до свидания.",
+   "item": "привет",
+   "id": "ru-a1-01-1"
+  },
+  {
+   "type": "choice",
+   "q": "«Xayrli tong!» ruschada qanday aytiladi?",
+   "options": [
+    "Доброе утро!",
+    "Добрый вечер!",
+    "Добрый день!",
+    "Спокойной ночи!"
+   ],
+   "answer": "Доброе утро!",
+   "exp": "утро — tong, вечер — kech.",
+   "item": "доброе утро",
+   "id": "ru-a1-01-2"
+  },
+  {
+   "type": "match",
+   "q": "Juftlarni toping",
+   "pairs": [
+    [
+     "привет",
+     "salom"
+    ],
+    [
+     "доброе утро",
+     "xayrli tong"
+    ],
+    [
+     "добрый вечер",
+     "xayrli kech"
+    ],
+    [
+     "до свидания",
+     "xayr"
+    ]
+   ],
+   "exp": null,
+   "id": "ru-a1-01-3"
+  },
+  {
+   "type": "translate",
+   "q": "«Salom!» — ruschada yozing.",
+   "answers": [
+    "Привет",
+    "Здравствуйте"
+   ],
+   "exp": "Привет yoki Здравствуйте — ikkisi ham to'g'ri.",
+   "item": "привет",
+   "id": "ru-a1-01-4"
+  },
+  {
+   "type": "choice",
+   "q": "Notanish, katta yoshdagi odamga qaysi salom mos?",
+   "options": [
+    "Здравствуйте",
+    "Привет",
+    "Пока",
+    "Спасибо"
+   ],
+   "answer": "Здравствуйте",
+   "exp": "Здравствуйте — rasmiy salomlashuv.",
+   "item": "здравствуйте",
+   "id": "ru-a1-01-5"
+  },
+  {
+   "type": "listen",
+   "q": "Eshitganingizni yozing",
+   "audio": "Добрый вечер",
+   "answers": [
+    "Добрый вечер"
+   ],
+   "exp": "вечер — kechqurun.",
+   "item": "добрый вечер",
+   "id": "ru-a1-01-6"
+  },
+  {
+   "type": "build",
+   "q": "Gapni tuzing: «Xayrli tong, Ivan!»",
+   "tiles": [
+    "Доброе",
+    "утро",
+    "Иван"
+   ],
+   "extra": [
+    "вечер",
+    "день"
+   ],
+   "exp": "Доброе утро, Иван! — «Xayrli tong, Ivan!»",
+   "item": "доброе утро",
+   "id": "ru-a1-01-7"
+  },
+  {
+   "type": "translate",
+   "q": "«Xayrli kech!» — ruschada yozing.",
+   "answers": [
+    "Добрый вечер"
+   ],
+   "exp": "вечер — kech.",
+   "item": "добрый вечер",
+   "id": "ru-a1-01-8"
+  },
+  {
+   "type": "speak",
+   "text": "Здравствуйте",
+   "uz": "Assalomu alaykum",
+   "exp": null,
+   "item": null,
+   "id": "ru-a1-01-9"
+  },
+  {
+   "type": "choice",
+   "q": "Xayrlashganda nima deyiladi?",
+   "options": [
+    "До свидания",
+    "Привет",
+    "Доброе утро",
+    "Спасибо"
+   ],
+   "answer": "До свидания",
+   "exp": "До свидания — «xayr».",
+   "item": "до свидания",
+   "id": "ru-a1-01-10"
+  }
+ ]
+}

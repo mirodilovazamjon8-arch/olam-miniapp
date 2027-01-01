@@ -1,0 +1,154 @@
+{
+ "id": "ru-a1-t1",
+ "kind": "test",
+ "title": "Bo'lim testi: Birinchi qadamlar",
+ "subtitle": "Salomlashuv, tanishuv, hol-ahvol",
+ "minutes": 5,
+ "xp": 40,
+ "passRate": 0.8,
+ "teach": [
+  {
+   "title": "Test haqida",
+   "text": "Bu — birinchi bo'lim testi. 10 ta savol, o'tish uchun **80%** to'g'ri javob kerak.",
+   "examples": []
+  }
+ ],
+ "items": [],
+ "exercises": [
+  {
+   "type": "choice",
+   "q": "«Здравствуйте» qanday salomlashuv?",
+   "options": [
+    "Rasmiy",
+    "Norasmiy",
+    "Xayrlashuv",
+    "Minnatdorchilik"
+   ],
+   "answer": "Rasmiy",
+   "exp": "Здравствуйте — rasmiy.",
+   "item": "здравствуйте",
+   "id": "ru-a1-t1-1"
+  },
+  {
+   "type": "choice",
+   "q": "«Xayrli kun!» ruschada?",
+   "options": [
+    "Добрый день!",
+    "Доброе утро!",
+    "Добрый вечер!",
+    "Пока!"
+   ],
+   "answer": "Добрый день!",
+   "exp": "день — kun.",
+   "item": "добрый день",
+   "id": "ru-a1-t1-2"
+  },
+  {
+   "type": "translate",
+   "q": "«Isming nima?» — ruschada yozing.",
+   "answers": [
+    "Как тебя зовут"
+   ],
+   "exp": "Как тебя зовут?",
+   "item": "как тебя зовут",
+   "id": "ru-a1-t1-3"
+  },
+  {
+   "type": "translate",
+   "q": "«Mening ismim Dilnoza» — ruschada yozing.",
+   "answers": [
+    "Меня зовут Дильноза",
+    "Меня зовут Дилноза"
+   ],
+   "exp": "Меня зовут + ism.",
+   "item": "меня зовут",
+   "id": "ru-a1-t1-4"
+  },
+  {
+   "type": "choice",
+   "q": "«Очень приятно» qachon aytiladi?",
+   "options": [
+    "Tanishganda",
+    "Xayrlashganda",
+    "Kechirasiz deganda",
+    "Rahmat deganda"
+   ],
+   "answer": "Tanishganda",
+   "exp": "Tanishuvdan keyin.",
+   "item": "очень приятно",
+   "id": "ru-a1-t1-5"
+  },
+  {
+   "type": "match",
+   "q": "Juftlarni toping",
+   "pairs": [
+    [
+     "как дела",
+     "ishlar qalay"
+    ],
+    [
+     "хорошо",
+     "yaxshi"
+    ],
+    [
+     "спасибо",
+     "rahmat"
+    ],
+    [
+     "до свидания",
+     "xayr"
+    ]
+   ],
+   "exp": null,
+   "id": "ru-a1-t1-6"
+  },
+  {
+   "type": "listen",
+   "q": "Eshitganingizni yozing",
+   "audio": "Очень приятно",
+   "answers": [
+    "Очень приятно"
+   ],
+   "exp": "приятно — yoqimli.",
+   "item": "очень приятно",
+   "id": "ru-a1-t1-7"
+  },
+  {
+   "type": "build",
+   "q": "Gapni tuzing: «Ishlar qalay?»",
+   "tiles": [
+    "Как",
+    "дела"
+   ],
+   "extra": [
+    "спасибо",
+    "зовут"
+   ],
+   "exp": "Как дела?",
+   "item": "как дела",
+   "id": "ru-a1-t1-8"
+  },
+  {
+   "type": "choice",
+   "q": "«А у тебя?» nima degani?",
+   "options": [
+    "Sen-chi?",
+    "Isming nima?",
+    "Qayerdasan?",
+    "Necha yoshdasan?"
+   ],
+   "answer": "Sen-chi?",
+   "exp": "А у тебя — «sen-chi?».",
+   "item": "а у тебя",
+   "id": "ru-a1-t1-9"
+  },
+  {
+   "type": "speak",
+   "text": "Как дела",
+   "uz": "Ishlar qalay",
+   "exp": null,
+   "item": null,
+   "id": "ru-a1-t1-10"
+  }
+ ]
+}

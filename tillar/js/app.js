@@ -33,7 +33,12 @@
 
   /* Javoblarni solishtirish uchun matnni normallashtirish */
   function norm(s) {
-    return String(s == null ? '' : s)
+    var t = String(s == null ? '' : s);
+    /* Turkcha/ruscha harflar: birlashtiruvchi belgilarni olib tashlaymiz,
+       İ/i/ı va ş/ç/ğ/ö/ü/й/ё kabi harflar bir xil hisoblanadi */
+    if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return t
+      .replace(/[ıİ]/g, 'i')
       .replace(/[’‘`´]/g, "'")
       .replace(/[.!?,;:"«»()\[\]…]/g, ' ')
       .replace(/\s+/g, ' ')
@@ -181,14 +186,21 @@
     COURSES = courses;
 
     const ids = collectLessonIds(courses);
+    const put = (id, d) => {
+      if (!d || !d.id) return;
+      LESSONS[id] = d;
+      (d.exercises || []).forEach((ex) => { EX_INDEX[ex.id] = { lessonId: id, ex: ex }; });
+    };
+
+    /* 1) Bundle bor bo'lsa — hamma dars bitta fayldan olinadi (tez ishga tushadi) */
+    if (B && B.lessons) ids.forEach((id) => put(id, B.lessons[id]));
+
+    /* 2) Bundle'da yo'q darslar alohida JSON fayllardan olinadi */
     for (const id of ids) {
+      if (LESSONS[id]) continue;
       let d = null;
-      try { d = await getJson('data/lessons/' + id + '.json'); }
-      catch (e) { d = (B && B.lessons && B.lessons[id]) || null; }
-      if (d && d.id) {
-        LESSONS[id] = d;
-        (d.exercises || []).forEach((ex) => { EX_INDEX[ex.id] = { lessonId: id, ex: ex }; });
-      }
+      try { d = await getJson('data/lessons/' + id + '.json'); } catch (e) { d = null; }
+      put(id, d);
     }
     if (!Object.keys(LESSONS).length) throw new Error('Darslar topilmadi');
   }
@@ -229,6 +241,7 @@
     S.xp += n;
     const k = dayKey();
     S.days[k] = (S.days[k] || 0) + n;
+    submitRank();
   }
 
   function weeklyXp() {
@@ -405,24 +418,40 @@
   }
 
   /* ===================================================================
-     9. REYTING (demo ishtirokchilar — server yo'q)
+     9. REYTING — REAL (server: /api/rank, demo ishtirokchilar yo'q)
      =================================================================== */
-  const DEMO_PLAYERS = [
-    { name: 'Aziza T.', xp: 340 },
-    { name: 'Bekzod R.', xp: 285 },
-    { name: 'Dilnoza K.', xp: 240 },
-    { name: 'Javohir S.', xp: 195 },
-    { name: 'Malika O.', xp: 150 },
-    { name: 'Sardor M.', xp: 110 },
-    { name: 'Nodira A.', xp: 75 },
-    { name: 'Temur I.', xp: 40 }
-  ];
+  const RANK_CACHE = { at: 0, data: null };
 
-  function leaderboard() {
-    const me = { name: S.name || 'Siz', xp: weeklyXp(), me: true, anon: !S.name };
-    const all = DEMO_PLAYERS.map((p) => ({ name: p.name, xp: p.xp, me: false })).concat([me]);
-    all.sort((a, b) => b.xp - a.xp);
-    return all;
+  function initDataStr() {
+    try {
+      if (window.ONE_TG && window.ONE_TG.initData) return window.ONE_TG.initData;
+      if (inTg && tg && tg.initData) return tg.initData;
+    } catch (e) {}
+    return '';
+  }
+
+  async function rankApi(payload) {
+    const r = await fetch('/api/rank', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(Object.assign({ initData: initDataStr() }, payload))
+    });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || 'Reyting yuklanmadi');
+    return j;
+  }
+
+  let rankTimer = null;
+  function submitRank() {
+    if (!initDataStr()) return;
+    clearTimeout(rankTimer);
+    rankTimer = setTimeout(async () => {
+      try {
+        const j = await rankApi({ action: 'submit', xp: weeklyXp() });
+        RANK_CACHE.at = Date.now();
+        RANK_CACHE.data = j;
+      } catch (e) { /* jim */ }
+    }, 1200);
   }
 
   /* ===================================================================
@@ -442,12 +471,23 @@
   }
   const canTts = () => !!synth;
 
+  function courseLang() {
+    const c = S.lastCourse || R.course || 'en';
+    return c === 'ru' ? 'ru-RU' : c === 'tr' ? 'tr-TR' : 'en-US';
+  }
+
+  /* Kurs tilining o'zbekcha nomi (mashq izohlarida ishlatiladi) */
+  function courseNameUz() {
+    const c = S.lastCourse || R.course || 'en';
+    return c === 'ru' ? 'Ruschada' : c === 'tr' ? 'Turkchada' : 'Inglizcha';
+  }
+
   function speak(text, lang) {
     if (!synth || !text) return false;
     try {
       synth.cancel();
       const u = new SpeechSynthesisUtterance(String(text));
-      const code = lang || 'en-US';
+      const code = lang || courseLang();
       u.lang = code;
       u.rate = 0.88;
       u.pitch = 1;
@@ -710,24 +750,17 @@
      12. EKRANLAR
      =================================================================== */
   function renderHome() {
-    const cards = (COURSES.courses || []).map((c) => {
-      const st = courseStats(c.id);
-      const active = c.status === 'active';
-      const progress = st.total ? st.done / st.total : 0;
-      return '<button class="course ' + (active ? '' : 'locked') + '" data-course="' + esc(c.id) + '" data-color="' + esc(c.color || '') + '">' +
-        '<div class="flag">' + esc(c.flag) + '</div>' +
-        '<div class="meta">' +
-        '<h3>' + esc(c.name) + (active ? '' : '<span class="tag soon">Tez orada</span>') + '</h3>' +
-        '<span>' + esc(c.native) + ' · ' + esc(c.desc) + '</span>' +
-        (active && st.total ? '<div class="bar"><i style="width:' + Math.round(progress * 100) + '%"></i></div>' : '') +
-        '</div>' +
-        '<div class="go">' + (active ? '›' : '🔒') + '</div>' +
-        '</button>';
-    }).join('');
+    /* Bosh sahifa faqat TANLANGAN tilni ko'rsatadi — boshqa tillar ro'yxati yo'q.
+       Til tanlovi hub'dagi alohida kartalar orqali (One Ingliz / Rus / Turk tili). */
+    const c = courseById(S.lastCourse) || (COURSES.courses || [])[0];
+    if (!c) { el.scroll.innerHTML = '<div class="screen"><p class="note">Kurs topilmadi</p></div>'; return; }
+    const st = courseStats(c.id);
+    const progress = st.total ? st.done / st.total : 0;
+    const active = c.status === 'active';
 
     const streakCard = (function () {
       const labels = ['Du', 'Se', 'Cho', 'Pa', 'Ju', 'Sh', 'Ya'];
-      const wd = (new Date().getDay() + 6) % 7;          /* dushanba = 0 */
+      const wd = (new Date().getDay() + 6) % 7;
       const monday = Date.now() - wd * DAY;
       const dots = labels.map((lb, i) => {
         const k = dayKey(monday + i * DAY);
@@ -742,25 +775,31 @@
         '<div class="sc-days">' + dots + '</div></div>';
     })();
 
-    const nodesHtml = '<div class="screen">' +
-      '<div class="topbar">' + hubButton() + brandMark() + '<div class="grow"><h1>One Ta\'lim</h1><p>SUPER APP</p></div>' + menuButton() + '</div>' +
+    el.scroll.innerHTML = '<div class="screen">' +
+      '<div class="topbar">' + hubButton() + brandMark() +
+      '<div class="grow"><h1>One Ta\'lim</h1><p>' + esc(c.native || '') + '</p></div>' + menuButton() + '</div>' +
       '<div class="hero">' + mascot('cheer', 62) +
-      '<div><h2>Salom! Men Zira.</h2><p>Kuniga 5 daqiqa — va sen noldan gapiradigan bo\'lasan. Qaysi tilni boshlaymiz?</p></div>' +
-      '</div>' + streakCard + cards +
+      '<div><h2>' + esc(c.flag) + ' ' + esc(c.name) + '</h2><p>' + esc(c.desc || '') + '</p></div>' +
+      '</div>' + streakCard +
+      '<button class="course' + (active ? '' : ' locked') + '" data-course="' + esc(c.id) + '" data-color="' + esc(c.color || '') + '">' +
+      '<div class="flag">' + esc(c.flag) + '</div>' +
+      '<div class="meta"><h3>' + esc(c.name) + (active ? '' : '<span class="tag soon">Tez orada</span>') + '</h3>' +
+      '<span>' + (st.total ? (st.done + ' / ' + st.total + ' dars bajarilgan') : 'Kursni boshlang') + '</span>' +
+      (active && st.total ? '<div class="bar"><i style="width:' + Math.round(progress * 100) + '%"></i></div>' : '') +
+      '</div><div class="go">' + (active ? '›' : '🔒') + '</div></button>' +
       '<p class="note">Har dars ~5 daqiqa · bo\'lim oxirida test · o\'tish uchun 80%</p>' +
       '</div>';
 
-    el.scroll.innerHTML = nodesHtml;
-    wireBack('map');
+    wireBack('home');
     $$('[data-course]', el.scroll).forEach((b) => {
       b.addEventListener('click', () => {
         const id = b.getAttribute('data-course');
-        const c = courseById(id);
-        if (!c) return;
-        if (c.status !== 'active') { toast('Bu kurs hozircha tayyorlanmoqda'); return; }
+        const cc = courseById(id);
+        if (!cc) return;
+        if (cc.status !== 'active') { toast('Bu kurs hozircha tayyorlanmoqda'); return; }
         haptic();
         S.lastCourse = id;
-        const firstLevel = (c.levels || []).filter((l) => l.status === 'active')[0];
+        const firstLevel = (cc.levels || []).filter((l) => l.status === 'active')[0];
         S.lastLevel = firstLevel ? firstLevel.id : 'a1';
         save();
         go('map');
@@ -892,22 +931,52 @@
     });
   }
 
-  /* ---------------- reyting ---------------- */
+  /* ---------------- reyting (real ma'lumot) ---------------- */
   function renderRank() {
-    const rows = leaderboard();
-    const myIndex = rows.map((r) => r.me).indexOf(true);
+    const back = S.lastCourse && courseById(S.lastCourse) ? 'map' : 'home';
     el.head.innerHTML = '<div class="topbar">' + backButton() +
       '<div class="grow"><h1>Reyting</h1><p>Bu hafta · XP bo\'yicha</p></div>' + chips() + '</div>';
-    wireBack(S.lastCourse && courseById(S.lastCourse) ? 'map' : 'home');
-    el.scroll.innerHTML = '<div class="screen">' + rows.map((r, i) => (
-      '<div class="rank-row ' + (r.me ? 'me' : '') + '">' +
-      '<div class="pos">' + (i + 1) + '</div>' +
-      '<div class="ava">' + esc((r.name || 'S').slice(0, 1).toUpperCase()) + '</div>' +
-      '<div class="nm">' + esc(r.name) + (r.me && !r.anon ? ' <span style="font-weight:700;opacity:.7">(siz)</span>' : '') + '</div>' +
-      '<div class="xp">' + r.xp + ' XP</div></div>'
-    )).join('') +
-      '<p class="note">Siz ' + (myIndex + 1) + '-o\'rindasiz. Bu hafta ' + weeklyXp() + ' XP to\'pladingiz. Reytingdagi boshqa ishtirokchilar — namunaviy ma\'lumot.</p>' +
-      '</div>';
+    wireBack(back);
+
+    const myXp = weeklyXp();
+    el.scroll.innerHTML = '<div class="screen" id="rankBox">' +
+      '<div class="rank-row me"><div class="pos">·</div>' +
+      '<div class="ava">' + esc((S.name || 'S').slice(0, 1).toUpperCase()) + '</div>' +
+      '<div class="nm">' + esc(S.name || 'Siz') + ' <span style="font-weight:700;opacity:.7">(siz)</span></div>' +
+      '<div class="xp">' + myXp + ' XP</div></div>' +
+      '<p class="note" id="rankNote">Reyting yuklanmoqda…</p></div>';
+
+    (async function () {
+      const box = document.getElementById('rankBox');
+      const note = document.getElementById('rankNote');
+      if (!box) return;
+      let j = null;
+      try {
+        j = (RANK_CACHE.data && Date.now() - RANK_CACHE.at < 60000) ? RANK_CACHE.data : await rankApi({ action: 'top', xp: myXp });
+        RANK_CACHE.at = Date.now(); RANK_CACHE.data = j;
+      } catch (e) {
+        if (note) note.textContent = 'Reyting serverga ulanmadi. Sizning natijangiz: ' + myXp + ' XP.';
+        haptic('bad');
+        return;
+      }
+      if (!document.getElementById('rankBox')) return;
+      const rows = (j.rows || []).filter((r) => r.xp > 0);
+      if (!rows.length) {
+        box.innerHTML = '<p class="note" style="margin-top:22px">Bu hafta hali natija yo\'q. Birinchi darsni tugatib, reytingni boshlang!</p>';
+        return;
+      }
+      box.innerHTML = rows.map((r, i) => (
+        '<div class="rank-row ' + (r.me ? 'me' : '') + '">' +
+        '<div class="pos">' + (i + 1) + '</div>' +
+        '<div class="ava">' + esc((r.name || 'S').slice(0, 1).toUpperCase()) + '</div>' +
+        '<div class="nm">' + esc(r.name) + (r.me ? ' <span style="font-weight:700;opacity:.7">(siz)</span>' : '') + '</div>' +
+        '<div class="xp">' + r.xp + ' XP</div></div>'
+      )).join('') +
+        '<p class="note">' +
+        (j.me && j.me.rank ? 'Siz ' + j.me.rank + '-o\'rindasiz. ' : '') +
+        'Bu hafta ' + ((j.me && typeof j.me.xp === 'number' && j.me.xp > 0) ? j.me.xp : myXp) +
+        ' XP · jami ' + j.total + ' ishtirokchi. Barcha natijalar haqiqiy.</p>';
+    })();
   }
 
   /* ---------------- yutuqlar ---------------- */
@@ -1391,7 +1460,7 @@
     translate: {
       html(ex) {
         return '<p class="q-title">' + esc(ex.q) + '</p>' +
-          '<p class="q-sub">Inglizcha yozing. Katta-kichik harf va tinish belgilari muhim emas.</p>' +
+          '<p class="q-sub">' + courseNameUz() + ' yozing. Katta-kichik harf va tinish belgilari muhim emas.</p>' +
           '<input class="field" id="ansInput" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Javobni yozing…">';
       },
       mount(ex, step, root) {
@@ -1473,7 +1542,7 @@
         const left = L.ui.left;
         const right = L.ui.right;
         return '<p class="q-title">Juftlarni toping</p>' +
-          '<p class="q-sub">Inglizcha so\'zni o\'zbekcha tarjimasi bilan bog\'lang.</p>' +
+          '<p class="q-sub">Chet tilidagi so\'zni o\'zbekcha tarjimasi bilan bog\'lang.</p>' +
           '<div class="match"><div class="col" id="colL">' + left.map((p, i) => (
             '<button class="mcard" data-side="l" data-i="' + i + '">' + esc(p[0]) + '</button>'
           )).join('') + '</div><div class="col" id="colR">' + right.map((p, i) => (
@@ -1583,7 +1652,7 @@
             let watchdog = 0;
             try {
               rec = new SR();
-              rec.lang = 'en-US';
+              rec.lang = courseLang();
               rec.interimResults = false;
               rec.maxAlternatives = 1;
               rec.onstart = () => {
@@ -1689,6 +1758,8 @@
       if (wc.status === 'active' && firstActive) {
         S.lastCourse = want;
         S.lastLevel = firstActive.id;
+        R.course = want;
+        R.level = firstActive.id;
         save();
         go('map');
       } else {
@@ -1701,8 +1772,7 @@
     } else {
       const course = courseById(S.lastCourse);
       const lvl = levelById(S.lastCourse, S.lastLevel);
-      const started = Object.keys(S.lessons).length > 0;
-      go(started && course && lvl && lvl.status === 'active' ? 'map' : 'home');
+      go(course && lvl && lvl.status === 'active' ? 'map' : 'home');
     }
 
     if (inTg) {

@@ -1,0 +1,187 @@
+{
+ "id": "ru-a1-05",
+ "kind": "lesson",
+ "title": "Rahmat va xayrlashuv",
+ "subtitle": "Спасибо, пожалуйста, до свидания",
+ "minutes": 5,
+ "xp": 20,
+ "passRate": 0.7,
+ "teach": [
+  {
+   "title": "Minnatdorchilik",
+   "text": "**Спасибо** — «rahmat». Javoban **Пожалуйста** — «marhamat / arzimaydi». E'tiborni tortish yoki uzr so'rash: **Извините** — «kechirasiz».",
+   "examples": [
+    {
+     "en": "Спасибо большое!",
+     "uz": "Katta rahmat!"
+    },
+    {
+     "en": "Пожалуйста.",
+     "uz": "Marhamat."
+    }
+   ]
+  },
+  {
+   "title": "Xayrlashuv",
+   "text": "**До свидания** — rasmiy «xayr», **Пока** — norasmiy «ko'rishguncha». **До завтра** — «ertagacha». **Увидимся** — «ko'rishamiz».",
+   "examples": [
+    {
+     "en": "До свидания!",
+     "uz": "Xayr!"
+    },
+    {
+     "en": "До завтра!",
+     "uz": "Ertagacha!"
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "en": "спасибо",
+   "uz": "rahmat"
+  },
+  {
+   "en": "пожалуйста",
+   "uz": "marhamat"
+  },
+  {
+   "en": "извините",
+   "uz": "kechirasiz"
+  },
+  {
+   "en": "до свидания",
+   "uz": "xayr"
+  },
+  {
+   "en": "пока",
+   "uz": "ko'rishguncha"
+  },
+  {
+   "en": "до завтра",
+   "uz": "ertagacha"
+  }
+ ],
+ "exercises": [
+  {
+   "type": "choice",
+   "q": "«Спасибо» nima degani?",
+   "options": [
+    "Rahmat",
+    "Kechirasiz",
+    "Marhamat",
+    "Xayr"
+   ],
+   "answer": "Rahmat",
+   "exp": "спасибо — rahmat.",
+   "item": "спасибо",
+   "id": "ru-a1-05-1"
+  },
+  {
+   "type": "choice",
+   "q": "«Marhamat» ruschada qanday?",
+   "options": [
+    "пожалуйста",
+    "спасибо",
+    "пока",
+    "извините"
+   ],
+   "answer": "пожалуйста",
+   "exp": "пожалуйста — marhamat.",
+   "item": "пожалуйста",
+   "id": "ru-a1-05-2"
+  },
+  {
+   "type": "match",
+   "q": "Juftlarni toping",
+   "pairs": [
+    [
+     "спасибо",
+     "rahmat"
+    ],
+    [
+     "пожалуйста",
+     "marhamat"
+    ],
+    [
+     "пока",
+     "ko'rishguncha"
+    ],
+    [
+     "до завтра",
+     "ertagacha"
+    ]
+   ],
+   "exp": null,
+   "id": "ru-a1-05-3"
+  },
+  {
+   "type": "translate",
+   "q": "«Katta rahmat!» — ruschada yozing.",
+   "answers": [
+    "Спасибо большое"
+   ],
+   "exp": "Спасибо большое!",
+   "item": "спасибо",
+   "id": "ru-a1-05-4"
+  },
+  {
+   "type": "listen",
+   "q": "Eshitganingizni yozing",
+   "audio": "До свидания",
+   "answers": [
+    "До свидания"
+   ],
+   "exp": "До свидания — xayr.",
+   "item": "до свидания",
+   "id": "ru-a1-05-5"
+  },
+  {
+   "type": "build",
+   "q": "Gapni tuzing: «Ertagacha!»",
+   "tiles": [
+    "До",
+    "завтра"
+   ],
+   "extra": [
+    "пока",
+    "спасибо"
+   ],
+   "exp": "До завтра!",
+   "item": "до завтра",
+   "id": "ru-a1-05-6"
+  },
+  {
+   "type": "translate",
+   "q": "«Kechirasiz» — ruschada yozing.",
+   "answers": [
+    "Извините"
+   ],
+   "exp": "Извините.",
+   "item": "извините",
+   "id": "ru-a1-05-7"
+  },
+  {
+   "type": "speak",
+   "text": "Спасибо большое",
+   "uz": "Katta rahmat",
+   "exp": null,
+   "item": null,
+   "id": "ru-a1-05-8"
+  },
+  {
+   "type": "choice",
+   "q": "Norasmiy xayrlashuv qaysi?",
+   "options": [
+    "Пока",
+    "До свидания",
+    "Здравствуйте",
+    "Пожалуйста"
+   ],
+   "answer": "Пока",
+   "exp": "Пока — do'stlar orasida.",
+   "item": "пока",
+   "id": "ru-a1-05-9"
+  }
+ ]
+}

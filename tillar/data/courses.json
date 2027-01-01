@@ -1,99 +1,215 @@
 {
-  "app": {
-    "name": "Tillar",
-    "brand": "ONE | SUPER APP",
-    "version": 1,
-    "ui": "uz",
-    "mascot": "Zira"
-  },
-  "courses": [
+ "app": {
+  "name": "Tillar",
+  "brand": "ONE | SUPER APP",
+  "version": 1,
+  "ui": "uz",
+  "mascot": "Zira"
+ },
+ "courses": [
+  {
+   "id": "en",
+   "name": "Ingliz tili",
+   "native": "English",
+   "flag": "🇬🇧",
+   "status": "active",
+   "color": "orange",
+   "desc": "Dunyoda eng ko'p ishlatiladigan til. Noldan boshlang.",
+   "levels": [
     {
-      "id": "en",
-      "name": "Ingliz tili",
-      "native": "English",
-      "flag": "🇬🇧",
-      "status": "active",
-      "color": "orange",
-      "desc": "Dunyoda eng ko'p ishlatiladigan til. Noldan boshlang.",
-      "levels": [
-        {
-          "id": "a1",
-          "title": "A1",
-          "name": "Boshlang'ich",
-          "status": "active",
-          "sections": [
-            {
-              "id": "a1-s1",
-              "title": "Birinchi qadamlar",
-              "desc": "Salomlashish, tanishuv, hol-ahvol",
-              "lessons": [
-                "en-a1-01",
-                "en-a1-02",
-                "en-a1-03"
-              ],
-              "test": "en-a1-t1"
-            },
-            {
-              "id": "a1-s2",
-              "title": "Kundalik so'zlar",
-              "desc": "Raqamlar, yosh, rahmat, xayrlashuv",
-              "lessons": [
-                "en-a1-04",
-                "en-a1-05"
-              ],
-              "test": "en-a1-t2"
-            }
-          ]
-        },
-        {
-          "id": "a2",
-          "title": "A2",
-          "name": "Elementar",
-          "status": "soon",
-          "sections": []
-        },
-        {
-          "id": "b1",
-          "title": "B1",
-          "name": "O'rta",
-          "status": "soon",
-          "sections": []
-        },
-        {
-          "id": "b2",
-          "title": "B2",
-          "name": "O'rta yuqori",
-          "status": "soon",
-          "sections": []
-        },
-        {
-          "id": "c1",
-          "title": "C1",
-          "name": "Yuqori",
-          "status": "soon",
-          "sections": []
-        }
-      ]
+     "id": "a1",
+     "title": "A1",
+     "name": "Boshlang'ich",
+     "status": "active",
+     "sections": [
+      {
+       "id": "a1-s1",
+       "title": "Birinchi qadamlar",
+       "desc": "Salomlashish, tanishuv, hol-ahvol",
+       "lessons": [
+        "en-a1-01",
+        "en-a1-02",
+        "en-a1-03"
+       ],
+       "test": "en-a1-t1"
+      },
+      {
+       "id": "a1-s2",
+       "title": "Kundalik so'zlar",
+       "desc": "Raqamlar, yosh, rahmat, xayrlashuv",
+       "lessons": [
+        "en-a1-04",
+        "en-a1-05"
+       ],
+       "test": "en-a1-t2"
+      }
+     ]
     },
     {
-      "id": "ru",
-      "name": "Rus tili",
-      "native": "Русский",
-      "flag": "🇷🇺",
-      "status": "soon",
-      "color": "teal",
-      "desc": "A1–C1 kursi tayyorlanmoqda.",
-      "levels": []
+     "id": "a2",
+     "title": "A2",
+     "name": "Elementar",
+     "status": "soon",
+     "sections": []
     },
     {
-      "id": "tr",
-      "name": "Turk tili",
-      "native": "Türkçe",
-      "flag": "🇹🇷",
-      "status": "soon",
-      "color": "green",
-      "desc": "A1–C1 kursi tayyorlanmoqda.",
-      "levels": []
+     "id": "b1",
+     "title": "B1",
+     "name": "O'rta",
+     "status": "soon",
+     "sections": []
+    },
+    {
+     "id": "b2",
+     "title": "B2",
+     "name": "O'rta yuqori",
+     "status": "soon",
+     "sections": []
+    },
+    {
+     "id": "c1",
+     "title": "C1",
+     "name": "Yuqori",
+     "status": "soon",
+     "sections": []
     }
-  ]
+   ]
+  },
+  {
+   "id": "ru",
+   "name": "Rus tili",
+   "native": "Русский",
+   "flag": "🇷🇺",
+   "status": "active",
+   "color": "teal",
+   "desc": "Rus tili — ish, savdo va sayohatda katta imkoniyat. Noldan boshlang.",
+   "levels": [
+    {
+     "id": "a1",
+     "title": "A1",
+     "name": "Boshlang'ich",
+     "status": "active",
+     "sections": [
+      {
+       "id": "ru-a1-s1",
+       "title": "Birinchi qadamlar",
+       "desc": "Salomlashish, tanishuv, hol-ahvol",
+       "lessons": [
+        "ru-a1-01",
+        "ru-a1-02",
+        "ru-a1-03"
+       ],
+       "test": "ru-a1-t1"
+      },
+      {
+       "id": "ru-a1-s2",
+       "title": "Kundalik so'zlar",
+       "desc": "Raqamlar, rahmat, xayrlashuv",
+       "lessons": [
+        "ru-a1-04",
+        "ru-a1-05"
+       ],
+       "test": "ru-a1-t2"
+      }
+     ]
+    },
+    {
+     "id": "a2",
+     "title": "A2",
+     "name": "Elementar",
+     "status": "soon",
+     "sections": []
+    },
+    {
+     "id": "b1",
+     "title": "B1",
+     "name": "O'rta",
+     "status": "soon",
+     "sections": []
+    },
+    {
+     "id": "b2",
+     "title": "B2",
+     "name": "O'rta yuqori",
+     "status": "soon",
+     "sections": []
+    },
+    {
+     "id": "c1",
+     "title": "C1",
+     "name": "Yuqori",
+     "status": "soon",
+     "sections": []
+    }
+   ]
+  },
+  {
+   "id": "tr",
+   "name": "Turk tili",
+   "native": "Türkçe",
+   "flag": "🇹🇷",
+   "status": "active",
+   "color": "green",
+   "desc": "Turk tili — qardosh til, o'rganish oson. Noldan boshlang.",
+   "levels": [
+    {
+     "id": "a1",
+     "title": "A1",
+     "name": "Boshlang'ich",
+     "status": "active",
+     "sections": [
+      {
+       "id": "tr-a1-s1",
+       "title": "Birinchi qadamlar",
+       "desc": "Salomlashish, tanishuv, hol-ahvol",
+       "lessons": [
+        "tr-a1-01",
+        "tr-a1-02",
+        "tr-a1-03"
+       ],
+       "test": "tr-a1-t1"
+      },
+      {
+       "id": "tr-a1-s2",
+       "title": "Kundalik so'zlar",
+       "desc": "Raqamlar, rahmat, xayrlashuv",
+       "lessons": [
+        "tr-a1-04",
+        "tr-a1-05"
+       ],
+       "test": "tr-a1-t2"
+      }
+     ]
+    },
+    {
+     "id": "a2",
+     "title": "A2",
+     "name": "Elementar",
+     "status": "soon",
+     "sections": []
+    },
+    {
+     "id": "b1",
+     "title": "B1",
+     "name": "O'rta",
+     "status": "soon",
+     "sections": []
+    },
+    {
+     "id": "b2",
+     "title": "B2",
+     "name": "O'rta yuqori",
+     "status": "soon",
+     "sections": []
+    },
+    {
+     "id": "c1",
+     "title": "C1",
+     "name": "Yuqori",
+     "status": "soon",
+     "sections": []
+    }
+   ]
+  }
+ ]
 }

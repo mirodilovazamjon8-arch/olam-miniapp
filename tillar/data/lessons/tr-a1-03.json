@@ -1,0 +1,188 @@
+{
+ "id": "tr-a1-03",
+ "kind": "lesson",
+ "title": "Hol-ahvol",
+ "subtitle": "Nasılsın? İyiyim, teşekkürler",
+ "minutes": 5,
+ "xp": 20,
+ "passRate": 0.7,
+ "teach": [
+  {
+   "title": "Hol so'rash",
+   "text": "**Nasılsın?** — «qalaysan?» (norasmiy), **Nasılsınız?** — «qalaysiz?» (hurmat). Javob: **İyiyim** (yaxshiman), **Fena değil** (yomon emas).",
+   "examples": [
+    {
+     "en": "Nasılsın?",
+     "uz": "Qalaysan?"
+    },
+    {
+     "en": "İyiyim, teşekkürler.",
+     "uz": "Yaxshiman, rahmat."
+    }
+   ]
+  },
+  {
+   "title": "O'zaro so'rash",
+   "text": "Javobdan keyin **Sen nasılsın?** — «sen-chi?» deb so'raladi. Minnаt..dorchilik: **Teşekkür ederim** yoki qisqa **Teşekkürler**.",
+   "examples": [
+    {
+     "en": "Sen nasılsın?",
+     "uz": "Sen-chi?"
+    },
+    {
+     "en": "Teşekkür ederim!",
+     "uz": "Rahmat!"
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "en": "nasılsın",
+   "uz": "qalaysan"
+  },
+  {
+   "en": "nasılsınız",
+   "uz": "qalaysiz (hurmat)"
+  },
+  {
+   "en": "iyiyim",
+   "uz": "yaxshiman"
+  },
+  {
+   "en": "fena değil",
+   "uz": "yomon emas"
+  },
+  {
+   "en": "teşekkür ederim",
+   "uz": "rahmat"
+  },
+  {
+   "en": "sen nasılsın",
+   "uz": "sen-chi"
+  }
+ ],
+ "exercises": [
+  {
+   "type": "choice",
+   "q": "«Nasılsın?» nima degani?",
+   "options": [
+    "Qalaysan?",
+    "Isming nima?",
+    "Qayerdansan?",
+    "Necha yoshdasan?"
+   ],
+   "answer": "Qalaysan?",
+   "exp": "nasıl — qanday.",
+   "item": "nasılsın",
+   "id": "tr-a1-03-1"
+  },
+  {
+   "type": "choice",
+   "q": "«Yaxshiman» turkchada?",
+   "options": [
+    "İyiyim",
+    "Fena değil",
+    "Teşekkürler",
+    "Kötüyüm"
+   ],
+   "answer": "İyiyim",
+   "exp": "iyi — yaxshi.",
+   "item": "iyiyim",
+   "id": "tr-a1-03-2"
+  },
+  {
+   "type": "match",
+   "q": "Juftlarni toping",
+   "pairs": [
+    [
+     "iyiyim",
+     "yaxshiman"
+    ],
+    [
+     "fena değil",
+     "yomon emas"
+    ],
+    [
+     "teşekkürler",
+     "rahmat"
+    ],
+    [
+     "sen nasılsın",
+     "sen-chi"
+    ]
+   ],
+   "exp": null,
+   "id": "tr-a1-03-3"
+  },
+  {
+   "type": "translate",
+   "q": "«Yaxshiman, rahmat» — turkchada yozing.",
+   "answers": [
+    "İyiyim, teşekkürler",
+    "İyiyim teşekkürler"
+   ],
+   "exp": "İyiyim, teşekkürler.",
+   "item": "iyiyim",
+   "id": "tr-a1-03-4"
+  },
+  {
+   "type": "listen",
+   "q": "Eshitganingizni yozing",
+   "audio": "Nasılsın",
+   "answers": [
+    "Nasılsın"
+   ],
+   "exp": "nasıl — qanday.",
+   "item": "nasılsın",
+   "id": "tr-a1-03-5"
+  },
+  {
+   "type": "build",
+   "q": "Gapni tuzing: «Qalaysan?»",
+   "tiles": [
+    "Nasılsın"
+   ],
+   "extra": [
+    "teşekkürler",
+    "iyiyim"
+   ],
+   "exp": "Nasılsın?",
+   "item": "nasılsın",
+   "id": "tr-a1-03-6"
+  },
+  {
+   "type": "translate",
+   "q": "«Rahmat» — turkchada yozing.",
+   "answers": [
+    "Teşekkürler",
+    "Teşekkür ederim"
+   ],
+   "exp": "Teşekkürler.",
+   "item": "teşekkür ederim",
+   "id": "tr-a1-03-7"
+  },
+  {
+   "type": "speak",
+   "text": "İyiyim, teşekkürler",
+   "uz": "Yaxshiman, rahmat",
+   "exp": null,
+   "item": null,
+   "id": "tr-a1-03-8"
+  },
+  {
+   "type": "choice",
+   "q": "«Fena değil» qanday tarjima qilinadi?",
+   "options": [
+    "Yomon emas",
+    "Juda yaxshi",
+    "Rahmat",
+    "Xayr"
+   ],
+   "answer": "Yomon emas",
+   "exp": "fena — yomon, değil — emas.",
+   "item": "fena değil",
+   "id": "tr-a1-03-9"
+  }
+ ]
+}
