@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="One">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="application-name" content="One">
-<link rel="stylesheet" href="./one.css?v=7">
+<link rel="stylesheet" href="./one.css?v=10">
 </head>
 <body>
 <div class="app">
@@ -26,20 +26,15 @@
       <img class="brand-word" src="./assets/one-text.png" alt="One" width="96" height="32">
     </a>
     <div class="top-actions">
-      <button type="button" class="top-support" id="helpBtn" aria-label="Yordam va fikr" aria-haspopup="dialog" title="Yordam va fikr">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="8.7"></circle>
-          <circle cx="12" cy="12" r="3.6"></circle>
-          <path d="M6.1 6.1l3.6 3.6M14.3 14.3l3.6 3.6M17.9 6.1l-3.6 3.6M9.7 14.3l-3.6 3.6"></path>
-        </svg>
-        <span class="ts-tx">Yordam va fikr</span>
+      <button type="button" class="help-pill" id="helpBtn" aria-label="Yordam va fikr" aria-haspopup="dialog">
+        <span class="help-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.2 9a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.3-2.8 4"></path>
+            <circle cx="12" cy="18" r=".9" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </span>
+        <span class="help-tx">Yordam</span>
       </button>
-      <span class="top-coins" id="coinsChip" title="Coin balansi">
-        <span class="coin-ic" aria-hidden="true">O</span><b id="coinsVal">0</b>
-      </span>
-      <div class="top-user" id="userAva" role="img" aria-label="Foydalanuvchi profili">
-        <span id="userInit">O</span>
-      </div>
     </div>
   </header>
 
@@ -50,62 +45,63 @@
       <div class="slides" id="slides">
 
         <a class="slide" href="./tillar/">
-          <img class="slide-bg" src="./assets/one-tillar.jpg" alt="ONE Ta'lim" loading="eager">
           <span class="slide-tx">
             <span class="slide-tag">YANGI</span>
             <b>ONE TA'LIM</b>
             <i>Ingliz, rus va turk tillarini noldan o'rganing</i>
-            <span class="slide-cta">Boshlash</span>
+            <span class="slide-cta">Boshlash <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></span>
           </span>
+          <span class="slide-art"><img src="./assets/one-tillar.jpg" alt="" loading="eager"></span>
         </a>
 
         <a class="slide" href="./tarjimon">
-          <img class="slide-bg" src="./assets/one-tarjimon.jpg" alt="ONE Tarjima" loading="eager">
           <span class="slide-tx">
             <span class="slide-tag">24 TIL</span>
             <b>ONE TARJIMA</b>
             <i>24 tilda matn va ovoz bilan tarjima</i>
-            <span class="slide-cta">Ochish</span>
+            <span class="slide-cta">Ochish <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></span>
           </span>
+          <span class="slide-art"><img src="./assets/one-tarjimon.jpg" alt="" loading="eager"></span>
         </a>
 
         <a class="slide" href="./puzzle">
-          <img class="slide-bg" src="./assets/one-puzzle.jpg" alt="ONE Puzzle" loading="eager">
           <span class="slide-tx">
             <span class="slide-tag">YANGI O'YIN</span>
             <b>ONE PUZZLE</b>
             <i>8×8 blok o'yini · rekordlar</i>
-            <span class="slide-cta">O'ynash</span>
+            <span class="slide-cta">O'ynash <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></span>
           </span>
+          <span class="slide-art"><img src="./assets/one-puzzle.jpg" alt="" loading="eager"></span>
         </a>
 
         <a class="slide" href="./pool/">
-          <img class="slide-bg" src="./assets/one-pool.jpg" alt="ONE Pool" loading="eager">
           <span class="slide-tx">
             <span class="slide-tag">YANGI O'YIN</span>
             <b>ONE POOL</b>
             <i>Haqiqiy 3D bilyard · onlayn</i>
-            <span class="slide-cta">O'ynash</span>
+            <span class="slide-cta">O'ynash <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></span>
           </span>
+          <span class="slide-art"><img src="./assets/one-pool.jpg" alt="" loading="eager"></span>
         </a>
 
         <a class="slide" href="./stiker">
-          <img class="slide-bg" src="./assets/one-stiker.jpg" alt="ONE Stiker" loading="eager">
           <span class="slide-tx">
             <span class="slide-tag">YANGI</span>
             <b>ONE STIKER</b>
             <i>Rasmdan stiker va emoji · fon olib tashlash</i>
-            <span class="slide-cta">Yaratish</span>
+            <span class="slide-cta">Yaratish <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></span>
           </span>
+          <span class="slide-art"><img src="./assets/one-stiker.jpg" alt="" loading="eager"></span>
         </a>
 
         <div class="slide brand-slide">
-          <img class="slide-logo" src="./assets/one-logo-white.png" alt="One" width="761" height="233">
           <span class="slide-tx">
-            <span class="slide-tag">SUPER APP</span>
-            <b>Bitta ilova — ko'p imkoniyat</b>
-            <i>Yangi bo'limlar tez orada qo'shiladi</i>
+            <span class="slide-tag">SUPER ILOVA</span>
+            <b>One</b>
+            <i>O'yin, ilova va ta'lim — barchasi bitta joyda</i>
+            <span class="slide-cta">One bilan tanishing <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></span>
           </span>
+          <span class="slide-art art-3d"><img src="./assets/home3d/hero.webp" alt="" loading="eager"></span>
         </div>
 
       </div>
@@ -132,7 +128,6 @@
   <!-- FOOTER: umumiy dizayn elementi -->
   <footer class="footer">
     <span>© 2026 One</span>
-    <span>ONE <b>✦</b></span>
   </footer>
 
 </div>
@@ -205,12 +200,19 @@
 /* =====================================================================
    BO'LIMLAR — yagona konfiguratsiya (yangi bo'lim/ilova shu yerga yoziladi)
    ===================================================================== */
+var ICONS = {
+  games: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 8h9.2a4.4 4.4 0 0 1 4.3 3.5l.8 4.1a2.9 2.9 0 0 1-4.7 2.8l-1.3-1.7a2 2 0 0 0-1.6-.8h-4.2a2 2 0 0 0-1.6.8l-1.3 1.7a2.9 2.9 0 0 1-4.7-2.8l.8-4.1A4.4 4.4 0 0 1 7.4 8Z"></path><path d="M8.2 12.6h2.2M9.3 11.5v2.2"></path><circle cx="15.4" cy="11.9" r=".95"></circle><circle cx="17.4" cy="13.6" r=".95"></circle></svg>',
+  apps:  '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.6" y="3.6" width="7.2" height="7.2" rx="2.1"></rect><rect x="13.2" y="3.6" width="7.2" height="7.2" rx="2.1"></rect><rect x="3.6" y="13.2" width="7.2" height="7.2" rx="2.1"></rect><rect x="13.2" y="13.2" width="7.2" height="7.2" rx="2.1"></rect></svg>',
+  edu:   '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2 2.6 8.4 12 12.6l9.4-4.2L12 4.2Z"></path><path d="M6.3 10.6v4.2c0 1.9 2.6 3.3 5.7 3.3s5.7-1.4 5.7-3.3v-4.2"></path><path d="M21.4 8.4v4.4"></path></svg>'
+};
+
 var SECTIONS = [
   {
     id: 'oyinlar',
     title: "One O'yinlar",
-    sub: "Puzzle, bilyard va boshqa o'yinlar",
-    img: './assets/one-games.jpg',
+    sub: "Sevimli o'yinlar, musobaqalar va mukofotlar",
+    icon: 'games',
+    art: './assets/home3d/games.webp',
     items: [
       { name: 'ONE PUZZLE', sub: "8×8 blok o'yini · rekordlar", href: './puzzle', img: './assets/one-puzzle.jpg', badge: 'YANGI' },
       { name: 'ONE POOL', sub: 'Haqiqiy 3D bilyard · 8 ball · onlayn', href: './pool/', img: './assets/one-pool.jpg', badge: 'YANGI' }
@@ -219,8 +221,9 @@ var SECTIONS = [
   {
     id: 'ilovalar',
     title: 'One Ilovalar',
-    sub: "Tarjima, stiker, emoji va boshqa vositalar",
-    img: './assets/one-apps.jpg',
+    sub: "Foydali ilovalar, servislar va kundalik vositalar",
+    icon: 'apps',
+    art: './assets/home3d/apps.webp',
     items: [
       { name: 'ONE TARJIMA', sub: '24 tilda matn va ovoz', href: './tarjimon', img: './assets/one-tarjimon.jpg' },
       { name: 'ONE STIKER', sub: "Rasmdan stiker va emoji · fon olib tashlash", href: './stiker', img: './assets/one-stiker.jpg', badge: 'YANGI' }
@@ -229,8 +232,9 @@ var SECTIONS = [
   {
     id: 'talim',
     title: "One Ta'lim",
-    sub: "Til kurslari va boshqa kurslar",
-    img: './assets/one-edu.jpg',
+    sub: "Bilim, ko'nikma va rivojlanish imkoniyatlari",
+    icon: 'edu',
+    art: './assets/home3d/edu.webp',
     items: [
       { name: 'ONE INGLIZ TILI', sub: "English · A1 darajadan noldan boshlash", href: './tillar/?c=en', img: './assets/one-en.jpg', badge: 'YANGI' },
       { name: 'ONE RUS TILI', sub: "Русский · A1 darajadan noldan boshlash", href: './tillar/?c=ru', img: './assets/one-ru.jpg', badge: 'YANGI' },
@@ -252,9 +256,9 @@ var SECTIONS = [
   /* --- kartalar --- */
   cards.innerHTML = SECTIONS.map(function (s) {
     return '<a class="scard" href="#/' + s.id + '" data-sec="' + s.id + '">' +
-      '<img src="' + s.img + '" alt="' + s.title + '" loading="lazy">' +
+      '<span class="scard-ic" aria-hidden="true">' + (ICONS[s.icon] || '') + '</span>' +
       '<span class="scard-tx"><b>' + s.title + '</b><i>' + s.sub + '</i></span>' +
-      '<span class="scard-go">&#8250;</span>' +
+      '<span class="scard-art" aria-hidden="true"><img src="' + s.art + '" alt="" loading="lazy"></span>' +
       '</a>';
   }).join('');
 
@@ -371,7 +375,6 @@ var SECTIONS = [
   route(false);
 })();
 </script>
-<script src="./assets/one-help.js?v=1"></script>
-<script src="./assets/one-user.js?v=1"></script>
+<script src="./assets/one-help.js?v=2"></script>
 </body>
 </html>

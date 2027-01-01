@@ -750,3 +750,204 @@ a{color:inherit;text-decoration:none;}
   .top-user{width:32px;height:32px;font-size:12px;}
   .brand-word{height:23px;}
 }
+
+/* =====================================================================
+   BOSH SAHIFA — YANGI DIZAYN (ikonkali kartalar + 3D artefaktlar)
+   Uslub: to'q jigarrang + oltin. Navigatsiya va funksiyalar o'zgarmagan.
+   ===================================================================== */
+:root{
+  --card-1:#2b1a10;
+  --card-2:#1c110a;
+  --card-3:#170d07;
+  --gold-line:#c08a5652;
+  --gold-1:#f8ddb8;
+  --gold-2:#dfae76;
+}
+
+/* ---------------- HEADER: logo + Yordam ---------------- */
+.topbar{height:64px;padding:0 16px;}
+.top-actions{gap:8px;}
+
+.help-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  height:38px;padding:0 14px 0 6px;
+  border-radius:999px;cursor:pointer;
+  color:#f7e6ce;font-family:inherit;
+  font-size:12.5px;font-weight:800;letter-spacing:.1px;
+  background:linear-gradient(160deg,#3a231455,#1d100a66);
+  border:1px solid #dfa8785c;
+  box-shadow:0 6px 16px #00000033, inset 0 1px 0 #ffffff12;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .12s,background .18s,border-color .18s;
+}
+.help-pill:active{transform:scale(.95);border-color:#e8bb8f8c;}
+.help-ic{
+  flex:0 0 auto;width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;color:#f3d2ab;
+  border:1px solid #dfa87861;
+  background:#ffffff08;
+}
+.help-ic svg{display:block;}
+
+/* ---------------- BANNER ---------------- */
+.slider{
+  height:188px;border-radius:22px;
+  background:linear-gradient(135deg,#2f1d12 0%,#1b0f08 58%,#160c07 100%);
+  border:1px solid var(--gold-line);
+  box-shadow:0 18px 40px #0000005c, inset 0 1px 0 #ffffff10;
+}
+.slide{align-items:center;justify-content:flex-start;padding:16px 18px;}
+.slide::after{display:none;}
+
+.slide-tx{
+  position:relative;z-index:3;
+  max-width:64%;padding:0;gap:0;
+}
+.slide-tag{
+  align-self:flex-start;
+  background:none;color:#e8bf93;
+  font-size:8.5px;font-weight:800;letter-spacing:2.8px;
+  padding:0;border-radius:0;margin:0 0 5px;
+  text-transform:uppercase;
+}
+.slide-tx b{
+  font-size:22px;font-weight:900;letter-spacing:-.2px;line-height:1.06;
+  color:transparent;
+  background:linear-gradient(180deg,#fffaf1 6%,#f1d6b0 56%,#d0a072 100%);
+  -webkit-background-clip:text;background-clip:text;
+  text-shadow:none;
+}
+.slide-tx i{
+  margin-top:6px;max-width:172px;
+  font-size:10.5px;line-height:1.32;color:#c9ac93;font-weight:500;
+}
+.slide-cta{
+  margin-top:10px;display:inline-flex;align-items:center;gap:6px;
+  align-self:flex-start;height:28px;padding:0 13px;border-radius:999px;
+  background:linear-gradient(160deg,var(--gold-1),var(--gold-2));
+  color:#3a2010;font-size:10.5px;font-weight:900;
+  box-shadow:0 6px 16px #00000063, inset 0 1px 0 #ffffff7a;
+}
+
+/* bannerdagi rasm / 3D artefakt — o'ng tomonda, chetlari yumshoq */
+.slide-art{
+  position:absolute;z-index:1;right:0;top:0;bottom:0;
+  width:52%;overflow:hidden;
+}
+.slide-art img{
+  width:100%;height:100%;object-fit:cover;object-position:62% 50%;
+  opacity:.92;filter:saturate(.9) brightness(.88);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 46%);
+  mask-image:linear-gradient(90deg,transparent 0%,#000 46%);
+}
+.slide-art.art-3d{width:56%;}
+.slide-art.art-3d img{
+  object-fit:contain;object-position:100% 50%;
+  padding:6px 2px 6px 0;opacity:1;
+  -webkit-mask-image:none;mask-image:none;
+  filter:drop-shadow(0 10px 20px #00000070);
+}
+
+/* brend slaydi */
+.brand-slide{
+  background:
+    radial-gradient(circle at 78% 44%,#a8673636 0%,transparent 62%),
+    linear-gradient(135deg,#301d11 0%,#1c1009 58%,#150c07 100%);
+}
+.brand-slide::after{display:none;}
+.brand-slide .slide-tx b{font-size:clamp(32px,9.6vw,44px);letter-spacing:-.8px;}
+.brand-slide .slide-tx i{max-width:160px;}
+
+.dots{
+  right:10px;bottom:9px;padding:4px 8px;border-radius:999px;
+  background:#150c07b8;border:1px solid #ffffff14;
+  backdrop-filter:blur(4px);
+}
+
+/* ---------------- BO'LIM KARTALARI ---------------- */
+.dash{display:flex;flex-direction:column;gap:12px;margin-top:14px;}
+
+.scard{
+  position:relative;display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;gap:12px;
+  height:auto;overflow:hidden;
+  padding:13px 8px 13px 14px;
+  border-radius:20px;
+  background:linear-gradient(150deg,var(--card-1) 0%,var(--card-2) 62%,var(--card-3) 100%);
+  border:1px solid var(--gold-line);
+  box-shadow:0 12px 26px #0000004a, inset 0 1px 0 #ffffff0d;
+}
+.scard::after{
+  content:"";position:absolute;z-index:0;
+  right:-8%;top:-45%;width:58%;height:190%;
+  background:radial-gradient(closest-side,#c98b4b30,transparent 72%);
+  pointer-events:none;
+}
+.scard img{position:static;inset:auto;width:auto;height:auto;}
+
+.scard-ic{
+  position:relative;z-index:2;
+  width:46px;height:46px;border-radius:14px;
+  display:grid;place-items:center;color:#efc9a0;
+  background:linear-gradient(160deg,#ffffff12,#ffffff04);
+  border:1px solid #c08a5659;
+  box-shadow:inset 0 1px 0 #ffffff16;
+}
+.scard-ic svg{display:block;}
+
+.scard-tx{
+  position:relative;z-index:2;
+  padding:0;max-width:none;min-width:0;
+  display:flex;flex-direction:column;gap:4px;
+}
+.scard-tx b{font-size:16.5px;font-weight:900;letter-spacing:-.1px;line-height:1.14;text-shadow:none;}
+.scard-tx i{font-size:10px;line-height:1.32;color:#bfa189;text-shadow:none;}
+
+.scard-art{
+  position:relative;z-index:1;
+  width:clamp(94px,29vw,126px);height:100%;
+  display:grid;place-items:center;
+}
+.scard-art img{
+  max-width:100%;max-height:100%;object-fit:contain;
+  filter:drop-shadow(0 8px 16px #0000005c);
+}
+.scard-go{display:none;}
+
+/* ---------------- FOOTER ---------------- */
+.footer{justify-content:flex-start;color:#a1907f;}
+
+/* ---------------- MOBIL (Telegram) ---------------- */
+@media(max-width:700px){
+  .topbar{
+    height:auto;min-height:56px;
+    padding:max(0px,env(safe-area-inset-top)) 14px 0;
+  }
+  .brand-word{height:26px;}
+  .help-pill{height:36px;padding:0 13px 0 5px;font-size:12px;}
+  .help-ic{width:25px;height:25px;}
+
+  #home{padding:12px 14px 0;}
+
+  .slider{height:clamp(148px,23dvh,196px);border-radius:20px;}
+  .slide{padding:14px;}
+  .slide-tx{max-width:66%;}
+  .slide-tx b{font-size:clamp(16px,4.7vw,21px);}
+  .slide-tx i{font-size:9.5px;line-height:1.3;max-width:146px;margin-top:5px;}
+  .slide-cta{height:26px;padding:0 11px;font-size:9.5px;margin-top:8px;}
+  .slide-art.art-3d{width:52%;}
+
+  .dash{flex:1 1 auto;min-height:0;gap:10px;margin-top:12px;}
+  .scard{
+    flex:1 1 0;min-height:96px;max-height:20dvh;
+    padding:12px 6px 12px 12px;gap:10px;border-radius:19px;
+  }
+  .scard-ic{width:42px;height:42px;border-radius:13px;}
+  .scard-tx b{font-size:15.5px;}
+  .scard-tx i{font-size:9.5px;}
+  .scard-art{width:clamp(92px,28vw,120px);}
+  .dots{padding:3px 7px;right:8px;bottom:8px;}
+
+  .footer{padding:8px 14px max(10px,env(safe-area-inset-bottom));font-size:10.5px;}
+}
