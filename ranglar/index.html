@@ -37,6 +37,8 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 .chip{display:flex;align-items:center;gap:5px;height:32px;padding:0 10px;border-radius:11px;
   background:#ffffff0a;border:1px solid var(--line2);font-size:13px;font-weight:900;color:var(--gold1);flex:0 0 auto}
 .chip img{width:17px;height:17px}
+.chip .stari{color:var(--gold1);font-size:15px;line-height:1}
+.winmeta{margin:10px 0 2px;font-size:13px;font-weight:900;color:var(--gold1)}
 .chip.lvl{color:var(--tx);border-color:var(--line)}
 
 /* ---------- stats qatori ---------- */
@@ -137,7 +139,7 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
   <header class="hd">
     <button class="back" id="backBtn" aria-label="Orqaga">&#8249;</button>
     <h1 id="title">One Ranglar</h1>
-    <div class="chip" id="coinChip"><img src="../assets/one-coin-small.svg" alt=""><b id="coinVal">0</b></div>
+    <div class="chip" id="starChip"><span class="stari">★</span><b id="starVal">0</b></div>
   </header>
 
   <div class="stats">
@@ -163,7 +165,7 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
     <div class="gate">
       <img src="../assets/one-coin-256.png" style="width:82px;height:82px">
       <b>Faqat Telegram ichida</b>
-      <p>Darajalar, yulduzlar va One coin Telegram hisobingizga bog'langan. O'yinni bot orqali oching.</p>
+      <p>Darajalar va yulduzlar Telegram hisobingizga bog'langan. O'yinni bot orqali oching.</p>
       <a class="btn" style="text-decoration:none" href="https://t.me/onesuperapp">Botni ochish</a>
     </div>
   </div>
@@ -196,7 +198,7 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
     <div class="confetti" id="winConfetti"></div>
     <div class="ptitle" id="winTitle">Barakalla!</div>
     <div class="stars" id="winStars"><i>★</i><i>★</i><i>★</i></div>
-    <div class="reward"><img src="../assets/one-coin-256.png" alt=""><span id="winCoins">+10</span></div>
+    <div class="winmeta" id="winMeta">—</div>
     <div class="psub" id="winSub">—</div>
     <button class="btn" id="winNext">Keyingi daraja</button>
     <button class="btn ghost mini" id="winMap" style="margin-top:8px">Darajalar xaritasi</button>
@@ -234,8 +236,8 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 'use strict';
 
 const API = 'https://one-coin.timaau90.workers.dev';
-const COINS_PER_BOTTLE = 50;
 const MAX_UNDO = 5;
+const EXTRA_PER_LEVEL = 1;   /* coin yo'q — darajada 1 marta bepul qo'shimcha shisha */
 
 const COLORS = [
   { c: '#E23E45', s: '●' }, { c: '#F2993D', s: '▲' }, { c: '#F4DE4C', s: '★' },
@@ -243,7 +245,6 @@ const COLORS = [
   { c: '#7B5CF0', s: '♥' }, { c: '#E0489B', s: '⬟' }, { c: '#8B5A2B', s: '☾' },
   { c: '#A8C22B', s: '✿' }, { c: '#C8D2DE', s: '✦' }, { c: '#5B4BD6', s: '✧' }
 ];
-const BAND_REWARD = [[1, 5, 10], [6, 30, 20], [31, 80, 30], [81, 140, 45], [141, 200, 60]];
 
 /* ---------------- darajalar ---------------- */
 let LEVELS = [];
@@ -253,10 +254,10 @@ const $ = (id) => document.getElementById(id);
 const el = {
   cv: $('cv'), stage: $('stage'), title: $('title'),
   stLevel: $('stLevel'), stMoves: $('stMoves'), stPar: $('stPar'), stUndo: $('stUndo'),
-  coinVal: $('coinVal'), toast: $('toast'),
+  starVal: $('starVal'), toast: $('toast'),
   mapSheet: $('mapSheet'), mapGrid: $('mapGrid'), mapSub: $('mapSub'), mapPlay: $('mapPlay'),
   introSheet: $('introSheet'), introTitle: $('introTitle'), introText: $('introText'), introStart: $('introStart'), introMascot: $('introMascot'),
-  winSheet: $('winSheet'), winStars: $('winStars'), winCoins: $('winCoins'), winSub: $('winSub'),
+  winSheet: $('winSheet'), winStars: $('winStars'), winMeta: $('winMeta'), winSub: $('winSub'),
   winNext: $('winNext'), winMap: $('winMap'), winTitle: $('winTitle'), winConfetti: $('winConfetti'),
   finalSheet: $('finalSheet'), finalSub: $('finalSub'), finalMap: $('finalMap'),
   boardSheet: $('boardSheet'), boardList: $('boardList'), boardClose: $('boardClose'),
@@ -265,9 +266,9 @@ const el = {
 };
 
 const G = {
-  init: '', coins: 0, done: {}, stars: {}, unlockedMax: 1,
+  init: '', done: {}, stars: {}, unlockedMax: 1,
   idx: 0, level: null, bottles: [], locked: [], frozen: [], hidden: [],
-  free: false, sel: -1, moves: 0, undos: MAX_UNDO, extra: false,
+  free: false, sel: -1, moves: 0, undos: MAX_UNDO, extra: 0,
   stack: [], seq: [], anim: null, hint: null, particles: [], busy: false,
   layout: null, t: 0, started: false
 };
@@ -702,6 +703,7 @@ function loadLevel(idx) {
   (lv.hidden || []).forEach((h) => { if (G.hiddenSet[h[0]]) G.hiddenSet[h[0]].add(h[1]); });
   G.free = false; G.sel = -1; G.moves = 0; G.undos = MAX_UNDO; G.extra = false;
   G.stack = []; G.seq = []; G.anim = null; G.hint = null; G.busy = false; G.particles = [];
+  updateStars();
   G.started = false;
   el.stLevel.textContent = lv.id;
   el.stPar.textContent = lv.par;
@@ -716,7 +718,7 @@ function loadLevel(idx) {
 
 function updateToolbar() {
   el.undoBtn.disabled = G.undos <= 0 || !G.stack.length;
-  el.bottleBtn.disabled = G.extra || G.coins < COINS_PER_BOTTLE || won();
+  el.bottleBtn.disabled = G.extra >= EXTRA_PER_LEVEL || G.busy || won();
   el.restartBtn.disabled = false;
   el.hintBtn.disabled = false;
 }
@@ -842,7 +844,7 @@ el.undoBtn.addEventListener('click', () => {
 
 el.restartBtn.addEventListener('click', () => {
   if (G.busy) return;
-  G.undos = MAX_UNDO; G.extra = false;
+  G.undos = MAX_UNDO; G.extra = 0;
   loadLevel(G.idx);
   toast('Qaytadan boshlandi');
   haptic('light');
@@ -886,25 +888,17 @@ function hintMove() {
   return null;
 }
 
-el.bottleBtn.addEventListener('click', async () => {
-  if (G.extra || G.busy) return;
-  if (G.coins < COINS_PER_BOTTLE) { toast('One coin yetarli emas — ' + COINS_PER_BOTTLE + ' coin kerak'); return; }
-  el.bottleBtn.disabled = true;
-  const r = await api('/api/rang/bottle', { level: G.level.id });
-  if (r && r.ok) {
-    G.coins = r.balance;
-    el.coinVal.textContent = fmt(G.coins);
-    G.bottles.push([]);
-    G.hiddenSet.push(new Set());
-    G.extra = true;
-    G.layout = null;
-    resize(); draw();
-    toast('➕ Bo\'sh shisha qo\'shildi (−' + COINS_PER_BOTTLE + ' coin)');
-    haptic('success');
-  } else {
-    toast(r && r.code === 'notenough' ? 'Coin yetarli emas' : 'Xatolik — keyinroq urinib ko\'ring');
-    updateToolbar();
-  }
+el.bottleBtn.addEventListener('click', () => {
+  if (G.busy || won()) return;
+  if (G.extra >= EXTRA_PER_LEVEL) { toast('Bu darajada qo\'shimcha shisha ishlatilgan'); return; }
+  G.extra++;
+  G.bottles.push([]);
+  G.hiddenSet.push(new Set());
+  resize(); draw();
+  updateToolbar();
+  toast('➕ Bo\'sh shisha qo\'shildi (darajada 1 marta bepul)');
+  haptic('success');
+  sfx('select');
 });
 
 /* ---------------- yechim topuvchi (maslahat uchun) ---------------- */
@@ -967,11 +961,6 @@ function clientSolve(bottles, locked, frozen, free) {
 /* ---------------- yutuq ---------------- */
 const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
-function bandReward(level) {
-  for (const [a, b, r] of BAND_REWARD) if (level.id >= a && level.id <= b) return r;
-  return 10;
-}
-
 function starsFor(level, moves) {
   const par = level.par;
   if (moves <= par) return 3;
@@ -979,23 +968,29 @@ function starsFor(level, moves) {
   return 1;
 }
 
+function updateStars() {
+  const total = Object.values(G.stars).reduce((a, b) => a + b, 0);
+  if (el.starVal) el.starVal.textContent = total;
+}
+
 async function onWin() {
   if (G.busy) draw();
   sfx('win'); haptic('success');
   const stars = starsFor(G.level, G.moves);
-  const reward = bandReward(G.level) * (G.level.boss ? 2 : 1);
   G.done[G.level.id] = true;
   G.stars[G.level.id] = Math.max(G.stars[G.level.id] || 0, stars);
   G.unlockedMax = Math.max(G.unlockedMax, Math.min(LEVELS.length, G.level.id + 1));
+  updateStars();
 
   el.winStars.querySelectorAll('i').forEach((n, i) => {
     n.classList.remove('on');
     setTimeout(() => { n.classList.add('on'); sfx('star'); }, 180 + i * 180);
   });
-  el.winCoins.textContent = '+' + reward;
-  el.winSub.textContent = G.level.boss
-    ? '👑 Boss daraja — mukofot ikki barobar! Server tekshirishi bilan qo\'shiladi.'
-    : 'Server yurishlarni tekshirib, coinni qo\'shadi.';
+  el.winMeta.textContent = 'Yurishlar: ' + G.moves + ' · Maqsad: ' + G.level.par +
+    (G.level.boss ? ' · 👑 boss daraja' : '');
+  el.winSub.textContent = stars === 3 ? 'Maqsadga yetdingiz — 3 yulduz!'
+    : stars === 2 ? 'Yaxshi! 3 yulduz uchun ' + Math.max(0, G.moves - G.level.par) + ' yurish kam qildi.'
+    : 'O\'tildi. Keyingi safar kamroq yurish bilan 3 yulduz oling.';
   el.winTitle.textContent = G.level.id === LEVELS.length ? 'So\'nggi daraja!' : 'Barakalla!';
   el.winSheet.hidden = false;
   confetti(el.winConfetti);
@@ -1010,19 +1005,11 @@ async function onWin() {
     seq: G.seq
   });
   if (res && res.ok) {
-    G.coins = res.balance;
-    el.coinVal.textContent = fmt(G.coins);
-    if (res.reward) {
-      el.winCoins.textContent = '+' + res.reward;
-      el.winSub.textContent = res.first ? 'One coin balansingizga qo\'shildi!' : 'Bu daraja uchun coin allaqachon berilgan.';
-    }
-    if (res.stars && res.stars !== stars) {
-      G.stars[G.level.id] = Math.max(G.stars[G.level.id] || 0, res.stars);
-    }
+    if (res.stars) { G.stars[G.level.id] = Math.max(G.stars[G.level.id] || 0, res.stars); updateStars(); }
   } else if (res && res.code === 'verify') {
-    el.winSub.textContent = 'Yurishlar serverda tasdiqlanmadi — coin berilmadi.';
+    el.winSub.textContent = 'Yurishlar serverda tasdiqlanmadi — natija saqlanmadi.';
   } else if (res && (res.code === 'auth' || res.code === 'net')) {
-    el.winSub.textContent = 'Internet/Telegram aloqasi yo\'q — coin keyinroq qo\'shiladi.';
+    el.winSub.textContent = 'Aloqa yo\'q — natija keyinroq saqlanadi.';
   }
 }
 
@@ -1082,7 +1069,7 @@ function openMap() {
   const doneN = Object.keys(G.done).length;
   const starsN = Object.values(G.stars).reduce((a, b) => a + b, 0);
   el.mapSub.textContent = 'Tugatilgan: ' + doneN + ' / ' + LEVELS.length +
-    ' · Yulduzlar: ' + starsN + ' / ' + (LEVELS.length * 3) + ' · One coin: ' + fmt(G.coins);
+    ' · Yulduzlar: ' + starsN + ' / ' + (LEVELS.length * 3);
   el.mapSheet.hidden = false;
   el.mapSheet.querySelectorAll('.mnode').forEach((n) => {
     n.addEventListener('click', () => {
@@ -1106,7 +1093,7 @@ const TIPS = {
   2: 'Bo\'sh shisha — eng katta yordamchingiz. Undan foydalanib ranglarni bo\'shating.',
   3: 'Avval bitta rangni to\'liq yig\'ishga harakat qiling, keyin keyingisiga o\'ting.',
   4: 'Ustki qatlamlarni oldindan hisoblang: 3 yulduz uchun yurishlar soni maqsadga yaqin bo\'lsin.',
-  5: 'Bepul aylantirish tugadi — endi har bir daraja uchun One coin olasiz!',
+  5: '3 yulduz uchun yurishlarni tejang — maqsad raqamiga yaqin tugatsangiz 3 yulduz olasiz.',
   6: '6 rang — endi shishalar ko\'payadi. Bo\'sh joylarni tejab ishlating.',
   31: '8–9 rang: har bir yurishni oldindan o\'ylab qiling.',
   40: '❓ Yashirin qatlam: shisha ichidagi rang noma\'lum bo\'lishi mumkin. Ustiga chiqqanda ochiladi.',
@@ -1210,13 +1197,12 @@ async function boot() {
   const qs = new URLSearchParams(location.search);
   const me = await api('/api/rang/me', {});
   if (me && me.ok) {
-    G.coins = me.balance || 0;
-    el.coinVal.textContent = fmt(G.coins);
     (me.progress || []).forEach((r) => {
       G.done[r.level] = true;
       G.stars[r.level] = r.stars;
     });
     G.unlockedMax = Math.min(LEVELS.length, (Object.keys(G.done).length ? Math.max.apply(null, Object.keys(G.done).map(Number)) : 0) + 1);
+    updateStars();
   }
   const lvParam = qs.get('level');
   if (lvParam) {
