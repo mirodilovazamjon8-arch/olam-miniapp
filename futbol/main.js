@@ -1828,11 +1828,15 @@ const _fpsHook = () => {
 };
 setInterval(_fpsHook, 16);
 
+/* sinov: ?screen=online — onlayn ekranni darhol ochish */
+const OPEN_ONLINE = QS0.get('screen') === 'online';
+
 /* ---------------------------------------------------------------- start */
 resize();
 ui.boot.classList.add('off');
 mark('start');
 if (!NOLOOP) requestAnimationFrame(frame);
+if (OPEN_ONLINE) setTimeout(() => { try { openOnline(); } catch (e) { console.log('online open xato', e); } }, 60);
 
 function syncCam() {
   camera.position.set(camX, CAM.height, CAM.dist);
