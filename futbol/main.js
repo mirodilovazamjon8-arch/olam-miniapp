@@ -4,6 +4,8 @@
    Fizika, hisob va boshqaruv saqlangan.
    ===================================================================== */
 import * as THREE from '../assets/three.module.min.js';
+import { createMatch, stepMatch, applySnapshot, C as SC, EMPTY_INPUT } from './shared/sim.js';
+import { Net, defaultUrl } from './net.js';
 
 /* ---------------------------------------------------------------- utils */
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -807,7 +809,7 @@ const DIFF = {
 };
 
 const G = {
-  state: 'menu', diff: 'medium', charIndex: 0,
+  state: 'menu', diff: 'medium', charIndex: 0, mode: 'bot', side: 0, lastMode: 'bot',
   time: 90, golden: false,
   scoreP: 0, scoreB: 0,
   superCharge: 0, shake: 0, goalTimer: 0, slowmo: 0
@@ -865,15 +867,19 @@ function updHUD() {
 }
 
 function showScreen(name) {
-  [ui.home, ui.end, ui.pause].forEach(s => s.classList.remove('on'));
+  [ui.home, ui.end, ui.pause, el('online')].forEach(s => { if (s) s.classList.remove('on'); });
   if (name === 'home') ui.home.classList.add('on');
   if (name === 'end') ui.end.classList.add('on');
   if (name === 'pause') ui.pause.classList.add('on');
+  if (name === 'online') el('online').classList.add('on');
 }
 
 /* ---------------------------------------------------------------- oqim */
 function startMatch() {
   sfx.init();
+  G.mode = 'bot';
+  G.lastMode = 'bot';
+  netLeaveQuiet();
   G.scoreP = 0; G.scoreB = 0; G.time = 90; G.golden = false;
   G.superCharge = 0; G.shake = 0; G.state = 'play'; G.slowmo = 0;
   ui.stage.classList.add('on');
@@ -954,6 +960,332 @@ function endMatch() {
   ui.endSub.textContent = d > 0 ? "Zo'r o'yin!" : d === 0 ? "Oltin gol ham hal qilmadi." : "Yana urinib ko'r!";
   ui.end.classList.add('on');
   sfx.whistle();
+}
+
+
+/* =====================================================================
+   ONLAYN 1v1 — xona kodi, avtoritar server (shared/sim.js), prognoz
+   ===================================================================== */
+let net = null;
+let M = null;                 // onlayn match holati (shared sim)
+let oppDir = 0;
+let mySide = 0;
+let oppNick = 'Raqib';
+let snapPending = null;
+let netAcc = 0;
+let sendAt = 0;
+let lastDirSent = 9;
+let onlineActive = false;
+let netReady = false;
+
+const NETK = { TOKEN: 'one_futbol_token_v1', CODE: 'one_futbol_code_v1', NAME: 'one_name_v1' };
+
+function tgInitData() {
+  try {
+    if (window.ONE_TG && window.ONE_TG.initData) return window.ONE_TG.initData;
+  } catch (e) {}
+  try {
+    const t = tgApp();
+    if (t && t.initData) return t.initData;
+  } catch (e) {}
+  return '';
+}
+
+function profileName() {
+  try {
+    const saved = localStorage.getItem(NETK.NAME);
+    if (saved && saved.trim()) return saved.trim().slice(0, 16);
+  } catch (e) {}
+  const u = (() => { try { return window.ONE_TG ? window.ONE_TG.user() : null; } catch (e) { return null; } })();
+  if (u) return String(u.first_name || u.username || 'O\u2018yinchi').slice(0, 16);
+  return 'Mehmon';
+}
+
+function onlineStatus(text, kind) {
+  const elx = el('onStatus');
+  if (!elx) return;
+  elx.textContent = text || '';
+  elx.classList.toggle('bad', kind === 'bad');
+  elx.classList.toggle('ok', kind === 'ok');
+}
+
+function showOnlinePanel(which) {
+  const map = { choose: 'onChoose', wait: 'onWait', resume: 'onResume' };
+  Object.keys(map).forEach((k) => { const n = el(map[k]); if (n) n.hidden = (k !== which); });
+}
+
+function openOnline() {
+  ui.stage.classList.remove('on');
+  document.body.classList.remove('rotate');
+  showScreen('online');
+  G.state = 'menu';
+  onlineStatus('Serverga ulanmoqda\u2026');
+  showOnlinePanel('choose');
+  const savedCode = (() => { try { return localStorage.getItem(NETK.CODE) || ''; } catch (e) { return ''; } })();
+  const savedTok = (() => { try { return localStorage.getItem(NETK.TOKEN) || ''; } catch (e) { return ''; } })();
+  if (savedCode && savedTok) {
+    el('onResume').hidden = false;
+    showOnlinePanel('resume');
+  }
+  netConnect();
+}
+
+function netConnect() {
+  const url = defaultUrl();
+  if (!url) {
+    onlineStatus('Onlayn server manzili sozlanmagan', 'bad');
+    if (!el('online').classList.contains('on')) toast('Onlayn server sozlanmagan', 2600);
+    return;
+  }
+  if (net && (net.connected || net.state === 'connecting')) {
+    if (net.connected) { netReady = true; onlineStatus('Serverga ulandi', 'ok'); }
+    return;
+  }
+  netReady = false;
+  net = new Net(url, {
+    open: () => { onlineStatus('Serverga ulandi', 'ok'); netReady = true; },
+    welcome: () => { onlineStatus('Serverga ulandi', 'ok'); netReady = true; },
+    close: () => {
+      netReady = false;
+      if (onlineActive) {
+        onlineStatus('Ulanish uzildi \u2014 qayta ulanmoqda\u2026', 'bad');
+        net = null;
+        setTimeout(() => { if (onlineActive && !(net && net.connected)) netConnect(); }, 1500);
+      } else if (!el('online').classList.contains('on')) {
+        /* jim */
+      } else {
+        onlineStatus('Server bilan aloqa yo\u2019q', 'bad');
+      }
+    },
+    error: (e) => onNetError(e),
+    room: (m) => onRoom(m),
+    start: (m) => onStart(m),
+    snap: (sp) => { snapPending = sp; },
+    oppOff: () => { if (onlineActive) { showMsg('RAQIB UZILDI', '30 SONIYA KUTAMIZ'); } },
+    oppBack: () => { if (onlineActive) { hideMsg(); toast('Raqib qaytdi'); } },
+    oppLeft: () => { if (onlineActive) finishOnline('opp'); },
+    stop: () => {},
+    closed: () => {
+      onlineActive = false;
+      hideMsg();
+      ui.stage.classList.remove('on');
+      ui.superWrap.classList.remove('on');
+      showScreen('home');
+      document.body.classList.remove('rotate');
+      toast('O\u2019yin yopildi');
+    },
+    oppRematch: () => { toast('Raqib yana o\u2019ynashni xohlaydi'); }
+  });
+  net.connect(tgInitData(), profileName());
+}
+
+function onNetError(e) {
+  const map = {
+    notfound: 'Bunday kod topilmadi',
+    full: 'Xona to\u2019la (2 o\u2019yinchi)',
+    running: 'Bu xonada o\u2019yin ketmoqda',
+    limit: 'Juda ko\u2019p urinish \u2014 1 daqiqadan so\u2019ng',
+    badcode: 'Kod 4 xonali bo\u2019lishi kerak',
+    auth: 'Telegram orqali kiring',
+    noconn: 'Serverga ulanib bo\u2019lmadi',
+    neterr: 'Server bilan aloqa yo\u2019q',
+    notoken: 'Sessiya eskirgan',
+    noroom: 'Xona yopilgan',
+    inroom: 'Siz allaqachon xonadasiz',
+    nocode: 'Kod yaratilmadi, qayta urinib ko\u2019ring'
+  };
+  let text = map[e.code] || 'Xatolik: ' + (e.code || '?');
+  if (e.code === 'limit' && e.wait) text = 'Juda ko\u2019p urinish \u2014 ' + e.wait + ' soniyadan so\u2019ng';
+  if (e.code === 'notfound' && e.left != null) text += ' \u00b7 ' + e.left + ' urinish qoldi';
+  onlineStatus(text, 'bad');
+  if (!el('online').classList.contains('on')) toast(text, 2600);
+}
+
+function onRoom(m) {
+  onlineStatus(m.resumed ? 'O\u2019yin tiklandi' : 'Serverga ulandi', 'ok');
+  if (m.waiting) {
+    showOnlinePanel('wait');
+    el('roomCode').textContent = m.code;
+  }
+}
+
+function onStart(payload) {
+  startOnline(payload);
+}
+
+function startOnline(payload) {
+  sfx.init();
+  mySide = payload.side | 0;
+  oppNick = payload.oppName || 'Raqib';
+  M = createMatch({});
+  snapPending = null;
+  netAcc = 0; sendAt = 0; lastDirSent = 9;
+  oppDir = 0;
+  onlineActive = true;
+  G.mode = 'online';
+  G.lastMode = 'online';
+  G.state = 'play';
+  G.slowmo = 0; G.shake = 0;
+  G.scoreP = 0; G.scoreB = 0; G.time = SC.MATCH_TIME; G.golden = false; G.superCharge = 0;
+
+  if (player) { world.remove(player.rig.root); world.remove(bot.rig.root); players.length = 0; }
+  player = makePlayer(CHARS[G.charIndex], -1);
+  bot = makePlayer(CHARS[(G.charIndex + 3) % CHARS.length], 1);
+  bot.isBot = false;
+
+  const mine = profileName();
+  ui.nameP.textContent = (mySide === 0 ? mine : oppNick).toUpperCase().slice(0, 12);
+  ui.nameB.textContent = (mySide === 1 ? mine : oppNick).toUpperCase().slice(0, 12);
+
+  showScreen('none');
+  ui.stage.classList.add('on');
+  ui.superWrap.classList.add('on');
+  document.body.classList.toggle('rotate', window.innerHeight > window.innerWidth);
+  hudCache = '';
+  updHUD();
+  setTimeout(resize, 30);
+  sfx.whistle();
+  toast('Raqib: ' + oppNick);
+  haptic('medium');
+}
+
+function handleNetEvent(e) {
+  switch (e.e) {
+    case 'kick': {
+      const who = e.s === 0 ? player : bot;
+      if (e.high) who.anim.high = 1; else who.anim.kick = 1;
+      burst(sparks, e.x || ball.x, e.y || ball.y, e.sup ? 16 : 10, 2.6, 2.6);
+      if (e.sup) { sfx.superShot(); G.shake = Math.max(G.shake, 0.5); }
+      else sfx.kick(e.high ? 1.2 : 1);
+      if (e.s === mySide) haptic(e.high ? 'medium' : 'light');
+      break;
+    }
+    case 'head':
+      sfx.head();
+      burst(sparks, e.x || ball.x, e.y || ball.y, 6, 2.2, 2.0);
+      break;
+    case 'jump':
+      if (e.s === mySide) sfx.jump();
+      break;
+    case 'land':
+      burst(dust, e.x || 0, 0.15, 6, 1.6, 1.4);
+      break;
+    case 'bounce':
+      burst(dust, e.x || 0, 0.12, 4, 1.2, 1.0);
+      break;
+    case 'post':
+      sfx.noise(0.05, 0.1, 800, 1);
+      break;
+    case 'bar':
+      sfx.tone(700, 0.09, 'square', 0.11, -300);
+      break;
+    case 'goal': {
+      const mineGoal = e.s === mySide;
+      G.scoreP = e.score[0]; G.scoreB = e.score[1];
+      (e.s === 0 ? player : bot).anim.celeb = 2.4;
+      (e.s === 0 ? bot : player).anim.sad = 2.4;
+      G.shake = 1; G.slowmo = 0.42; crowdBoost = 1;
+      goals.forEach((g) => { g.wob = 1; });
+      spawnConfetti();
+      sfx.goal();
+      haptic(mineGoal ? 'goal' : 'medium');
+      showMsg('GOL!', (e.s === 0 ? ui.nameP.textContent : ui.nameB.textContent) + ' URDI');
+      break;
+    }
+    case 'golden':
+      showMsg('OLTIN GOL', 'KIM BIRINCHI URSA \u2014 O\u2019SHA YUTADI');
+      setTimeout(hideMsg, 1900);
+      sfx.whistle();
+      break;
+    case 'kickoff':
+      hideMsg();
+      break;
+    case 'end':
+      G.scoreP = e.score[0]; G.scoreB = e.score[1];
+      finishOnline('end');
+      break;
+    default: break;
+  }
+}
+
+function finishOnline(reason) {
+  onlineActive = false;
+  hideMsg();
+  ui.stage.classList.remove('on');
+  ui.superWrap.classList.remove('on');
+  document.body.classList.remove('rotate');
+  G.state = 'over';
+  G.mode = 'bot';
+  const d = G.scoreP - G.scoreB;
+  ui.endTitle.textContent = reason === 'opp' ? 'Raqib chiqdi' : (d > 0 ? "G'alaba! 🏆" : d === 0 ? 'Durang' : "Mag'lubiyat");
+  ui.endTitle.style.color = reason === 'opp' ? '#f0d3ac' : (d > 0 ? '#7cf5c0' : d === 0 ? '#f0d3ac' : '#ff8f8f');
+  ui.endScore.textContent = G.scoreP + ' : ' + G.scoreB;
+  ui.endSub.textContent = reason === 'opp' ? 'Raqib o\u2019yinni tark etdi.' : (d > 0 ? "Zo'r o'yin!" : d === 0 ? "Oltin gol ham hal qilmadi." : "Yana urinib ko'r!");
+  ui.againBtn.textContent = reason === 'opp' ? 'Yangi xona' : 'Yana o\u2019ynash';
+  ui.end.classList.add('on');
+  sfx.whistle();
+}
+
+function netLeaveQuiet() {
+  if (net && net.connected) { try { net.leave(); } catch (e) {} }
+  onlineActive = false;
+}
+
+/* onlayn kadr: lokal prognoz + server tuzatishi */
+function onlineFrame(dt) {
+  if (!M) return;
+  const dir = (held.right ? 1 : 0) + (held.left ? -1 : 0);
+
+  if (snapPending) {
+    const sp = snapPending; snapPending = null;
+    G.scoreP = sp.sc[0]; G.scoreB = sp.sc[1];
+    G.time = sp.x; G.golden = !!sp.g;
+    G.superCharge = sp.su[mySide] || 0;
+    G.state = sp.s === 'goal' ? 'goal' : sp.s === 'end' ? 'over' : 'play';
+    oppDir = sp.in && sp.in[1 - mySide] ? sp.in[1 - mySide].dir : 0;
+    applySnapshot(M, sp);
+    (sp.ev || []).forEach(handleNetEvent);
+  }
+
+  /* lokal prognoz — faqat o'yin ketayotganda */
+  if (M.state === 'play' || M.state === 'goal') {
+    const myIn = { dir: dir, k: 0, h: 0, j: 0 };
+    const opIn = { dir: oppDir, k: 0, h: 0, j: 0 };
+    const inputs = mySide === 0 ? [myIn, opIn] : [opIn, myIn];
+    netAcc += dt;
+    let steps = 0;
+    while (netAcc >= SC.FIXED && steps < 8) { stepMatch(M, inputs); netAcc -= SC.FIXED; steps++; }
+    if (steps >= 8) netAcc = 0;
+  } else netAcc = 0;
+
+  /* input yuborish (30 Hz yoki yo'nalish o'zgarganda) */
+  sendAt += dt;
+  if (net && net.connected && (sendAt >= 0.033 || dir !== lastDirSent)) {
+    net.input(dir, 0, 0, 0);
+    lastDirSent = dir;
+    sendAt = 0;
+  }
+
+  /* ko'rinishga ko'chirish */
+  const v0 = M.players[0], v1 = M.players[1];
+  player.x = v0.x; player.y = v0.y; player.vx = v0.vx; player.onGround = v0.onGround;
+  bot.x = v1.x; bot.y = v1.y; bot.vx = v1.vx; bot.onGround = v1.onGround;
+  ball.x = M.ball.x; ball.y = M.ball.y; ball.vx = M.ball.vx; ball.vy = M.ball.vy;
+  player.facing = 1; bot.facing = -1;
+  posePlayer(player, dt); placePlayer(player);
+  posePlayer(bot, dt); placePlayer(bot);
+}
+
+function onlineKick(high) {
+  if (!net || !net.connected) return;
+  net.input((held.right ? 1 : 0) + (held.left ? -1 : 0), high ? 0 : 1, high ? 1 : 0, 0);
+  if (player) { if (high) (mySide === 0 ? player : bot).anim.high = 1; else (mySide === 0 ? player : bot).anim.kick = 1; }
+}
+
+function onlineJump() {
+  if (!net || !net.connected) return;
+  net.input((held.right ? 1 : 0) + (held.left ? -1 : 0), 0, 0, 1);
+  sfx.jump();
 }
 
 /* ---------------------------------------------------------------- fizika */
@@ -1137,7 +1469,11 @@ function frame(now) {
 
   const t = now / 1000;
 
-  if (G.state === 'play' || G.state === 'goal') {
+  if (G.mode === 'online') {
+    onlineFrame(dt);
+    hudTick += dt;
+    if (hudTick > 0.1) { hudTick = 0; updHUD(); }
+  } else if (G.state === 'play' || G.state === 'goal') {
     if (G.state === 'play' && !G.golden) {
       G.time -= dt;
       G.superCharge = Math.min(100, G.superCharge + dt * 9);
@@ -1182,7 +1518,7 @@ function frame(now) {
   camY = lerp(camY, clamp(CAM.look + (ball.y - 1) * 0.12, CAM.look, 4.1), Math.min(1, dt * 2.2));
   camera.lookAt(ball.x * 0.06, camY, 0);
 
-  if (G.state === 'goal') {
+  if (G.mode !== 'online' && G.state === 'goal') {
     G.goalTimer -= dt;
     if (G.goalTimer <= 1.0 && ui.msg.classList.contains('on')) hideMsg();
     if (G.goalTimer <= 0) {
@@ -1275,17 +1611,27 @@ function bindTap(id, fn) {
   b.addEventListener('pointercancel', up);
   b.addEventListener('pointerleave', up);
 }
-bindTap('btnK', () => { if (G.state === 'play' && player) tryKick(player, false); });
-bindTap('btnH', () => { if (G.state === 'play' && player) tryKick(player, true); });
-bindTap('btnJ', () => { if (G.state === 'play' && player) doJump(player); });
+bindTap('btnK', () => {
+  if (G.mode === 'online') { if (G.state === 'play') onlineKick(false); return; }
+  if (G.state === 'play' && player) tryKick(player, false);
+});
+bindTap('btnH', () => {
+  if (G.mode === 'online') { if (G.state === 'play') onlineKick(true); return; }
+  if (G.state === 'play' && player) tryKick(player, true);
+});
+bindTap('btnJ', () => {
+  if (G.mode === 'online') { if (G.state === 'play') onlineJump(); return; }
+  if (G.state === 'play' && player) doJump(player);
+});
 
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') held.left = true;
   if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') held.right = true;
-  if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { if (G.state === 'play' && player) doJump(player); }
-  if (e.key === 'j' || e.key === 'J' || e.key === 'z' || e.key === 'Z') { if (G.state === 'play' && player) tryKick(player, false); }
-  if (e.key === 'k' || e.key === 'K' || e.key === 'x' || e.key === 'X') { if (G.state === 'play' && player) tryKick(player, true); }
+  const on2 = G.mode === 'online';
+  if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { if (G.state === 'play') { if (on2) onlineJump(); else if (player) doJump(player); } }
+  if (e.key === 'j' || e.key === 'J' || e.key === 'z' || e.key === 'Z') { if (G.state === 'play') { if (on2) onlineKick(false); else if (player) tryKick(player, false); } }
+  if (e.key === 'k' || e.key === 'K' || e.key === 'x' || e.key === 'X') { if (G.state === 'play') { if (on2) onlineKick(true); else if (player) tryKick(player, true); } }
 });
 window.addEventListener('keyup', (e) => {
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') held.left = false;
@@ -1343,13 +1689,75 @@ ui.diffs.addEventListener('click', (e) => {
 });
 
 el('modeFriend').addEventListener('click', () => {
-  sfx.init(); sfx.ui();
-  toast('Do\u2019st bilan onlayn rejim 2-qadamda qo\u2019shiladi');
+  sfx.init(); sfx.ui(); haptic('tap');
+  openOnline();
+});
+
+/* ---------- onlayn ekran tugmalari ---------- */
+el('onlineBack').addEventListener('click', () => {
+  if (net && net.connected) net.leave();
+  onlineActive = false;
+  showScreen('home');
+});
+
+el('btnCreate').addEventListener('click', () => {
+  haptic('tap'); sfx.ui();
+  if (!netReady) { netConnect(); onlineStatus('Ulanmoqda…, qayta bosing', 'bad'); return; }
+  onlineStatus('Xona yaratilmoqda…');
+  net.create();
+});
+
+el('btnJoin').addEventListener('click', () => {
+  haptic('tap'); sfx.ui();
+  const code = (el('codeIn').value || '').replace(/\D/g, '');
+  if (code.length !== 4) { onlineStatus('Kod 4 xonali bo\u2019lishi kerak', 'bad'); return; }
+  if (!netReady) { netConnect(); onlineStatus('Ulanmoqda…, qayta bosing', 'bad'); return; }
+  onlineStatus('Xonaga kirilmoqda…');
+  net.join(code);
+});
+
+el('codeIn').addEventListener('input', (e) => {
+  const v = (e.target.value || '').replace(/\D/g, '').slice(0, 4);
+  e.target.value = v;
+  if (v.length === 4) { try { el('codeIn').blur(); } catch (err) {} }
+});
+
+el('btnCopy').addEventListener('click', () => {
+  const code = el('roomCode').textContent;
   haptic('tap');
+  const done = () => toast('Kod nusxalandi: ' + code);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, done);
+    else done();
+  } catch (e) { done(); }
+});
+
+el('btnCancel').addEventListener('click', () => {
+  if (net && net.connected) net.leave();
+  showOnlinePanel('choose');
+  onlineStatus('Bekor qilindi');
+});
+
+el('btnResume').addEventListener('click', () => {
+  const tok = (() => { try { return localStorage.getItem(NETK.TOKEN) || ''; } catch (e) { return ''; } })();
+  if (!tok) { showOnlinePanel('choose'); return; }
+  netConnect();
+  setTimeout(() => { if (net) net.send({ t: 'resume', token: tok }); }, 400);
+  onlineStatus('Tiklanmoqda…');
 });
 
 ui.playBtn.addEventListener('click', () => { sfx.init(); startMatch(); });
-ui.againBtn.addEventListener('click', () => { startMatch(); });
+ui.againBtn.addEventListener('click', () => {
+  if (G.lastMode === 'online' && net && net.connected) {
+    ui.end.classList.remove('on');
+    onlineActive = true;
+    onlineStatus('Yangi o’yin kutilmoqda…');
+    net.rematch();
+    toast('Raqib javobi kutilmoqda…');
+    return;
+  }
+  startMatch();
+});
 ui.menuBtn.addEventListener('click', () => {
   G.state = 'menu';
   ui.stage.classList.remove('on'); ui.superWrap.classList.remove('on');
@@ -1358,6 +1766,7 @@ ui.menuBtn.addEventListener('click', () => {
 });
 ui.pauseBtn.addEventListener('click', () => {
   if (G.state !== 'play') return;
+  if (G.mode === 'online') { toast('Onlayn o\u2019yinda pauza yo\u2019q'); return; }
   G.state = 'pause'; ui.pause.classList.add('on');
 });
 ui.resumeBtn.addEventListener('click', () => { ui.pause.classList.remove('on'); G.state = 'play'; });
@@ -1451,6 +1860,34 @@ window.ONE_FUTBOL = {
   crowdBoost: () => crowdBoost,
   ballScreen: () => { syncCam(); const a = new THREE.Vector3(ball.x, ball.y - BALL_R, 0).project(camera), b = new THREE.Vector3(ball.x, ball.y + BALL_R, 0).project(camera); return +Math.abs(b.y - a.y).toFixed(4); },
   resize,
+  /* onlayn sinov uchun */
+  online: {
+    open: () => openOnline(),
+    connect: () => netConnect(),
+    create: () => (net ? net.create() : false),
+    join: (c) => (net ? net.join(c) : false),
+    resume: () => { try { return net && net.send({ t: 'resume', token: localStorage.getItem(NETK.TOKEN) || '' }); } catch (e) { return false; } },
+    leave: () => (net ? net.leave() : false),
+    rematch: () => (net ? net.rematch() : false),
+    kick: (high) => onlineKick(!!high),
+    jump: () => onlineJump(),
+    tick: (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) onlineFrame(dt); },
+    status: () => (el('onStatus') ? el('onStatus').textContent : ''),
+    panel: () => ['onChoose', 'onWait', 'onResume'].filter((id) => el(id) && !el(id).hidden).join(','),
+    code: () => (el('roomCode') ? el('roomCode').textContent : ''),
+    setCode: (c) => { if (el('codeIn')) el('codeIn').value = c; },
+    click: (id) => { const n = el(id); if (n) n.click(); return !!n; },
+    info: () => ({
+      mode: G.mode, side: mySide, active: onlineActive, ready: netReady,
+      rtt: net ? net.rtt : -1, net: net ? net.state : 'none',
+      hasM: !!M, score: [G.scoreP, G.scoreB], time: +G.time.toFixed(1),
+      mstate: M ? M.state : 'none', golden: !!G.golden,
+      ball: M ? [+M.ball.x.toFixed(2), +M.ball.y.toFixed(2)] : null,
+      p: M ? M.players.map((x) => [+x.x.toFixed(2), +x.y.toFixed(2)]) : null,
+      panel: ['onChoose', 'onWait', 'onResume'].filter((id) => el(id) && !el(id).hidden).join(','),
+      stage: ui.stage.classList.contains('on')
+    })
+  },
   get player() { return player; }, get bot() { return bot; },
   get faces() { return [player, bot].map(p => Math.round(p.rig.root.rotation.y * 1000) / 1000); },
   get stats() {

@@ -212,6 +212,41 @@ body.rotate #stage{
 @keyframes load{to{transform:translateX(180%)}}
 #boot.off{display:none}
 </style>
+
+<style>
+/* ---------- ONLAYN XONA ---------- */
+#online{padding-top:calc(env(safe-area-inset-top) + 8px)}
+.on-title{font-size:17px;font-weight:900}
+.on-status{margin:2px 0 12px;font-size:11px;font-weight:700;color:#cdb49c;letter-spacing:.2px}
+.on-status.bad{color:#ff9d8a}
+.on-status.ok{color:#7cf5c0}
+#onChoose,#onWait,#onResume{display:flex;flex-direction:column;gap:12px}
+.on-or{position:relative;text-align:center;margin:2px 0}
+.on-or::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#a0673a44}
+.on-or span{position:relative;padding:0 10px;background:#150c07;font-size:10.5px;font-weight:800;letter-spacing:1.4px;color:#b79a7e;text-transform:uppercase}
+.on-join{display:flex;gap:10px;align-items:stretch}
+#codeIn{flex:1;min-width:0;text-align:center;font-family:inherit;font-size:26px;font-weight:900;letter-spacing:12px;
+  padding:12px 6px 12px 18px;border-radius:16px;background:#1d1108;color:#fff6e8;
+  border:1px solid #a0673a66;outline:none}
+#codeIn::placeholder{color:#6b5642;letter-spacing:12px}
+#codeIn:focus{border-color:#e9c08a99;box-shadow:0 0 0 3px #e0ad8422}
+.on-join-btn{flex:0 0 auto;min-width:104px;padding:0 14px;height:auto}
+.on-hint{font-size:11.5px;line-height:1.35;color:#a8907a}
+.on-hint b{color:#e9c08a}
+.on-lbl{font-size:10px;font-weight:900;letter-spacing:2.4px;color:#c9a081}
+.on-code{font-size:52px;font-weight:900;letter-spacing:14px;text-align:center;color:#fff6e8;
+  padding:10px 0 12px 14px;border-radius:20px;background:linear-gradient(150deg,#2b1a10,#1a100a);
+  border:1px solid #c08a5666;box-shadow:inset 0 1px 0 #ffffff12;font-variant-numeric:tabular-nums}
+.on-search{display:flex;align-items:center;justify-content:center;gap:9px;font-size:12.5px;font-weight:800;color:#cdb49c;padding:6px 0}
+.on-search i{width:14px;height:14px;border-radius:50%;border:2px solid #e9c08a55;border-top-color:#e9c08a;animation:onspin .8s linear infinite;display:block}
+@keyframes onspin{to{transform:rotate(360deg)}}
+.btn-sm{pointer-events:auto;width:100%;padding:14px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:900;
+  color:#2a1708;background:linear-gradient(160deg,#f4d9b6,#d9a870);border:1px solid #f0cfa8;
+  box-shadow:0 8px 20px #0000004d, inset 0 1px 0 #ffffff8c}
+.btn-sm:active{transform:scale(.97)}
+.btn-sm.ghost{color:#f0dbc4;background:#ffffff0d;border-color:#c08a5659;box-shadow:none}
+.on-code.big{font-size:56px}
+</style>
 </head>
 <body>
 
@@ -276,10 +311,10 @@ body.rotate #stage{
       <div class="m-tx"><b>Bot bilan</b><i>Oson · O'rta · Qiyin</i></div>
       <div class="m-go">›</div>
     </div>
-    <div class="mode soon" id="modeFriend">
-      <span class="tag">2-QADAM</span>
+    <div class="mode" id="modeFriend">
+      <span class="tag">ONLAYN</span>
       <div class="m-ic">👥</div>
-      <div class="m-tx"><b>Do'st bilan</b><i>Xona ochish · Kod kiritish (onlayn)</i></div>
+      <div class="m-tx"><b>Do'st bilan</b><i>Xona kodi bilan 1v1 (onlayn)</i></div>
       <div class="m-go">›</div>
     </div>
   </div>
@@ -300,6 +335,40 @@ body.rotate #stage{
 </div>
 
 <!-- ================= NATIJA ================= -->
+<!-- ============ ONLAYN: XONA ============ -->
+<div class="screen" id="online">
+  <div class="s-head">
+    <button class="back" id="onlineBack" aria-label="Orqaga">&#8249;</button>
+    <b class="on-title">Do'st bilan 1v1</b>
+  </div>
+
+  <div class="on-status" id="onStatus">Serverga ulanmoqda…</div>
+
+  <div id="onChoose">
+    <button class="btn-big" id="btnCreate">Xona yaratish</button>
+    <div class="on-or"><span>yoki kod bilan kirish</span></div>
+    <div class="on-join">
+      <input id="codeIn" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000" aria-label="Xona kodi">
+      <button class="btn-big on-join-btn" id="btnJoin">Kirish</button>
+    </div>
+    <div class="on-hint">Do'stingiz yaratgan xonaning <b>4 xonali kodi</b>ni kiriting.</div>
+  </div>
+
+  <div id="onWait" hidden>
+    <div class="on-lbl">XONA KODI</div>
+    <div class="on-code" id="roomCode">0000</div>
+    <button class="btn-sm" id="btnCopy">Kodni nusxalash</button>
+    <div class="on-search"><i></i>Raqib kutilmoqda…</div>
+    <button class="btn-sm ghost" id="btnCancel">Bekor qilish</button>
+  </div>
+
+  <div id="onResume" hidden>
+    <div class="on-lbl">DAVOM ETISH</div>
+    <div class="on-hint">Sizda tugallanmagan o'yin bor.</div>
+    <button class="btn-sm" id="btnResume">O'yinni tiklash</button>
+  </div>
+</div>
+
 <div class="screen" id="end">
   <div class="s-head">
     <div class="back" id="backEnd">‹</div>
