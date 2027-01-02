@@ -243,7 +243,7 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 (function () {
 'use strict';
 
-const API = 'https://one-coin.timaau90.workers.dev';
+const API = '/api/rang';   /* o'z serverimiz (Vercel funksiyasi) */
 const MAX_UNDO = 5;
 const EXTRA_PER_LEVEL = 1;   /* coin yo'q — darajada 1 marta bepul qo'shimcha shisha */
 
@@ -349,11 +349,11 @@ function sfx(kind, n) {
 }
 
 /* ---------------- api ---------------- */
-async function api(path, body) {
+async function api(action, body) {
   try {
-    const r = await fetch(API + path, {
+    const r = await fetch(API, {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(Object.assign({ initData: G.init }, body || {}))
+      body: JSON.stringify(Object.assign({ initData: G.init, action: action }, body || {}))
     });
     return await r.json();
   } catch (e) { return { ok: false, code: 'net' }; }
@@ -1004,7 +1004,7 @@ async function onWin() {
   confetti(el.winConfetti);
   draw();
 
-  const res = await api('/api/rang/complete', {
+  const res = await api('complete', {
     level: G.level.id,
     moves: G.moves,
     bottles: G.level.bottles,
@@ -1173,7 +1173,7 @@ function beginLevel(idx) {
 async function openBoard() {
   el.boardSheet.hidden = false;
   el.boardList.innerHTML = '<div class="psub">Yuklanmoqda…</div>';
-  const r = await api('/api/rang/leaderboard', {});
+  const r = await api('board');
   if (!r || !r.ok || !r.top) { el.boardList.innerHTML = '<div class="psub">Reyting yuklanmadi</div>'; return; }
   el.boardList.innerHTML = r.top.map((x, i) =>
     '<div class="rrow"><span class="pos ' + (i < 3 ? 'm' + (i + 1) : '') + '">' + (i + 1) + '</span>' +
@@ -1203,7 +1203,7 @@ async function boot() {
   }
   requestAnimationFrame(tick);
   const qs = new URLSearchParams(location.search);
-  const me = await api('/api/rang/me', {});
+  const me = await api('me');
   if (me && me.ok) {
     (me.progress || []).forEach((r) => {
       G.done[r.level] = true;
