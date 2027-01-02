@@ -26,6 +26,7 @@
       sheetSubTg: 'Telegram sizni shunday taniydi: {u}',
       sheetSubOld: 'Oldingi ism: {o}',
       sheetSubNew: "Ismingizni o'zgartirasizmi yoki shu ism bilan qolasizmi?",
+      sheetSubNote: "Maxfiylik va xavfsizlik yuzasidan so'rov: ismingizni almashtirasizmi yoki shunday qoldirasizmi? Bizning ilovamizda onlayn o'yinlarga kirsangiz, sizni shunday ko'rishadi.",
       keep: 'Shu ism bilan qolaman',
       keepOld: 'Eski ism bilan qolaman',
       change: "O'zgartirish",
@@ -50,6 +51,7 @@
       sheetSubTg: 'Telegram знает вас как: {u}',
       sheetSubOld: 'Прошлое имя: {o}',
       sheetSubNew: 'Изменить имя или остаться с этим?',
+      sheetSubNote: 'Запрос по приватности и безопасности: изменить имя или оставить как есть? В нашем приложении в онлайн-играх вас будут видеть именно так.',
       keep: 'Остаюсь с этим именем',
       keepOld: 'Оставить прошлое имя',
       change: 'Изменить',
@@ -74,6 +76,7 @@
       sheetSubTg: 'Telegram knows you as: {u}',
       sheetSubOld: 'Previous name: {o}',
       sheetSubNew: 'Change your name or keep this one?',
+      sheetSubNote: 'Privacy and security check: change your name or keep it as is? In our app, this is how other players will see you in online games.',
       keep: 'Keep this name',
       keepOld: 'Keep the old name',
       change: 'Change',
@@ -177,15 +180,10 @@
     if (el.nameCurrent) el.nameCurrent.textContent = fmt(t('now'), { n: display });
     if (el.input) el.input.placeholder = t('ph');
     if (el.sub) {
+      el.sub.textContent = t('sheetSubNote');
       if (detected && detected !== display) {
-        el.sub.textContent = fmt(t('sheetSubTg'), { u: detected }) + '. ' +
-          fmt(t('sheetSubOld'), { o: display }) + '. ' + t('sheetSubNew');
         el.keep.textContent = t('keepOld');
-      } else if (detected) {
-        el.sub.textContent = fmt(t('sheetSubTg'), { u: detected }) + '. ' + t('sheetSubNew');
-        el.keep.textContent = t('keep');
       } else {
-        el.sub.textContent = t('sheetSubNew');
         el.keep.textContent = t('keep');
       }
     }
