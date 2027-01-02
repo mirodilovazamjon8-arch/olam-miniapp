@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#170d07">
+<title>One Ranglar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800;900&display=swap" rel="stylesheet">
+<script src="/assets/tg.js"></script>
+<style>
+:root{
+  --bg:#170d07; --card:#241509; --line:#a0673a44; --line2:#c08a5666;
+  --gold1:#f8ddb8; --gold2:#d9a870; --tx:#fdf0de; --tx2:#b3937a; --tx3:#8c7057;
+  --ok:#7cf5c0; --bad:#ff9d8a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--tx);
+  font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;user-select:none}
+body{background:radial-gradient(120% 60% at 50% 0%, #331d10 0%, #1a0f08 45%, #100804 100%) fixed}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+
+#app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px)}
+
+/* ---------- sarlavha ---------- */
+.hd{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.back{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(160deg,var(--gold1),var(--gold2));color:#3a2110;font-size:21px;font-weight:900;
+  box-shadow:0 8px 18px #0000004d, inset 0 1px 0 #ffffff8c;text-decoration:none;line-height:1}
+.back:active{transform:scale(.95)}
+.hd h1{margin:0;font-size:18px;font-weight:900;letter-spacing:-.4px;flex:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{display:flex;align-items:center;gap:5px;height:32px;padding:0 10px;border-radius:11px;
+  background:#ffffff0a;border:1px solid var(--line2);font-size:13px;font-weight:900;color:var(--gold1);flex:0 0 auto}
+.chip img{width:17px;height:17px}
+.chip.lvl{color:var(--tx);border-color:var(--line)}
+
+/* ---------- stats qatori ---------- */
+.stats{display:flex;gap:6px;margin-bottom:6px}
+.stat{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:12px;
+  background:#ffffff08;border:1px solid #a0673a26}
+.stat b{font-size:14px;font-weight:900;color:var(--gold1);font-variant-numeric:tabular-nums}
+.stat span{font-size:8.5px;font-weight:800;letter-spacing:.5px;color:var(--tx3)}
+
+/* ---------- maydon ---------- */
+#stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#cv{display:block;width:100%;border-radius:20px;touch-action:manipulation}
+
+/* ---------- pastki tugmalar ---------- */
+.hud{display:flex;gap:6px;margin-top:8px;position:relative;z-index:1}
+.tool{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:14px;
+  background:linear-gradient(160deg,#2b1a10,#1a1009);border:1px solid var(--line);position:relative}
+.tool:active{transform:scale(.97)}
+.tool b{font-size:15px;line-height:1.1}
+.tool span{font-size:9px;font-weight:800;color:var(--tx2);letter-spacing:.2px}
+.tool i{position:absolute;top:3px;right:5px;font-size:9px;font-style:normal;font-weight:900;color:var(--gold1)}
+.tool:disabled{opacity:.4}
+.tool.gold{background:linear-gradient(160deg,var(--gold1),var(--gold2));border-color:#f0cfa8}
+.tool.gold b,.tool.gold span{color:#3a2110}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);z-index:40;
+  padding:10px 16px;border-radius:14px;background:#2b1a10ee;border:1px solid var(--line2);
+  font-size:12.5px;font-weight:800;color:var(--tx);opacity:0;transition:.22s;pointer-events:none;max-width:88vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- pastki varaqlar ---------- */
+.sheet{position:fixed;inset:0;z-index:80;background:#0b0604d9;backdrop-filter:blur(7px);
+  display:flex;align-items:flex-end;justify-content:center;animation:fadein .18s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.panel{width:100%;max-width:520px;max-height:92dvh;overflow:auto;border-radius:26px 26px 0 0;
+  padding:18px 16px calc(env(safe-area-inset-bottom) + 16px);
+  background:#1d1108;background-image:linear-gradient(170deg,#3a2513,#1d1108 55%,#150c06);
+  border:1px solid #f0cfa855;border-top-color:#f0cfa888;
+  animation:up .28s cubic-bezier(.2,.9,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.ptitle{font-size:19px;font-weight:900;letter-spacing:-.3px;color:var(--gold1);margin-bottom:2px}
+.psub{font-size:12px;color:var(--tx2);line-height:1.5;margin-bottom:14px}
+.btn{width:100%;min-height:50px;border-radius:16px;font-size:15px;font-weight:900;color:#3a2110;
+  background:linear-gradient(160deg,var(--gold1),var(--gold2));box-shadow:0 12px 24px #00000059, inset 0 1px 0 #ffffff8c;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:#ffffff0d;color:var(--tx);border:1px solid var(--line2);box-shadow:none}
+.btn.mini{min-height:42px;font-size:13.5px;border-radius:13px}
+
+/* ---------- xarita ---------- */
+.mapgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0 14px}
+.mnode{position:relative;aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;background:#ffffff08;border:1px solid #a0673a33;
+  font-size:12px;font-weight:900;color:var(--tx2)}
+.mnode.done{background:linear-gradient(160deg,#3b2a16,#241708);border-color:#f0cfa866;color:var(--gold1)}
+.mnode.next{background:linear-gradient(160deg,var(--gold1),var(--gold2));border-color:#fff3dc;color:#3a2110;
+  box-shadow:0 0 0 2px #f8ddb859, 0 8px 18px #00000066}
+.mnode.boss{border-color:#e062b488}
+.mnode.boss::after{content:'👑';position:absolute;top:-5px;right:-3px;font-size:10px}
+.mnode .st{font-size:7px;letter-spacing:-.5px;color:#ffd479}
+.mnode.next .st{color:#7a4a12}
+.bandlbl{grid-column:1/-1;font-size:10px;font-weight:900;letter-spacing:1.2px;color:var(--tx3);
+  text-transform:uppercase;margin:8px 0 2px}
+
+/* ---------- yutuq ---------- */
+.stars{display:flex;justify-content:center;gap:10px;margin:6px 0 10px;font-size:40px;line-height:1}
+.stars i{font-style:normal;opacity:.22;transform:scale(.85);transition:.3s}
+.stars i.on{opacity:1;transform:scale(1);filter:drop-shadow(0 0 14px #ffd47999)}
+.reward{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 14px;
+  font-size:22px;font-weight:900;color:#fff3dc;text-shadow:0 2px 0 #a86f22}
+.reward img{width:28px;height:28px}
+.mascot{width:96px;height:96px;margin:0 auto 4px;display:block}
+
+/* konfetti */
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:26px 26px 0 0}
+.confetti i{position:absolute;top:-14px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{0%{transform:translate3d(0,-20px,0) rotate(0)}100%{transform:translate3d(var(--dx,0),105vh,0) rotate(720deg)}}
+
+.rrow{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #a0673a26;font-size:13px}
+.rrow:last-child{border-bottom:0}
+.rrow .pos{width:22px;font-weight:900;color:var(--tx3);text-align:center}
+.rrow .pos.m1{color:#f5d17a}.rrow .pos.m2{color:#d8d8d8}.rrow .pos.m3{color:#d59c68}
+.rrow .nm{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .val{font-weight:900;color:var(--gold1);font-size:12px}
+
+/* ---------- sessiya boshi ---------- */
+.gate{padding:40px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.gate b{font-size:19px;font-weight:900}
+.gate p{margin:0;font-size:13px;line-height:1.5;color:var(--tx2);max-width:300px}
+.gate .btn{max-width:280px}
+.loading{padding:60px 0;text-align:center;color:var(--tx3);font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="hd">
+    <button class="back" id="backBtn" aria-label="Orqaga">&#8249;</button>
+    <h1 id="title">One Ranglar</h1>
+    <div class="chip" id="coinChip"><img src="../assets/one-coin-small.svg" alt=""><b id="coinVal">0</b></div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b id="stLevel">1</b><span>DARAJA</span></div>
+    <div class="stat"><b id="stMoves">0</b><span>YURISH</span></div>
+    <div class="stat"><b id="stPar">—</b><span>MAQSAD</span></div>
+    <div class="stat"><b id="stUndo">5</b><span>UNDO</span></div>
+  </div>
+
+  <div id="stage"><canvas id="cv"></canvas></div>
+
+  <div class="hud">
+    <button class="tool" id="undoBtn"><b>↩</b><span>Undo</span></button>
+    <button class="tool" id="restartBtn"><b>⟳</b><span>Qaytadan</span></button>
+    <button class="tool" id="hintBtn"><b>💡</b><span>Maslahat</span></button>
+    <button class="tool gold" id="bottleBtn"><b>🍶</b><span>+1 shisha</span><i>50</i></button>
+  </div>
+</div>
+
+<!-- Telegram tashqarisida -->
+<div class="sheet" id="gateSheet" hidden>
+  <div class="panel">
+    <div class="gate">
+      <img src="../assets/one-coin-256.png" style="width:82px;height:82px">
+      <b>Faqat Telegram ichida</b>
+      <p>Darajalar, yulduzlar va One coin Telegram hisobingizga bog'langan. O'yinni bot orqali oching.</p>
+      <a class="btn" style="text-decoration:none" href="https://t.me/onesuperapp">Botni ochish</a>
+    </div>
+  </div>
+</div>
+
+<!-- Darajalar xaritasi -->
+<div class="sheet" id="mapSheet" hidden>
+  <div class="panel">
+    <div class="ptitle" id="mapTitle">Darajalar</div>
+    <div class="psub" id="mapSub">—</div>
+    <div class="mapgrid" id="mapGrid"></div>
+    <button class="btn" id="mapPlay">Davom etish</button>
+    <button class="btn ghost mini" id="mapBoard" style="margin-top:8px">Reyting</button>
+  </div>
+</div>
+
+<!-- Bosqich tavsifi / tutorial -->
+<div class="sheet" id="introSheet" hidden>
+  <div class="panel">
+    <div id="introMascot"></div>
+    <div class="ptitle" id="introTitle">1-daraja</div>
+    <div class="psub" id="introText"></div>
+    <button class="btn" id="introStart">Boshlash</button>
+  </div>
+</div>
+
+<!-- Yutuq -->
+<div class="sheet" id="winSheet" hidden>
+  <div class="panel" style="position:relative;overflow:hidden">
+    <div class="confetti" id="winConfetti"></div>
+    <div class="ptitle" id="winTitle">Barakalla!</div>
+    <div class="stars" id="winStars"><i>★</i><i>★</i><i>★</i></div>
+    <div class="reward"><img src="../assets/one-coin-256.png" alt=""><span id="winCoins">+10</span></div>
+    <div class="psub" id="winSub">—</div>
+    <button class="btn" id="winNext">Keyingi daraja</button>
+    <button class="btn ghost mini" id="winMap" style="margin-top:8px">Darajalar xaritasi</button>
+  </div>
+</div>
+
+<!-- Hammasi tugadi -->
+<div class="sheet" id="finalSheet" hidden>
+  <div class="panel">
+    <div class="ptitle">Hammasi tugadi! 🏆</div>
+    <div class="psub" id="finalSub">—</div>
+    <button class="btn" id="finalMap">Darajalar xaritasi</button>
+  </div>
+</div>
+
+<!-- Reyting -->
+<div class="sheet" id="boardSheet" hidden>
+  <div class="panel">
+    <div class="ptitle">Reyting</div>
+    <div class="psub">Eng ko'p daraja tugatgan o'yinchilar</div>
+    <div id="boardList"></div>
+    <button class="btn ghost mini" id="boardClose" style="margin-top:12px">Yopish</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div class="loading" id="bootLoad" style="display:none">Yuklanmoqda…</div>
+
+<script id="levelsData" type="application/json">{"count":200,"levels":[{"id":1,"colors":3,"empties":2,"bottles":["aab","","cc","acc","bbba"],"locked":[],"frozen":[],"hidden":[],"par":4,"boss":false},{"id":2,"colors":3,"empties":2,"bottles":["ac","bbb","cc","c","aaab"],"locked":[],"frozen":[],"hidden":[],"par":4,"boss":false},{"id":3,"colors":3,"empties":2,"bottles":["ccca","bba","bb","caa",""],"locked":[],"frozen":[],"hidden":[],"par":6,"boss":false},{"id":4,"colors":4,"empties":2,"bottles":["abaa","","ccca","dddb","b","dcb"],"locked":[],"frozen":[],"hidden":[],"par":9,"boss":false},{"id":5,"colors":4,"empties":2,"bottles":["a","bbc","cca","ddc","ddab","ab"],"locked":[],"frozen":[],"hidden":[],"par":10,"boss":false},{"id":6,"colors":6,"empties":2,"bottles":["aad","cfe","cdac","dd","feba","e","fbf","bbce"],"locked":[],"frozen":[],"hidden":[],"par":16,"boss":false},{"id":7,"colors":6,"empties":2,"bottles":["aed","acb","cfad","dbc","eeb","ffa","d","ebcf"],"locked":[],"frozen":[],"hidden":[],"par":18,"boss":false},{"id":8,"colors":6,"empties":2,"bottles":["aacd","be","cabe","afb","eddc","cfbe","ff","d"],"locked":[],"frozen":[],"hidden":[],"par":20,"boss":false},{"id":9,"colors":6,"empties":2,"bottles":["dcfa","be","bfab","ddd","ecaf","ce","abfe","c"],"locked":[],"frozen":[],"hidden":[],"par":20,"boss":false},{"id":10,"colors":6,"empties":2,"bottles":["abef","bdea","ccc","dbfd","ea","edf","fabc",""],"locked":[],"frozen":[],"hidden":[],"par":20,"boss":true},{"id":11,"colors":6,"empties":2,"bottles":["aedf","bbb","ccaf","edb","edea","fa","","ccfd"],"locked":[],"frozen":[],"hidden":[],"par":16,"boss":false},{"id":12,"colors":6,"empties":2,"bottles":["aba","bed","cce","ddfc","","fece","adb","bfaf"],"locked":[],"frozen":[],"hidden":[],"par":18,"boss":false},{"id":13,"colors":6,"empties":2,"bottles":["be","fdaa","cacf","f","eadc","fcde","e","bbbd"],"locked":[],"frozen":[],"hidden":[],"par":19,"boss":false},{"id":14,"colors":6,"empties":2,"bottles":["aad","bbd","cd","aed","ac","fbec","efc","effb"],"locked":[],"frozen":[],"hidden":[],"par":20,"boss":false},{"id":15,"colors":6,"empties":2,"bottles":["","bebe","ccec","ddaf","afb","fc","bda","adef"],"locked":[],"frozen":[],"hidden":[],"par":20,"boss":false},{"id":16,"colors":6,"empties":2,"bottles":["ba","bdc","defd","d","eba","fecc","eab","ffca"],"locked":[],"frozen":[],"hidden":[],"par":23,"boss":false},{"id":17,"colors":6,"empties":2,"bottles":["aeda","cede","cec","dab","cf","dbf","a","bffb"],"locked":[],"frozen":[],"hidden":[],"par":23,"boss":false},{"id":18,"colors":7,"empties":2,"bottles":["aadg","dcb","ccbg","ec","fb","aa","geef","ddf","bfge"],"locked":[],"frozen":[],"hidden":[],"par":18,"boss":false},{"id":19,"colors":7,"empties":2,"bottles":["aaag","bcgb","c","dbac","eedb","fde","gdef","g","ffc"],"locked":[],"frozen":[],"hidden":[],"par":20,"boss":false},{"id":20,"colors":7,"empties":2,"bottles":["gg","fe","cfd","ddea","egbf","bcdb","e","agca","cbaf"],"locked":[],"frozen":[],"hidden":[],"par":25,"boss":true},{"id":21,"colors":7,"empties":2,"bottles":["aade","agbc","caef","ddg","efdc","fcb","ggb","","efb"],"locked":[],"frozen":[],"hidden":[],"par":20,"boss":false},{"id":22,"colors":7,"empties":2,"bottles":["aeb","","ebad","ddfd","aege","ffca","g","bccb","ggfc"],"locked":[],"frozen":[],"hidden":[],"par":20,"boss":false},{"id":23,"colors":7,"empties":2,"bottles":["d","dffe","ccf","aaca","eb","efe","ggg","dbgc","abbd"],"locked":[],"frozen":[],"hidden":[],"par":20,"boss":false},{"id":24,"colors":7,"empties":2,"bottles":["abfa","bbge","ccd","ddf","de","ege","ggfa","ba","ccf"],"locked":[],"frozen":[],"hidden":[],"par":20,"boss":false},{"id":25,"colors":7,"empties":2,"bottles":["acef","bda","cc","gag","fedb","fefd","gg","ebcb","ad"],"locked":[],"frozen":[],"hidden":[],"par":22,"boss":false},{"id":26,"colors":7,"empties":2,"bottles":["fdc","bbce","cdbd","ef","bg","ffa","gge","aca","gdea"],"locked":[],"frozen":[],"hidden":[],"par":24,"boss":false},{"id":27,"colors":7,"empties":2,"bottles":["ae","bbcd","cdcg","f","egac","fedf","gg","bfa","dabe"],"locked":[],"frozen":[],"hidden":[],"par":26,"boss":false},{"id":28,"colors":7,"empties":2,"bottles":["acd","bec","gfea","dacg","ed","fffg","gbb","be","cad"],"locked":[],"frozen":[],"hidden":[],"par":26,"boss":false},{"id":29,"colors":7,"empties":2,"bottles":["afc","bdc","dcag","ddeb","eeg","fac","gagf","bfb","e"],"locked":[],"frozen":[],"hidden":[],"par":27,"boss":false},{"id":30,"colors":7,"empties":2,"bottles":["aa","fgda","cbe","dge","efcf","beb","gac","df","gcbd"],"locked":[],"frozen":[],"hidden":[],"par":30,"boss":true},{"id":31,"colors":8,"empties":2,"bottles":["aagc","bbbd","cc","dd","eafe","gchd","gge","hhb","afef","hf"],"locked":[],"frozen":[],"hidden":[],"par":20,"boss":false},{"id":32,"colors":8,"empties":2,"bottles":["cfah","bbbe","cca","ah","eded","ffgd","bc","heh","ggga","fd"],"locked":[],"frozen":[],"hidden":[],"par":20,"boss":false},{"id":33,"colors":8,"empties":2,"bottles":["aa","dab","fgh","dbcc","eeec","a","gdgb","ehfh","cbf","gfhd"],"locked":[],"frozen":[],"hidden":[],"par":24,"boss":false},{"id":34,"colors":8,"empties":2,"bottles":["aa","bbgf","cegd","c","eeff","ceh","ghad","bdgh","hcb","fda"],"locked":[],"frozen":[],"hidden":[],"par":25,"boss":false},{"id":35,"colors":8,"empties":2,"bottles":["adcd","bbeh","ccgf","fag","egdc","fb","ged","hhe","bfh","aa"],"locked":[],"frozen":[],"hidden":[],"par":27,"boss":false},{"id":36,"colors":8,"empties":2,"bottles":["aaac","bbc","be","ddge","gheg","f","aed","hgch","fcd","fbfh"],"locked":[],"frozen":[],"hidden":[],"par":28,"boss":false},{"id":37,"colors":8,"empties":2,"bottles":["hee","bbhg","ca","ffbd","f","fhad","gbdc","cae","dac","gheg"],"locked":[],"frozen":[],"hidden":[],"par":28,"boss":false},{"id":38,"colors":8,"empties":2,"bottles":["afh","b","dgdb","ghc","ceaf","ffb","ggch","hed","eea","bacd"],"locked":[],"frozen":[],"hidden":[],"par":30,"boss":false},{"id":39,"colors":8,"empties":2,"bottles":["aee","bfcd","g","fbgd","egch","fadg","fhac","hh","baeb","cd"],"locked":[],"frozen":[],"hidden":[],"par":29,"boss":false},{"id":40,"colors":8,"empties":2,"bottles":["bbhf","edaf","ccf","bhdh","d","af","agac","ebgd","eegh","gc"],"locked":[],"frozen":[],"hidden":[[0,2],[7,0],[7,2],[8,0]],"par":30,"boss":true},{"id":41,"colors":8,"empties":2,"bottles":["d","bbb","cgeb","df","efe","fcc","ggdh","adhf","aagh","ehca"],"locked":[],"frozen":[],"hidden":[[4,1],[7,1],[8,2]],"par":24,"boss":false},{"id":42,"colors":8,"empties":2,"bottles":["aadb","gcad","ccd","gceb","ebh","fff","gg","hhfd","baeh","e"],"locked":[],"frozen":[],"hidden":[[1,2],[3,2],[5,0],[8,0]],"par":25,"boss":false},{"id":43,"colors":8,"empties":2,"bottles":["aeb","acec","cca","ddfh","edbh","fg","gggb","hefa","f","dbh"],"locked":[],"frozen":[],"hidden":[[1,2],[3,2],[5,0],[9,0]],"par":24,"boss":false},{"id":44,"colors":8,"empties":2,"bottles":["aad","e","cccg","ebh","eefb","g","ggfh","hhdf","adfd","bcab"],"locked":[],"frozen":[],"hidden":[[4,1],[6,2],[7,0],[9,2]],"par":25,"boss":false},{"id":45,"colors":8,"empties":2,"bottles":["agf","b","cceb","dhae","eebd","fff","gb","gadh","cdgh","hca"],"locked":[],"frozen":[],"hidden":[[2,0],[5,1],[9,1]],"par":27,"boss":false},{"id":46,"colors":8,"empties":2,"bottles":["hdg","gbh","cccd","d","egb","eef","gabf","hcaf","hbe","dafa"],"locked":[],"frozen":[],"hidden":[[4,0],[6,2],[7,2],[8,0],[9,0],[9,1],[9,2]],"par":29,"boss":false},{"id":47,"colors":8,"empties":2,"bottles":["bc","bbhd","cceg","dfe","eeb","fa","gcha","hhag","dfa","fdg"],"locked":[],"frozen":[],"hidden":[[0,0],[4,1],[5,0],[7,1]],"par":26,"boss":false},{"id":48,"colors":8,"empties":2,"bottles":["eafh","bbae","ccca","ddfg","egba","ecd","gd","hhfh","gfb",""],"locked":[],"frozen":[],"hidden":[[0,2],[1,1],[3,1],[4,0],[4,1],[4,2],[5,1],[8,1]],"par":25,"boss":false},{"id":49,"colors":8,"empties":2,"bottles":["acae","eh","dfg","bbfc","e","hgf","gaeg","hhb","dcdc","bdfa"],"locked":[],"frozen":[],"hidden":[[6,2]],"par":29,"boss":false},{"id":50,"colors":8,"empties":2,"bottles":["fgba","def","ccfd","hdc","eah","fhb","ggae","hged","b","abc"],"locked":[],"frozen":[],"hidden":[[5,0],[5,1],[6,0]],"par":29,"boss":true},{"id":51,"colors":8,"empties":2,"bottles":["afbh","bcge","cc","eb","edbd","afec","ggg","hdfh","fada","h"],"locked":[],"frozen":[],"hidden":[[2,0],[4,1],[7,2],[8,0],[8,1]],"par":27,"boss":false},{"id":52,"colors":8,"empties":2,"bottles":["abde","bded","cch","dhcg","f","fhbf","ggea","ah","gb","caef"],"locked":[],"frozen":[],"hidden":[[0,0],[0,1],[0,2],[1,0],[1,2],[3,0],[6,0],[8,0]],"par":28,"boss":false},{"id":53,"colors":8,"empties":2,"bottles":["ag","beae","cecc","dhfg","bbaa","fffd","gh","h","beh","ddcg"],"locked":[],"frozen":[],"hidden":[[2,0],[2,2],[9,1]],"par":30,"boss":false},{"id":54,"colors":8,"empties":2,"bottles":["ddbh","ahcf","cc","dbfe","ah","fage","ggf","hg","dacb","eeb"],"locked":[],"frozen":[],"hidden":[[0,1],[0,2],[2,0],[3,0],[6,1]],"par":30,"boss":false},{"id":55,"colors":8,"empties":2,"bottles":["aadf","bbgh","ccac","dhgf","eae","dfec","dh","","bfgh","gbe"],"locked":[],"frozen":[],"hidden":[[0,1],[1,0],[2,2],[3,0],[3,1],[5,0],[6,0],[8,2],[9,0]],"par":30,"boss":false},{"id":56,"colors":9,"empties":2,"bottles":["aaae","hdi","cebb","dhf","eedc","fi","gcfd","hgf","iga","cgib","bh"],"locked":[],"frozen":[],"hidden":[[0,0],[1,1],[3,1],[4,1],[6,2],[9,1]],"par":30,"boss":false},{"id":57,"colors":9,"empties":2,"bottles":["aab","bhe","ccdh","gada","iggf","ebf","gccf","eb","iiih","fd","deh"],"locked":[],"frozen":[],"hidden":[[0,0],[3,2],[4,1],[5,1]],"par":24,"boss":false},{"id":58,"colors":9,"empties":2,"bottles":["fcfa","bhhg","cdb","bgfc","egeb","efd","eh","cdi","ii","aai","dagh"],"locked":[],"frozen":[],"hidden":[[0,1],[3,0],[4,0],[7,0],[7,1]],"par":29,"boss":false},{"id":59,"colors":9,"empties":2,"bottles":["cgid","acha","dcb","dhag","eba","fbd","ghi","h","iif","gcfb","eeef"],"locked":[],"frozen":[],"hidden":[[0,1],[0,2],[2,1],[3,0],[6,0],[8,0],[9,0],[9,1],[10,0],[10,1]],"par":30,"boss":false},{"id":60,"colors":9,"empties":2,"bottles":["aage","bhcb","c","dec","ibai","ffhf","geg","eh","iihg","ddba","fdc"],"locked":[],"frozen":[],"hidden":[[0,0],[0,1],[0,2],[1,0],[1,1],[4,2],[5,0],[5,1],[8,2],[9,0]],"par":30,"boss":true},{"id":61,"colors":9,"empties":2,"bottles":["hac","bbi","cce","ddf","eebh","d","ggfb","hafg","iid","iceg","aafh"],"locked":[],"frozen":[],"hidden":[[1,1],[6,1],[7,1]],"par":23,"boss":false},{"id":62,"colors":9,"empties":2,"bottles":["fbe","bbi","gcaf","deda","gghf","fdei","ead","hh","iigb","cc","cha"],"locked":[],"frozen":[],"hidden":[[1,0],[2,2],[3,0],[4,0],[4,1],[4,2],[6,0],[6,1],[8,1],[10,0]],"par":28,"boss":false},{"id":63,"colors":9,"empties":2,"bottles":["abca","bhid","cfd","fag","eebf","agh","gcei","hhc","iige","fbd","d"],"locked":[],"frozen":[],"hidden":[[1,1],[1,2],[2,1],[3,0],[5,1],[6,0],[6,2],[7,1],[8,0],[8,2],[9,1]],"par":30,"boss":false},{"id":64,"colors":9,"empties":2,"bottles":["afhb","ia","hb","dbac","ee","ffbc","gged","hdah","iigf","cdgc","ei"],"locked":[],"frozen":[],"hidden":[[0,2],[5,2],[7,0],[7,2],[8,0],[9,0]],"par":28,"boss":false},{"id":65,"colors":9,"empties":2,"bottles":["adcb","bbfh","ei","ffb","eh","e","gggc","hdic","idci","heda","aagf"],"locked":[],"frozen":[],"hidden":[[0,0],[1,1],[1,2],[3,1],[6,1],[6,2],[10,0],[10,1]],"par":30,"boss":false},{"id":66,"colors":9,"empties":2,"bottles":["eeh","bh","abfd","aaei","bicf","fd","gghf","ddcc","ibg","hcai","ge"],"locked":[],"frozen":[],"hidden":[[2,0],[2,2],[3,2],[6,1],[7,1],[9,2]],"par":28,"boss":false},{"id":67,"colors":9,"empties":2,"bottles":["aae","bbb","edaf","hbfe","eafg","gd","gcd","hhci","iic","fh","gidc"],"locked":[],"frozen":[],"hidden":[[1,0],[2,0],[2,1],[2,2],[3,0],[4,0],[6,0],[6,1],[7,0],[7,2],[10,1]],"par":30,"boss":false},{"id":68,"colors":9,"empties":2,"bottles":["acb","bafc","cghi","dbb","eecf","fhhd","igi","ddhg","e","aae","fgi"],"locked":[],"frozen":[],"hidden":[[2,1],[4,2],[5,1],[7,2]],"par":30,"boss":false},{"id":69,"colors":9,"empties":2,"bottles":["ac","bbd","cc","dgih","eec","fdi","gghi","ffdb","egaf","hib","ahea"],"locked":[],"frozen":[],"hidden":[[0,0],[3,1],[3,2],[6,0],[6,2],[8,0],[9,0],[9,1],[10,0]],"par":40,"boss":false},{"id":70,"colors":9,"empties":2,"bottles":["aca","bdb","cag","igd","hid","ffi","ggbe","hhci","bce","fhd","feea"],"locked":[],"frozen":[],"hidden":[[0,0],[3,0],[3,1],[4,0],[6,1],[6,2],[7,1],[9,1],[10,2]],"par":30,"boss":true},{"id":71,"colors":9,"empties":2,"bottles":["adce","ifd","cbca","ddfg","eeib","c","ggb","aah","iib","ffe","hhhg"],"locked":[],"frozen":[],"hidden":[[0,1],[2,2],[3,2],[4,1],[6,0],[9,0],[10,2]],"par":22,"boss":false},{"id":72,"colors":9,"empties":2,"bottles":["aih","b","fagf","ddd","hh","gegc","aefi","bdbb","icai","fgeh","cce"],"locked":[],"frozen":[],"hidden":[[0,0],[2,0],[6,2],[7,2],[9,0]],"par":27,"boss":false},{"id":73,"colors":9,"empties":2,"bottles":["aih","bahd","ccf","ddi","eebg","fecf","aeag","hgbc","ii","dbfg","h"],"locked":[],"frozen":[],"hidden":[[2,0],[4,0],[4,1],[5,2],[7,1],[8,0],[9,0],[9,2]],"par":30,"boss":false},{"id":74,"colors":9,"empties":2,"bottles":["afc","f","ciag","d","ecgb","ffib","ghdb","hced","hai","geid","eahb"],"locked":[],"frozen":[],"hidden":[[0,1],[2,2],[4,0],[4,1],[5,0],[5,2],[10,1]],"par":30,"boss":false},{"id":75,"colors":9,"empties":2,"bottles":["aeh","ggch","cdcg","dad","eehb","ff","iif","ba","iihc","ebbd","fga"],"locked":[],"frozen":[],"hidden":[[0,1],[2,0],[2,2],[4,0],[5,0],[6,0],[9,1],[9,2]],"par":28,"boss":false},{"id":76,"colors":9,"empties":2,"bottles":["ah","bbdf","cc","dae","edeg","fcbf","di","heb","igha","gifc","giha"],"locked":[],"frozen":[],"hidden":[[4,0],[5,2],[6,0],[7,1]],"par":30,"boss":false},{"id":77,"colors":9,"empties":2,"bottles":["aaic","befg","ccih","dedb","de","fcdb","gai","hffg","e","bha","hgi"],"locked":[],"frozen":[],"hidden":[[1,0],[1,1],[2,0],[2,1],[3,0],[3,1],[3,2],[5,0],[5,1],[7,1],[7,2],[10,0],[10,1]],"par":30,"boss":false},{"id":78,"colors":9,"empties":2,"bottles":["abd","bie","ccg","ddai","ed","ffhc","gfi","hggh","beah","bf","caei"],"locked":[],"frozen":[],"hidden":[[0,0],[3,0],[3,1],[4,0],[5,0],[6,0],[7,0],[7,1],[9,0],[10,0],[10,1]],"par":30,"boss":false},{"id":79,"colors":9,"empties":2,"bottles":["afg","bb","cbd","feh","e","ghic","gefb","dadd","ihcg","aihc","ifea"],"locked":[],"frozen":[],"hidden":[[3,1],[6,1],[6,2],[7,1],[8,0],[8,1],[9,1],[9,2],[10,2]],"par":40,"boss":false},{"id":80,"colors":9,"empties":2,"bottles":["afae","fgab","cg","deh","edcd","fd","cbcb","ieh","ibha","fhgi","gi"],"locked":[],"frozen":[],"hidden":[[0,0],[4,1],[4,2],[6,1],[7,1],[8,0],[8,1],[9,0],[9,1],[9,2],[10,0]],"par":40,"boss":true},{"id":81,"colors":10,"empties":2,"bottles":["cdid","bbba","ccif","gejh","ejc","ff","ggif","hhaa","iehg","jja","dde","b"],"locked":[8],"frozen":[],"hidden":[[0,0],[2,2],[4,1],[6,1],[7,0],[7,2]],"par":25,"boss":false},{"id":82,"colors":10,"empties":2,"bottles":["aiie","gdaj","ccce","dcje","efd","fffb","ggg","hhbi","ida","jahj","bbh",""],"locked":[6],"frozen":[],"hidden":[[0,0],[1,0],[1,2],[3,1],[8,0],[10,1]],"par":26,"boss":false},{"id":83,"colors":10,"empties":2,"bottles":["aaja","bf","fdcb","ebhj","","fech","ggje","hhc","iieg","jcfd","ddi","biag"],"locked":[8],"frozen":[],"hidden":[[0,0],[0,1],[0,2],[1,0],[2,1],[3,0],[3,1],[5,0],[6,0],[6,2],[7,1],[8,2],[10,0],[10,1],[11,2]],"par":30,"boss":false},{"id":84,"colors":10,"empties":2,"bottles":["jjh","bbgf","ccia","a","eebi","cchf","ggie","eghd","d","jjhd","dia","ffba"],"locked":[1],"frozen":[],"hidden":[[2,0],[4,0],[5,0],[5,1],[6,1],[6,2],[7,1],[11,1],[11,2]],"par":28,"boss":false},{"id":85,"colors":10,"empties":2,"bottles":["afd","b","bbcj","dhbe","fead","cfi","gfc","hhhi","iicg","jdaj","ggja","ee"],"locked":[2],"frozen":[],"hidden":[[0,0],[2,1],[2,2],[4,0],[5,0],[6,0],[6,1],[9,0],[10,0]],"par":30,"boss":false},{"id":86,"colors":10,"empties":2,"bottles":["aaai","dgde","chj","ddbi","eef","","gbfg","hhac","ic","jjfb","bihe","cfgj"],"locked":[2],"frozen":[],"hidden":[[1,0],[1,1],[4,1],[7,0],[7,2],[9,0],[9,1],[9,2],[10,1]],"par":30,"boss":false},{"id":87,"colors":10,"empties":2,"bottles":["aaa","bbcj","cgd","ddc","eecf","ffi","ggh","hh","iih","jbja","ibje","fegd"],"locked":[6],"frozen":[],"hidden":[[3,0],[5,1],[8,1],[9,1],[10,0],[11,2]],"par":30,"boss":false},{"id":88,"colors":10,"empties":2,"bottles":["aeeg","bbgf","cbji","aidh","ejc","ffdb","dhi","hjc","iheg","ca","fj","gda"],"locked":[2],"frozen":[],"hidden":[[0,1],[3,0],[3,2],[4,1],[5,1],[6,0],[6,1],[8,1],[8,2],[10,0],[11,1]],"par":35,"boss":false},{"id":89,"colors":10,"empties":2,"bottles":["bjeg","bbad","cgje","ddih","jag","fb","","hhf","aicj","eicd","caif","fheg"],"locked":[9],"frozen":[],"hidden":[[0,2],[1,2],[2,1],[3,0],[3,1],[5,0],[7,0],[8,0],[9,0],[10,0],[10,1],[11,0]],"par":38,"boss":false},{"id":90,"colors":10,"empties":2,"bottles":["ah","bih","fcfg","iia","eeb","fdhg","bejc","hbad","icef","jjjg","a","ddgc"],"locked":[9],"frozen":[],"hidden":[[2,0],[2,2],[3,1],[4,0],[6,1],[6,2],[8,0],[9,0],[9,2],[11,0],[11,1],[11,2]],"par":30,"boss":true},{"id":91,"colors":10,"empties":2,"bottles":["aa","bbe","acfb","djg","eegf","ffbi","gcde","hhh","ii","jih","ccjd","gadj"],"locked":[9],"frozen":[],"hidden":[[0,0],[1,0],[2,0],[2,1],[4,1],[4,2],[5,0],[6,1],[8,0],[9,0],[10,1]],"par":26,"boss":false},{"id":92,"colors":10,"empties":2,"bottles":["aaae","bb","cc","ddj","ei","fbgb","gfcj","hhe","iajf","ecdi","jigf","hhdg"],"locked":[7],"frozen":[],"hidden":[[0,0],[0,1],[1,0],[5,1],[6,2],[7,0],[7,1],[8,0],[8,2],[10,0],[10,2]],"par":30,"boss":false},{"id":93,"colors":10,"empties":2,"bottles":["ajfg","bbac","cch","dea","e","hjdg","dfbi","hhge","iiec","jjif","b","adgf"],"locked":[3],"frozen":[],"hidden":[[0,0],[1,0],[2,0],[2,1],[5,2],[6,1],[7,0],[7,1],[7,2],[9,0],[9,2]],"par":30,"boss":false},{"id":94,"colors":10,"empties":2,"bottles":["adeh","bbec","hji","ddag","eafb","","gdhf","icbg","icjc","jja","he","giff"],"locked":[4],"frozen":[],"hidden":[[1,0],[1,2],[2,1],[3,2],[4,2],[6,0],[6,2],[7,0],[7,1],[8,0],[8,1],[8,2],[9,0],[10,0],[11,1],[11,2]],"par":34,"boss":false},{"id":95,"colors":10,"empties":2,"bottles":["ade","bdij","ceg","d","jgbi","fhcc","gda","hhhf","iiga","jffj","cbea","eb"],"locked":[3],"frozen":[],"hidden":[[0,1],[1,1],[4,1],[7,1],[9,2],[10,0],[10,1]],"par":30,"boss":false},{"id":96,"colors":10,"empties":2,"bottles":["aa","bbgd","ccij","gca","eecg","ff","gedh","beab","iijf","hjd","hji","hfd"],"locked":[0],"frozen":[],"hidden":[[0,0],[1,1],[2,0],[2,1],[3,0],[6,0],[6,2],[8,0],[8,2],[9,1],[10,1]],"par":30,"boss":false},{"id":97,"colors":10,"empties":2,"bottles":["aif","bbie","efd","dd","dfc","ige","bag","hhhg","ijah","jjbc","cje","cagf"],"locked":[5],"frozen":[],"hidden":[[3,0],[5,0],[5,1],[6,1],[7,2],[8,1],[9,2],[10,0],[11,0],[11,1],[11,2]],"par":30,"boss":false},{"id":98,"colors":10,"empties":2,"bottles":["hd","bgaj","ccea","db","jcje","fgje","gga","hhce","iiif","iah","bbf","dfd"],"locked":[4],"frozen":[],"hidden":[[1,0],[2,0],[3,0],[4,1],[5,0],[5,2],[6,1],[8,0],[10,0],[10,1],[11,1]],"par":30,"boss":false},{"id":99,"colors":10,"empties":2,"bottles":["","bbaa","cche","djfg","cgeb","ffi","ggce","iaj","ieah","jdhi","dfh","jbd"],"locked":[11],"frozen":[],"hidden":[[2,0],[2,1],[2,2],[3,1],[3,2],[4,1],[5,1],[6,1],[6,2],[8,0],[8,1],[8,2],[9,1],[9,2],[10,1],[11,1]],"par":36,"boss":false},{"id":100,"colors":10,"empties":2,"bottles":["bhj","b","ccif","ddfj","eeag","fdfe","","cgeh","iiab","jjgc","iahg","dhba"],"locked":[5],"frozen":[],"hidden":[[0,0],[2,2],[3,0],[3,1],[3,2],[5,1],[7,0],[8,0],[8,1],[9,1],[9,2],[10,1],[10,2],[11,1],[11,2]],"par":39,"boss":true},{"id":101,"colors":10,"empties":2,"bottles":["aahf","jf","ccc","die","eecb","fagd","gfda","hde","iih","jjh","bgbj","bgi"],"locked":[4],"frozen":[],"hidden":[[1,0],[2,1],[3,0],[3,1],[4,0],[5,0],[5,2],[6,0],[7,0],[8,0],[9,1],[10,0],[10,1]],"par":30,"boss":false},{"id":102,"colors":10,"empties":2,"bottles":["aaf","geaj","cccg","bdi","eadb","ffbh","gg","hihi","fe","jibe","dh","djjc"],"locked":[10],"frozen":[],"hidden":[[0,1],[2,0],[3,0],[4,0],[5,0],[6,0],[7,1],[8,0],[10,0],[11,0]],"par":29,"boss":false},{"id":103,"colors":10,"empties":2,"bottles":["aha","bcad","caif","hdfc","eb","fbe","ggid","hhj","iibd","jjej","gecg","f"],"locked":[1],"frozen":[],"hidden":[[1,1],[2,1],[2,2],[3,1],[5,1],[6,0],[7,1],[8,2],[9,1],[10,0],[10,1]],"par":30,"boss":false},{"id":104,"colors":10,"empties":2,"bottles":["a","bheb","ccc","dahb","eeie","fgfi","gf","hga","icjh","jjjg","dddi","afb"],"locked":[5],"frozen":[],"hidden":[[1,0],[1,2],[3,1],[4,1],[5,0],[5,2],[6,0],[7,0],[7,1],[8,1],[9,0],[9,1],[10,1],[10,2],[11,1]],"par":30,"boss":false},{"id":105,"colors":10,"empties":2,"bottles":["adad","baeb","cci","ihe","gajh","ef","gcdc","fhfe","iibj","jjb","hg","dgf"],"locked":[9],"frozen":[],"hidden":[[0,1],[0,2],[1,0],[1,1],[1,2],[3,0],[3,1],[4,2],[5,0],[6,2],[7,1],[8,2],[10,0],[11,1]],"par":40,"boss":false},{"id":106,"colors":10,"empties":2,"bottles":["abhb","fa","cci","dde","eefd","cfid","ggb","hhb","agc","jjah","ife","jjgi"],"locked":[1],"frozen":[],"hidden":[[0,0],[0,1],[1,0],[2,0],[2,1],[3,1],[4,2],[5,2],[6,0],[7,0],[9,0],[9,1],[9,2],[10,1],[11,1],[11,2]],"par":30,"boss":false},{"id":107,"colors":10,"empties":2,"bottles":["bih","ebcj","ccjh","ddd","jd","febc","ggb","jef","iie","igah","aaaf","gfh"],"locked":[5],"frozen":[],"hidden":[[0,1],[1,2],[2,1],[3,1],[4,0],[5,1],[5,2],[6,0],[6,1],[7,0],[7,1],[8,0],[8,1],[9,1],[9,2],[10,1],[10,2]],"par":26,"boss":false},{"id":108,"colors":10,"empties":2,"bottles":["jefg","bbja","cfji","dcid","eeah","f","ggaf","hhb","ddei","jb","iag","cch"],"locked":[8],"frozen":[],"hidden":[[0,1],[0,2],[1,0],[1,1],[1,2],[2,1],[4,0],[6,0],[7,0],[9,0],[10,1],[11,1]],"par":30,"boss":false},{"id":109,"colors":10,"empties":2,"bottles":["aagc","ab","cc","ddfh","heai","ffjg","gijb","","eegh","jcdb","jhde","iifb"],"locked":[9],"frozen":[],"hidden":[[3,2],[4,0],[4,1],[5,1],[6,0],[6,2],[8,2],[9,2],[10,1],[11,0]],"par":29,"boss":false},{"id":110,"colors":10,"empties":2,"bottles":["agga","bibf","cceh","ddde","ia","fjgb","f","hheg","ihfj","acbc","dj","iej"],"locked":[0],"frozen":[],"hidden":[[0,0],[1,0],[2,1],[2,2],[3,1],[3,2],[4,0],[5,1],[7,2],[8,1],[9,1],[10,0],[11,0],[11,1]],"par":38,"boss":true},{"id":111,"colors":10,"empties":2,"bottles":["adag","bb","ccd","ddjh","ejif","ffae","efc","hii","igb","jcbe","gg","hhaj"],"locked":[0],"frozen":[],"hidden":[[0,1],[0,2],[3,0],[3,2],[6,0],[6,1],[7,0],[8,0],[9,1],[9,2],[11,0]],"par":29,"boss":false},{"id":112,"colors":10,"empties":2,"bottles":["fcej","bbdh","ccc","ddef","ggib","faai","ig","hhj","aab","jje","fg","dhie"],"locked":[5],"frozen":[],"hidden":[[0,0],[0,1],[0,2],[3,1],[4,2],[5,0],[5,2],[9,0]],"par":23,"boss":false},{"id":113,"colors":10,"empties":2,"bottles":["aagh","b","ccbe","bdf","ega","fjda","geej","hddc","fi","jjhi","ibhi","gfc"],"locked":[3],"frozen":[],"hidden":[[0,0],[0,1],[2,0],[2,2],[3,0],[4,0],[5,0],[5,1],[5,2],[10,0],[10,1],[11,0]],"par":30,"boss":false},{"id":114,"colors":10,"empties":2,"bottles":["aafb","fgci","ccji","e","ecf","hfje","gga","hhda","idd","jhig","ebdb","bj"],"locked":[2],"frozen":[],"hidden":[[0,1],[1,0],[2,0],[2,1],[2,2],[5,0],[5,1],[5,2],[6,1],[9,1],[10,0],[10,1]],"par":30,"boss":false},{"id":115,"colors":10,"empties":2,"bottles":["aa","bbbc","cha","gch","ee","ajde","ghdb","gjfg","fcid","jjfi","efhd","ii"],"locked":[9],"frozen":[],"hidden":[[2,0],[2,1],[3,1],[5,0],[5,2],[6,0],[6,1],[7,0],[7,1],[7,2],[8,0],[8,2],[9,0],[9,1],[9,2],[10,2],[11,0]],"par":30,"boss":false},{"id":116,"colors":10,"empties":2,"bottles":["aej","bbfd","ccad","dif","eeag","j","gbfg","hhhg","ii","jfhj","cca","dbei"],"locked":[9],"frozen":[],"hidden":[[0,0],[0,1],[1,0],[2,0],[2,1],[4,1],[6,0],[6,1],[6,2],[7,0],[7,2],[11,0]],"par":30,"boss":false},{"id":117,"colors":10,"empties":2,"bottles":["aacj","ci","ccef","dah","ibei","ffg","ggg","ehd","ifd","hjbh","babj","jde"],"locked":[9],"frozen":[],"hidden":[[0,1],[1,0],[2,2],[3,0],[3,1],[5,0],[7,1],[9,0],[9,1],[9,2],[10,0],[10,2],[11,0]],"par":30,"boss":false},{"id":118,"colors":10,"empties":2,"bottles":["aacg","bbgf","ba","dih","eef","hfd","gcbg","hch","iidc","jjdj","eej","iaf"],"locked":[4],"frozen":[],"hidden":[[0,1],[1,1],[2,0],[3,0],[3,1],[6,1],[7,0],[9,2],[10,0],[10,1],[11,0]],"par":29,"boss":false},{"id":119,"colors":10,"empties":2,"bottles":["aaia","djdi","ccg","dffj","ccje","igbh","gfbe","h","ia","jhge","ebf","bhd"],"locked":[9],"frozen":[],"hidden":[[0,0],[1,1],[1,2],[3,0],[3,1],[4,0],[4,1],[6,1],[6,2],[9,0],[9,1],[9,2],[10,0],[11,1]],"par":33,"boss":false},{"id":120,"colors":10,"empties":2,"bottles":["ahei","dfbg","cc","dfff","dege","ahj","gc","hjbc","debi","jjh","ab","giai"],"locked":[11],"frozen":[],"hidden":[[0,0],[1,0],[1,1],[3,1],[3,2],[4,0],[4,2],[5,1],[6,0],[7,0],[7,1],[7,2],[8,0],[8,2],[9,0],[11,0]],"par":33,"boss":true},{"id":121,"colors":10,"empties":2,"bottles":["id","cbdi","jcdb","hefa","eajg","ffi","ggc","hhha","decf","jj","bbe","aig"],"locked":[3],"frozen":[],"hidden":[[0,0],[1,0],[1,1],[1,2],[2,0],[2,1],[3,0],[3,1],[4,0],[4,1],[4,2],[5,0],[7,0],[7,2],[8,1],[10,0],[10,1],[11,0]],"par":30,"boss":false},{"id":122,"colors":10,"empties":2,"bottles":["aiji","gaab","cf","gjji","eeg","ffbd","ghb","hde","bhc","ddh","feja","cci"],"locked":[0],"frozen":[],"hidden":[[0,0],[0,1],[0,2],[1,0],[1,2],[3,0],[3,1],[3,2],[4,1],[5,0],[5,2],[8,1],[9,0],[10,0],[10,2],[11,0]],"par":30,"boss":false},{"id":123,"colors":10,"empties":2,"bottles":["a","bibf","cchc","dde","gha","ffd","gg","daij","ibha","jjbh","gefi","ecje"],"locked":[11],"frozen":[],"hidden":[[1,0],[1,2],[3,1],[4,1],[5,0],[7,2],[9,1],[9,2],[10,0],[10,1],[11,0],[11,2]],"par":28,"boss":false},{"id":124,"colors":10,"empties":2,"bottles":["dghi","bfda","cce","djij","eeba","fhbf","jgc","hhjc","ig","fbde","aag","i"],"locked":[7],"frozen":[],"hidden":[[0,0],[0,1],[0,2],[1,0],[1,1],[2,1],[4,0],[4,1],[5,1],[6,1],[7,0],[7,1],[7,2],[9,2],[10,0],[10,1]],"par":30,"boss":false},{"id":125,"colors":10,"empties":2,"bottles":["aa","bg","cde","ddig","efa","ffji","ggbh","hbch","ibd","jjca","eeih","cjf"],"locked":[2],"frozen":[],"hidden":[[0,0],[1,0],[6,0],[7,0],[7,1],[7,2],[8,0],[8,1],[9,0],[10,0],[10,1]],"par":30,"boss":false},{"id":126,"colors":10,"empties":2,"bottles":["gdie","eeha","ccci","dij","h","fffe","cabg","db","id","jagb","jjgh","fbha"],"locked":[6],"frozen":[],"hidden":[[0,1],[0,2],[2,0],[2,1],[5,1],[6,1],[6,2],[9,1],[9,2],[10,1],[11,1]],"par":28,"boss":false},{"id":127,"colors":10,"empties":2,"bottles":["aa","gaij","cbdf","ddea","eeig","fgb","j","hfhb","iieb","jdgc","ccj","hhf"],"locked":[4],"frozen":[],"hidden":[[0,0],[1,0],[1,1],[2,0],[2,1],[3,2],[4,0],[4,2],[5,0],[5,1],[7,0],[7,1],[8,1],[8,2],[9,1],[9,2],[10,1]],"par":27,"boss":false},{"id":128,"colors":10,"empties":2,"bottles":["cbcj","gad","","ddih","ehaj","fgac","dfc","hhe","iiib","agfj","egfb","ejb"],"locked":[5],"frozen":[],"hidden":[[0,1],[0,2],[1,0],[1,1],[3,2],[4,0],[5,0],[5,2],[6,1],[7,1],[8,0],[8,1],[8,2],[9,1],[9,2],[10,0],[10,1],[11,0]],"par":30,"boss":false},{"id":129,"colors":10,"empties":2,"bottles":["aaj","babe","ca","ddg","eei","ffjh","cf","hjbg","iidb","jie","gfhg","cdch"],"locked":[9],"frozen":[],"hidden":[[1,1],[1,2],[7,1],[7,2],[8,0],[8,1],[8,2],[9,1],[10,0],[10,1],[10,2],[11,0],[11,1]],"par":30,"boss":false},{"id":130,"colors":10,"empties":2,"bottles":["adjh","bfgh","acd","d","eebh","ffgi","g","hcbd","iabi","jjfe","ajc","iceg"],"locked":[9],"frozen":[],"hidden":[[0,1],[0,2],[1,0],[2,1],[4,0],[4,1],[4,2],[5,0],[5,2],[7,0],[8,2],[10,0],[10,1],[11,0],[11,2]],"par":31,"boss":true},{"id":131,"colors":10,"empties":2,"bottles":["acej","biaf","gca","dgjd","ee","idb","ghbe","hhh","iida","jjc","bcfg","ff"],"locked":[4],"frozen":[],"hidden":[[0,0],[1,1],[2,1],[3,2],[5,0],[6,0],[7,0],[7,1],[8,1],[8,2],[9,0],[9,1],[10,0],[10,1],[10,2],[11,0]],"par":30,"boss":false},{"id":132,"colors":10,"empties":2,"bottles":["afa","bah","cffg","dedf","ee","j","gbic","hhb","iiid","jdjg","haeg","ccjb"],"locked":[8],"frozen":[],"hidden":[[0,0],[0,1],[1,1],[2,0],[2,1],[3,0],[3,2],[4,0],[6,0],[6,1],[6,2],[7,0],[7,1],[8,0],[9,0],[9,2],[10,0],[10,1],[11,0],[11,2]],"par":30,"boss":false},{"id":133,"colors":10,"empties":2,"bottles":["hbaj","bbfe","cgj","ddfh","ebai","c","gjd","heh","iii","jgg","fefd","caca"],"locked":[9],"frozen":[],"hidden":[[0,0],[0,1],[0,2],[1,0],[1,1],[2,0],[3,1],[3,2],[4,1],[4,2],[6,0],[6,1],[7,0],[8,0],[10,0],[10,2],[11,0]],"par":30,"boss":false},{"id":134,"colors":10,"empties":2,"bottles":["aaed","bbic","cibf","cji","ehjd","f","ghf","hhg","efi","jjgb","ddae","cag"],"locked":[7],"frozen":[],"hidden":[[1,0],[1,1],[1,2],[3,1],[4,0],[4,1],[7,1],[8,1],[9,0],[9,1],[9,2],[11,1]],"par":30,"boss":false},{"id":135,"colors":10,"empties":2,"bottles":["aha","b","ccj","ddbg","ahc","feig","ggfb","hhj","iib","ejej","affc","ddie"],"locked":[9],"frozen":[],"hidden":[[0,0],[0,1],[2,0],[4,0],[4,1],[5,0],[5,1],[5,2],[6,1],[7,1],[8,0],[8,1],[9,0],[9,1],[9,2],[10,1],[10,2],[11,0],[11,1]],"par":28,"boss":false},{"id":136,"colors":10,"empties":2,"bottles":["afja","bdcg","cc","ddf","ci","fiai","gabh","jebe","deih","j","hfjg","ebgh"],"locked":[3],"frozen":[],"hidden":[[0,0],[0,2],[1,1],[2,0],[3,1],[4,0],[5,2],[8,0],[10,0],[10,1],[11,0],[11,1],[11,2]],"par":37,"boss":false},{"id":137,"colors":10,"empties":2,"bottles":["ajih","bbi","ccjh","dhfd","ecea","eba","gggi","b","jdgf","hfi","eda","cjf"],"locked":[10],"frozen":[],"hidden":[[0,0],[0,1],[1,1],[2,0],[3,1],[3,2],[4,2],[5,0],[6,1],[8,1],[9,1],[10,1]],"par":35,"boss":false},{"id":138,"colors":10,"empties":2,"bottles":["afg","iije","cgci","dhfa","ecbh","jfab","gecd","h","ia","jb","gfhd","jdeb"],"locked":[4],"frozen":[],"hidden":[[0,1],[1,1],[1,2],[2,0],[2,1],[2,2],[3,2],[4,2],[5,0],[6,0],[8,0],[9,0],[10,0],[10,2],[11,1]],"par":34,"boss":false},{"id":139,"colors":10,"empties":2,"bottles":["aje","bbdg","cfaf","dhcf","ibi","fdh","ejb","hgig","ieg","jjad","hcae","c"],"locked":[10],"frozen":[],"hidden":[[0,0],[1,1],[1,2],[2,0],[2,2],[3,0],[3,1],[3,2],[5,1],[6,1],[7,0],[8,1],[9,0],[9,1],[9,2]],"par":37,"boss":false},{"id":140,"colors":10,"empties":2,"bottles":["hed","bbd","ijcj","dfea","hhgj","","ggi","hbef","gibf","jfid","aac","ccea"],"locked":[3],"frozen":[],"hidden":[[0,1],[1,0],[2,0],[3,0],[3,2],[4,0],[4,1],[6,1],[7,1],[7,2],[8,0],[8,1],[9,1],[9,2],[10,0],[11,2]],"par":40,"boss":true},{"id":141,"colors":11,"empties":2,"bottles":["aac","bffe","efhe","ddgd","","cif","giji","hhhk","jji","ecjd","kkk","bbgb","aacg"],"locked":[7],"frozen":[8],"hidden":[[1,1],[2,0],[2,1],[2,2],[3,0],[3,1],[5,1],[6,2],[7,0],[7,1],[8,0],[9,1],[10,1],[11,0],[11,1],[12,0]],"par":30,"boss":false},{"id":142,"colors":11,"empties":2,"bottles":["aadg","bbhb","kkhe","ddk","eiad","fhfe","ggej","hi","iicg","jjb","kjc","ff","cac"],"locked":[7],"frozen":[12],"hidden":[[0,0],[0,2],[1,0],[1,1],[2,0],[2,1],[2,2],[3,0],[3,1],[4,0],[4,1],[4,2],[5,0],[5,1],[6,0],[7,0],[8,0],[10,1],[11,0],[12,0],[12,1]],"par":30,"boss":false},{"id":143,"colors":11,"empties":2,"bottles":["dcg","bdb","ccgh","hekd","ekfj","ga","iaef","hhf","iij","jjb","kab","dikc","faeg"],"locked":[9],"frozen":[4],"hidden":[[0,0],[1,1],[2,2],[3,0],[3,1],[3,2],[4,0],[4,2],[6,0],[7,0],[8,0],[9,0],[10,1],[11,0],[11,1],[12,2]],"par":36,"boss":false},{"id":144,"colors":11,"empties":2,"bottles":["aaj","bbj","cchk","dk","eeec","ffgb","ggi","fagh","iif","cekh","jbid","hajd","kd"],"locked":[3],"frozen":[7],"hidden":[[0,0],[1,0],[2,0],[2,2],[3,0],[4,1],[5,0],[5,2],[6,0],[9,0],[9,2],[10,1],[10,2],[11,0],[11,2]],"par":30,"boss":false},{"id":145,"colors":11,"empties":2,"bottles":["akic","bci","cid","ddaf","eeh","gbag","cjf","d","jbe","jjbf","khag","gfke","hhik"],"locked":[5],"frozen":[4],"hidden":[[0,0],[0,2],[1,0],[1,1],[2,0],[3,0],[5,0],[5,1],[5,2],[6,1],[8,0],[9,0],[10,2],[11,1],[11,2],[12,1],[12,2]],"par":38,"boss":false},{"id":146,"colors":11,"empties":2,"bottles":["ah","bbfg","cf","ddjh","eef","ihda","gcjf","hijc","gbc","jdi","kkgb","eeak","aik"],"locked":[10],"frozen":[5],"hidden":[[0,0],[1,0],[1,2],[2,0],[3,0],[4,0],[5,0],[5,2],[6,1],[7,1],[10,0],[12,1]],"par":40,"boss":false},{"id":147,"colors":11,"empties":2,"bottles":["abi","gkjd","ccje","eje","eggc","fb","gba","ikha","iibf","kdd","khah","jc","hdff"],"locked":[4],"frozen":[7],"hidden":[[1,0],[1,1],[2,2],[4,0],[4,2],[5,0],[8,1],[8,2],[9,0],[10,2],[11,0],[12,0]],"par":40,"boss":false},{"id":148,"colors":11,"empties":2,"bottles":["khi","bba","ggjf","","ehcd","efkb","gkge","hhdf","iiia","jdcd","ekfb","ac","jjac"],"locked":[11],"frozen":[1],"hidden":[[0,0],[0,1],[1,0],[1,1],[2,0],[2,2],[4,0],[4,1],[4,2],[5,0],[5,2],[6,1],[7,2],[8,1],[9,2],[10,1],[12,2]],"par":37,"boss":false},{"id":149,"colors":11,"empties":2,"bottles":["adeh","bbak","ccai","ddj","fk","fkbe","ggfj","","ihjh","jgaf","eehg","cbik","cid"],"locked":[10],"frozen":[9],"hidden":[[0,1],[0,2],[1,1],[1,2],[2,0],[2,1],[2,2],[3,1],[4,0],[5,1],[6,0],[6,1],[6,2],[8,0],[8,2],[9,0],[9,2],[10,0],[10,2],[11,1],[12,0]],"par":38,"boss":false},{"id":150,"colors":11,"empties":2,"bottles":["aad","bjif","cbgh","dke","ecfi","fca","dbg","gkbd","","jhej","kiij","eakh","cgfh"],"locked":[9],"frozen":[4],"hidden":[[0,1],[1,0],[6,0],[6,1],[7,0],[7,1],[7,2],[9,2],[11,0],[12,0]],"par":37,"boss":true},{"id":151,"colors":11,"empties":2,"bottles":["adeh","bkdb","ccca","e","f","fffg","ggei","hhid","iehk","jgka","aicj","bbjk","jd"],"locked":[8],"frozen":[4],"hidden":[[0,0],[2,1],[2,2],[5,0],[5,1],[5,2],[6,2],[7,0],[7,1],[8,0],[8,1],[9,1],[10,0],[10,2],[11,0],[11,1],[12,0]],"par":30,"boss":false},{"id":152,"colors":11,"empties":2,"bottles":["aei","bb","cdie","dah","egcj","fbh","gfg","hhea","iaik","jj","kkbj","ffcg","cddk"],"locked":[1],"frozen":[12],"hidden":[[1,0],[2,1],[2,2],[3,1],[4,0],[5,1],[6,0],[7,0],[8,0],[9,0],[10,0],[10,1],[10,2],[11,0],[11,1],[11,2],[12,1]],"par":30,"boss":false},{"id":153,"colors":11,"empties":2,"bottles":["ja","jbdk","ccci","djh","eeed","ffaa","ggdh","ighf","iie","gba","bhk","jbc","kkf"],"locked":[9],"frozen":[1],"hidden":[[0,0],[1,1],[2,1],[3,0],[3,1],[4,0],[4,2],[5,1],[6,0],[6,1],[7,0],[7,2],[8,0],[10,1],[11,0],[12,0]],"par":36,"boss":false},{"id":154,"colors":11,"empties":2,"bottles":["aac","bbh","cgik","ddd","i","fhkf","gghe","hajc","ikbd","jeba","kcgj","ffe","eji"],"locked":[4],"frozen":[2],"hidden":[[0,0],[0,1],[1,0],[2,0],[3,0],[3,1],[5,0],[6,0],[7,0],[7,1],[8,2],[9,0],[9,1],[9,2],[11,0],[11,1],[12,0],[12,1]],"par":29,"boss":false},{"id":155,"colors":11,"empties":2,"bottles":["akg","bbij","kjc","ddac","eech","fffg","i","jj","hdah","fceb","kkah","degg","iib"],"locked":[4],"frozen":[10],"hidden":[[0,0],[3,2],[4,0],[4,2],[5,1],[5,2],[8,0],[9,0],[9,2],[10,0],[11,1],[12,0],[12,1]],"par":30,"boss":false},{"id":156,"colors":11,"empties":2,"bottles":["aagi","bbb","bfe","jid","eeg","hhhi","cdg","cjjk","ikc","kfa","kgda","ffdj","che"],"locked":[9],"frozen":[8],"hidden":[[0,0],[0,1],[1,0],[2,0],[3,0],[3,1],[4,0],[4,1],[6,0],[6,1],[7,0],[7,2],[8,1],[9,0],[9,1],[10,1],[11,0],[11,2],[12,1]],"par":30,"boss":false},{"id":157,"colors":11,"empties":2,"bottles":["hebk","c","cjeb","fadc","eak","cdi","ggjb","hhh","iid","jjae","kkg","ffgf","abid"],"locked":[11],"frozen":[5],"hidden":[[0,1],[0,2],[2,0],[3,1],[4,0],[5,1],[6,1],[7,0],[7,1],[8,0],[8,1],[9,0],[9,1],[11,0],[11,1],[11,2],[12,0],[12,1],[12,2]],"par":36,"boss":false},{"id":158,"colors":11,"empties":2,"bottles":["aaag","bbih","ck","ddbf","cfi","fjh","ggja","kc","jeb","jch","kkde","gefd","iihe"],"locked":[10],"frozen":[4],"hidden":[[0,2],[1,0],[1,2],[3,0],[3,1],[4,0],[5,1],[6,0],[7,0],[9,0],[9,1],[10,1],[10,2],[11,0],[11,1],[11,2],[12,0]],"par":40,"boss":false},{"id":159,"colors":11,"empties":2,"bottles":["aie","ijia","khgj","dkdc","edib","ffd","gge","hj","bbcf","jkga","ke","hhbc","cfa"],"locked":[5],"frozen":[4],"hidden":[[0,0],[0,1],[2,1],[3,0],[4,0],[6,1],[8,2],[9,0],[9,1],[9,2],[10,0],[11,0]],"par":39,"boss":false},{"id":160,"colors":11,"empties":2,"bottles":["agb","ccjd","cgaf","ddae","eifh","cihb","ggfk","hfeb","ii","hk","kb","ekj","jjda"],"locked":[0],"frozen":[9],"hidden":[[1,1],[1,2],[2,1],[2,2],[3,0],[3,1],[4,1],[5,2],[6,1],[9,0],[12,0],[12,2]],"par":40,"boss":true},{"id":161,"colors":11,"empties":2,"bottles":["fkif","bbbk","ccgc","ddi","ekej","","ggc","hje","ibhf","hhaf","dea","aagk","jjdi"],"locked":[10,12],"frozen":[6],"hidden":[[0,0],[1,2],[2,1],[2,2],[3,0],[4,1],[6,1],[7,0],[8,0],[8,1],[9,2],[10,1],[11,0],[11,2],[12,0],[12,1]],"par":30,"boss":false},{"id":162,"colors":11,"empties":2,"bottles":["eadc","bbij","aeda","dcg","dji","ffb","","hhhk","iagg","jjih","kkb","ffgc","ecek"],"locked":[8,12],"frozen":[10],"hidden":[[0,0],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[4,0],[4,1],[5,0],[7,0],[7,2],[8,0],[9,0],[9,1],[9,2],[12,0],[12,1],[12,2]],"par":28,"boss":false},{"id":163,"colors":11,"empties":2,"bottles":["keae","badh","cfdg","a","ckbf","fbfh","ggdc","hhij","iiie","jj","kka","bgc","edj"],"locked":[8,2],"frozen":[10],"hidden":[[0,0],[0,1],[0,2],[1,1],[2,0],[2,1],[2,2],[4,0],[4,2],[5,2],[6,0],[7,0],[8,0],[8,1],[8,2],[9,0],[10,0],[10,1],[11,0],[11,1]],"par":35,"boss":false},{"id":164,"colors":11,"empties":2,"bottles":["hkce","b","ica","ddae","eid","fffi","ggkb","had","ijbh","jjae","ccg","gjfb","kkh"],"locked":[3,6],"frozen":[0],"hidden":[[0,0],[0,2],[2,0],[3,0],[3,1],[3,2],[4,1],[5,0],[5,1],[5,2],[6,0],[6,1],[7,0],[8,0],[8,1],[8,2],[9,1],[9,2],[10,1],[11,1]],"par":30,"boss":false},{"id":165,"colors":11,"empties":2,"bottles":["ajhb","adfb","ccdj","ddeg","","fkgi","hhbe","ickh","iiea","ga","kkeg","jjbc","ff"],"locked":[1,7],"frozen":[11],"hidden":[[0,2],[1,0],[1,1],[1,2],[2,1],[2,2],[3,2],[5,1],[5,2],[7,0],[8,0],[8,1],[8,2],[9,0],[10,0],[10,2],[11,0],[11,2]],"par":35,"boss":false},{"id":166,"colors":11,"empties":2,"bottles":["aaga","bb","cjf","dddk","e","ffjh","ggbc","eceg","chah","edji","khk","fij","iibk"],"locked":[8,0],"frozen":[10],"hidden":[[0,2],[2,0],[5,2],[7,0],[7,1],[7,2],[8,0],[8,1],[9,1],[11,0],[11,1],[12,0],[12,1],[12,2]],"par":36,"boss":false},{"id":167,"colors":11,"empties":2,"bottles":["aakd","chi","cg","djag","eikd","ffhf","ghae","gb","jkj","jeeh","kbc","bbc","iidf"],"locked":[12,8],"frozen":[4],"hidden":[[0,0],[0,1],[1,1],[4,0],[4,1],[5,1],[6,0],[6,1],[8,0],[9,0],[9,2],[10,0],[10,1],[12,1],[12,2]],"par":36,"boss":false},{"id":168,"colors":11,"empties":2,"bottles":["b","bja","egij","ddfg","cfhd","fae","gecb","hdci","iib","jjec","kkk","fgha","akh"],"locked":[9,11],"frozen":[8],"hidden":[[2,0],[2,1],[2,2],[3,0],[3,1],[4,2],[5,0],[6,0],[6,2],[7,0],[8,0],[8,1],[9,0],[10,0],[10,1],[11,0],[11,1],[12,0],[12,1]],"par":40,"boss":false},{"id":169,"colors":11,"empties":2,"bottles":["afdc","bbgf","eadh","gej","eka","ffkd","gge","hhk","iihj","jc","kicd","biab","jc"],"locked":[5,10],"frozen":[11],"hidden":[[0,1],[0,2],[1,0],[1,1],[2,0],[2,1],[2,2],[3,0],[4,0],[4,1],[5,1],[6,0],[6,1],[7,0],[8,0],[9,0],[11,0],[11,1],[11,2]],"par":37,"boss":false},{"id":170,"colors":11,"empties":2,"bottles":["acab","kia","cchd","fa","bfeg","fjd","ei","hhk","iijg","jkfg","kgj","edbc","bhed"],"locked":[0,9],"frozen":[3],"hidden":[[0,0],[0,1],[0,2],[1,0],[2,1],[2,2],[3,0],[4,0],[4,1],[4,2],[5,1],[6,0],[7,0],[7,1],[9,2],[10,0],[10,1],[11,0],[11,1],[12,0],[12,1]],"par":39,"boss":true},{"id":171,"colors":12,"empties":2,"bottles":["alk","bbcd","cl","dgla","eeg","ffci","ggej","hda","iiek","bjbd","kkc","ljh","hhja","fif"],"locked":[6,13],"frozen":[5],"hidden":[[1,0],[1,1],[1,2],[3,1],[4,0],[5,0],[5,1],[6,0],[6,2],[7,0],[8,0],[8,2],[9,0],[9,1],[9,2],[10,0],[11,0],[11,1],[12,0],[12,1],[13,0],[13,1]],"par":36,"boss":false},{"id":172,"colors":12,"empties":2,"bottles":["afi","bbde","che","fl","eidk","jcj","gg","hhbe","ijdi","jcka","kghf","llac","bfg","kdla"],"locked":[4,7],"frozen":[0],"hidden":[[0,0],[0,1],[1,0],[3,0],[4,0],[4,2],[6,0],[7,2],[8,0],[9,0],[9,1],[10,0],[10,1],[10,2],[11,0],[11,1],[11,2],[12,0],[12,1],[13,1],[13,2]],"par":40,"boss":false},{"id":173,"colors":12,"empties":2,"bottles":["lb","iifc","bbja","dgkh","eagk","ffdf","cead","hhhl","clle","ggbd","kkc","i","jje","aji"],"locked":[6,0],"frozen":[11],"hidden":[[2,1],[2,2],[3,0],[3,2],[5,2],[6,0],[6,2],[7,0],[7,1],[7,2],[8,0],[8,1],[8,2],[9,0],[10,0],[10,1],[12,1]],"par":28,"boss":false},{"id":174,"colors":12,"empties":2,"bottles":["bjhl","dgf","cbc","dd","eka","ffif","ejk","hij","iehg","lld","khkc","lbbg","agje","iaca"],"locked":[12,11],"frozen":[8],"hidden":[[0,0],[1,0],[1,1],[3,0],[4,1],[5,2],[6,0],[7,1],[8,1],[9,0],[9,1],[10,0],[10,1],[11,1],[11,2],[12,2],[13,1]],"par":40,"boss":false},{"id":175,"colors":12,"empties":2,"bottles":["afe","blji","cckb","dddc","eeld","fifg","g","baj","iki","jjkf","kacb","lg","hhal","hgeh"],"locked":[4,3],"frozen":[8],"hidden":[[0,0],[1,1],[2,1],[2,2],[3,0],[4,0],[4,1],[5,0],[5,1],[5,2],[9,0],[9,1],[9,2],[10,0],[10,1],[10,2],[12,1],[13,0],[13,2]],"par":33,"boss":false},{"id":176,"colors":12,"empties":2,"bottles":["akef","bdbi","ccc","fhdh","effj","ghe","lbl","ig","ibkd","jjj","kkl","lgcd","aga","eiha"],"locked":[2,13],"frozen":[8],"hidden":[[0,1],[0,2],[1,1],[2,0],[3,0],[3,1],[4,1],[4,2],[5,1],[6,0],[8,0],[8,1],[9,1],[10,0],[10,1],[11,0],[12,0],[13,0],[13,1]],"par":34,"boss":false},{"id":177,"colors":12,"empties":2,"bottles":["dd","bbib","d","hfhg","jji","fiea","caac","hacl","ibgc","jkgf","kkkf","ehl","gede","llj"],"locked":[8,3],"frozen":[7],"hidden":[[0,0],[1,1],[3,0],[4,1],[5,1],[6,0],[6,1],[8,2],[9,0],[10,0],[10,1],[10,2],[12,0],[12,1],[12,2],[13,0],[13,1]],"par":36,"boss":false},{"id":178,"colors":12,"empties":2,"bottles":["akg","bebc","cij","ddc","fhk","ffdb","ggfe","hhla","iii","jja","klac","dek","ejbg","hll"],"locked":[8,6],"frozen":[5],"hidden":[[0,0],[0,1],[1,0],[1,1],[2,1],[6,0],[6,1],[7,0],[8,1],[10,0],[10,1],[11,0],[11,1],[12,0],[12,1],[12,2],[13,1]],"par":35,"boss":false},{"id":179,"colors":12,"empties":2,"bottles":["aahj","bced","cce","edbj","kbhg","ffik","ggl","hh","iied","jfj","cgl","lfk","bkld","aai"],"locked":[4,10],"frozen":[3],"hidden":[[0,2],[1,0],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[6,0],[6,1],[8,0],[9,0],[9,1],[11,0],[11,1],[12,0],[12,2],[13,0],[13,1]],"par":39,"boss":false},{"id":180,"colors":12,"empties":2,"bottles":["ea","bbgl","caid","dalf","eh","jh","gcbk","hjc","ice","jbgf","kjfi","hfkl","gdil","kdae"],"locked":[2,9],"frozen":[11],"hidden":[[2,1],[2,2],[3,1],[6,1],[6,2],[8,0],[8,1],[9,0],[9,1],[10,2],[11,0],[11,1],[12,0],[12,2],[13,0],[13,1]],"par":43,"boss":true},{"id":181,"colors":12,"empties":2,"bottles":["khgi","f","bble","dfba","eegj","fbak","ddk","hhae","iigh","jjc","kfic","llc","ld","jacg"],"locked":[2,4],"frozen":[1,6],"hidden":[[0,0],[0,2],[2,0],[2,1],[3,1],[3,2],[4,0],[5,2],[6,0],[6,1],[9,0],[10,1],[10,2],[11,1],[13,2]],"par":37,"boss":false},{"id":182,"colors":12,"empties":2,"bottles":["aab","bagc","cbld","dih","elb","ffcg","geda","hhcf","idlk","jei","kkge","l","hfji","jjk"],"locked":[13,3],"frozen":[10,12],"hidden":[[0,0],[1,2],[2,1],[3,0],[3,1],[5,0],[5,1],[5,2],[6,2],[7,0],[8,0],[9,0],[10,1],[12,0],[12,1],[13,1]],"par":38,"boss":false},{"id":183,"colors":12,"empties":2,"bottles":["hk","bcah","elef","ddac","efj","fb","gkid","hekj","ciai","jdlf","ggl","lk","hjcg","bbai"],"locked":[13,5],"frozen":[4,12],"hidden":[[0,0],[1,1],[2,1],[2,2],[3,0],[3,2],[4,0],[6,0],[6,2],[7,1],[7,2],[8,0],[8,1],[8,2],[9,1],[9,2],[10,0],[12,2],[13,0]],"par":39,"boss":false},{"id":184,"colors":12,"empties":2,"bottles":["agac","bfb","cfki","ddj","ee","dk","ggab","hadf","cfbl","jlih","kike","llg","jij","hhce"],"locked":[13,7],"frozen":[4,11],"hidden":[[0,0],[0,1],[0,2],[1,0],[2,0],[2,1],[3,1],[4,0],[7,0],[7,1],[7,2],[8,0],[8,1],[9,1],[9,2],[10,1],[11,0],[13,0],[13,1]],"par":40,"boss":false},{"id":185,"colors":12,"empties":2,"bottles":["aaeg","bif","cchj","dhcl","eegi","ik","ckjl","dhf","ifg","jj","kkfa","ldbb","bgd","hlea"],"locked":[11,0],"frozen":[4,9],"hidden":[[0,2],[1,1],[3,1],[3,2],[4,0],[4,2],[5,0],[6,0],[7,0],[7,1],[8,0],[9,0],[10,1],[10,2],[11,2],[12,0],[12,1],[13,0],[13,1],[13,2]],"par":37,"boss":false},{"id":186,"colors":12,"empties":2,"bottles":["adlf","iied","ccjd","iikg","eece","f","gg","hh","hdbk","jabf","lla","ljcb","bgka","jfkh"],"locked":[12,2],"frozen":[6,11],"hidden":[[0,0],[0,1],[0,2],[1,1],[2,0],[3,0],[3,2],[4,2],[8,0],[8,2],[10,0],[11,0],[11,1],[12,0],[13,0],[13,1],[13,2]],"par":35,"boss":false},{"id":187,"colors":12,"empties":2,"bottles":["aagj","hkfj","cedc","ddf","hha","ffi","ggbj","hl","ilji","eebg","kkbd","llib","c","ceka"],"locked":[4,8],"frozen":[5,1],"hidden":[[0,0],[0,1],[0,2],[1,2],[2,2],[4,0],[5,0],[5,1],[6,0],[6,2],[9,0],[9,1],[10,1],[10,2],[11,1],[11,2],[13,1],[13,2]],"par":34,"boss":false},{"id":188,"colors":12,"empties":2,"bottles":["ablj","be","cecb","dafj","caf","jkgf","ggid","hfj","iie","lhha","kdie","l","hkcl","kgdb"],"locked":[0,3],"frozen":[4,11],"hidden":[[0,0],[0,2],[1,0],[2,0],[2,1],[2,2],[3,0],[3,2],[4,0],[4,1],[5,0],[6,0],[6,1],[6,2],[7,0],[7,1],[8,0],[9,0],[9,1],[10,0],[10,1],[12,1],[12,2],[13,2]],"par":40,"boss":false},{"id":189,"colors":12,"empties":2,"bottles":["aafe","bbch","cbhc","dgcj","eee","fi","lbd","hghj","klf","jjad","ka","ligk","glif","ikd"],"locked":[5,8],"frozen":[7,10],"hidden":[[0,2],[1,2],[2,2],[4,0],[4,1],[6,0],[7,1],[7,2],[8,0],[9,0],[9,2],[10,0],[11,2],[12,0],[12,2],[13,0],[13,1]],"par":40,"boss":false},{"id":190,"colors":12,"empties":2,"bottles":["cicg","blgb","cdi","ddje","ehc","abj","ggle","efb","ifh","jaf","hifk","llj","kkhd","aak"],"locked":[5,4],"frozen":[0,8],"hidden":[[0,1],[1,2],[2,0],[2,1],[3,0],[3,1],[4,0],[5,1],[6,1],[8,0],[9,0],[11,1],[12,1],[12,2],[13,0],[13,1]],"par":38,"boss":true},{"id":191,"colors":12,"empties":2,"bottles":["a","bbbd","fika","djfg","eekg","ifha","gijc","lh","jeel","jfdh","kkd","lcbl","giha","cc"],"locked":[6,5],"frozen":[9,0],"hidden":[[1,1],[2,0],[2,1],[2,2],[3,1],[4,0],[4,2],[5,0],[5,1],[5,2],[6,1],[7,0],[8,0],[8,2],[9,0],[10,1],[11,2],[12,0],[12,2]],"par":44,"boss":false},{"id":192,"colors":12,"empties":2,"bottles":["aih","bbla","cgje","ddad","ea","ffck","cji","hf","eb","hkcb","kkjd","llih","ljif","ggge"],"locked":[10,13],"frozen":[0,5],"hidden":[[1,0],[2,1],[2,2],[3,0],[3,1],[4,0],[5,0],[5,1],[6,0],[6,1],[8,0],[9,1],[10,0],[10,2],[11,2],[12,1],[12,2],[13,2]],"par":37,"boss":false},{"id":193,"colors":12,"empties":2,"bottles":["jcgd","bgc","befc","ddhd","eaka","ffe","gglb","hha","jeil","jjci","kkaf","ll","iihb","k"],"locked":[5,6],"frozen":[3,7],"hidden":[[0,0],[0,2],[1,0],[1,1],[2,0],[2,1],[5,0],[5,1],[6,2],[7,0],[8,1],[8,2],[9,0],[9,1],[9,2],[10,1],[11,0],[12,0],[12,1]],"par":36,"boss":false},{"id":194,"colors":12,"empties":2,"bottles":["adhb","bbec","ial","ddje","eafg","kbfl","gggk","ch","iicd","jiak","","llkh","jje","ffch"],"locked":[13,9],"frozen":[5,11],"hidden":[[0,0],[0,1],[1,2],[3,0],[3,2],[4,2],[6,1],[7,0],[8,1],[9,0],[11,2],[12,0],[12,1],[13,0],[13,1]],"par":35,"boss":false},{"id":195,"colors":12,"empties":2,"bottles":["f","cfdj","hgke","ehc","e","fljf","ggjd","cdlg","iiia","jkch","aalk","lhde","bbb","aibk"],"locked":[6,0],"frozen":[9,10],"hidden":[[1,1],[1,2],[2,0],[2,2],[5,1],[6,0],[6,1],[7,1],[7,2],[8,0],[8,2],[9,0],[9,1],[9,2],[10,0],[10,1],[11,1],[11,2],[12,0]],"par":35,"boss":false},{"id":196,"colors":12,"empties":2,"bottles":["aahc","bbji","cklf","ddck","eefi","f","gggl","hfh","i","jbai","kaek","llbd","gej","hcdj"],"locked":[5,10],"frozen":[7,11],"hidden":[[0,1],[1,0],[1,2],[2,2],[3,1],[3,2],[4,0],[4,1],[4,2],[6,1],[7,0],[9,2],[10,2],[11,1],[12,0],[13,1],[13,2]],"par":36,"boss":false},{"id":197,"colors":12,"empties":2,"bottles":["ccd","bbk","hike","ddbj","elj","fbfc","ggki","hhg","iica","j","fgde","ljlh","aak","flae"],"locked":[6,1],"frozen":[2,0],"hidden":[[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[4,0],[4,1],[5,0],[6,2],[8,0],[10,0],[11,0],[11,1],[11,2],[12,0],[13,1]],"par":38,"boss":false},{"id":198,"colors":12,"empties":2,"bottles":["fcb","bcfa","beek","dla","eidl","ffc","ihe","higk","hajb","jjcd","kdk","llh","jigg","ga"],"locked":[12,7],"frozen":[10,5],"hidden":[[0,0],[1,0],[1,1],[3,0],[5,0],[5,1],[7,1],[8,0],[8,1],[9,0],[9,2],[11,0],[12,1]],"par":40,"boss":false},{"id":199,"colors":12,"empties":2,"bottles":["aaai","ekj","clbc","dkeb","eeil","fbj","ggfj","hhjd","ih","hkl","kfbd","l","ggci","cfda"],"locked":[10,12],"frozen":[8,9],"hidden":[[0,1],[0,2],[1,0],[1,1],[3,0],[3,1],[4,0],[4,2],[6,0],[6,1],[7,2],[8,0],[9,0],[10,0],[10,1],[10,2],[12,1],[12,2],[13,1]],"par":37,"boss":false},{"id":200,"colors":12,"empties":2,"bottles":["aa","bi","ccic","ddke","gjfe","fbhe","gdkb","ak","iigf","jcgb","kea","ljhd","llf","hhlj"],"locked":[6,11],"frozen":[2,4],"hidden":[[0,0],[1,0],[2,0],[2,1],[2,2],[3,1],[3,2],[4,1],[4,2],[5,1],[5,2],[6,0],[6,2],[8,0],[8,2],[9,1],[10,1],[11,1],[11,2],[12,0],[12,1]],"par":40,"boss":true}]}</script>
+<script>/* =====================================================================
+   ONE RANGLAR — suyuqlik ranglarini saralash o'yini
+   Bitta sahifa, Canvas. Hamma daraja oldindan solver bilan tekshirilgan.
+   ===================================================================== */
+(function () {
+'use strict';
+
+const API = 'https://one-coin.timaau90.workers.dev';
+const COINS_PER_BOTTLE = 50;
+const MAX_UNDO = 5;
+
+const COLORS = [
+  { c: '#E23E45', s: '●' }, { c: '#F2993D', s: '▲' }, { c: '#F4DE4C', s: '★' },
+  { c: '#4CB55E', s: '■' }, { c: '#28C3C0', s: '◆' }, { c: '#2F7FE0', s: '✚' },
+  { c: '#7B5CF0', s: '♥' }, { c: '#E0489B', s: '⬟' }, { c: '#8B5A2B', s: '☾' },
+  { c: '#A8C22B', s: '✿' }, { c: '#C8D2DE', s: '✦' }, { c: '#5B4BD6', s: '✧' }
+];
+const BAND_REWARD = [[1, 5, 10], [6, 30, 20], [31, 80, 30], [81, 140, 45], [141, 200, 60]];
+
+/* ---------------- darajalar ---------------- */
+let LEVELS = [];
+try { LEVELS = JSON.parse(document.getElementById('levelsData').textContent).levels; } catch (e) { LEVELS = []; }
+
+const $ = (id) => document.getElementById(id);
+const el = {
+  cv: $('cv'), stage: $('stage'), title: $('title'),
+  stLevel: $('stLevel'), stMoves: $('stMoves'), stPar: $('stPar'), stUndo: $('stUndo'),
+  coinVal: $('coinVal'), toast: $('toast'),
+  mapSheet: $('mapSheet'), mapGrid: $('mapGrid'), mapSub: $('mapSub'), mapPlay: $('mapPlay'),
+  introSheet: $('introSheet'), introTitle: $('introTitle'), introText: $('introText'), introStart: $('introStart'), introMascot: $('introMascot'),
+  winSheet: $('winSheet'), winStars: $('winStars'), winCoins: $('winCoins'), winSub: $('winSub'),
+  winNext: $('winNext'), winMap: $('winMap'), winTitle: $('winTitle'), winConfetti: $('winConfetti'),
+  finalSheet: $('finalSheet'), finalSub: $('finalSub'), finalMap: $('finalMap'),
+  boardSheet: $('boardSheet'), boardList: $('boardList'), boardClose: $('boardClose'),
+  gateSheet: $('gateSheet'),
+  undoBtn: $('undoBtn'), restartBtn: $('restartBtn'), hintBtn: $('hintBtn'), bottleBtn: $('bottleBtn')
+};
+
+const G = {
+  init: '', coins: 0, done: {}, stars: {}, unlockedMax: 1,
+  idx: 0, level: null, bottles: [], locked: [], frozen: [], hidden: [],
+  free: false, sel: -1, moves: 0, undos: MAX_UNDO, extra: false,
+  stack: [], seq: [], anim: null, hint: null, particles: [], busy: false,
+  layout: null, t: 0, started: false
+};
+
+const FULL = 4;
+const top = (b) => (b.length ? b[b.length - 1] : -1);
+const uniform = (b) => b.length > 0 && b.every((c) => c === b[0]);
+const complete = (b) => b.length === FULL && uniform(b);
+const won = () => G.bottles.every((b) => b.length === 0 || complete(b));
+
+/* ---------------- telegram ---------------- */
+function tgInit() {
+  try { const t = window.Telegram && window.Telegram.WebApp; if (t && t.initData) return t.initData; } catch (e) {}
+  return new URLSearchParams(location.search).get('initData') || '';
+}
+function haptic(kind) {
+  try {
+    const t = window.Telegram && window.Telegram.WebApp;
+    const h = t && t.HapticFeedback; if (!h) return;
+    if (kind === 'light') h.impactOccurred('light');
+    else if (kind === 'medium') h.impactOccurred('medium');
+    else if (kind === 'success') h.notificationOccurred('success');
+    else if (kind === 'warning') h.notificationOccurred('warning');
+    else if (kind === 'select') h.selectionChanged();
+  } catch (e) {}
+}
+
+/* ---------------- ovoz ---------------- */
+let AC = null;
+function ac() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  return AC;
+}
+function tone(freq, dur, type, gain, when) {
+  const a = ac(); if (!a) return;
+  const t0 = a.currentTime + (when || 0);
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain || 0.08, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(a.destination);
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function splash(strength) {
+  const a = ac(); if (!a) return;
+  const dur = 0.34;
+  const buf = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) {
+    const k = i / d.length;
+    d[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 2.2);
+  }
+  const src = a.createBufferSource(); src.buffer = buf;
+  const f = a.createBiquadFilter(); f.type = 'bandpass';
+  f.frequency.setValueAtTime(1200 + 500 * (strength || 1), a.currentTime);
+  f.frequency.exponentialRampToValueAtTime(420, a.currentTime + dur);
+  f.Q.value = 1.4;
+  const g = a.createGain(); g.gain.setValueAtTime(0.18, a.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
+  src.connect(f); f.connect(g); g.connect(a.destination);
+  src.start();
+}
+function sfx(kind, n) {
+  if (kind === 'select') tone(680, 0.07, 'sine', 0.05);
+  else if (kind === 'pour') { splash(n || 1); tone(320 + (n || 1) * 40, 0.16, 'triangle', 0.05); }
+  else if (kind === 'win') { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.24, 'triangle', 0.07, i * 0.09)); }
+  else if (kind === 'err') tone(150, 0.12, 'sawtooth', 0.05);
+  else if (kind === 'star') tone(880, 0.1, 'sine', 0.05);
+}
+
+/* ---------------- api ---------------- */
+async function api(path, body) {
+  try {
+    const r = await fetch(API + path, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(Object.assign({ initData: G.init }, body || {}))
+    });
+    return await r.json();
+  } catch (e) { return { ok: false, code: 'net' }; }
+}
+
+/* ---------------- toast ---------------- */
+let toastT = 0;
+function toast(msg) {
+  el.toast.textContent = msg;
+  el.toast.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.toast.classList.remove('on'), 2000);
+}
+
+/* ---------------- canvas ---------------- */
+const cv = el.cv, ctx = cv.getContext('2d');
+let CW = 0, CH = 0, DPR = 1, GL = null;
+
+function computeLayout() {
+  const box = el.stage.getBoundingClientRect();
+  const w = Math.max(280, Math.floor(box.width));
+  const boxH = Math.max(300, Math.floor(box.height));
+  const n = G.bottles.length || 5;
+  const cols = n <= 7 ? n : Math.ceil(n / 2);
+  const rows = Math.ceil(n / cols);
+  const padX = 8, padY = 8;
+  const cellW = (w - padX * 2) / cols;
+  const cellH = (boxH - padY * 2) / rows;
+  const bw = Math.min(cellW * 0.86, 72);
+  const bh = Math.min(cellH * 0.86, bw * 3.4);
+  GL = { w: w, h: boxH, cols, rows, cellW, cellH, bw, bh, padX, padY };
+}
+
+function resize() {
+  computeLayout();
+  const h = GL.h;
+  DPR = Math.min(2.5, window.devicePixelRatio || 1);
+  cv.width = Math.floor(GL.w * DPR); cv.height = Math.floor(h * DPR);
+  cv.style.width = GL.w + 'px'; cv.style.height = h + 'px';
+  CW = GL.w; CH = h;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  G.layout = GL;
+}
+window.addEventListener('resize', () => { resize(); draw(); });
+
+function bottleGeom() {
+  const n = G.bottles.length || 5;
+  const cols = GL ? GL.cols : n;
+  const out = [];
+  const bw = GL ? GL.bw : 48, bh = GL ? GL.bh : 150;
+  const cellW = GL ? GL.cellW : (CW - 16) / cols;
+  const cellH = GL ? GL.cellH : (CH - 16) / Math.ceil(n / cols);
+  for (let k = 0; k < n; k++) {
+    const row = Math.floor(k / cols);
+    const inRow = Math.min(cols, n - row * cols);
+    const col = k - row * cols;
+    const rowW = inRow * cellW;
+    const x0 = (CW - rowW) / 2;
+    out.push({
+      x: x0 + col * cellW + cellW / 2,
+      y: (GL ? GL.padY : 8) + row * cellH + cellH / 2 - 4,
+      w: bw, h: bh
+    });
+  }
+  return out;
+}
+
+function shapePath(x, y, w, h) {
+  const r = Math.max(4, w * 0.34);
+  const mouth = w * 0.56;
+  const neck = h * 0.1;
+  const shoulder = h * 0.09;
+  const p = new Path2D();
+  p.moveTo(x - mouth / 2, y - h / 2);
+  p.lineTo(x - mouth / 2, y - h / 2 + neck);
+  p.quadraticCurveTo(x - w / 2, y - h / 2 + neck + shoulder * 0.35, x - w / 2, y - h / 2 + neck + shoulder);
+  p.lineTo(x - w / 2, y + h / 2 - r);
+  p.quadraticCurveTo(x - w / 2, y + h / 2, x - w / 2 + r, y + h / 2);
+  p.lineTo(x + w / 2 - r, y + h / 2);
+  p.quadraticCurveTo(x + w / 2, y + h / 2, x + w / 2, y + h / 2 - r);
+  p.lineTo(x + w / 2, y - h / 2 + neck + shoulder);
+  p.quadraticCurveTo(x + w / 2, y - h / 2 + neck + shoulder * 0.35, x + mouth / 2, y - h / 2 + neck);
+  p.lineTo(x + mouth / 2, y - h / 2);
+  return p;
+}
+
+function liquidBox(g, slotH, k) {
+  /* k = 0 (eng pastki) .. 3 */
+  const neck = g.h * 0.1, shoulder = g.h * 0.09;
+  const bodyTop = g.y - g.h / 2 + neck + shoulder;
+  const bodyBottom = g.y + g.h / 2;
+  const innerTop = bodyTop + 3;
+  const innerBottom = bodyBottom - 4;
+  const total = innerBottom - innerTop;
+  const hh = total / 4;
+  return { x: g.x - g.w / 2 + 3, w: g.w - 6, y: innerBottom - hh * (k + 1), h: hh };
+}
+
+function drawBottle(g, bottle, opts) {
+  opts = opts || {};
+  const x = opts.x != null ? opts.x : g.x;
+  const y = opts.y != null ? opts.y : g.y;
+  const rot = opts.rot || 0;
+  const gg = { x: x, y: y, w: g.w, h: g.h };
+  ctx.save();
+  if (rot) { ctx.translate(x, y); ctx.rotate(rot); ctx.translate(-x, -y); }
+
+  const path = shapePath(gg.x, gg.y, gg.w, gg.h);
+  /* shisha tanasi (suyuqlik ko'rinadigan) */
+  ctx.save();
+  ctx.clip(path);
+
+  /* ichki fon */
+  const bg = ctx.createLinearGradient(gg.x - gg.w / 2, gg.y - gg.h / 2, gg.x + gg.w / 2, gg.y + gg.h / 2);
+  bg.addColorStop(0, '#2c1c0f'); bg.addColorStop(0.45, '#1b1009'); bg.addColorStop(1, '#241509');
+  ctx.fillStyle = bg; ctx.fillRect(gg.x - gg.w, gg.y - gg.h, gg.w * 2, gg.h * 2);
+
+  /* qatlamlar */
+  const shown = opts.shown != null ? opts.shown : bottle.length;
+  for (let k = 0; k < Math.min(shown, bottle.length); k++) {
+    const b = liquidBox(gg, 0, k);
+    const cid = bottle[k];
+    const col = COLORS[cid % COLORS.length];
+    const isHidden = opts.hideSet && opts.hideSet.has(k) && k !== bottle.length - 1;
+    const lg = ctx.createLinearGradient(0, b.y, 0, b.y + b.h);
+    if (isHidden) {
+      lg.addColorStop(0, '#241708'); lg.addColorStop(1, '#160d06');
+    } else {
+      lg.addColorStop(0, col.c); lg.addColorStop(0.72, col.c);
+      lg.addColorStop(1, shade(col.c, -26));
+    }
+    ctx.fillStyle = lg;
+    ctx.fillRect(b.x, b.y, b.w, b.h + 0.6);
+    /* yorug' qirra */
+    if (!isHidden) {
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(b.x, b.y, b.w, 1.6);
+      /* belgi */
+      ctx.fillStyle = 'rgba(255,255,255,0.62)';
+      ctx.font = '900 ' + Math.max(7, Math.round(b.w * 0.42)) + 'px Poppins, system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(col.s, b.x + b.w / 2, b.y + b.h / 2 + 0.5);
+    } else {
+      ctx.fillStyle = 'rgba(248,221,184,0.75)';
+      ctx.font = '900 ' + Math.max(8, Math.round(b.w * 0.46)) + 'px Poppins, system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('?', b.x + b.w / 2, b.y + b.h / 2 + 0.5);
+    }
+  }
+
+  /* quyilayotgan qism */
+  if (opts.pending && opts.pending.n > 0) {
+    const b = liquidBox(gg, 0, shown);
+    const fh = b.h * Math.max(0, Math.min(1, opts.pending.fill || 0));
+    const col = COLORS[opts.pending.c % COLORS.length];
+    const pg = ctx.createLinearGradient(0, b.y + b.h - fh, 0, b.y + b.h);
+    pg.addColorStop(0, col.c); pg.addColorStop(1, shade(col.c, -26));
+    ctx.fillStyle = pg;
+    ctx.fillRect(b.x, b.y + b.h - fh, b.w, fh);
+    if (fh > 1) { ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(b.x, b.y + b.h - fh, b.w, 1.6); }
+  }
+
+  /* shisha yorug'ligi */
+  const gl = ctx.createLinearGradient(gg.x - gg.w / 2, 0, gg.x + gg.w / 2, 0);
+  gl.addColorStop(0, 'rgba(255,255,255,0.20)');
+  gl.addColorStop(0.16, 'rgba(255,255,255,0.06)');
+  gl.addColorStop(0.55, 'rgba(255,255,255,0.02)');
+  gl.addColorStop(0.86, 'rgba(255,255,255,0.10)');
+  gl.addColorStop(1, 'rgba(255,255,255,0.26)');
+  ctx.fillStyle = gl; ctx.fillRect(gg.x - gg.w, gg.y - gg.h, gg.w * 2, gg.h * 2);
+  /* oq yorug' chiziqlar */
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  ctx.fillRect(gg.x - gg.w * 0.3, gg.y - gg.h / 2 + gg.h * 0.14, Math.max(1.8, gg.w * 0.07), gg.h * 0.66);
+  ctx.fillStyle = 'rgba(255,255,255,0.10)';
+  ctx.fillRect(gg.x + gg.w * 0.26, gg.y - gg.h / 2 + gg.h * 0.2, Math.max(1.2, gg.w * 0.04), gg.h * 0.5);
+  /* pastki soya */
+  const sh = ctx.createLinearGradient(0, gg.y + gg.h * 0.2, 0, gg.y + gg.h / 2);
+  sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.45)');
+  ctx.fillStyle = sh; ctx.fillRect(gg.x - gg.w, gg.y, gg.w * 2, gg.h / 2);
+  ctx.restore();
+
+  /* kontur */
+  ctx.strokeStyle = 'rgba(240,205,150,0.42)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke(path);
+  /* og'iz qirrasi */
+  ctx.beginPath();
+  ctx.ellipse(gg.x, gg.y - gg.h / 2 + 1, gg.w * 0.28, Math.max(1.6, gg.w * 0.07), 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(240,205,150,0.20)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(240,205,150,0.55)'; ctx.stroke();
+
+  /* muz / qulf */
+  if (opts.frozen) {
+    ctx.save(); ctx.clip(path);
+    ctx.fillStyle = 'rgba(150,225,255,0.28)';
+    ctx.fillRect(gg.x - gg.w, gg.y - gg.h, gg.w * 2, gg.h * 2);
+    ctx.restore();
+    ctx.fillStyle = 'rgba(210,245,255,0.92)';
+    ctx.font = '900 ' + Math.round(gg.w * 0.42) + 'px Poppins, system-ui';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('❄', gg.x, gg.y);
+  }
+  if (opts.locked) {
+    ctx.fillStyle = 'rgba(10,6,3,0.55)';
+    ctx.fill(path);
+    ctx.fillStyle = 'rgba(248,221,184,0.95)';
+    ctx.font = '900 ' + Math.round(gg.w * 0.42) + 'px Poppins, system-ui';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🔒', gg.x, gg.y);
+  }
+  if (opts.sel) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,214,140,0.9)'; ctx.shadowBlur = 16;
+    ctx.strokeStyle = 'rgba(255,232,190,0.95)'; ctx.lineWidth = 2.4;
+    ctx.stroke(path);
+    ctx.restore();
+  }
+  if (opts.hint) {
+    const pulse = 0.5 + 0.5 * Math.sin(G.t / 180);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(124,245,192,' + (0.35 + 0.5 * pulse) + ')';
+    ctx.lineWidth = 2.2;
+    ctx.stroke(path);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function shade(hex, amt) {
+  const h = hex.replace('#', '');
+  const r = Math.max(0, Math.min(255, parseInt(h.slice(0, 2), 16) + amt));
+  const g = Math.max(0, Math.min(255, parseInt(h.slice(2, 4), 16) + amt));
+  const b = Math.max(0, Math.min(255, parseInt(h.slice(4, 6), 16) + amt));
+  return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+
+function draw() {
+  if (!CW) return;
+  ctx.clearRect(0, 0, CW, CH);
+
+  /* fon */
+  const bg = ctx.createLinearGradient(0, 0, 0, CH);
+  bg.addColorStop(0, '#241509'); bg.addColorStop(1, '#150c06');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, CW, CH);
+
+  if (!G.bottles.length) return;
+  const geo = bottleGeom();
+
+  for (let k = 0; k < G.bottles.length; k++) {
+    const g = geo[k];
+    const isAnimSrc = G.anim && G.anim.i === k;
+    const isDst = G.anim && G.anim.j === k;
+    const hideSet = G.hiddenSet[k];
+    const opts = {
+      sel: G.sel === k,
+      locked: !G.free && G.locked.indexOf(k) >= 0,
+      frozen: !G.free && G.frozen.indexOf(k) >= 0,
+      hideSet: hideSet,
+      hint: G.hint && (G.hint[0] === k || G.hint[1] === k)
+    };
+    if (isDst && G.anim) {
+      opts.pending = { c: G.anim.color, n: G.anim.n, fill: G.anim.fill };
+      opts.shown = G.bottles[k].length;
+    }
+    if (isAnimSrc) continue;
+    const y = G.sel === k && !G.anim ? g.y - 8 : g.y;
+    drawBottle(g, G.bottles[k], Object.assign({}, opts, { y: y }));
+  }
+
+  /* animatsiya: ko'tarilib quyish */
+  if (G.anim) drawPour(geo);
+
+  /* zarralar (splash) */
+  for (let i = G.particles.length - 1; i >= 0; i--) {
+    const p = G.particles[i];
+    p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.life--;
+    if (p.life <= 0) { G.particles.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.max(0, p.life / p.max);
+    ctx.fillStyle = p.c;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawPour(geo) {
+  const a = G.anim;
+  const src = geo[a.i], dst = geo[a.j];
+  const t = a.t;
+  const p1 = Math.min(1, t / 170);
+  const p2 = Math.min(1, Math.max(0, (t - 170) / 300));
+  const p3 = Math.min(1, Math.max(0, (t - 470) / 210));
+  const ease = (v) => 1 - Math.pow(1 - v, 3);
+  const th = 0.5 * ease(p2) * (1 - ease(p3));
+  const right = a.i < a.j;
+
+  /* quyish joyi: og'iz manzil shishaning og'zi ustida bo'ladi */
+  const h = src.h, w = src.w;
+  const moX = (h / 2) * Math.sin(th) * (right ? 1 : -1);
+  const moY = -(h / 2) * Math.cos(th);
+  const aimX = dst.x + (right ? -1 : 1) * dst.w * 0.22;
+  const aimY = dst.y - dst.h / 2 - 18;
+  let tx = aimX - moX;
+  let ty = aimY - moY;
+  tx = Math.max(w * 0.55, Math.min(CW - w * 0.55, tx));
+
+  let x = src.x + (tx - src.x) * ease(p1);
+  let y = src.y + (ty - src.y) * ease(p1) - 16 * Math.sin(Math.PI * ease(p1));
+  let rot = th * (right ? 1 : -1);
+
+  /* suyuqlik oqimi */
+  if (p2 > 0.04 && p2 < 0.99) {
+    const col = COLORS[a.color % COLORS.length];
+    const mouthX = x + (h / 2) * Math.sin(rot);
+    const mouthY = y - (h / 2) * Math.cos(rot);
+    const shownL = G.bottles[a.j].length;
+    const gb = { x: dst.x, y: dst.y, w: dst.w, h: dst.h };
+    const lb0 = liquidBox(gb, 0, Math.max(0, shownL - 1));
+    const surfaceY = shownL > 0 ? lb0.y : lb0.y + lb0.h;
+    const dropX = dst.x + (right ? 1 : -1) * dst.w * 0.08;
+    const dropY = surfaceY + 2;
+    ctx.save();
+    ctx.strokeStyle = col.c;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(4, w * 0.16);
+    ctx.beginPath();
+    ctx.moveTo(mouthX, mouthY);
+    ctx.quadraticCurveTo(mouthX + (dropX - mouthX) * 0.35, mouthY + (dropY - mouthY) * 0.55, dropX, dropY);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.30)';
+    ctx.lineWidth = Math.max(1.2, w * 0.05);
+    ctx.stroke();
+    ctx.restore();
+    a.fill = p2;
+  } else {
+    a.fill = 0;
+  }
+
+  drawBottle({ x: src.x, y: src.y, w: src.w, h: src.h }, G.bottles[a.i], {
+    x: x, y: y, rot: rot,
+    hideSet: G.hiddenSet[a.i],
+    shown: G.bottles[a.i].length
+  });
+}
+
+/* ---------------- holat ---------------- */
+function loadLevel(idx) {
+  const lv = LEVELS[idx];
+  if (!lv) return;
+  G.idx = idx;
+  G.level = lv;
+  G.bottles = lv.bottles.map((s) => s.split('').map((ch) => ch.charCodeAt(0) - 97));
+  G.locked = (lv.locked || []).slice();
+  G.frozen = (lv.frozen || []).slice();
+  G.hiddenSet = G.bottles.map(() => new Set());
+  (lv.hidden || []).forEach((h) => { if (G.hiddenSet[h[0]]) G.hiddenSet[h[0]].add(h[1]); });
+  G.free = false; G.sel = -1; G.moves = 0; G.undos = MAX_UNDO; G.extra = false;
+  G.stack = []; G.seq = []; G.anim = null; G.hint = null; G.busy = false; G.particles = [];
+  G.started = false;
+  el.stLevel.textContent = lv.id;
+  el.stPar.textContent = lv.par;
+  el.stUndo.textContent = G.undos;
+  el.stMoves.textContent = 0;
+  el.title.textContent = 'Daraja ' + lv.id + (lv.boss ? ' 👑' : '');
+  G.layout = null;
+  resize();
+  draw();
+  updateToolbar();
+}
+
+function updateToolbar() {
+  el.undoBtn.disabled = G.undos <= 0 || !G.stack.length;
+  el.bottleBtn.disabled = G.extra || G.coins < COINS_PER_BOTTLE || won();
+  el.restartBtn.disabled = false;
+  el.hintBtn.disabled = false;
+}
+
+function snapshot() {
+  G.stack.push({ b: G.bottles.map((x) => x.slice()), m: G.moves, s: G.seq.slice(), f: G.free });
+  if (G.stack.length > 40) G.stack.shift();
+}
+
+function canPour(i, j) {
+  if (i === j) return false;
+  const s = G.bottles[i], d = G.bottles[j];
+  if (!s.length || d.length >= FULL) return false;
+  if (!G.free) {
+    if (G.locked.indexOf(i) >= 0 || G.locked.indexOf(j) >= 0) return false;
+    if (G.frozen.indexOf(i) >= 0) return false;
+  }
+  return !d.length || top(d) === top(s);
+}
+
+function runPour(i, j) {
+  const s = G.bottles[i], d = G.bottles[j];
+  const c = top(s);
+  let n = 0;
+  for (let k = s.length - 1; k >= 0 && s[k] === c; k--) n++;
+  n = Math.min(n, FULL - d.length);
+  return { c, n };
+}
+
+function doPour(i, j) {
+  const { c, n } = runPour(i, j);
+  snapshot();
+  G.bottles[i] = G.bottles[i].slice(0, G.bottles[i].length - n);
+  G.moves++;
+  G.seq.push([i, j]);
+  G.sel = -1;
+  G.busy = true;
+  el.stMoves.textContent = G.moves;
+  updateToolbar();
+  sfx('pour', n);
+  haptic('light');
+  G.anim = { i, j, n, color: c, t: 0, fill: 0 };
+  setTimeout(() => {
+    G.bottles[j] = G.bottles[j].concat(new Array(n).fill(c));
+    G.anim = null;
+    G.busy = false;
+    /* splash zarralari */
+    if (G.layout) {
+      const g = bottleGeom()[j];
+      for (let p = 0; p < 8; p++) {
+        G.particles.push({
+          x: g.x + (Math.random() - 0.5) * g.w, y: g.y - g.h * 0.4,
+          vx: (Math.random() - 0.5) * 1.8, vy: -Math.random() * 1.6 - 0.4,
+          r: 1.2 + Math.random() * 1.8, c: COLORS[c % COLORS.length].c,
+          life: 26, max: 26
+        });
+      }
+    }
+    if (!G.free && G.bottles.some(complete) && (G.locked.length || G.frozen.length)) {
+      const was = G.locked.length + G.frozen.length;
+      G.locked = []; G.frozen = []; G.free = true;
+      if (was) toast('🔓 Qulflar ochildi — davom eting!');
+    }
+    revealTop();
+    updateToolbar();
+    if (won()) onWin();
+  }, 520);
+}
+
+function revealTop() {
+  G.bottles.forEach((b, i) => {
+    const topIdx = b.length - 1;
+    if (topIdx >= 0 && G.hiddenSet[i].has(topIdx)) {
+      G.hiddenSet[i].delete(topIdx);
+    }
+  });
+}
+
+/* ---------------- bosish ---------------- */
+cv.addEventListener('pointerdown', (e) => {
+  if (G.busy || !G.bottles.length) return;
+  const r = cv.getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+  const geo = bottleGeom();
+  let hit = -1;
+  for (let k = 0; k < geo.length; k++) {
+    const g = geo[k];
+    if (Math.abs(px - g.x) <= g.w * 0.62 && Math.abs(py - g.y) <= g.h * 0.58) { hit = k; break; }
+  }
+  if (hit < 0) return;
+  if (!ac()) {} else if (AC.state === 'suspended') AC.resume();
+  G.hint = null;
+
+  if (G.sel === -1) {
+    if (!G.bottles[hit].length) { haptic('warning'); sfx('err'); return; }
+    if (!G.free && (G.locked.indexOf(hit) >= 0 || G.frozen.indexOf(hit) >= 0)) {
+      toast(G.locked.indexOf(hit) >= 0 ? '🔒 Bu shisha qulflangan — avval bir rangni tugating' : '❄️ Muzlagan shisha — avval bir rangni tugating');
+      haptic('warning'); sfx('err'); return;
+    }
+    G.sel = hit; sfx('select'); haptic('select'); return;
+  }
+  if (G.sel === hit) { G.sel = -1; sfx('select'); return; }
+  if (canPour(G.sel, hit)) { doPour(G.sel, hit); return; }
+  /* ruxsat yo'q */
+  G.sel = -1; sfx('err'); haptic('warning');
+  draw();
+});
+
+/* ---------------- undo / restart / hint / extra ---------------- */
+el.undoBtn.addEventListener('click', () => {
+  if (!G.stack.length || G.undos <= 0 || G.busy) return;
+  const s = G.stack.pop();
+  G.bottles = s.b; G.moves = s.m; G.seq = s.s; G.free = s.f;
+  G.undos--;
+  el.stUndo.textContent = G.undos;
+  el.stMoves.textContent = G.moves;
+  G.sel = -1; G.hint = null;
+  revealTop();
+  haptic('light'); sfx('select');
+  updateToolbar();
+  draw();
+});
+
+el.restartBtn.addEventListener('click', () => {
+  if (G.busy) return;
+  G.undos = MAX_UNDO; G.extra = false;
+  loadLevel(G.idx);
+  toast('Qaytadan boshlandi');
+  haptic('light');
+});
+
+el.hintBtn.addEventListener('click', () => {
+  if (G.busy) return;
+  toast('O\'ylanmoqda…');
+  setTimeout(() => {
+    const mv = clientSolve(G.bottles, G.locked, G.frozen, G.free);
+    if (mv && mv.length) {
+      G.hint = [mv[0][0], mv[0][1]];
+      toast('Maslahat: yorqin shishaga quying');
+      haptic('light');
+    } else {
+      toast('Maslahat topilmadi — bepul shisha qo\'shib ko\'ring');
+    }
+    draw();
+    setTimeout(() => { G.hint = null; draw(); }, 2600);
+  }, 40);
+});
+
+el.bottleBtn.addEventListener('click', async () => {
+  if (G.extra || G.busy) return;
+  if (G.coins < COINS_PER_BOTTLE) { toast('One coin yetarli emas — ' + COINS_PER_BOTTLE + ' coin kerak'); return; }
+  el.bottleBtn.disabled = true;
+  const r = await api('/api/rang/bottle', { level: G.level.id });
+  if (r && r.ok) {
+    G.coins = r.balance;
+    el.coinVal.textContent = fmt(G.coins);
+    G.bottles.push([]);
+    G.hiddenSet.push(new Set());
+    G.extra = true;
+    G.layout = null;
+    resize(); draw();
+    toast('➕ Bo\'sh shisha qo\'shildi (−' + COINS_PER_BOTTLE + ' coin)');
+    haptic('success');
+  } else {
+    toast(r && r.code === 'notenough' ? 'Coin yetarli emas' : 'Xatolik — keyinroq urinib ko\'ring');
+    updateToolbar();
+  }
+});
+
+/* ---------------- yechim topuvchi (maslahat uchun) ---------------- */
+function clientSolve(bottles, locked, frozen, free) {
+  const seen = new Set();
+  let nodes = 0;
+  const path = [];
+  const keyOf = (bs) => bs.map((b) => b.join(',')).sort().join('|');
+  function legal(i, j) {
+    const s = bottles0[i], d = bottles0[j];
+    return true;
+  }
+  let bottles0 = bottles;
+  function moves(bs) {
+    const out = [];
+    for (let i = 0; i < bs.length; i++) {
+      const s = bs[i];
+      if (!s.length || complete(s)) continue;
+      if (!free && (locked.indexOf(i) >= 0 || frozen.indexOf(i) >= 0)) continue;
+      const c = top(s);
+      let run = 0;
+      for (let k = s.length - 1; k >= 0 && s[k] === c; k--) run++;
+      for (let j = 0; j < bs.length; j++) {
+        if (i === j) continue;
+        const d = bs[j];
+        if (!free && locked.indexOf(j) >= 0) continue;
+        if (d.length >= FULL) continue;
+        if (d.length && top(d) !== c) continue;
+        if (!d.length && uniform(s)) continue;
+        const n = Math.min(run, FULL - d.length);
+        let sc = n + (d.length ? 10 : 0);
+        if (d.length + n === FULL && uniform(d.concat(new Array(n).fill(c)))) sc += 40;
+        out.push({ i, j, sc });
+      }
+    }
+    out.sort((a, b) => b.sc - a.sc);
+    return out;
+  }
+  const isWin = (bs) => bs.every((b) => !b.length || complete(b));
+  function dfs(bs, depth) {
+    if (++nodes > 60000) throw new Error('cap');
+    if (isWin(bs)) return true;
+    if (depth > 120) return false;
+    const k = keyOf(bs);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    const mv = moves(bs);
+    for (const m of mv) {
+      const c = top(bs[m.i]);
+      let n = 0;
+      for (let kk = bs[m.i].length - 1; kk >= 0 && bs[m.i][kk] === c; kk--) n++;
+      n = Math.min(n, FULL - bs[m.j].length);
+      const nb = bs.map((x) => x.slice());
+      nb[m.i] = nb[m.i].slice(0, nb[m.i].length - n);
+      nb[m.j] = nb[m.j].concat(new Array(n).fill(c));
+      path.push([m.i, m.j]);
+      if (dfs(nb, depth + 1)) return true;
+      path.pop();
+    }
+    return false;
+  }
+  try { return dfs(bottles, 0) ? path.slice() : null; } catch (e) { return null; }
+}
+
+/* ---------------- yutuq ---------------- */
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+function bandReward(level) {
+  for (const [a, b, r] of BAND_REWARD) if (level.id >= a && level.id <= b) return r;
+  return 10;
+}
+
+function starsFor(level, moves) {
+  const par = level.par;
+  if (moves <= par) return 3;
+  if (moves <= Math.ceil(par * 1.45)) return 2;
+  return 1;
+}
+
+async function onWin() {
+  if (G.busy) draw();
+  sfx('win'); haptic('success');
+  const stars = starsFor(G.level, G.moves);
+  const reward = bandReward(G.level) * (G.level.boss ? 2 : 1);
+  G.done[G.level.id] = true;
+  G.stars[G.level.id] = Math.max(G.stars[G.level.id] || 0, stars);
+  G.unlockedMax = Math.max(G.unlockedMax, Math.min(LEVELS.length, G.level.id + 1));
+
+  el.winStars.querySelectorAll('i').forEach((n, i) => {
+    n.classList.remove('on');
+    setTimeout(() => { n.classList.add('on'); sfx('star'); }, 180 + i * 180);
+  });
+  el.winCoins.textContent = '+' + reward;
+  el.winSub.textContent = G.level.boss
+    ? '👑 Boss daraja — mukofot ikki barobar! Server tekshirishi bilan qo\'shiladi.'
+    : 'Server yurishlarni tekshirib, coinni qo\'shadi.';
+  el.winTitle.textContent = G.level.id === LEVELS.length ? 'So\'nggi daraja!' : 'Barakalla!';
+  el.winSheet.hidden = false;
+  confetti(el.winConfetti);
+  draw();
+
+  const res = await api('/api/rang/complete', {
+    level: G.level.id,
+    moves: G.moves,
+    bottles: G.level.bottles,
+    locked: G.level.locked || [],
+    frozen: G.level.frozen || [],
+    seq: G.seq
+  });
+  if (res && res.ok) {
+    G.coins = res.balance;
+    el.coinVal.textContent = fmt(G.coins);
+    if (res.reward) {
+      el.winCoins.textContent = '+' + res.reward;
+      el.winSub.textContent = res.first ? 'One coin balansingizga qo\'shildi!' : 'Bu daraja uchun coin allaqachon berilgan.';
+    }
+    if (res.stars && res.stars !== stars) {
+      G.stars[G.level.id] = Math.max(G.stars[G.level.id] || 0, res.stars);
+    }
+  } else if (res && res.code === 'verify') {
+    el.winSub.textContent = 'Yurishlar serverda tasdiqlanmadi — coin berilmadi.';
+  } else if (res && (res.code === 'auth' || res.code === 'net')) {
+    el.winSub.textContent = 'Internet/Telegram aloqasi yo\'q — coin keyinroq qo\'shiladi.';
+  }
+}
+
+function confetti(host) {
+  const COLS = ['#ffd479', '#f5a623', '#fff3dc', '#ff6b9d', '#7bdff2', '#a97bff', '#7cf5c0'];
+  let html = '';
+  for (let i = 0; i < 40; i++) {
+    html += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' +
+      COLS[Math.floor(Math.random() * COLS.length)] +
+      ';animation-duration:' + (1.4 + Math.random() * 1.5).toFixed(2) + 's' +
+      ';animation-delay:' + (Math.random() * 0.5).toFixed(2) + 's' +
+      ';--dx:' + (Math.random() * 120 - 60).toFixed(0) + 'px"></i>';
+  }
+  host.innerHTML = html;
+}
+
+el.winNext.addEventListener('click', () => {
+  el.winSheet.hidden = true;
+  el.winConfetti.innerHTML = '';
+  if (G.idx + 1 >= LEVELS.length) {
+    el.finalSheet.hidden = false;
+    el.finalSub.textContent = '200 daraja — hammasi tugadi! Yulduzlaringiz: ' +
+      Object.values(G.stars).reduce((a, b) => a + b, 0) + ' / ' + (LEVELS.length * 3) +
+      '. Yangi darajalar tez orada.';
+    return;
+  }
+  startLevel(G.idx + 1, true);
+});
+el.winMap.addEventListener('click', () => {
+  el.winSheet.hidden = true; el.winConfetti.innerHTML = '';
+  openMap();
+});
+el.finalMap.addEventListener('click', () => { el.finalSheet.hidden = true; openMap(); });
+
+/* ---------------- xarita ---------------- */
+function openMap() {
+  const cur = nextLevelIndex();
+  let html = '';
+  let lastBand = '';
+  const bands = [[1, 5, '1–5 · Boshlang\'ich'], [6, 30, '6–30 · Oson'], [31, 80, '31–80 · O\'rta'],
+    [81, 140, '81–140 · Qiyin'], [141, 200, '141–200 · Juda qiyin']];
+  for (const [a, b, label] of bands) {
+    html += '<div class="bandlbl">' + label + '</div>';
+    for (let id = a; id <= b; id++) {
+      const lv = LEVELS[id - 1];
+      if (!lv) continue;
+      const st = G.stars[id] || 0;
+      const cls = ['mnode'];
+      if (G.done[id]) cls.push('done');
+      if (id === LEVELS[cur].id) cls.push('next');
+      if (lv.boss) cls.push('boss');
+      html += '<button class="' + cls.join(' ') + '" data-lv="' + id + '">' + id +
+        (st ? '<span class="st">' + '★'.repeat(st) + '</span>' : '') + '</button>';
+    }
+  }
+  el.mapGrid.innerHTML = html;
+  const doneN = Object.keys(G.done).length;
+  const starsN = Object.values(G.stars).reduce((a, b) => a + b, 0);
+  el.mapSub.textContent = 'Tugatilgan: ' + doneN + ' / ' + LEVELS.length +
+    ' · Yulduzlar: ' + starsN + ' / ' + (LEVELS.length * 3) + ' · One coin: ' + fmt(G.coins);
+  el.mapSheet.hidden = false;
+  el.mapSheet.querySelectorAll('.mnode').forEach((n) => {
+    n.addEventListener('click', () => {
+      el.mapSheet.hidden = true;
+      startLevel(Number(n.dataset.lv) - 1);
+    });
+  });
+  const curLv = LEVELS[cur];
+  el.mapPlay.textContent = G.done[curLv.id] ? 'Qayta o\'ynash: ' + curLv.id + '-daraja' : 'Davom etish: ' + curLv.id + '-daraja';
+  el.mapPlay.onclick = () => { el.mapSheet.hidden = true; startLevel(cur); };
+}
+
+function nextLevelIndex() {
+  for (let i = 0; i < LEVELS.length; i++) if (!G.done[LEVELS[i].id]) return i;
+  return LEVELS.length - 1;
+}
+
+/* ---------------- tutorial / intro ---------------- */
+const TIPS = {
+  1: 'Shishaga bosing — u ko\'tariladi. Keyin boshqa shishaga bosing: yuqoridagi rang quyiladi. Faqat bir xil rang ustiga yoki bo\'sh shishaga quyish mumkin. Har bir shisha 4 qatlamdan iborat — hammasi bitta rang bo\'lsa, daraja tugaydi.',
+  2: 'Bo\'sh shisha — eng katta yordamchingiz. Undan foydalanib ranglarni bo\'shating.',
+  3: 'Avval bitta rangni to\'liq yig\'ishga harakat qiling, keyin keyingisiga o\'ting.',
+  4: 'Ustki qatlamlarni oldindan hisoblang: 3 yulduz uchun yurishlar soni maqsadga yaqin bo\'lsin.',
+  5: 'Bepul aylantirish tugadi — endi har bir daraja uchun One coin olasiz!',
+  6: '6 rang — endi shishalar ko\'payadi. Bo\'sh joylarni tejab ishlating.',
+  31: '8–9 rang: har bir yurishni oldindan o\'ylab qiling.',
+  40: '❓ Yashirin qatlam: shisha ichidagi rang noma\'lum bo\'lishi mumkin. Ustiga chiqqanda ochiladi.',
+  81: '🔒 Qulflangan shisha: birinchi rangni to\'liq tugatmaguningizcha bu shishaga tegib bo\'lmaydi.',
+  141: '❄️ Muzlagan shisha: birinchi rang tugagach erib ketadi, undan quyib bo\'lmaydi.'
+};
+
+function introFor(lv) {
+  const isBoss = lv.boss;
+  let title = lv.id + '-daraja';
+  let text = '';
+  if (TIPS[lv.id]) text = TIPS[lv.id];
+  else if (isBoss) text = '👑 Boss daraja — mukofot ikki barobar, lekin yurishlar ko\'p kerak bo\'ladi.';
+  else if (lv.id === 161) text = '❄️🔒 Endi muz va qulf birga keladi. Avval bitta rangni tugatishga shoshiling.';
+  else if (lv.id === 31) text = '8 rang, 2 bo\'sh shisha. Har yurish muhim!';
+  else if (lv.id === 141) text = '11 rang + muzlagan shishalar.';
+  else return null;
+  const meta = lv.colors + ' rang · ' + (lv.bottles.length) + ' shisha · maqsad ' + lv.par + ' yurish';
+  return { title, text: text + '\n\n' + meta, mascot: lv.boss ? 'boss' : 'tip' };
+}
+
+function mascotSVG(kind) {
+  const glow = kind === 'boss' ? '#ffd479' : '#f8ddb8';
+  return '<svg viewBox="0 0 120 120" class="mascot" aria-hidden="true">' +
+    '<defs><linearGradient id="mg" x1="0" y1="0" x2="0.4" y2="1">' +
+    '<stop offset="0" stop-color="#FFF3CE"/><stop offset="0.5" stop-color="#F2C276"/>' +
+    '<stop offset="1" stop-color="#B0762A"/></linearGradient></defs>' +
+    '<ellipse cx="60" cy="104" rx="30" ry="6" fill="#000" opacity="0.35"/>' +
+    '<path d="M60 12 C 82 42, 96 56, 96 74 a 36 36 0 0 1 -72 0 C 24 56, 38 42, 60 12 Z" fill="url(#mg)" stroke="#8A5518" stroke-width="2.5"/>' +
+    '<ellipse cx="47" cy="64" rx="7" ry="9" fill="#241509"/><ellipse cx="73" cy="64" rx="7" ry="9" fill="#241509"/>' +
+    '<circle cx="49.5" cy="60.5" r="2.6" fill="#fff"/><circle cx="75.5" cy="60.5" r="2.6" fill="#fff"/>' +
+    '<path d="M50 80 q10 9 20 0" stroke="#241509" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="36" cy="76" r="4" fill="#E0489B" opacity="0.35"/><circle cx="84" cy="76" r="4" fill="#E0489B" opacity="0.35"/>' +
+    (kind === 'boss' ? '<path d="M40 26 l6 10 8-12 8 12 6-10 4 16 -32 0 z" fill="' + glow + '" stroke="#8A5518" stroke-width="1.6"/>' : '') +
+    '</svg>';
+}
+
+function startLevel(idx, skipIntro) {
+  const lv = LEVELS[idx];
+  if (!lv) return;
+  G.idx = idx;
+  loadLevel(idx);            // maydon darhol chiziladi (varaq ustida ko'rinadi)
+  const info = skipIntro ? null : introFor(lv);
+  if (info) {
+    el.introTitle.textContent = info.title;
+    el.introText.textContent = info.text;
+    el.introMascot.innerHTML = mascotSVG(info.mascot);
+    el.introSheet.hidden = false;
+    el.introStart.onclick = () => { el.introSheet.hidden = true; beginLevel(idx); };
+  } else {
+    beginLevel(idx);
+  }
+}
+
+function beginLevel(idx) {
+  loadLevel(idx);
+  el.mapSheet.hidden = true;
+  el.winSheet.hidden = true;
+  el.finalSheet.hidden = true;
+  el.started = true;
+  haptic('light');
+  /* yashirin qatlamlar bo'lsa eslatma */
+  if ((LEVELS[idx].hidden || []).length) setTimeout(() => toast('❓ "?" — yashirin qatlamlar'), 700);
+  else if ((LEVELS[idx].locked || []).length) setTimeout(() => toast('🔒 Qulflangan shisha balki bor'), 700);
+  else if ((LEVELS[idx].frozen || []).length) setTimeout(() => toast('❄️ Muzlagan shisha balki bor'), 700);
+}
+
+/* ---------------- reyting ---------------- */
+async function openBoard() {
+  el.boardSheet.hidden = false;
+  el.boardList.innerHTML = '<div class="psub">Yuklanmoqda…</div>';
+  const r = await api('/api/rang/leaderboard', {});
+  if (!r || !r.ok || !r.top) { el.boardList.innerHTML = '<div class="psub">Reyting yuklanmadi</div>'; return; }
+  el.boardList.innerHTML = r.top.map((x, i) =>
+    '<div class="rrow"><span class="pos ' + (i < 3 ? 'm' + (i + 1) : '') + '">' + (i + 1) + '</span>' +
+    '<span class="nm">' + (x.name || x.uid) + '</span>' +
+    '<span class="val">' + x.levels + ' · ★' + x.stars + '</span></div>').join('') ||
+    '<div class="psub">Hozircha bo\'sh</div>';
+}
+el.boardClose.addEventListener('click', () => { el.boardSheet.hidden = true; });
+$('mapBoard').addEventListener('click', () => { el.mapSheet.hidden = true; openBoard(); });
+
+/* ---------------- sikl ---------------- */
+function tick(ts) {
+  G.t = ts;
+  if (G.anim) G.anim.t = ts - (G.anim.start || (G.anim.start = ts));
+  draw();
+  requestAnimationFrame(tick);
+}
+
+/* ---------------- ishga tushirish ---------------- */
+async function boot() {
+  resize();
+  G.init = tgInit();
+  if (!G.init) {
+    el.gateSheet.hidden = false;
+    requestAnimationFrame(tick);
+    return;
+  }
+  requestAnimationFrame(tick);
+  const qs = new URLSearchParams(location.search);
+  const me = await api('/api/rang/me', {});
+  if (me && me.ok) {
+    G.coins = me.balance || 0;
+    el.coinVal.textContent = fmt(G.coins);
+    (me.progress || []).forEach((r) => {
+      G.done[r.level] = true;
+      G.stars[r.level] = r.stars;
+    });
+    G.unlockedMax = Math.min(LEVELS.length, (Object.keys(G.done).length ? Math.max.apply(null, Object.keys(G.done).map(Number)) : 0) + 1);
+  }
+  const lvParam = qs.get('level');
+  if (lvParam) {
+    const idx = Math.max(0, Math.min(LEVELS.length - 1, Number(lvParam) - 1));
+    startLevel(idx, qs.get('go') === '1');
+  } else if (qs.get('map') === '1') {
+    openMap();
+  } else {
+    const idx = nextLevelIndex();
+    if (Object.keys(G.done).length) openMap(); else startLevel(idx);
+  }
+}
+
+$('backBtn').addEventListener('click', () => {
+  if (!el.mapSheet.hidden) { location.href = '../'; return; }
+  openMap();
+});
+
+boot();
+})();
+</script>
+</body>
+</html>
