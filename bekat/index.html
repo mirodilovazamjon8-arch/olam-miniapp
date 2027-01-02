@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>ONE BEKAT — rangli mashinalar bekati</title>
+<meta name="theme-color" content="#2a1a12" />
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --brown:#2a1a12; --brown2:#3a2418; --brown3:#4a2f1e;
+    --gold:#e0b070; --gold2:#f2cfa0; --gold3:#c9924a;
+    --ink:#1a0f09; --paper:#f6ead9;
+    --fit-b: env(safe-area-inset-bottom, 0px);
+    --top: env(safe-area-inset-top, 0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overflow:hidden;background:#160d08;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--paper);user-select:none;-webkit-user-select:none;
+    touch-action:manipulation;}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;
+    background:radial-gradient(120% 80% at 50% 0%, #3b2517 0%, #22140d 55%, #150c07 100%);}
+  canvas{display:block;position:absolute;inset:0;width:100%;height:100%;}
+
+  /* ---------- HUD ---------- */
+  .hud{position:absolute;left:0;right:0;top:0;padding:calc(var(--top) + 8px) 12px 0;
+    display:flex;align-items:center;gap:8px;z-index:20;pointer-events:none}
+  .hud > *{pointer-events:auto}
+  .pill{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;
+    border-radius:19px;background:rgba(28,16,10,.72);border:1px solid rgba(224,176,112,.28);
+    backdrop-filter:blur(8px);font-weight:700;font-size:14px;color:var(--gold2);}
+  .pill b{color:#fff}
+  .iconbtn{width:38px;height:38px;border-radius:19px;display:grid;place-items:center;
+    background:rgba(28,16,10,.72);border:1px solid rgba(224,176,112,.28);
+    color:var(--gold2);font-size:17px;font-weight:700;cursor:pointer}
+  .iconbtn:active{transform:scale(.94)}
+  .spacer{flex:1}
+  .coinicon{width:18px;height:18px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ffe6a8, #e0a13c);
+    box-shadow:0 0 0 1.5px rgba(255,225,160,.55) inset}
+
+  .leveltag{position:absolute;left:50%;transform:translateX(-50%);
+    top:calc(var(--top) + 8px);z-index:19;pointer-events:none;
+    padding:8px 16px;border-radius:16px;background:rgba(28,16,10,.78);
+    border:1px solid rgba(224,176,112,.3);font-weight:800;font-size:15px;color:var(--gold2)}
+  .leveltag small{display:block;font-weight:600;font-size:11px;color:#c9a887;text-align:center;margin-top:1px}
+
+  /* ---------- pastki yordam paneli ---------- */
+  .tools{position:absolute;left:0;right:0;bottom:calc(var(--fit-b) + 6px);z-index:20;
+    display:flex;gap:8px;padding:0 12px;justify-content:center}
+  .tool{flex:1;max-width:120px;height:56px;border-radius:16px;border:1px solid rgba(224,176,112,.3);
+    background:linear-gradient(180deg, rgba(58,36,24,.92), rgba(34,20,13,.92));
+    color:var(--gold2);display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:2px;font-size:11px;font-weight:700;cursor:pointer;position:relative;overflow:hidden}
+  .tool:active{transform:scale(.97)}
+  .tool .g{font-size:17px;line-height:1}
+  .tool .cost{position:absolute;top:4px;right:6px;font-size:10px;color:#ffd79a;opacity:.95}
+  .tool.disabled{opacity:.42}
+
+  /* ---------- ekranlar ---------- */
+  .screen{position:absolute;inset:0;z-index:30;display:none;flex-direction:column;
+    padding:calc(var(--top) + 16px) 18px calc(var(--fit-b) + 16px);overflow:auto;
+    background:radial-gradient(120% 70% at 50% 0%, #3b2517 0%, #20120c 60%, #130b06 100%)}
+  .screen.on{display:flex}
+  .brand{text-align:center;margin:8px 0 4px}
+  .brand h1{margin:0;font-size:30px;letter-spacing:2px;color:var(--gold2);
+    text-shadow:0 2px 0 #6b3f1c, 0 10px 24px rgba(0,0,0,.55)}
+  .brand p{margin:6px 0 0;font-size:13px;color:#c9a887;letter-spacing:.4px}
+  .card{background:linear-gradient(180deg, rgba(58,36,24,.9), rgba(30,18,11,.92));
+    border:1px solid rgba(224,176,112,.26);border-radius:20px;padding:14px;margin-top:12px;
+    box-shadow:0 12px 30px rgba(0,0,0,.35)}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    height:54px;border-radius:16px;border:none;font-size:16px;font-weight:800;cursor:pointer;
+    background:linear-gradient(180deg,#f5d9ae,#d9a860);color:#3a2418;
+    box-shadow:0 6px 0 #8a5c2b, 0 12px 22px rgba(0,0,0,.35)}
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 #8a5c2b}
+  .btn.ghost{background:rgba(255,255,255,.06);color:var(--gold2);
+    border:1px solid rgba(224,176,112,.35);box-shadow:none}
+  .btn.ghost:active{transform:scale(.98)}
+  .row{display:flex;gap:10px}
+  .row .btn{flex:1}
+  .statline{display:flex;justify-content:space-between;font-size:13px;color:#d8bd9e;margin-top:10px}
+
+  /* darajalar to'ri */
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:10px}
+  .lv{aspect-ratio:1;border-radius:14px;border:1px solid rgba(224,176,112,.22);
+    background:linear-gradient(180deg, rgba(70,44,28,.95), rgba(38,22,14,.95));
+    color:var(--gold2);font-weight:800;font-size:15px;display:grid;place-items:center;cursor:pointer;
+    position:relative}
+  .lv.done{background:linear-gradient(180deg,#5d8a4a,#38622c);border-color:#8fc06d;color:#eafbe0}
+  .lv.locked{opacity:.42;color:#9c8064}
+  .lv.next{border-color:var(--gold);box-shadow:0 0 0 2px rgba(224,176,112,.35)}
+  .lv small{position:absolute;bottom:4px;font-size:9px;font-weight:600;color:#e9cfae}
+
+  /* modal */
+  .modal{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
+    padding:20px;background:rgba(10,6,4,.72);backdrop-filter:blur(3px)}
+  .modal.on{display:flex}
+  .modal .box{width:100%;max-width:360px;border-radius:22px;padding:18px;
+    background:linear-gradient(180deg,#4a2f1e,#2a1a12);border:1px solid rgba(224,176,112,.35);
+    box-shadow:0 20px 50px rgba(0,0,0,.6);text-align:center}
+  .modal h2{margin:2px 0 8px;font-size:21px;color:var(--gold2)}
+  .modal p{margin:0 0 14px;font-size:14px;line-height:1.5;color:#e8d6bf}
+  .modal .big{font-size:34px;font-weight:900;color:#fff;margin:4px 0 10px}
+
+  .toast{position:absolute;left:50%;bottom:calc(var(--fit-b) + 74px);transform:translateX(-50%) translateY(10px);
+    z-index:45;padding:9px 16px;border-radius:14px;background:rgba(20,12,8,.92);
+    border:1px solid rgba(224,176,112,.35);color:var(--gold2);font-size:13px;font-weight:700;
+    opacity:0;transition:.22s;pointer-events:none;white-space:nowrap}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  #boot{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:14px;background:#160d08;color:var(--gold2);font-weight:700;letter-spacing:1px}
+  #boot.off{display:none}
+  .spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(224,176,112,.25);
+    border-top-color:var(--gold);animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media (max-height:640px){ .brand h1{font-size:24px} .tool{height:50px} }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="c"></canvas>
+
+  <!-- HUD -->
+  <div class="hud" id="hud" style="display:none">
+    <div class="iconbtn" id="btnBack" aria-label="Orqaga">←</div>
+    <div class="pill"><span class="coinicon"></span><b id="coins">0</b></div>
+    <div class="spacer"></div>
+    <div class="pill" id="paxPill">🚏 <b id="paxLeft">0</b></div>
+    <div class="iconbtn" id="btnSound" aria-label="Ovoz">🔊</div>
+  </div>
+  <div class="leveltag" id="levelTag" style="display:none">Daraja 1<small>Navbat: 0</small></div>
+
+  <div class="tools" id="tools" style="display:none">
+    <div class="tool" id="tUndo"><span class="cost">15</span><span class="g">↩</span><span>Orqaga</span></div>
+    <div class="tool" id="tShuffle"><span class="cost">20</span><span class="g">🎨</span><span>Aralash</span></div>
+    <div class="tool" id="tBay"><span class="cost">30</span><span class="g">➕</span><span>Bekat</span></div>
+  </div>
+
+  <!-- MENU -->
+  <div class="screen on" id="scMenu">
+    <div class="brand">
+      <h1>ONE BEKAT</h1>
+      <p>Kechki bozor bekati · rangli mashinalar</p>
+    </div>
+    <div class="card">
+      <div class="statline"><span>Daraja</span><b id="menuLevel">1</b></div>
+      <div class="statline"><span>Tangalar</span><b id="menuCoins">0</b></div>
+      <div class="statline"><span>O'tilgan darajalar</span><b id="menuDone">0</b></div>
+    </div>
+    <div style="margin-top:14px" class="btn" id="btnPlay">Davom etish</div>
+    <div style="margin-top:10px" class="btn ghost" id="btnLevels">Darajalar</div>
+    <div style="margin-top:10px" class="btn ghost" id="btnHow">Qanday o'ynaladi?</div>
+    <div style="margin-top:auto;padding-top:14px;text-align:center;font-size:11px;color:#8e7358">
+      One · Super App
+    </div>
+  </div>
+
+  <!-- DARAJALAR -->
+  <div class="screen" id="scLevels">
+    <div class="hud" style="position:static;padding:0 0 10px">
+      <div class="iconbtn" id="btnBackLevels">←</div>
+      <div class="spacer"></div>
+      <div class="pill"><span class="coinicon"></span><b id="coins2">0</b></div>
+    </div>
+    <div style="font-weight:800;font-size:18px;color:var(--gold2)">Darajalar</div>
+    <div class="grid" id="lvGrid"></div>
+  </div>
+
+  <!-- MODAL: natija / tutorial -->
+  <div class="modal" id="modal">
+    <div class="box">
+      <h2 id="mTitle">Sarlavha</h2>
+      <div class="big" id="mBig" style="display:none">0</div>
+      <p id="mText">Matn</p>
+      <div class="row" id="mRow1">
+        <div class="btn" id="mOk">Tushunarli</div>
+      </div>
+      <div class="row" id="mRow2" style="display:none;margin-top:10px">
+        <div class="btn ghost" id="mAlt">Yopish</div>
+        <div class="btn" id="mMain">Davom</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div id="boot"><div class="spin"></div><div>YUKLANYAPTI…</div></div>
+</div>
+
+<script type="module" src="./game.js"></script>
+</body>
+</html>
