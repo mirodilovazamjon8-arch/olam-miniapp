@@ -160,7 +160,7 @@
 
   <!-- DARAJALAR -->
   <div class="screen" id="scLevels">
-    <div class="hud" style="position:static;padding:0 0 10px">
+    <div class="hud" style="position:static;padding:0 0 10px 62px">
       <div class="iconbtn" id="btnBackLevels">←</div>
       <div class="spacer"></div>
       <div class="pill"><span class="coinicon"></span><b id="coins2">0</b></div>
@@ -190,5 +190,26 @@
 </div>
 
 <script type="module" src="./game.js"></script>
+
+<script src="./../assets/one-nav.js"></script>
+<script>
+/* ONE home tugmasi o'yin HUD'i bilan to'qnashmasin */
+(function(){
+  function upd(){
+    var b=document.getElementById('oneNavHome'); if(!b) return;
+    var hud=document.getElementById('hud');
+    var lv=document.getElementById('scLevels');
+    var game = hud && hud.style.display!=='none';
+    var levels = lv && lv.classList.contains('on');
+    b.style.top = game ? 'calc(env(safe-area-inset-top,0px) + 56px)' : '';
+  }
+  var hud=document.getElementById('hud');
+  if(hud) new MutationObserver(upd).observe(hud,{attributes:true,attributeFilter:['style']});
+  var lv=document.getElementById('scLevels');
+  if(lv) new MutationObserver(upd).observe(lv,{attributes:true,attributeFilter:['class']});
+  setTimeout(upd,300); setTimeout(upd,1000); setTimeout(upd,2500);
+})();
+</script>
+
 </body>
 </html>
