@@ -22,7 +22,7 @@ const el = {
 };
 
 const S = {
-  init: '', me: null, tab: 'free', cfg: null, hist: [],
+  init: '', me: null, tab: 'free', cfg: null, hist: [], name: '',
   spinning: false, pane: 'game', trackX: 0, cdTimer: 0, tickAt: 0
 };
 
@@ -52,6 +52,24 @@ function tgStartParam() {
   } catch (e) { return ''; }
 }
 
+/* Bosh sahifa (assets/one-home.js) bilan bir xil ism manbasi:
+   avval saqlangan ism, keyin Telegram @username, keyin first_name+last_name */
+function homeName() {
+  let saved = '';
+  try { saved = (localStorage.getItem('one_name_v1') || '').trim(); } catch (e) {}
+  if (saved) return saved.slice(0, 32);
+  try {
+    const t = window.Telegram && window.Telegram.WebApp;
+    const u = t && t.initDataUnsafe && t.initDataUnsafe.user;
+    if (u) {
+      if (u.username) return ('@' + u.username).slice(0, 32);
+      const full = [u.first_name, u.last_name].filter(Boolean).join(' ').trim();
+      if (full) return full.slice(0, 32);
+    }
+  } catch (e) {}
+  return 'Mehmon';
+}
+
 function haptic(type, style) {
   try {
     const t = window.Telegram && window.Telegram.WebApp;
@@ -69,7 +87,7 @@ async function api(path, body) {
   const r = await fetch(API + path, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ initData: S.init, ...(body || {}) })
+    body: JSON.stringify({ initData: S.init, name: S.name, ...(body || {}) })
   });
   return r.json().catch(() => ({ ok: false, code: 'json' }));
 }
@@ -454,6 +472,7 @@ async function refreshMe() {
 
 async function boot() {
   S.init = tgInit();
+  S.name = homeName();
   if (!S.init) {
     el.loading.hidden = true;
     el.blocked.hidden = false;
