@@ -6,7 +6,7 @@
 
 /* Doimiy server manzili — deploydan keyin shu yerga yoziladi.
    Bo'sh bo'lsa: ?ws=wss://... yoki localStorage['one_futbol_ws'] ishlatiladi. */
-const SERVER_URL = '';
+const SERVER_URL = 'wss://one-futbol.timaau90.workers.dev/ws';
 
 export function defaultUrl() {
   const qs = new URLSearchParams(location.search);
