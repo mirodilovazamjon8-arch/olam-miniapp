@@ -310,25 +310,16 @@
     });
   }
 
-  /* ------------------------------ ruletka ------------------------------ */
+  /* ------------------------------ ruletka (Sovg'a ruletkasi — One coin) ------------------------------ */
   if (el.roul) {
     el.roul.addEventListener('click', function () {
       if (el.roul.classList.contains('spin')) return;
-      var pool = [];
-      try {
-        (window.SECTIONS || []).forEach(function (s) {
-          (s.items || []).forEach(function (it) { if (!it.soon && it.href) pool.push(it); });
-        });
-      } catch (e) {}
-      if (!pool.length) return;
-      var pick = pool[Math.floor(Math.random() * pool.length)];
       el.roul.classList.add('spin');
       haptic('medium');
       setTimeout(function () {
         el.roul.classList.remove('spin');
-        toast(fmt(t('spin'), { n: pick.name }));
-        setTimeout(function () { location.href = pick.href; }, 900);
-      }, 860);
+        location.href = './ruletka/';
+      }, 380);
     });
   }
 

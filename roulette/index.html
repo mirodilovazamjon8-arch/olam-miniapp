@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#170d07">
+<title>Sovg'a ruletkasi — One coin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./app.css?v=1">
+<script src="/assets/tg.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <header class="hd">
+    <a class="back" href="../" aria-label="Orqaga">&#8249;</a>
+    <h1 id="pageTitle">Sovg'a ruletkasi</h1>
+  </header>
+
+  <!-- Telegram tashqarisida -->
+  <div class="blocked" id="blocked" hidden>
+    <img src="../assets/one-coin.svg" alt="One coin">
+    <b>Faqat Telegram ichida</b>
+    <p>One coin, balans va ruletka Telegram hisobingizga bog'langan. Ilovani bot orqali oching.</p>
+    <a class="btn" style="display:grid;place-items:center;text-decoration:none" href="https://t.me/onesuperapp">Botni ochish</a>
+  </div>
+
+  <div class="loading" id="loading">Yuklanmoqda…</div>
+
+  <main id="main" hidden>
+
+    <!-- ============== O'YIN ============== -->
+    <section id="tab-game">
+      <div class="meta">
+        <span class="chip real">REAL</span>
+        <span class="date" id="dateLbl">—</span>
+      </div>
+
+      <div class="tabs" id="betTabs">
+        <button class="bet on" data-tab="free">Bugun bepul</button>
+        <button class="bet" data-tab="10"><img src="../assets/one-coin.svg" alt="">10</button>
+        <button class="bet" data-tab="50"><img src="../assets/one-coin.svg" alt="">50</button>
+        <button class="bet" data-tab="100"><img src="../assets/one-coin.svg" alt="">100</button>
+      </div>
+
+      <div class="reelbox">
+        <div class="reel" id="reel">
+          <div class="reel-track" id="reelTrack"></div>
+          <div class="reel-fade"></div>
+        </div>
+        <div class="frame"></div>
+      </div>
+
+      <button class="btn" id="spinBtn">Omadingizni bepul sinang</button>
+      <div class="hint" id="spinHint">Har kuni 00:00 (Toshkent) yangilanadi · natijani server tanlaydi</div>
+
+      <div class="result" id="result"></div>
+
+      <div class="balrow"><img src="../assets/one-coin.svg" alt=""><b id="balVal">0</b><span>One coin</span></div>
+
+      <h2>Yutish mumkin</h2>
+      <div class="ptable" id="ptable"></div>
+      <p class="note" id="tableNote">Ehtimollar ochiq va jami 100%. Natijani server tanlaydi. Coin sotilmaydi va pulga almashtirilmaydi.</p>
+    </section>
+
+    <!-- ============== DO'KON ============== -->
+    <section id="tab-shop" hidden>
+      <div class="balrow"><img src="../assets/one-coin.svg" alt=""><b id="balVal2">0</b><span>One coin</span></div>
+      <h2>Premium</h2>
+      <div class="grid2" id="shopPremium"></div>
+      <h2>Telegram sovg'alari</h2>
+      <div class="grid2" id="shopGifts"></div>
+      <p class="note">Har bir buyurtma adminga yuboriladi va u tasdiqlaydi. Sovg'a haftasiga 3 tadan oshmaydi.
+        Rad etilsa coin balansga qaytadi. Coin sotilmaydi va naqd pulga almashtirilmaydi.</p>
+    </section>
+
+    <!-- ============== REYTING ============== -->
+    <section id="tab-rating" hidden>
+      <h2 style="margin-top:6px">Eng ko'p yutganlar</h2>
+      <div class="ptable" id="rateTop"></div>
+      <h2>Eng katta balans</h2>
+      <div class="ptable" id="rateRich"></div>
+      <p class="note">Reyting real aylantirishlar bo'yicha, real vaqtda yangilanadi.</p>
+    </section>
+
+    <!-- ============== PROFIL ============== -->
+    <section id="tab-me" hidden>
+      <div class="pcard">
+        <div class="pname" id="meName">—</div>
+        <div class="pid" id="meId">—</div>
+        <div class="pstats">
+          <div class="pstat"><b id="meBal">0</b><span>BALANS</span></div>
+          <div class="pstat"><b id="meStreak">0</b><span>KUN</span></div>
+          <div class="pstat"><b id="meSpins">0</b><span>AYLANTIRISH</span></div>
+        </div>
+      </div>
+
+      <h2>Coin qanday yig'iladi</h2>
+      <div class="ptable">
+        <div class="prow"><span class="pct">+5</span><span class="nm">Har kuni kirish</span></div>
+        <div class="prow"><span class="pct">+2</span><span class="nm">Tugatilgan o'yin (kuniga 20 tagacha)</span></div>
+        <div class="prow"><span class="pct">+30</span><span class="nm">Do'st taklifi (3 kun faol bo'lsa · kuniga 5 tagacha)</span></div>
+      </div>
+
+      <h2>Tarix</h2>
+      <div class="ptable" id="histList"><div class="prow"><span class="nm">Hozircha bo'sh</span></div></div>
+
+      <button class="btn ghost" id="inviteBtn" style="margin-top:16px">Do'stni taklif qilish</button>
+      <p class="note">Bugun o'yinlardan: <b id="gameToday">0</b> / 10 ta · kuniga 20 coingacha.
+        Coin sotilmaydi va pulga almashtirilmaydi.</p>
+    </section>
+  </main>
+
+  <nav class="nav" id="nav">
+    <button class="on" data-nav="game">
+      <svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10.5" rx="5"/><path d="M7 12.2h3M8.5 10.7v3M16 11.4h.01M18 13.4h.01"/></svg>
+      O'yin
+    </button>
+    <button data-nav="shop">
+      <svg viewBox="0 0 24 24"><path d="M3.5 9.5h17M5.5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9.5"/><path d="M12 9.5V20.5M12 9.5S10.8 4 8 4a2.2 2.2 0 0 0 0 5.5M12 9.5S13.2 4 16 4a2.2 2.2 0 0 1 0 5.5"/></svg>
+      Do'kon
+    </button>
+    <button data-nav="rating">
+      <svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></svg>
+      Reyting
+    </button>
+    <button data-nav="me">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.8 20.2c.7-3.7 3.6-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/></svg>
+      Profil
+    </button>
+  </nav>
+</div>
+
+<script type="module" src="./app.js?v=1"></script>
+</body>
+</html>
