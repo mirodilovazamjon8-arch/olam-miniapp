@@ -31,8 +31,8 @@ const FREE_TABLE = [
   { amount: 50, pct: 8 }, { amount: 100, pct: 3.5 }, { amount: 500, pct: 0.5 }
 ];
 const PAID_TABLE = [
-  { mult: 0, pct: 35 }, { mult: 0.5, pct: 30 }, { mult: 1, pct: 22 },
-  { mult: 2, pct: 10 }, { mult: 5, pct: 2.7 }, { mult: 10, pct: 0.3 }
+  { mult: 0, pct: 50 }, { mult: 0.5, pct: 23.1 }, { mult: 1, pct: 16.9 },
+  { mult: 2, pct: 7.7 }, { mult: 5, pct: 2.1 }, { mult: 10, pct: 0.2 }
 ];
 
 /* ------------------------------------------------------------ telegram */
