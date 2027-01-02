@@ -164,6 +164,7 @@ module.exports = async (req, res) => {
       const prev = rec.p[level] || 0;
       const first = !prev;
       rec.p[level] = Math.max(prev, stars);
+      const bestStars = rec.p[level];
       rec.t = Date.now();
       data.users[uid] = rec;
 
@@ -173,7 +174,7 @@ module.exports = async (req, res) => {
         keys.slice(MAX_USERS).forEach((k) => { delete data.users[k]; });
       }
       try { await writeStore(data, sha); } catch (e) { console.error('[rang] yozish:', e.message); }
-      return res.status(200).json({ ok: true, first, stars, saved: true });
+      return res.status(200).json({ ok: true, first, stars: bestStars, saved: true });
     }
 
     if (action === 'board') {
