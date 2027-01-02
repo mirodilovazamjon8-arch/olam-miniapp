@@ -155,7 +155,7 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
     <button class="tool" id="undoBtn"><b>↩</b><span>Undo</span></button>
     <button class="tool" id="restartBtn"><b>⟳</b><span>Qaytadan</span></button>
     <button class="tool" id="hintBtn"><b>💡</b><span>Maslahat</span></button>
-    <button class="tool gold" id="bottleBtn"><b>🍶</b><span>+1 shisha</span><i>50</i></button>
+    <button class="tool gold" id="bottleBtn"><b>🍶</b><span>+1 shisha</span></button>
   </div>
 </div>
 
@@ -163,7 +163,15 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 <div class="sheet" id="gateSheet" hidden>
   <div class="panel">
     <div class="gate">
-      <img src="../assets/one-coin-256.png" style="width:82px;height:82px">
+      <svg viewBox="0 0 120 120" style="width:88px;height:88px" aria-hidden="true">
+        <defs><linearGradient id="gg1" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stop-color="#FFF3CE"/><stop offset="0.5" stop-color="#F2C276"/><stop offset="1" stop-color="#B0762A"/>
+        </linearGradient></defs>
+        <path d="M60 10 C 84 44, 98 58, 98 76 a 38 38 0 0 1 -76 0 C 22 58, 36 44, 60 10 Z" fill="url(#gg1)" stroke="#8A5518" stroke-width="2.5"/>
+        <ellipse cx="47" cy="66" rx="7" ry="9" fill="#241509"/><ellipse cx="73" cy="66" rx="7" ry="9" fill="#241509"/>
+        <circle cx="49.5" cy="62.5" r="2.6" fill="#fff"/><circle cx="75.5" cy="62.5" r="2.6" fill="#fff"/>
+        <path d="M50 82 q10 9 20 0" stroke="#241509" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      </svg>
       <b>Faqat Telegram ichida</b>
       <p>Darajalar va yulduzlar Telegram hisobingizga bog'langan. O'yinni bot orqali oching.</p>
       <a class="btn" style="text-decoration:none" href="https://t.me/onesuperapp">Botni ochish</a>
