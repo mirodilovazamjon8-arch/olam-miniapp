@@ -329,6 +329,14 @@
      =================================================================== */
   const REVIEW_STEPS = [0, 2 * 60000, DAY, 3 * DAY, 7 * DAY, 16 * DAY];
 
+  /* dars id'sidan kursni ajratamiz: "tr-a1-03" -> "tr" */
+  function courseOfLesson(lessonId) {
+    if (!lessonId) return '';
+    const s = String(lessonId);
+    const i = s.indexOf('-');
+    return i > 0 ? s.slice(0, i) : s;
+  }
+
   function addMistake(exId, lessonId) {
     if (!exId) return;
     const cur = S.mistakes[exId];
@@ -355,23 +363,25 @@
   }
 
   /* muddati kelmagan bo'lsa ham, yaqinda xato qilinganlar */
-  function recentMistakes(limit, excludeLesson) {
+  function recentMistakes(limit, excludeLesson, courseId) {
     return Object.keys(S.mistakes)
       .filter((id) => EX_INDEX[id])
       .filter((id) => S.mistakes[id].lessonId !== excludeLesson)
-      .map((id) => ({ exId: id, lessonId: S.mistakes[id].lessonId, ex: EX_INDEX[id].ex, lastAt: S.mistakes[id].lastAt || 0 }))
+      .filter((id) => !courseId || courseOfLesson(EX_INDEX[id].lessonId) === courseId)
+      .map((id) => ({ exId: id, lessonId: EX_INDEX[id].lessonId, ex: EX_INDEX[id].ex, lastAt: S.mistakes[id].lastAt || 0 }))
       .sort((a, b) => b.lastAt - a.lastAt)
       .slice(0, limit || 2);
   }
 
-  function dueReviewList() {
+  function dueReviewList(courseId) {
     const now = Date.now();
     return Object.keys(S.mistakes)
       .filter((id) => EX_INDEX[id])
       .filter((id) => (S.mistakes[id].due || 0) <= now)
+      .filter((id) => !courseId || courseOfLesson(EX_INDEX[id].lessonId) === courseId)
       .map((id) => ({
         exId: id,
-        lessonId: S.mistakes[id].lessonId,
+        lessonId: EX_INDEX[id].lessonId,
         ex: EX_INDEX[id].ex,
         lvl: S.mistakes[id].level || 0,
         due: S.mistakes[id].due || 0
@@ -826,7 +836,7 @@
     let firstOpen = null;
     nodes.forEach((n) => { if (!firstOpen && unlocked[n.id] && !isPassed(n.id)) firstOpen = n.id; });
 
-    const due = dueReviewList();
+    const due = dueReviewList(S.lastCourse);
     const reviewHtml = due.length
       ? '<button class="course" id="reviewBtn" data-color="teal">' +
         '<div class="flag">🔁</div><div class="meta"><h3>Takrorlash</h3>' +
@@ -904,7 +914,7 @@
       });
     });
     const rb = $('#reviewBtn', el.scroll);
-    if (rb) rb.addEventListener('click', () => { haptic(); startReview(); });
+    if (rb) rb.addEventListener('click', () => { haptic(); startReview(S.lastCourse); });
 
     requestAnimationFrame(drawWires);
   }
@@ -1054,14 +1064,16 @@
     startData(d, false);
   }
 
-  function startReview() {
-    const due = dueReviewList().slice(0, 8);
+  function startReview(courseId) {
+    const cid = courseId || S.lastCourse || '';
+    const due = dueReviewList(cid).slice(0, 8);
     if (!due.length) { toast('Hozircha takrorlash uchun so\'z yo\'q'); return; }
+    const cName = (courseById(cid) && courseById(cid).name) || '';
     const pseudo = {
       id: 'review-' + Date.now(),
       kind: 'review',
       title: 'Takrorlash',
-      subtitle: due.length + ' ta eski so\'z',
+      subtitle: (cName ? cName + ' · ' : '') + due.length + ' ta eski so\'z',
       minutes: 2,
       xp: 0,
       passRate: 0,
@@ -1080,15 +1092,17 @@
 
     (d.teach || []).forEach((t) => L.steps.push({ kind: 'teach', t: t }));
 
-    /* eski xatolar: dars boshida 2 tagacha takrorlash */
+    /* eski xatolar: dars boshida 2 tagacha takrorlash — FAQAT shu kurs ichidan.
+       Boshqa til savollari bu yerga tushmaydi (ingliz savoli turk darsida chiqmaydi). */
     if (!isReview) {
       const picked = [];
       const seen = {};
-      dueReviewList().filter((r) => r.lessonId !== d.id).slice(0, 2).forEach((r) => {
+      const cid = courseOfLesson(d.id);
+      dueReviewList(cid).filter((r) => r.lessonId !== d.id).slice(0, 2).forEach((r) => {
         seen[r.exId] = 1; picked.push(r.ex);
       });
       if (picked.length < 2) {
-        recentMistakes(2 - picked.length, d.id).forEach((r) => {
+        recentMistakes(2 - picked.length, d.id, cid).forEach((r) => {
           if (!seen[r.exId]) { seen[r.exId] = 1; picked.push(r.ex); }
         });
       }
@@ -1353,7 +1367,8 @@
     });
     if ($('#toMap2', el.foot)) $('#toMap2', el.foot).addEventListener('click', () => { haptic(); toMap(); });
     if ($('#reviewNow', el.foot)) $('#reviewNow', el.foot).addEventListener('click', () => {
-      if (dueReviewList().length) startReview(); else toMap();
+      const cid = courseOfLesson(L.data ? L.data.id : (S.lastCourse || ''));
+      if (dueReviewList(cid).length) startReview(cid); else toMap();
     });
   }
 
@@ -1811,9 +1826,10 @@
       courses: () => COURSES,
       route: () => R,
       step: () => { const st = stepOf(); return st ? { kind: st.kind, ex: st.ex || null, i: L.i, total: L.steps.length } : null; },
+      steps: () => L.steps.map((st) => ({ kind: st.kind, review: !!st.review, id: st.ex ? st.ex.id : null })),
       start: (id) => startLesson(id),
       review: () => startReview(),
-      due: () => dueReviewList(),
+      due: (c) => dueReviewList(c),
       go: go
     };
   }
