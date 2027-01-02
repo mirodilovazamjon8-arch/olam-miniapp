@@ -58,6 +58,7 @@ const isFull = (x) => x.length === FULL && x.every((c) => c === x[0]);
 /* yurishlarni qayta o'ynaymiz: qonuniymi va daraja yechildimi */
 function replay(bottles, locked, frozen, seq) {
   const b = bottles.map((s) => String(s).split(''));
+  b.push([]);            /* bitta bepul qo'shimcha shisha (o'yin qoidasi) */
   let lk = locked.slice(), fz = frozen.slice(), free = false;
   if (!seq.length || seq.length > 3000) return false;
   for (const mv of seq) {
