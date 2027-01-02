@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./app.css?v=1">
+<link rel="stylesheet" href="./app.css?v=4">
 <script src="/assets/tg.js"></script>
 </head>
 <body>
@@ -17,6 +17,7 @@
   <header class="hd">
     <a class="back" href="../" aria-label="Orqaga">&#8249;</a>
     <h1 id="pageTitle">Sovg'a ruletkasi</h1>
+    <div class="balchip"><img src="../assets/one-coin-small.svg" alt=""><b id="balVal">0</b></div>
   </header>
 
   <!-- Telegram tashqarisida -->
@@ -33,32 +34,27 @@
 
     <!-- ============== O'YIN ============== -->
     <section id="tab-game">
-      <div class="meta">
-        <span class="chip real">REAL</span>
-        <span class="date" id="dateLbl">—</span>
-      </div>
+      <div class="datelbl"><span id="dateLbl">—</span></div>
 
       <div class="tabs" id="betTabs">
         <button class="bet on" data-tab="free">Bugun bepul</button>
-        <button class="bet" data-tab="10"><img src="../assets/one-coin.svg" alt="">10</button>
-        <button class="bet" data-tab="50"><img src="../assets/one-coin.svg" alt="">50</button>
-        <button class="bet" data-tab="100"><img src="../assets/one-coin.svg" alt="">100</button>
+        <button class="bet" data-tab="10"><img src="../assets/one-coin-small.svg" alt="">10</button>
+        <button class="bet" data-tab="50"><img src="../assets/one-coin-small.svg" alt="">50</button>
+        <button class="bet" data-tab="100"><img src="../assets/one-coin-small.svg" alt="">100</button>
       </div>
 
-      <div class="reelbox">
+      <div class="reelbox" id="reelbox">
         <div class="reel" id="reel">
           <div class="reel-track" id="reelTrack"></div>
           <div class="reel-fade"></div>
         </div>
-        <div class="frame"></div>
+        <div class="frame" id="frame"></div>
       </div>
 
       <button class="btn" id="spinBtn">Omadingizni bepul sinang</button>
       <div class="hint" id="spinHint">Har kuni 00:00 (Toshkent) yangilanadi · natijani server tanlaydi</div>
 
       <div class="result" id="result"></div>
-
-      <div class="balrow"><img src="../assets/one-coin.svg" alt=""><b id="balVal">0</b><span>One coin</span></div>
 
       <h2>Yutish mumkin</h2>
       <div class="ptable" id="ptable"></div>
@@ -67,8 +63,7 @@
 
     <!-- ============== DO'KON ============== -->
     <section id="tab-shop" hidden>
-      <div class="balrow"><img src="../assets/one-coin.svg" alt=""><b id="balVal2">0</b><span>One coin</span></div>
-      <h2>Premium</h2>
+      <h2 style="margin-top:6px">Premium</h2>
       <div class="grid2" id="shopPremium"></div>
       <h2>Telegram sovg'alari</h2>
       <div class="grid2" id="shopGifts"></div>
@@ -133,6 +128,18 @@
   </nav>
 </div>
 
-<script type="module" src="./app.js?v=1"></script>
+<!-- ============== YUTUQ OYNASI ============== -->
+<div class="modal" id="winModal" hidden>
+  <div class="confetti" id="confetti"></div>
+  <div class="wincard" id="winCard">
+    <div class="wtitle" id="winTitle">Tabriklaymiz!</div>
+    <img class="wcoin" src="../assets/one-coin.svg" alt="One coin">
+    <div class="wamount" id="winAmount">+10</div>
+    <div class="wsub">One coin balansingizga qo'shildi</div>
+    <button class="btn" id="winOk">Ajoyib</button>
+  </div>
+</div>
+
+<script type="module" src="./app.js?v=4"></script>
 </body>
 </html>

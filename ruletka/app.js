@@ -3,23 +3,27 @@
    Hamma natija serverda: bu fayl faqat ko'rsatadi va animatsiya qiladi.
    ===================================================================== */
 const API = 'https://one-coin.timaau90.workers.dev';
+const COIN = '../assets/one-coin.svg';
+const COIN_S = '../assets/one-coin-small.svg';
 
 const $ = (id) => document.getElementById(id);
 const el = {
   blocked: $('blocked'), loading: $('loading'), main: $('main'),
-  date: $('dateLbl'), reel: $('reel'), track: $('reelTrack'),
+  date: $('dateLbl'), reel: $('reel'), track: $('reelTrack'), frame: $('frame'),
   spinBtn: $('spinBtn'), hint: $('spinHint'), result: $('result'),
-  bal1: $('balVal'), bal2: $('balVal2'), ptable: $('ptable'), tableNote: $('tableNote'),
+  balChip: $('balVal'), ptable: $('ptable'), tableNote: $('tableNote'),
   shopPrem: $('shopPremium'), shopGifts: $('shopGifts'),
   rateTop: $('rateTop'), rateRich: $('rateRich'),
   meName: $('meName'), meId: $('meId'), meBal: $('meBal'), meStreak: $('meStreak'),
   meSpins: $('meSpins'), hist: $('histList'), gameToday: $('gameToday'),
-  nav: $('nav'), betTabs: $('betTabs'), title: $('pageTitle')
+  nav: $('nav'), betTabs: $('betTabs'), title: $('pageTitle'),
+  winModal: $('winModal'), winCard: $('winCard'), winTitle: $('winTitle'),
+  winAmount: $('winAmount'), winOk: $('winOk'), confetti: $('confetti')
 };
 
 const S = {
-  init: '', user: null, me: null, tab: 'free', cfg: null,
-  spinning: false, pane: 'game', lastPrize: 0
+  init: '', me: null, tab: 'free', cfg: null, hist: [],
+  spinning: false, pane: 'game', trackX: 0, cdTimer: 0, tickAt: 0
 };
 
 const FREE_TABLE = [
@@ -48,6 +52,18 @@ function tgStartParam() {
   } catch (e) { return ''; }
 }
 
+function haptic(type, style) {
+  try {
+    const t = window.Telegram && window.Telegram.WebApp;
+    const h = t && t.HapticFeedback;
+    if (!h) return;
+    if (type === 'impact') h.impactOccurred(style || 'light');
+    else if (type === 'success') h.notificationOccurred('success');
+    else if (type === 'warning') h.notificationOccurred('warning');
+    else if (type === 'select') h.selectionChanged();
+  } catch (e) {}
+}
+
 /* ------------------------------------------------------------ api */
 async function api(path, body) {
   const r = await fetch(API + path, {
@@ -61,15 +77,14 @@ async function api(path, body) {
 /* ------------------------------------------------------------ format */
 const fmtN = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const coin = (n) => fmtN(n);
+const p2 = (x) => String(x).padStart(2, '0');
 function fmtDate(ts) {
   const d = new Date(ts);
-  const p = (x) => String(x).padStart(2, '0');
-  return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear();
+  return p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear();
 }
 function fmtTime(ts) {
   const d = new Date(ts);
-  const p = (x) => String(x).padStart(2, '0');
-  return p(d.getHours()) + ':' + p(d.getMinutes());
+  return p2(d.getHours()) + ':' + p2(d.getMinutes());
 }
 
 const KIND_TXT = {
@@ -78,32 +93,65 @@ const KIND_TXT = {
   refund: 'Buyurtma qaytdi', grant: 'Tuzatish'
 };
 
-/* ------------------------------------------------------------ g'ildirak */
-const CELLW = 94, GAP = 8;
-
-function cellHTML(amount, isPaid) {
-  return '<div class="cell"><img src="../assets/one-coin.svg" alt=""><b>' +
-    (isPaid ? (amount ? '+' + coin(amount) : '0') : '+' + coin(amount)) + '</b>' +
-    (isPaid ? '<small>' + (amount ? 'yutuq' : 'bo\'sh') + '</small>' : '<small>coin</small>') + '</div>';
+/* ------------------------------------------------------------ bepul taymer */
+const TASH_OFF = 5 * 3600 * 1000; /* Asia/Tashkent = UTC+5 */
+function nextFreeAt() {
+  const t = Date.now() + TASH_OFF;
+  const day = Math.floor(t / 86400000);
+  return (day + 1) * 86400000 - TASH_OFF;
 }
+function cdText() {
+  let s = Math.max(0, Math.floor((nextFreeAt() - Date.now()) / 1000));
+  const h = Math.floor(s / 3600); s -= h * 3600;
+  const m = Math.floor(s / 60); s -= m * 60;
+  return p2(h) + ':' + p2(m) + ':' + p2(s);
+}
+function startCd() {
+  if (S.cdTimer) return;
+  S.cdTimer = setInterval(() => {
+    const t = document.getElementById('cdText');
+    if (!t) { clearInterval(S.cdTimer); S.cdTimer = 0; return; }
+    const left = nextFreeAt() - Date.now();
+    t.textContent = cdText();
+    if (left <= 0) {
+      clearInterval(S.cdTimer); S.cdTimer = 0;
+      refreshMe();
+    }
+  }, 1000);
+}
+
+/* ------------------------------------------------------------ g'ildirak */
+const CELLW = 106, GAP = 10;
+const RARITY = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
+
+function cellHTML(amount, isPaid, idx) {
+  const r = RARITY[idx] || 'c1';
+  const label = isPaid ? (amount ? '+' + coin(amount) : '0x') : '+' + coin(amount);
+  const sub = isPaid ? (amount ? 'yutuq' : "bo'sh") : 'coin';
+  return '<div class="cell ' + r + '"><img src="' + COIN + '" alt="">' +
+    '<b>' + label + '</b><small>' + sub + '</small></div>';
+}
+
+function randIdx(table) { return Math.floor(Math.random() * table.length); }
 
 function buildStrip(prizeIdx, cost, isPaid) {
   const table = isPaid ? PAID_TABLE : FREE_TABLE;
-  const N = 26;
+  const N = 30;
   let html = '';
   for (let i = 0; i < N; i++) {
-    let amount;
-    if (i === N - 3) amount = isPaid ? Math.round(cost * table[prizeIdx].mult) : table[prizeIdx].amount;
-    else {
-      const r = table[Math.floor(Math.random() * table.length)];
-      amount = isPaid ? Math.round(cost * r.mult) : r.amount;
-    }
-    html += cellHTML(amount, isPaid);
+    const k = i === N - 3 ? prizeIdx : randIdx(table);
+    const amount = isPaid ? Math.round(cost * table[k].mult) : table[k].amount;
+    html += cellHTML(amount, isPaid, k);
   }
   el.track.innerHTML = html;
-  el.track.style.transition = 'none';
-  el.track.style.transform = 'translateX(0px)';
+  setTrack(0, false);
   return N - 3;
+}
+
+function setTrack(x, anim) {
+  S.trackX = x;
+  el.track.style.transition = anim || 'none';
+  el.track.style.transform = 'translateX(' + x + 'px)';
 }
 
 function centerOffset(index) {
@@ -112,34 +160,87 @@ function centerOffset(index) {
   return Math.round(w / 2 - centerOfCell);
 }
 
-function spinReel(prizeIdx, cost, isPaid, cb) {
+function flashFrame() {
+  el.frame.classList.add('tick');
+  setTimeout(() => el.frame.classList.remove('tick'), 90);
+}
+
+function spinReel(prizeIdx, cost, isPaid, done) {
   const index = buildStrip(prizeIdx, cost, isPaid);
   void el.track.offsetWidth;
-  const x = centerOffset(index);
-  el.track.style.transition = 'transform 3.4s cubic-bezier(.12,.74,.05,1)';
-  el.track.style.transform = 'translateX(' + x + 'px)';
-  setTimeout(cb, 3500);
+  const from = S.trackX;
+  const to = centerOffset(index);
+  const dur = 3600;
+  const t0 = performance.now();
+  let lastCell = null;
+
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - p, 3.6);
+    const x = from + (to - from) * e;
+    S.trackX = x;
+    el.track.style.transform = 'translateX(' + x + 'px)';
+
+    if (p < 0.985) {
+      const idx = Math.floor((el.reel.clientWidth / 2 - x) / (CELLW + GAP));
+      if (idx !== lastCell) {
+        lastCell = idx;
+        flashFrame();
+        if (now - S.tickAt > 42) { S.tickAt = now; haptic('impact', 'light'); }
+      }
+    }
+    if (p < 1) requestAnimationFrame(step);
+    else { S.trackX = to; el.track.style.transform = 'translateX(' + to + 'px)'; done(); }
+  };
+  requestAnimationFrame(step);
+}
+
+/* ------------------------------------------------------------ yutuq oynasi */
+const CONF = ['#ffd479', '#f5a623', '#fff3dc', '#ff6b9d', '#7bdff2', '#a97bff', '#7cf5c0'];
+function confetti() {
+  let html = '';
+  for (let i = 0; i < 44; i++) {
+    const c = CONF[Math.floor(Math.random() * CONF.length)];
+    html += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + c +
+      ';animation-duration:' + (1.5 + Math.random() * 1.5).toFixed(2) + 's' +
+      ';animation-delay:' + (Math.random() * 0.45).toFixed(2) + 's' +
+      ';--dx:' + (Math.random() * 120 - 60).toFixed(0) + 'px' +
+      ';width:' + (5 + Math.random() * 5).toFixed(0) + 'px' +
+      ';height:' + (9 + Math.random() * 10).toFixed(0) + 'px"></i>';
+  }
+  el.confetti.innerHTML = html;
+}
+
+function showWin(prize) {
+  el.winTitle.textContent = 'Tabriklaymiz!';
+  el.winAmount.textContent = '+' + coin(prize) + ' One coin';
+  el.winAmount.style.fontSize = prize >= 100 ? '30px' : '34px';
+  confetti();
+  el.winModal.hidden = false;
+  haptic('success');
+}
+function hideWin() {
+  el.winModal.hidden = true;
+  el.confetti.innerHTML = '';
 }
 
 /* ------------------------------------------------------------ render */
 function renderBalance() {
   const b = (S.me && S.me.balance) || 0;
-  if (el.bal1) el.bal1.textContent = coin(b);
-  if (el.bal2) el.bal2.textContent = coin(b);
+  if (el.balChip) el.balChip.textContent = coin(b);
 }
 
 function renderTables() {
-  const tab = S.tab === 'free' ? 'free' : S.tab;
-  const isPaid = tab !== 'free';
-  const cost = isPaid ? Number(tab) : 0;
+  const isPaid = S.tab !== 'free';
+  const cost = isPaid ? Number(S.tab) : 0;
   const table = isPaid ? PAID_TABLE : FREE_TABLE;
-  el.ptable.innerHTML = table.map((r) => {
+  el.ptable.innerHTML = table.map((r, i) => {
     const amount = isPaid ? Math.round(cost * r.mult) : r.amount;
     return '<div class="prow">' +
-      '<img src="../assets/one-coin.svg" alt="">' +
+      '<img src="' + COIN + '" alt="">' +
       '<span class="pct">' + r.pct + '%</span>' +
-      '<span class="nm">One coin</span>' +
-      '<span class="amt"><img src="../assets/one-coin.svg" alt="">' + coin(amount) + '</span>' +
+      '<span class="nm">' + (isPaid ? r.mult + 'x' : 'One coin') + '</span>' +
+      '<span class="amt"><img src="' + COIN_S + '" alt="">' + coin(amount) + '</span>' +
       '</div>';
   }).join('');
   el.tableNote.textContent = isPaid
@@ -149,16 +250,36 @@ function renderTables() {
 
 function renderSpinBtn() {
   const isPaid = S.tab !== 'free';
-  const freeLeft = S.me && S.me.freeLeft > 0;
-  el.spinBtn.disabled = S.spinning || (!isPaid && !freeLeft);
+  const freeLeft = S.me ? S.me.freeLeft > 0 : true;
+
+  if (S.spinning) {
+    el.spinBtn.disabled = true;
+    el.spinBtn.classList.remove('locked');
+    el.spinBtn.textContent = 'Aylanmoqda…';
+    return;
+  }
+
+  if (!isPaid && !freeLeft) {
+    el.spinBtn.disabled = true;
+    el.spinBtn.classList.add('locked');
+    el.spinBtn.innerHTML = '<span class="cdl">Keyingi bepul aylantirish</span>' +
+      '<span class="cdv" id="cdText">' + cdText() + '</span>';
+    el.hint.textContent = 'Har kuni 00:00 (Toshkent) da yangilanadi · natijani server tanlaydi';
+    startCd();
+    return;
+  }
+
+  el.spinBtn.classList.remove('locked');
+  el.spinBtn.disabled = false;
   if (!isPaid) {
-    el.spinBtn.textContent = freeLeft ? 'Omadingizni bepul sinang' : 'Bugun bepul aylantirish tugadi';
-    el.hint.textContent = freeLeft
-      ? 'Har kuni 00:00 (Toshkent) yangilanadi · natijani server tanlaydi'
-      : 'Ertaga 00:00 (Toshkent) da yana bepul aylantirish ochiladi';
+    el.spinBtn.textContent = 'Omadingizni bepul sinang';
+    el.hint.textContent = 'Har kuni 00:00 (Toshkent) yangilanadi · natijani server tanlaydi';
   } else {
-    el.spinBtn.textContent = S.spinning ? 'Aylanmoqda…' : (S.tab + ' coinga aylantirish');
-    el.hint.textContent = 'Balans: ' + coin((S.me && S.me.balance) || 0) + ' One coin · natijani server tanlaydi';
+    el.spinBtn.textContent = S.tab + ' coinga aylantirish';
+    const bal = (S.me && S.me.balance) || 0;
+    el.hint.textContent = bal < Number(S.tab)
+      ? 'Balans yetarli emas — ' + coin(Number(S.tab) - bal) + ' coin kerak'
+      : 'Yutuq stavkaga ko\'paytiriladi · natijani server tanlaydi';
   }
 }
 
@@ -172,14 +293,13 @@ function renderShop() {
   const shop = (S.cfg && S.cfg.shop) || {};
   const prem = [], gifts = [];
   Object.keys(shop).forEach((id) => (shop[id].kind === 'premium' ? prem : gifts).push([id, shop[id]]));
-  const stars = (n) => '★'.repeat(Math.min(5, Math.round(n / 3))) || '★';
 
   el.shopPrem.innerHTML = prem.map(([id, it]) => (
     '<div class="sitem prem">' +
       '<div class="stars">⭐</div>' +
       '<div class="star">' + it.stars + ' oy</div>' +
       '<b>' + it.name + '</b>' +
-      '<div class="pr"><img src="../assets/one-coin.svg" alt="">' + fmtN(it.price) + '</div>' +
+      '<div class="pr"><img src="' + COIN_S + '" alt="">' + fmtN(it.price) + '</div>' +
       '<button class="buy" data-item="' + id + '">Buyurtma</button>' +
     '</div>'
   )).join('');
@@ -189,7 +309,7 @@ function renderShop() {
       '<div class="em">' + (it.emoji || '🎁') + '</div>' +
       '<div class="star">⭐ ' + it.stars + '</div>' +
       '<b>' + it.name + '</b>' +
-      '<div class="pr"><img src="../assets/one-coin.svg" alt="">' + fmtN(it.price) + '</div>' +
+      '<div class="pr"><img src="' + COIN_S + '" alt="">' + fmtN(it.price) + '</div>' +
       '<button class="buy" data-item="' + id + '">Buyurtma</button>' +
     '</div>'
   )).join('');
@@ -201,7 +321,6 @@ function renderShop() {
 
 async function orderItem(item, btn) {
   if (btn.disabled) return;
-  const bal = (S.me && S.me.balance) || 0;
   btn.disabled = true;
   btn.textContent = 'Yuborilmoqda…';
   const r = await api('/api/order', { item });
@@ -210,8 +329,10 @@ async function orderItem(item, btn) {
   if (r.ok) {
     S.me.balance = r.balance;
     renderBalance();
+    haptic('success');
     alert('Buyurtma qabul qilindi: ' + r.name + '\n' + fmtN(r.price) + ' One coin ushlab qolindi.\nAdmin tasdiqlashini kuting.');
   } else {
+    haptic('warning');
     const msgs = {
       notenough: 'Balans yetarli emas: kerak ' + coin(r.need) + ', sizda ' + coin(r.balance),
       weeklimit: "Sovg'a haftasiga 3 tadan oshmaydi",
@@ -242,7 +363,7 @@ async function renderRating() {
   const row = (x, i, val) => (
     '<div class="rrow"><span class="pos ' + (i < 3 ? 'm' + (i + 1) : '') + '">' + (i + 1) + '</span>' +
     '<span class="nm">' + (x.name || x.uid) + '</span>' +
-    '<span class="val"><img src="../assets/one-coin.svg" alt="">' + fmtN(val) + '</span></div>'
+    '<span class="val"><img src="' + COIN_S + '" alt="">' + fmtN(val) + '</span></div>'
   );
   el.rateTop.innerHTML = (r.top || []).map((x, i) => row(x, i, x.won)).join('') ||
     '<div class="prow"><span class="nm">Hozircha ma\'lumot yo\'q</span></div>';
@@ -256,6 +377,7 @@ async function doSpin() {
   const isPaid = S.tab !== 'free';
   if (!isPaid && !(S.me && S.me.freeLeft > 0)) return;
   if (isPaid && (S.me.balance || 0) < Number(S.tab)) {
+    haptic('warning');
     showResult('Balans yetarli emas — ' + S.tab + ' coin kerak', true);
     return;
   }
@@ -263,12 +385,15 @@ async function doSpin() {
   S.spinning = true;
   el.result.classList.remove('on');
   el.spinBtn.disabled = true;
+  el.spinBtn.classList.remove('locked');
   el.spinBtn.textContent = 'Aylanmoqda…';
+  haptic('impact', 'medium');
 
   const r = await api('/api/spin', { tab: S.tab });
   if (!r.ok) {
     S.spinning = false;
     renderSpinBtn();
+    haptic('warning');
     const msgs = {
       nofree: 'Bugun bepul aylantirish allaqachon ishlatilgan',
       notenough: 'Balans yetarli emas: kerak ' + coin(r.need),
@@ -276,6 +401,7 @@ async function doSpin() {
       auth: 'Telegram orqali kiring'
     };
     showResult(msgs[r.code] || ('Xatolik: ' + r.code), true);
+    if (r.code === 'nofree') refreshMe();
     return;
   }
 
@@ -283,16 +409,16 @@ async function doSpin() {
   spinReel(r.idx, cost, r.tab !== 'free', () => {
     S.spinning = false;
     S.me.balance = r.balance;
-    S.lastPrize = r.prize;
     if (r.tab === 'free') S.me.freeLeft = 0;
     renderBalance();
     renderSpinBtn();
-    showResult('🎉 Yutuq: +' + coin(r.prize) + ' One coin · balans ' + coin(r.balance), false);
-    try {
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
-        window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
-      }
-    } catch (e) {}
+    if (r.prize > 0) {
+      el.result.classList.remove('on');
+      showWin(r.prize);
+    } else {
+      haptic('impact', 'heavy');
+      showResult("Yutuq yo'q — keyingi safar omad kuladi", true);
+    }
     refreshMe();
   });
 }
@@ -336,7 +462,7 @@ async function boot() {
   el.date.textContent = fmtDate(Date.now());
 
   const cfg = await fetch(API + '/api/config').then((r) => r.json()).catch(() => null);
-  if (cfg && cfg.ok) S.cfg = cfg; else S.cfg = { shop: {} };
+  S.cfg = (cfg && cfg.ok) ? cfg : { shop: {} };
   renderShop();
 
   const me = await api('/api/me', {});
@@ -365,9 +491,11 @@ async function boot() {
   renderMe();
   const qs0 = new URLSearchParams(location.search);
   setPane(qs0.get('pane') || 'game');
-  el.track.innerHTML = FREE_TABLE.map((r) => cellHTML(r.amount, false)).join('');
-  el.track.style.transition = 'none';
-  el.track.style.transform = 'translateX(' + centerOffset(1) + 'px)';
+
+  el.track.innerHTML = FREE_TABLE.map((a, i) => cellHTML(a.amount, false, i)).join('');
+  setTrack(centerOffset(1), false);
+  if (S.me.freeLeft <= 0) startCd();
+  if (location.hash === '#bottom') setTimeout(() => window.scrollTo(0, document.documentElement.scrollHeight), 1500);
 }
 
 /* ------------------------------------------------------------ hodisalar */
@@ -379,22 +507,20 @@ el.betTabs.addEventListener('click', (e) => {
   el.result.classList.remove('on');
   renderTables();
   renderSpinBtn();
+  haptic('select');
   const isPaid = S.tab !== 'free';
-  el.track.innerHTML = (isPaid ? PAID_TABLE.map((r) => Math.round(Number(S.tab) * r.mult)) : FREE_TABLE.map((r) => r.amount))
-    .map((a) => cellHTML(a, isPaid)).join('');
-  el.track.style.transition = 'none';
-  el.track.style.transform = 'translateX(' + centerOffset(1) + 'px)';
-  try {
-    const t = window.Telegram && window.Telegram.WebApp;
-    if (t && t.HapticFeedback) t.HapticFeedback.selectionChanged();
-  } catch (e) {}
+  const table = isPaid ? PAID_TABLE : FREE_TABLE;
+  el.track.innerHTML = table.map((r, i) => cellHTML(isPaid ? Math.round(Number(S.tab) * r.mult) : r.amount, isPaid, i)).join('');
+  setTrack(centerOffset(1), false);
 });
 
 el.spinBtn.addEventListener('click', doSpin);
+el.winOk.addEventListener('click', hideWin);
+el.winModal.addEventListener('click', (e) => { if (e.target === el.winModal) hideWin(); });
 
 el.nav.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-nav]');
-  if (b) setPane(b.dataset.nav);
+  if (b) { setPane(b.dataset.nav); haptic('select'); }
 });
 
 $('inviteBtn').addEventListener('click', () => {
@@ -410,10 +536,7 @@ $('inviteBtn').addEventListener('click', () => {
 });
 
 window.addEventListener('resize', () => {
-  if (!S.spinning) {
-    el.track.style.transition = 'none';
-    el.track.style.transform = 'translateX(' + centerOffset(1) + 'px)';
-  }
+  if (!S.spinning) setTrack(centerOffset(1), false);
 });
 
 try {
