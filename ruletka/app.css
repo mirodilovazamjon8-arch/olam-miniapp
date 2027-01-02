@@ -33,15 +33,16 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
   border-radius:12px;background:#ffffff0a;border:1px solid var(--line2)}
 .balchip img{width:19px;height:19px}
 .balchip b{font-size:13.5px;font-weight:900;color:var(--gold1);letter-spacing:-.2px}
-.datelbl{display:flex;justify-content:flex-end;margin:0 2px 12px}
-.datelbl span{font-size:12px;font-weight:700;color:var(--tx3)}
+.datelbl{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0 2px 12px}
+.datelbl svg{width:15px;height:15px;stroke:#c08a56;fill:none;stroke-width:1.7;stroke-linecap:round}
+.datelbl span{font-size:12px;font-weight:800;color:var(--tx2);letter-spacing:.2px}
 
 /* ---------- stavka tablari ---------- */
 .tabs{display:flex;gap:8px;margin-bottom:14px;padding-bottom:2px}
 .bet{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;
-  padding:11px 6px;border-radius:14px;font-size:13px;font-weight:900;color:var(--tx);white-space:nowrap;
+  padding:12px 6px;border-radius:15px;font-size:13.5px;font-weight:900;color:var(--tx);white-space:nowrap;
   background:#ffffff0a;border:1px solid var(--line);transition:transform .12s ease}
-.bet img{width:16px;height:16px;flex:0 0 auto}
+.bet img{width:17px;height:17px;flex:0 0 auto}
 .bet:first-child{flex:1.7 1 0}
 .bet.on{background:linear-gradient(160deg,var(--gold1),var(--gold2));color:#3a2110;border-color:#f0cfa8;
   box-shadow:0 8px 20px #0000004d, inset 0 1px 0 #ffffff8c}
@@ -50,14 +51,14 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 
 /* ---------- g'ildirak ---------- */
 .reelbox{position:relative;margin:0 0 16px}
-.reel{position:relative;overflow:hidden;height:212px;
+.reel{position:relative;overflow:hidden;height:218px;
   background:linear-gradient(160deg,#251509,#150c06);border:1px solid var(--line);border-radius:22px}
 .reel-track{display:flex;gap:10px;height:100%;align-items:center;transform:translateX(0);will-change:transform}
-.cell{position:relative;flex:0 0 auto;width:106px;height:172px;border-radius:18px;
+.cell{position:relative;flex:0 0 auto;width:106px;height:178px;border-radius:20px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
   background:linear-gradient(165deg,#2c1a10,#180e07);border:1px solid #8d5c3340;
   transition:box-shadow .2s ease}
-.cell img{width:70px;height:70px;filter:drop-shadow(0 8px 14px #000000a6)}
+.cell img{width:84px;height:84px;filter:drop-shadow(0 10px 16px #000000b3)}
 .cell b{font-size:19px;font-weight:900;color:var(--tx);letter-spacing:-.3px}
 .cell small{font-size:10.5px;color:var(--tx3);font-weight:800;letter-spacing:.3px}
 
@@ -76,11 +77,11 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 .cell.c6 img{filter:drop-shadow(0 8px 14px #000000a6) drop-shadow(0 0 16px #ff5fa8b3)}
 .cell.c4 b{color:#bff3f7}.cell.c5 b{color:#dccbff}.cell.c6 b{color:#ffc4de}
 
-.frame{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:116px;height:188px;
+.frame{position:absolute;left:50%;top:13px;transform:translateX(-50%);width:116px;height:194px;
   border-radius:20px;border:2px solid #f3d3a5;pointer-events:none;z-index:3;
-  box-shadow:0 0 0 3px #f3d3a526, 0 14px 34px #00000073, inset 0 0 26px #f3d3a51f;
+  box-shadow:0 0 0 3px #f3d3a526, 0 0 38px 4px #f3d3a52e, 0 14px 34px #00000073, inset 0 0 26px #f3d3a51f;
   transition:box-shadow .09s ease, border-color .09s ease}
-.frame.tick{border-color:#fff6e2;box-shadow:0 0 0 3px #fff6e23d, 0 14px 34px #00000073, inset 0 0 30px #fff6e240}
+.frame.tick{border-color:#fff6e2;box-shadow:0 0 0 3px #fff6e23d, 0 0 46px 6px #fff6e236, 0 14px 34px #00000073, inset 0 0 30px #fff6e240}
 .frame::before,.frame::after{content:"";position:absolute;left:50%;transform:translateX(-50%);
   width:18px;height:10px;background:#f3d3a5;clip-path:polygon(50% 100%,0 0,100% 0)}
 .frame::before{top:-10px}
@@ -89,7 +90,7 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
   background:linear-gradient(90deg,#170d07 0%,#170d0700 8%,#170d0700 92%,#170d07 100%)}
 
 /* ---------- tugma ---------- */
-.btn{width:100%;min-height:56px;border-radius:16px;font-size:16px;font-weight:900;color:#3a2110;
+.btn{width:100%;min-height:58px;border-radius:20px;font-size:16px;font-weight:900;color:#3a2110;
   background:linear-gradient(160deg,var(--gold1),var(--gold2));
   box-shadow:0 14px 28px #00000066, inset 0 1px 0 #ffffff8c;transition:transform .1s ease;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}

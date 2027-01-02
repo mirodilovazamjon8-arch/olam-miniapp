@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="One coin">
 <defs>
   <linearGradient id="s1" x1="0.15" y1="0" x2="0.85" y2="1">
-    <stop offset="0" stop-color="#FFEFC4"/><stop offset="0.42" stop-color="#EFC270"/>
-    <stop offset="0.75" stop-color="#C1852F"/><stop offset="1" stop-color="#E9B96A"/>
+    <stop offset="0" stop-color="#FFEFC6"/><stop offset="0.4" stop-color="#EFC270"/>
+    <stop offset="0.74" stop-color="#BE8230"/><stop offset="1" stop-color="#EBB96C"/>
   </linearGradient>
-  <radialGradient id="s2" cx="0.38" cy="0.3" r="0.85">
-    <stop offset="0" stop-color="#3A2719"/><stop offset="0.6" stop-color="#180F09"/><stop offset="1" stop-color="#0A0604"/>
+  <radialGradient id="s2" cx="0.38" cy="0.28" r="0.85">
+    <stop offset="0" stop-color="#3C2A1D"/><stop offset="0.6" stop-color="#170F09"/><stop offset="1" stop-color="#090504"/>
   </radialGradient>
 </defs>
-<path d="M242.56,175.45 L175.45,242.56 L80.55,242.56 L13.44,175.45 L13.44,80.55 L80.55,13.44 L175.45,13.44 L242.56,80.55 Z" fill="url(#s1)" stroke="#8A5518" stroke-width="3"/>
-<path d="M221.31,166.65 L166.65,221.31 L89.35,221.31 L34.69,166.65 L34.69,89.35 L89.35,34.69 L166.65,34.69 L221.31,89.35 Z" fill="none" stroke="#FFF0C8" stroke-width="5" opacity="0.5"/>
-<path d="M209.3,161.68 L161.68,209.3 L94.32,209.3 L46.7,161.68 L46.7,94.32 L94.32,46.7 L161.68,46.7 L209.3,94.32 Z" fill="url(#s2)" stroke="#F2C97F" stroke-width="4"/>
-<text x="128" y="152" text-anchor="middle" font-family="Poppins, Segoe UI, Helvetica, Arial, sans-serif"
-  font-size="72" font-weight="900" letter-spacing="-3" fill="#FFFFFF">one</text>
+<circle cx="128" cy="128" r="124" fill="url(#s1)" stroke="#8A5518" stroke-width="3"/>
+<circle cx="128" cy="128" r="104" fill="none" stroke="#FFF0C8" stroke-width="5" opacity="0.5"/>
+<circle cx="128" cy="128" r="92" fill="url(#s2)" stroke="#F2C97F" stroke-width="4"/>
+<text x="128" y="156" text-anchor="middle" font-family="Poppins, Segoe UI, Helvetica, Arial, sans-serif"
+  font-size="78" font-weight="900" letter-spacing="-4" fill="#FFFFFF">one</text>
 </svg>

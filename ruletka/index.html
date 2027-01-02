@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./app.css?v=4">
+<link rel="stylesheet" href="./app.css?v=5">
 <script src="/assets/tg.js"></script>
 </head>
 <body>
@@ -22,7 +22,7 @@
 
   <!-- Telegram tashqarisida -->
   <div class="blocked" id="blocked" hidden>
-    <img src="../assets/one-coin.svg" alt="One coin">
+    <img src="../assets/one-coin-256.png" alt="One coin">
     <b>Faqat Telegram ichida</b>
     <p>One coin, balans va ruletka Telegram hisobingizga bog'langan. Ilovani bot orqali oching.</p>
     <a class="btn" style="display:grid;place-items:center;text-decoration:none" href="https://t.me/onesuperapp">Botni ochish</a>
@@ -34,7 +34,10 @@
 
     <!-- ============== O'YIN ============== -->
     <section id="tab-game">
-      <div class="datelbl"><span id="dateLbl">—</span></div>
+      <div class="datelbl">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+        <span id="dateLbl">—</span>
+      </div>
 
       <div class="tabs" id="betTabs">
         <button class="bet on" data-tab="free">Bugun bepul</button>
@@ -133,13 +136,13 @@
   <div class="confetti" id="confetti"></div>
   <div class="wincard" id="winCard">
     <div class="wtitle" id="winTitle">Tabriklaymiz!</div>
-    <img class="wcoin" src="../assets/one-coin.svg" alt="One coin">
+    <img class="wcoin" src="../assets/one-coin-256.png" alt="One coin">
     <div class="wamount" id="winAmount">+10</div>
     <div class="wsub">One coin balansingizga qo'shildi</div>
     <button class="btn" id="winOk">Ajoyib</button>
   </div>
 </div>
 
-<script type="module" src="./app.js?v=4"></script>
+<script type="module" src="./app.js?v=5"></script>
 </body>
 </html>

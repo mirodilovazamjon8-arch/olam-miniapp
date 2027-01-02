@@ -3,7 +3,7 @@
    Hamma natija serverda: bu fayl faqat ko'rsatadi va animatsiya qiladi.
    ===================================================================== */
 const API = 'https://one-coin.timaau90.workers.dev';
-const COIN = '../assets/one-coin.svg';
+const COIN = '../assets/one-coin-256.png';
 const COIN_S = '../assets/one-coin-small.svg';
 
 const $ = (id) => document.getElementById(id);
