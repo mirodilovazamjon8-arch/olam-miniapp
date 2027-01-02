@@ -67,6 +67,16 @@ function homeName() {
       if (full) return full.slice(0, 32);
     }
   } catch (e) {}
+  /* zaxira: initData ichidagi user (WebApp.initDataUnsafe bo'sh bo'lsa) */
+  try {
+    const raw = new URLSearchParams(S.init).get('user');
+    if (raw) {
+      const u = JSON.parse(raw);
+      if (u.username) return ('@' + u.username).slice(0, 32);
+      const full = [u.first_name, u.last_name].filter(Boolean).join(' ').trim();
+      if (full) return full.slice(0, 32);
+    }
+  } catch (e) {}
   return 'Mehmon';
 }
 
