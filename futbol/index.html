@@ -13,6 +13,11 @@
   --gold:#e9c08a; --gold2:#c2874a; --line:#a0673a55;
   --txt:#fdf3e6; --dim:#c9a98b;
   --ok:#63d68a; --bad:#ff6b6b; --blue:#59b6ff;
+  /* pastki xavfsiz zona: iPhone home-indicator (env) + Telegram pastki paneli */
+  --fit-b: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px));
+  --play-h: 74px;            /* tugma bloki balandligi (fade hisobga olinmagan) */
+  /* Telegram viewportStableHeight — main.js to'ldiradi (100vh emas) */
+  --tg-vh: 100%;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;color:var(--txt);
@@ -108,10 +113,11 @@ body.rotate #stage{
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- ekranlar ---------- */
-.screen{position:fixed;inset:0;z-index:8;display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
-  padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 68px);
+.screen{position:fixed;top:0;left:0;right:0;height:var(--tg-vh,100%);z-index:8;display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+  padding:calc(env(safe-area-inset-top) + 10px) 16px calc(var(--fit-b) + 68px);
   background:radial-gradient(120% 70% at 50% 0%,#2b1a10ee 0%,#150c07f5 58%,#0a0503fa 100%)}
 .screen.on{display:flex}
+#home{padding-bottom:calc(var(--fit-b) + var(--play-h) + 22px)}
 .s-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .s-head .back{width:40px;height:40px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;
   border:1px solid var(--line);background:#ffffff0d;color:#f4d9b6;font-size:22px;font-weight:900;padding-bottom:3px}
@@ -161,8 +167,15 @@ body.rotate #stage{
 .ch b{display:block;margin-top:4px;font-size:10.5px;font-weight:900;line-height:1.1}
 .ch span{display:block;font-size:8px;color:#b3937a;margin-top:1px;line-height:1.1}
 
-.play{position:sticky;bottom:0;z-index:3;margin-top:auto;padding:10px 0 2px;
-  background:linear-gradient(180deg,#150c0700 0%,#150c07d9 42%,#150c07 100%)}
+.play{position:fixed;left:0;right:0;bottom:0;z-index:11;display:none;
+  padding:10px 16px calc(var(--fit-b) + 10px);
+  background:#0b0603;pointer-events:none;
+  /* iOS: fixed ichidagi element o'z joyida qolishi uchun alohida qatlam */
+  -webkit-transform:translateZ(0);transform:translateZ(0)}
+.play.on{display:block}
+.play::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:38px;pointer-events:none;
+  background:linear-gradient(180deg,#0b060300 0%,#0b0603a8 48%,#0b0603 100%)}
+.play .btn-big{pointer-events:auto}
 .btn-big{width:100%;height:54px;border-radius:18px;border:0;font-family:inherit;font-size:16px;font-weight:900;
   color:#2a1708;background:linear-gradient(160deg,#f8ddb8,#dfae76);
   box-shadow:0 14px 28px #00000066,inset 0 1px 0 #ffffff8a}
@@ -172,7 +185,9 @@ body.rotate #stage{
 
 /* landshaft (o'yin yo'nalishi) */
 @media (orientation: landscape) and (max-height: 560px){
-  .screen{padding:8px 12px calc(env(safe-area-inset-bottom) + 48px)}
+  .screen{padding:8px 12px calc(var(--fit-b) + 48px)}
+  #home{padding-bottom:calc(var(--fit-b) + 70px)}
+  .play{padding:8px 12px calc(var(--fit-b) + 8px)}
   .s-head{margin-bottom:6px}
   .s-head img{height:19px}
   .hero{display:none}
@@ -191,7 +206,6 @@ body.rotate #stage{
   .ch b{font-size:10px;margin-top:3px}
   .ch span{display:none}
   .sec-lbl{margin:0 0 5px;font-size:8.5px}
-  .play{padding-top:8px}
   .btn-big{height:40px;font-size:13.5px;border-radius:13px}
   .btn-ghost{height:38px;font-size:12px;margin-top:6px}
 }
@@ -328,10 +342,11 @@ body.rotate #stage{
 
   <div class="sec-lbl">QAHROMON</div>
   <div class="chars" id="charGrid"></div>
+</div>
 
-  <div class="play">
-    <button class="btn-big" id="playBtn">O'ynashni boshlash</button>
-  </div>
+<!-- pastki tugma: skroll konteyneridan TASHQARIDA, ekran pastiga mahkamlangan -->
+<div class="play on" id="playBar">
+  <button class="btn-big" id="playBtn">O'ynashni boshlash</button>
 </div>
 
 <!-- ================= NATIJA ================= -->

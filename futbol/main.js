@@ -871,6 +871,9 @@ function updHUD() {
 
 function showScreen(name) {
   [ui.home, ui.end, ui.pause, el('online')].forEach(s => { if (s) s.classList.remove('on'); });
+  /* pastki tugma faqat bosh menyuda ko'rinadi (u skroll konteyneridan tashqarida) */
+  const pb = el('playBar');
+  if (pb) pb.classList.toggle('on', name === 'home');
   if (name === 'home') ui.home.classList.add('on');
   if (name === 'end') ui.end.classList.add('on');
   if (name === 'pause') ui.pause.classList.add('on');
@@ -1947,6 +1950,29 @@ try {
     if (t.BackButton) { t.BackButton.show(); t.BackButton.onClick(goHub); }
   }
 } catch (e) {}
+
+/* --------------------------------------------------- ko'rinish balandligi
+   iOS/Telegram'da 100vh ishonchsiz: manzil qatori va Telegram paneli
+   yig'ilganda sakraydi. Shuning uchun Telegram viewportStableHeight ni
+   CSS o'zgaruvchisiga yozamiz va ekranlar shu balandlikda turadi. */
+function syncViewport() {
+  const t = tgApp();
+  let h = 0;
+  try { h = (t && t.viewportStableHeight) || 0; } catch (e) { h = 0; }
+  const vh = Math.round(Math.min(h || window.innerHeight, window.innerHeight) || window.innerHeight);
+  document.documentElement.style.setProperty('--tg-vh', vh + 'px');
+}
+syncViewport();
+try {
+  const t = tgApp();
+  if (t && t.onEvent) {
+    t.onEvent('viewportChanged', syncViewport);
+    t.onEvent('safeAreaChanged', syncViewport);
+    t.onEvent('contentSafeAreaChanged', syncViewport);
+  }
+} catch (e) {}
+window.addEventListener('resize', syncViewport);
+window.addEventListener('orientationchange', () => setTimeout(syncViewport, 120));
 
 /* ---------------------------------------------------------------- o'lcham */
 function resize() {
