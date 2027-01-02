@@ -21,6 +21,23 @@ export const C = {
   GRAV_BALL: 21,
   GRAV_PLAYER: 26,
   BALL_DRAG: 1.0,
+  /* to'qnashuv: tana a'zolari bo'yicha aylanalar (model o'lchamlaridan olingan).
+     dx — oldinga (facing) siljish, dy — yerdan balandlik, r — radius.
+     Model: chanoq HIP_Y=1.02, yelka +0.78, bosh markazi ≈ +2.93, oyoq/butsa yerga yaqin. */
+  /* to'qnashuv shakllari (model o'lchamlaridan):
+     tana — vertikal kapsula (chanoqdan yelkagacha), bosh — aylana,
+     oyoqlar — yugurish fazasiga bog'liq ikkita aylana. */
+  BODY: { y0: 0.20, y1: 2.24, r: 0.47 },   // tana + qo'l
+  HEAD: { dx: 0.02, dy: 2.95, r: 0.72 },
+  FEET: [
+    { dx: 0.12, dy: 0.16, r: 0.33, swing: 1.0 },
+    { dx: 0.12, dy: 0.16, r: 0.33, swing: -1.0 }
+  ],
+  COLL_REST: 0.35,      // tana bilan to'qnashuvda qaytish koeffitsiyenti
+  COLL_HEAD_REST: 0.55, // bosh bilan (header)
+  FOOT_SWING: 0.42,     // yugurishda oyoqning oldinga/orqaga siljishi
+  KICK_TOLERANCE: 0.3,  // tepish masofasiga kechikish uchun qo'shimcha toqat
+  KICK_LAG_MAX: 250,    // kechikish kompensatsiyasining yuqori chegarasi (ms)
   KICK: { range: 2.3, highRange: 2.8, power: 6.6, highPower: 8.2, lift: 4.2, highLift: 8.2 },
   /* daraja sozlamalari — bot shu yerdan oladi */
   DIFF: {
@@ -34,6 +51,149 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 
 export const EMPTY_INPUT = { dir: 0, k: 0, h: 0, j: 0 };
+
+/* ------------------------------------------------------------ to'qnashuv
+   O'yinchi tanasi — animatsiyaga bog'langan 4 ta shakl:
+   tana kapsulasi, bosh aylanasi va ikkita oyoq aylanasi.
+   `p.phase` — yugurish fazasi (server ham, klient ham bir xil hisoblaydi). */
+
+const _shapes = [];
+export function playerShapes(p, out) {
+  const o = out || _shapes;
+  o.length = 0;
+  if (!p) return o;
+  const f = p.facing >= 0 ? 1 : -1;
+  const runAmt = Math.min(1, Math.abs(p.vx || 0) / 6);
+  const swing = Math.sin(p.phase || 0) * C.FOOT_SWING * runAmt;
+  o.push({ kind: 'capsule', part: 'body', x: p.x, y0: p.y + C.BODY.y0, y1: p.y + C.BODY.y1, r: C.BODY.r });
+  o.push({ kind: 'circle', part: 'head', x: p.x + f * C.HEAD.dx, y: p.y + C.HEAD.dy, r: C.HEAD.r });
+  for (let i = 0; i < C.FEET.length; i++) {
+    const ft = C.FEET[i];
+    o.push({
+      kind: 'circle', part: 'foot',
+      x: p.x + f * (ft.dx + ft.swing * swing),
+      y: p.y + ft.dy + 0.05 * runAmt,
+      r: ft.r + 0.02 * runAmt
+    });
+  }
+  return o;
+}
+
+/* shakl bo'yicha eng kichik chiqarish vektori (MTV) */
+function shapeMTV(s, b) {
+  let cx, cy;
+  if (s.kind === 'capsule') {
+    cx = s.x;
+    cy = b.y < s.y0 ? s.y0 : b.y > s.y1 ? s.y1 : b.y;
+  } else { cx = s.x; cy = s.y; }
+  let dx = b.x - cx, dy = b.y - cy;
+  let d = Math.hypot(dx, dy);
+  const need = s.r + C.BALL_R;
+  if (d >= need) return null;
+  if (d < 0.0001) { dx = b.x >= s.x ? 1 : -1; dy = 0; d = 0.0001; }
+  return { nx: dx / d, ny: dy / d, pen: need - d };
+}
+
+/* to'pni o'yinchilar tanasidan chiqarish + tezlikni qaytarish.
+   Har qadamda eng chuqur kirish hal qilinadi; oxirida qattiq kafolat. */
+export function resolveBallVsPlayers(b, players, ev, tag) {
+  let touched = 0;
+  let headHit = -1, headX = 0, headY = 0;
+  let popped = false;
+  let lastBody = -1, lastPvx = 0;
+  for (let iter = 0; iter < 6; iter++) {
+    let best = null;
+    for (let i = 0; i < players.length; i++) {
+      const p = players[i];
+      if (!p) continue;
+      const shapes = playerShapes(p);
+      for (let k = 0; k < shapes.length; k++) {
+        const mtv = shapeMTV(shapes[k], b);
+        if (!mtv) continue;
+        if (!best || mtv.pen > best.pen) best = { i: i, p: p, s: shapes[k], nx: mtv.nx, ny: mtv.ny, pen: mtv.pen };
+      }
+    }
+    if (!best) break;
+    const nx = best.nx, ny = best.ny, p = best.p, sh = best.s;
+    b.x += nx * (best.pen + 0.006);
+    b.y += ny * (best.pen + 0.006);
+    const rel = (b.vx - (p.vx || 0)) * nx + b.vy * ny;
+    if (rel < 0) {
+      const rest = sh.part === 'head' ? C.COLL_HEAD_REST : C.COLL_REST;
+      b.vx -= (1 + rest) * rel * nx;
+      b.vy -= (1 + rest) * rel * ny;
+    }
+    const toward = (p.vx || 0) * nx;
+    if (toward > 0) b.vx += nx * Math.min(2.4, toward * 0.5);
+    if (sh.part === 'head' && ny > -0.2) b.vy += 1.5;
+    b.vx = clamp(b.vx, -22, 22);
+    b.vy = clamp(b.vy, -16, 17);
+    touched |= (1 << best.i);
+    lastBody = best.i;
+    lastPvx = p.vx || 0;
+    if (sh.part === 'head') { headHit = best.i; headX = b.x; headY = b.y; }
+  }
+  /* oxirgi kafolat: baribir ichida qolsa — to'p qisilib qolgan.
+     Uni tanadan tepaga chiqaramiz va ochiq tomonga suramiz. */
+  {
+    let deep = null;
+    let topMost = 0;
+    for (let i = 0; i < players.length; i++) {
+      const p = players[i];
+      if (!p) continue;
+      const shapes = playerShapes(p);
+      for (let k = 0; k < shapes.length; k++) {
+        const sh = shapes[k];
+        const top = sh.kind === 'capsule' ? sh.y1 + sh.r : sh.y + sh.r;
+        if (top > topMost) topMost = top;
+        const mtv = shapeMTV(sh, b);
+        if (!mtv) continue;
+        if (!deep || mtv.pen > deep.pen) deep = { i: i, nx: mtv.nx, ny: mtv.ny, pen: mtv.pen };
+        touched |= (1 << i);
+      }
+    }
+    if (deep) {
+      const mid = (players[0] && players[1]) ? (players[0].x + players[1].x) / 2 : 0;
+      const away = b.x >= mid ? 1 : -1;
+      b.y = Math.max(b.y, topMost + C.BALL_R + 0.03);
+      b.vx = away * 3.0;
+      b.vy = Math.max(b.vy, 5.4);
+      popped = true;
+    }
+  }
+  if (ev && touched) {
+    if (headHit >= 0) ev.push({ e: 'head', s: headHit, x: headX, y: headY });
+    if (popped) ev.push({ e: 'pop', x: b.x, y: b.y });
+  }
+  return touched ? { side: lastBody, popped: popped } : null;
+}
+
+/* debug uchun: shakllarni aylanalar bilan taqdim etish */
+export function colliderCircles(p, out) {
+  const o = out || [];
+  o.length = 0;
+  const shapes = playerShapes(p, []);
+  for (let i = 0; i < shapes.length; i++) {
+    const s = shapes[i];
+    if (s.kind === 'capsule') {
+      const n = 3;
+      for (let k = 0; k < n; k++) {
+        o.push({ part: s.part, x: s.x, y: s.y0 + (s.y1 - s.y0) * (k / (n - 1)), r: s.r });
+      }
+    } else o.push({ part: s.part, x: s.x, y: s.y, r: s.r });
+  }
+  return o;
+}
+
+/* tez to'p uchun kichik qadamlar soni (tunnel effektini yo'qotish) */
+export function ballSubsteps(b, dt) {
+  const sp = Math.hypot(b.vx || 0, b.vy || 0);
+  const maxStep = 0.09;
+  let n = Math.ceil((sp * dt) / maxStep);
+  if (!(n > 1)) n = 1;
+  if (n > 12) n = 12;
+  return n;
+}
 
 export function createMatch(opts) {
   opts = opts || {};
@@ -68,7 +228,7 @@ export function kickOff(m) {
 }
 
 /* bitta sobit qadam (1/120 s) */
-export function stepMatch(m, inputs) {
+export function stepMatch(m, inputs, opts) {
   const ev = m.events;
   ev.length = 0;
   if (m.state === 'end') return ev;
@@ -99,14 +259,15 @@ export function stepMatch(m, inputs) {
     }
   }
 
-  movePlayer(m, 0, inputs[0] || EMPTY_INPUT, ev);
-  movePlayer(m, 1, inputs[1] || EMPTY_INPUT, ev);
+  const refs = (opts && opts.ref) || null;
+  movePlayer(m, 0, inputs[0] || EMPTY_INPUT, ev, refs ? refs[0] : null);
+  movePlayer(m, 1, inputs[1] || EMPTY_INPUT, ev, refs ? refs[1] : null);
   moveBall(m, ev);
   m.tick++;
   return ev;
 }
 
-function movePlayer(m, idx, inp, ev) {
+function movePlayer(m, idx, inp, ev, ref) {
   const p = m.players[idx];
   const dt = C.FIXED;
   const dir = inp.dir > 0 ? 1 : inp.dir < 0 ? -1 : 0;
@@ -124,6 +285,8 @@ function movePlayer(m, idx, inp, ev) {
     }
   }
   p.kickCd = Math.max(0, p.kickCd - dt);
+  /* yugurish fazasi — animatsiya va kollayderlar bir xil bo'lishi uchun */
+  p.phase = (p.phase || 0) + (7 + 6 * Math.min(1, Math.abs(p.vx) / 6)) * dt;
 
   if (inp.j) {
     if (p.onGround) {
@@ -131,16 +294,20 @@ function movePlayer(m, idx, inp, ev) {
       ev.push({ e: 'jump', s: idx });
     }
   }
-  if (inp.k || inp.h) tryKick(m, idx, !!inp.h, ev);
+  if (inp.k || inp.h) tryKick(m, idx, !!inp.h, ev, ref);
 }
 
-export function tryKick(m, idx, high, ev) {
+/* `ref` — klient ko'rgan to'p pozitsiyasi (kechikish kompensatsiyasi) */
+export function tryKick(m, idx, high, ev, ref) {
   const p = m.players[idx];
   if (p.kickCd > 0) return false;
   const K = C.KICK;
-  const ky = p.y + (high ? 1.9 : 0.7);
-  const dist = Math.hypot(m.ball.x - p.x, m.ball.y - ky);
-  if (dist > (high ? K.highRange : K.range)) return false;
+  const range = (high ? K.highRange : K.range) + C.KICK_TOLERANCE;
+  const inRange = (bx, by) => {
+    const ky = p.y + (high ? 1.9 : 0.7);
+    return Math.hypot(bx - p.x, by - ky) <= range;
+  };
+  if (!inRange(m.ball.x, m.ball.y) && !(ref && inRange(ref.x, ref.y))) return false;
 
   p.kickCd = high ? 0.85 : 0.55;
   const sup = m.super[idx] >= C.SUPER_MAX;
@@ -149,18 +316,29 @@ export function tryKick(m, idx, high, ev) {
   m.ball.vy = (high ? K.highLift : K.lift) * (sup ? 0.95 : 1);
   m.ball.y = Math.max(m.ball.y, C.BALL_R + 0.05);
   if (sup) m.super[idx] = 0;
-  ev.push({ e: 'kick', s: idx, high: !!high, sup: sup, x: m.ball.x, y: m.ball.y });
+  ev.push({
+    e: 'kick', s: idx, high: !!high, sup: sup, x: m.ball.x, y: m.ball.y,
+    vx: +m.ball.vx.toFixed(2), vy: +m.ball.vy.toFixed(2)
+  });
   return true;
 }
 
 function moveBall(m, ev) {
   const b = m.ball;
-  const dt = C.FIXED;
-  b.vy -= C.GRAV_BALL * dt;
-  b.vx *= (1 - C.BALL_DRAG * dt);
-  b.x += b.vx * dt;
-  b.y += b.vy * dt;
+  const n = ballSubsteps(b, C.FIXED);
+  const h = C.FIXED / n;
+  for (let i = 0; i < n; i++) {
+    b.vy -= C.GRAV_BALL * h;
+    b.vx *= (1 - C.BALL_DRAG * h);
+    b.x += b.vx * h;
+    b.y += b.vy * h;
+    ballBounds(m, b, ev);
+    resolveBallVsPlayers(b, m.players, ev, 'sim');
+  }
+}
 
+/* maydon chegaralari, pol, to'sin, darvoza */
+function ballBounds(m, b, ev) {
   if (b.y < C.BALL_R) {
     b.y = C.BALL_R;
     if (b.vy < 0) {
@@ -197,28 +375,6 @@ function moveBall(m, ev) {
       b.vy = -Math.abs(b.vy) * 0.55 - 1;
       b.vx *= 0.8;
       ev.push({ e: 'bar' });
-    }
-  }
-
-  /* bosh bilan to'qnashuv */
-  for (let i = 0; i < 2; i++) {
-    const p = m.players[i];
-    const hx = p.x + p.facing * 0.1;
-    const hy = p.y + C.HIP_Y + 0.52 + C.HEAD_R * 0.92;
-    const dx = b.x - hx, dy = b.y - hy;
-    const d = Math.hypot(dx, dy);
-    const minD = C.HEAD_R + C.BALL_R * 0.9;
-    if (d < minD && d > 0.001) {
-      const nx = dx / d, ny = dy / d;
-      b.x += nx * (minD - d + 0.02);
-      b.y += ny * (minD - d + 0.02);
-      const rel = b.vx * nx + b.vy * ny;
-      if (rel < 0) { b.vx -= 1.65 * rel * nx; b.vy -= 1.65 * rel * ny; }
-      b.vx += nx * 3.0 + p.vx * 0.45;
-      b.vy += Math.max(0.5, ny * 2.8);
-      b.vx = clamp(b.vx, -22, 22);
-      b.vy = clamp(b.vy, -16, 17);
-      ev.push({ e: 'head', s: i, x: b.x, y: b.y });
     }
   }
 }

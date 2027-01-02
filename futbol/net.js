@@ -160,8 +160,11 @@ export class Net {
   leave() { this.send({ t: 'leave' }); this.setToken(''); this.setCode(''); }
   rematch() { return this.send({ t: 'rematch' }); }
 
-  input(dir, k, h, j) {
-    return this.send({ t: 'input', dir: dir | 0, k: k ? 1 : 0, h: h ? 1 : 0, j: j ? 1 : 0 });
+  input(dir, k, h, j, lag) {
+    /* `lag` — klient ko'rgan holat qancha vaqt orqada (kechikish kompensatsiyasi) */
+    const m = { t: 'input', dir: dir | 0, k: k ? 1 : 0, h: h ? 1 : 0, j: j ? 1 : 0 };
+    if (k || h) m.lag = Math.max(0, Math.min(250, Math.round(lag || this.rtt / 2) || 0));
+    return this.send(m);
   }
 
   close() {

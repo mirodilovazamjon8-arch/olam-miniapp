@@ -4,7 +4,8 @@
    Fizika, hisob va boshqaruv saqlangan.
    ===================================================================== */
 import * as THREE from '../assets/three.module.min.js';
-import { createMatch, stepMatch, applySnapshot, C as SC, EMPTY_INPUT } from './shared/sim.js';
+import { createMatch, stepMatch, applySnapshot, C as SC, EMPTY_INPUT,
+         colliderCircles, resolveBallVsPlayers, ballSubsteps, playerShapes } from './shared/sim.js';
 import { Net, defaultUrl } from './net.js';
 
 /* ---------------------------------------------------------------- utils */
@@ -759,7 +760,9 @@ function posePlayer(p, dt) {
   const runSpeed = Math.min(1, Math.abs(p.vx) / 6);
   a.run = lerp(a.run, runSpeed, Math.min(1, dt * 9));
 
-  const ph = a.t * (7 + a.run * 6);
+  /* yugurish fazasi: onlaynda server bilan bir xil (kollayderlar mos bo'lishi uchun) */
+  if (typeof p.phase !== 'number') p.phase = a.t * (7 + a.run * 6);
+  const ph = p.phase;
   const swing = Math.sin(ph) * 0.85 * a.run;
 
   // oyoqlar
@@ -972,6 +975,8 @@ let oppDir = 0;
 let mySide = 0;
 let oppNick = 'Raqib';
 let snapPending = null;
+let lastSnapTick = -1;   // eski snapshotlarni tashlab yuborish uchun
+let pendingKick = null;  // aloqa uzilganda bosilgan tepish — qayta ulanganda yuboriladi
 let netAcc = 0;
 let sendAt = 0;
 let lastDirSent = 9;
@@ -1119,6 +1124,7 @@ function startOnline(payload) {
   oppNick = payload.oppName || 'Raqib';
   M = createMatch({});
   snapPending = null;
+  lastSnapTick = -1;
   netAcc = 0; sendAt = 0; lastDirSent = 9;
   oppDir = 0;
   onlineActive = true;
@@ -1154,6 +1160,15 @@ function handleNetEvent(e) {
     case 'kick': {
       const who = e.s === 0 ? player : bot;
       if (e.high) who.anim.high = 1; else who.anim.kick = 1;
+      /* server tasdiqlagan to'p holatini darhol qo'llaymiz — prognoz uni bosib ketmaydi */
+      if (M && G.mode === 'online' && typeof e.vx === 'number') {
+        M.ball.x = typeof e.x === 'number' ? e.x : M.ball.x;
+        M.ball.y = typeof e.y === 'number' ? e.y : M.ball.y;
+        M.ball.vx = e.vx;
+        M.ball.vy = e.vy;
+        ball.vx = e.vx; ball.vy = e.vy;
+        if (M.players) { /* tepgan o'yinchining kickCd sini ham qabul qilamiz */ }
+      }
       burst(sparks, e.x || ball.x, e.y || ball.y, e.sup ? 16 : 10, 2.6, 2.6);
       if (e.sup) { sfx.superShot(); G.shake = Math.max(G.shake, 0.5); }
       else sfx.kick(e.high ? 1.2 : 1);
@@ -1238,6 +1253,12 @@ function onlineFrame(dt) {
 
   if (snapPending) {
     const sp = snapPending; snapPending = null;
+    /* eski (kechikkan) snapshot yangi holatni qaytarib yubormasligi kerak */
+    if (!sp.resync && typeof sp.t === 'number' && sp.t <= lastSnapTick) {
+      /* o'tkazib yuboramiz */
+    } else {
+    if (sp.resync) lastSnapTick = -1;
+    if (typeof sp.t === 'number') lastSnapTick = sp.t;
     G.scoreP = sp.sc[0]; G.scoreB = sp.sc[1];
     G.time = sp.x; G.golden = !!sp.g;
     G.superCharge = sp.su[mySide] || 0;
@@ -1245,6 +1266,7 @@ function onlineFrame(dt) {
     oppDir = sp.in && sp.in[1 - mySide] ? sp.in[1 - mySide].dir : 0;
     applySnapshot(M, sp);
     (sp.ev || []).forEach(handleNetEvent);
+    }
   }
 
   /* lokal prognoz — faqat o'yin ketayotganda */
@@ -1260,6 +1282,11 @@ function onlineFrame(dt) {
 
   /* input yuborish (30 Hz yoki yo'nalish o'zgarganda) */
   sendAt += dt;
+  if (net && net.connected && pendingKick) {
+    /* aloqa tiklandi — kechikkan tepishni yuboramiz */
+    const pk = pendingKick; pendingKick = null;
+    if (performance.now() - pk.at < 900) net.input(dir, pk.high ? 0 : 1, pk.high ? 1 : 0, 0, net.rtt / 2);
+  }
   if (net && net.connected && (sendAt >= 0.033 || dir !== lastDirSent)) {
     net.input(dir, 0, 0, 0);
     lastDirSent = dir;
@@ -1270,6 +1297,8 @@ function onlineFrame(dt) {
   const v0 = M.players[0], v1 = M.players[1];
   player.x = v0.x; player.y = v0.y; player.vx = v0.vx; player.onGround = v0.onGround;
   bot.x = v1.x; bot.y = v1.y; bot.vx = v1.vx; bot.onGround = v1.onGround;
+  player.phase = v0.phase;
+  bot.phase = v1.phase;
   ball.x = M.ball.x; ball.y = M.ball.y; ball.vx = M.ball.vx; ball.vy = M.ball.vy;
   player.facing = 1; bot.facing = -1;
   posePlayer(player, dt); placePlayer(player);
@@ -1277,8 +1306,13 @@ function onlineFrame(dt) {
 }
 
 function onlineKick(high) {
-  if (!net || !net.connected) return;
-  net.input((held.right ? 1 : 0) + (held.left ? -1 : 0), high ? 0 : 1, high ? 1 : 0, 0);
+  if (!net) return;
+  if (!net.connected) {
+    pendingKick = { high: !!high, at: performance.now() };
+    if (player) { if (high) player.anim.high = 1; else player.anim.kick = 1; }
+    return;
+  }
+  net.input((held.right ? 1 : 0) + (held.left ? -1 : 0), high ? 0 : 1, high ? 1 : 0, 0, net.rtt / 2);
   if (player) { if (high) (mySide === 0 ? player : bot).anim.high = 1; else (mySide === 0 ? player : bot).anim.kick = 1; }
 }
 
@@ -1303,6 +1337,7 @@ function updatePlayer(p, dt, dir) {
     }
   }
   p.kickCd = Math.max(0, p.kickCd - dt);
+  p.phase = (typeof p.phase === 'number' ? p.phase : 0) + (7 + 6 * Math.min(1, Math.abs(p.vx) / 6)) * dt;
   posePlayer(p, dt);
   placePlayer(p);
 }
@@ -1313,12 +1348,28 @@ function headCenter(p, out) {
 }
 
 const _v = new THREE.Vector3();
+/* to'p fizikasi (oflayn): kichik qadamlar + tana kollayderlari bilan to'qnashuv */
 function updateBall(dt) {
-  ball.vy -= 21 * dt;
-  ball.vx *= (1 - 1.0 * dt);
-  ball.x += ball.vx * dt;
-  ball.y += ball.vy * dt;
+  const n = ballSubsteps(ball, dt);
+  const h = dt / n;
+  const bodies = [player, bot].filter(Boolean);
+  for (let i = 0; i < n; i++) {
+    ball.vy -= 21 * h;
+    ball.vx *= (1 - 1.0 * h);
+    ball.x += ball.vx * h;
+    ball.y += ball.vy * h;
+    ballBoundsLocal(h);
+    const hits = resolveBallVsPlayers(ball, bodies, null, 'local');
+    if (hits) {
+      if (hits.popped) sfx.head();
+    }
+  }
+  ballMesh.rotation.z -= ball.vx * dt * 1.3;
+  ballMesh.rotation.x += ball.vy * dt * 0.6;
+}
 
+/* maydon chegaralari (oflayn) */
+function ballBoundsLocal() {
   if (ball.y < BALL_R) {
     ball.y = BALL_R;
     if (ball.vy < 0) {
@@ -1343,7 +1394,6 @@ function updateBall(dt) {
       if (ball.x < -FIELD_HALF - GOAL_D * 0.8) { ball.x = -FIELD_HALF - GOAL_D * 0.8; ball.vx = Math.abs(ball.vx) * 0.12; }
     } else { ball.x = -FIELD_HALF; ball.vx = Math.abs(ball.vx) * 0.7; sfx.noise(0.05, 0.1, 800, 1); }
   }
-  // to'sin
   [FIELD_HALF, -FIELD_HALF].forEach((gx) => {
     if (Math.abs(ball.x - gx) < BALL_R + 0.16 && Math.abs(ball.y - GOAL_H) < BALL_R + 0.16) {
       ball.vy = -Math.abs(ball.vy) * 0.55 - 1;
@@ -1351,32 +1401,6 @@ function updateBall(dt) {
       sfx.tone(700, 0.09, 'square', 0.11, -300);
     }
   });
-
-  // bosh bilan to'qnashuv
-  [player, bot].forEach(p => {
-    if (!p) return;
-    headCenter(p, _v);
-    const dx = ball.x - _v.x, dy = ball.y - _v.y;
-    const d = Math.hypot(dx, dy);
-    const minD = HEAD_R + BALL_R * 0.9;
-    if (d < minD && d > 0.001) {
-      const nx = dx / d, ny = dy / d;
-      ball.x += nx * (minD - d + 0.02);
-      ball.y += ny * (minD - d + 0.02);
-      const rel = ball.vx * nx + ball.vy * ny;
-      if (rel < 0) { ball.vx -= 1.65 * rel * nx; ball.vy -= 1.65 * rel * ny; }
-      ball.vx += nx * 3.0 + p.vx * 0.45;
-      ball.vy += Math.max(0.5, ny * 2.8);
-      ball.vx = clamp(ball.vx, -22, 22);
-      ball.vy = clamp(ball.vy, -16, 17);
-      sfx.head();
-      haptic('light');
-      burst(sparks, ball.x, ball.y, 6, 2.2, 2.0);
-    }
-  });
-
-  ballMesh.rotation.z -= ball.vx * dt * 1.3;
-  ballMesh.rotation.x += ball.vy * dt * 0.6;
 }
 
 const KICK = { range: 2.3, highRange: 2.8, power: 6.6, highPower: 8.2, lift: 4.2, highLift: 8.2 };
@@ -1538,6 +1562,60 @@ function simStep(dt) {
   updateBall(dt);
 }
 
+/* ------------------------------------------------------- kollayder debug
+   ?coll=1 (yoki ?debug=1) — to'qnashuv shakllarini ekranda chizadi. */
+const COLL_DBG = QS0.get('coll') === '1' || DBG;
+let collDbg = null;
+function initCollDebug() {
+  if (!COLL_DBG || collDbg) return;
+  const mkMat = (c) => new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: 0.95, depthTest: false });
+  const matBody = mkMat(0x33ff99);
+  const matHead = mkMat(0x66ccff);
+  const matFoot = mkMat(0xffcc33);
+  const unit = new THREE.BufferGeometry().setFromPoints(
+    Array.from({ length: 28 }, (_, i) => new THREE.Vector3(Math.cos((i / 28) * TAU), Math.sin((i / 28) * TAU), 0))
+  );
+  collDbg = [];
+  for (let i = 0; i < 2; i++) {
+    const circles = [];
+    for (let k = 0; k < 3; k++) {
+      const ln = new THREE.LineLoop(unit, k === 0 ? matHead : matFoot);
+      ln.renderOrder = 998; ln.frustumCulled = false;
+      world.add(ln);
+      circles.push(ln);
+    }
+    const cap = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), matBody);
+    cap.renderOrder = 998; cap.frustumCulled = false;
+    world.add(cap);
+    collDbg.push({ circles, cap });
+  }
+}
+function updateCollDebug() {
+  if (!COLL_DBG) return;
+  initCollDebug();
+  const list = [player, bot];
+  for (let i = 0; i < 2; i++) {
+    const p = list[i], d = collDbg && collDbg[i];
+    if (!p || !d) continue;
+    const shapes = playerShapes(p, []);
+    let ci = 0;
+    for (let k = 0; k < shapes.length; k++) {
+      const sh = shapes[k];
+      if (sh.kind === 'capsule') {
+        const pts = [];
+        const N = 14;
+        for (let j = 0; j <= N; j++) { const a = Math.PI * (j / N); pts.push(new THREE.Vector3(sh.x + Math.cos(a) * sh.r, sh.y1 + Math.sin(a) * sh.r, 0)); }
+        for (let j = 0; j <= N; j++) { const a = Math.PI + Math.PI * (j / N); pts.push(new THREE.Vector3(sh.x + Math.cos(a) * sh.r, sh.y0 + Math.sin(a) * sh.r, 0)); }
+        d.cap.geometry.setFromPoints(pts);
+      } else if (ci < d.circles.length) {
+        const ln = d.circles[ci++];
+        ln.position.set(sh.x, sh.y, 0);
+        ln.scale.set(sh.r, sh.r, 1);
+      }
+    }
+  }
+}
+
 function updateVisuals(dt, t) {
   ballMesh.position.set(ball.x, ball.y, 0);
 
@@ -1588,6 +1666,7 @@ function updateVisuals(dt, t) {
     confetti.instanceMatrix.needsUpdate = true;
     confetti.visible = true;
   } else confetti.visible = false;
+  updateCollDebug();
 }
 
 /* ---------------------------------------------------------------- boshqaruv */
