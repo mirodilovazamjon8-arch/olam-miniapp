@@ -1018,6 +1018,8 @@ a{color:inherit;text-decoration:none;}
 
 /* ---------------- SALOMLASH KARTASI ---------------- */
 .hello{
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease,border-color .12s ease;
   display:flex;align-items:center;gap:12px;
   padding:13px 15px;margin-bottom:12px;
   border-radius:20px;
@@ -1061,6 +1063,7 @@ a{color:inherit;text-decoration:none;}
 }
 
 /* ---------------- "BO'LIMLAR" SARLAVHASI ---------------- */
+.hello:active{transform:scale(.99);}
 .sechead{margin:20px 2px 11px;}
 .sechead .eyebrow{
   display:block;font-size:9.5px;font-weight:900;letter-spacing:2.4px;

@@ -258,6 +258,17 @@
     haptic('light');
     openSheet('edit');
   });
+  /* salomlash kartasidagi ismga bosilsa — ismni o'zgartirish oynasi */
+  var helloCard = document.getElementById('helloCard');
+  if (helloCard) {
+    helloCard.addEventListener('click', function () {
+      haptic('light');
+      openSheet('edit');
+    });
+    helloCard.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSheet('edit'); }
+    });
+  }
 
   /* ------------------------------ toast ------------------------------ */
   var toastTimer = null;

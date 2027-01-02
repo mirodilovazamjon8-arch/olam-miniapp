@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="One">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="application-name" content="One">
-<link rel="stylesheet" href="./one.css?v=12">
+<link rel="stylesheet" href="./one.css?v=13">
 </head>
 <body>
 <div class="app">
@@ -72,7 +72,7 @@
     </section>
 
     <!-- SALOMLASH KARTASI -->
-    <section class="hello" aria-live="polite">
+    <section class="hello" id="helloCard" role="button" tabindex="0" aria-label="Ismni o'zgartirish" aria-live="polite">
       <span class="hello-ic" aria-hidden="true">👋</span>
       <span class="hello-tx">
         <span class="hello-eyebrow" data-t="welcome">ONE'GA XUSH KELIBSIZ</span>
@@ -154,16 +154,6 @@
       <span class="eyebrow" data-t="pick">O'ZINGIZGA YOQQANINI TANLANG</span>
       <h1 class="h1" data-t="sections">Bo'limlar</h1>
     </div>
-
-    <!-- ISMNI O'ZGARTIRISH KATAGI -->
-    <button type="button" class="namecard" id="nameCard">
-      <span class="namecard-ic" aria-hidden="true">✏️</span>
-      <span class="namecard-tx">
-        <b data-t="edit">Ismni o'zgartirish</b>
-        <i id="nameCurrent">Hozir: Mehmon</i>
-      </span>
-      <span class="namecard-go" aria-hidden="true">›</span>
-    </button>
 
     <!-- BO'LIM KARTALARI (config: SECTIONS) -->
     <div class="dash" id="secCards"></div>
