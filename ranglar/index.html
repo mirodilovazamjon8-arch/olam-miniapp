@@ -59,8 +59,11 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 .tool:active{transform:scale(.97)}
 .tool b{font-size:15px;line-height:1.1}
 .tool span{font-size:9px;font-weight:800;color:var(--tx2);letter-spacing:.2px}
-.tool i{position:absolute;top:3px;right:5px;font-size:9px;font-style:normal;font-weight:900;color:var(--gold1)}
+.tool i{position:absolute;top:2px;right:3px;font-size:10px;font-style:normal;font-weight:900;color:var(--gold1);
+  min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:99px;background:#ffffff1c;padding:0 3px}
 .tool:disabled{opacity:.4}
+.tool i.off{color:#8a7660;background:#ffffff0d}
+.tool.gold i{background:#3a211026;color:#3a2110}
 .tool.gold{background:linear-gradient(160deg,var(--gold1),var(--gold2));border-color:#f0cfa8}
 .tool.gold b,.tool.gold span{color:#3a2110}
 
@@ -152,10 +155,10 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
   <div id="stage"><canvas id="cv"></canvas></div>
 
   <div class="hud">
-    <button class="tool" id="undoBtn"><b>↩</b><span>Undo</span></button>
-    <button class="tool" id="restartBtn"><b>⟳</b><span>Qaytadan</span></button>
-    <button class="tool" id="hintBtn"><b>💡</b><span>Maslahat</span></button>
-    <button class="tool gold" id="bottleBtn"><b>🍶</b><span>+1 shisha</span></button>
+    <button class="tool" id="undoBtn"><i id="qUndo">3</i><b>↩</b><span>Undo</span></button>
+    <button class="tool" id="restartBtn"><i id="qRestart">1</i><b>⟳</b><span>Qaytadan</span></button>
+    <button class="tool" id="hintBtn"><i id="qHint">1</i><b>💡</b><span>Maslahat</span></button>
+    <button class="tool gold" id="bottleBtn"><i id="qBottle">1</i><b>🍶</b><span>+1 shisha</span></button>
   </div>
 </div>
 
@@ -244,8 +247,12 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 'use strict';
 
 const API = '/api/rang';   /* o'z serverimiz (Vercel funksiyasi) */
-const MAX_UNDO = 5;
-const EXTRA_PER_LEVEL = 1;   /* coin yo'q — darajada 1 marta bepul qo'shimcha shisha */
+/* --- yordamchilar limiti: har 10 daraja uchun kvota --- */
+const BLOCK = 10;                                    /* nechta darajada bir yangilanadi */
+const QUOTA = { undo: 3, restart: 1, hint: 1, bottle: 1 };
+const QUOTA_KEY = 'one_ranglar_quota_v2';
+const MAX_UNDO = QUOTA.undo;
+const EXTRA_PER_LEVEL = QUOTA.bottle;
 
 const COLORS = [
   { c: '#E23E45', s: '●' }, { c: '#F2993D', s: '▲' }, { c: '#F4DE4C', s: '★' },
@@ -262,6 +269,7 @@ const $ = (id) => document.getElementById(id);
 const el = {
   cv: $('cv'), stage: $('stage'), title: $('title'),
   stLevel: $('stLevel'), stMoves: $('stMoves'), stPar: $('stPar'), stUndo: $('stUndo'),
+  qUndo: $('qUndo'), qRestart: $('qRestart'), qHint: $('qHint'), qBottle: $('qBottle'),
   starVal: $('starVal'), toast: $('toast'),
   mapSheet: $('mapSheet'), mapGrid: $('mapGrid'), mapSub: $('mapSub'), mapPlay: $('mapPlay'),
   introSheet: $('introSheet'), introTitle: $('introTitle'), introText: $('introText'), introStart: $('introStart'), introMascot: $('introMascot'),
@@ -276,10 +284,39 @@ const el = {
 const G = {
   init: '', done: {}, stars: {}, unlockedMax: 1,
   idx: 0, level: null, bottles: [], locked: [], frozen: [], hidden: [],
-  free: false, sel: -1, moves: 0, undos: MAX_UNDO, extra: 0,
+  free: false, sel: -1, moves: 0, undos: MAX_UNDO, extra: 0, quota: null,
   stack: [], seq: [], anim: null, hint: null, particles: [], busy: false,
   layout: null, t: 0, started: false
 };
+
+/* ---------------- yordam limitlari (har 10 darajada yangilanadi) ---------------- */
+function blockOf(idx) { return Math.floor(idx / BLOCK); }
+function readQuota() {
+  try {
+    const q = JSON.parse(localStorage.getItem(QUOTA_KEY) || 'null');
+    if (q && typeof q.block === 'number') return q;
+  } catch (e) {}
+  return null;
+}
+function saveQuota() {
+  try { localStorage.setItem(QUOTA_KEY, JSON.stringify(G.quota)); } catch (e) {}
+}
+/* joriy daraja blokiga mos kvotani oladi; yangi blokda to'liq yangilanadi */
+function syncQuota(idx) {
+  const blk = blockOf(idx);
+  const q = readQuota();
+  const fresh = !q || q.block !== blk ||
+    typeof q.undo !== 'number' || typeof q.restart !== 'number' ||
+    typeof q.hint !== 'number' || typeof q.bottle !== 'number';
+  if (fresh) {
+    G.quota = { block: blk, undo: QUOTA.undo, restart: QUOTA.restart, hint: QUOTA.hint, bottle: QUOTA.bottle };
+    saveQuota();
+  } else {
+    G.quota = q;
+  }
+  G.undos = G.quota.undo;
+  return fresh && blk > 0;
+}
 
 const FULL = 4;
 const top = (b) => (b.length ? b[b.length - 1] : -1);
@@ -709,7 +746,8 @@ function loadLevel(idx) {
   G.frozen = (lv.frozen || []).slice();
   G.hiddenSet = G.bottles.map(() => new Set());
   (lv.hidden || []).forEach((h) => { if (G.hiddenSet[h[0]]) G.hiddenSet[h[0]].add(h[1]); });
-  G.free = false; G.sel = -1; G.moves = 0; G.undos = MAX_UNDO; G.extra = false;
+  G.free = false; G.sel = -1; G.moves = 0; G.extra = false;
+  const refreshed = syncQuota(idx);
   G.stack = []; G.seq = []; G.anim = null; G.hint = null; G.busy = false; G.particles = [];
   updateStars();
   G.started = false;
@@ -722,13 +760,25 @@ function loadLevel(idx) {
   resize();
   draw();
   updateToolbar();
+  if (refreshed) setTimeout(() => toast('Yordamlar yangilandi: 3 undo · 1 qaytadan · 1 maslahat · 1 shisha'), 500);
 }
 
+/* yordam tugmalari: qolgan soni + bloklangan holati */
 function updateToolbar() {
-  el.undoBtn.disabled = G.undos <= 0 || !G.stack.length;
-  el.bottleBtn.disabled = G.extra >= EXTRA_PER_LEVEL || G.busy || won();
-  el.restartBtn.disabled = false;
-  el.hintBtn.disabled = false;
+  const q = G.quota || QUOTA;
+  el.undoBtn.disabled = q.undo <= 0 || !G.stack.length;
+  el.bottleBtn.disabled = q.bottle <= 0 || G.busy || won();
+  el.restartBtn.disabled = q.restart <= 0 || G.busy;
+  el.hintBtn.disabled = q.hint <= 0 || G.busy;
+  const setQ = (node, n) => {
+    if (!node) return;
+    node.textContent = n;
+    node.classList.toggle('off', n <= 0);
+  };
+  setQ(el.qUndo, q.undo);
+  setQ(el.qRestart, q.restart);
+  setQ(el.qHint, q.hint);
+  setQ(el.qBottle, q.bottle);
 }
 
 function snapshot() {
@@ -841,6 +891,7 @@ el.undoBtn.addEventListener('click', () => {
   const s = G.stack.pop();
   G.bottles = s.b; G.moves = s.m; G.seq = s.s; G.free = s.f;
   G.undos--;
+  if (G.quota) { G.quota.undo = Math.max(0, G.quota.undo - 1); saveQuota(); }
   el.stUndo.textContent = G.undos;
   el.stMoves.textContent = G.moves;
   G.sel = -1; G.hint = null;
@@ -852,20 +903,32 @@ el.undoBtn.addEventListener('click', () => {
 
 el.restartBtn.addEventListener('click', () => {
   if (G.busy) return;
-  G.undos = MAX_UNDO; G.extra = 0;
+  if (!G.quota || G.quota.restart <= 0) {
+    toast('Qaytadan: limit tugadi (har 10 darajada 1 marta)');
+    return;
+  }
+  G.quota.restart--;
+  saveQuota();
   loadLevel(G.idx);
-  toast('Qaytadan boshlandi');
+  toast('Qaytadan boshlandi · qoldi: ' + G.quota.restart);
   haptic('light');
 });
 
 el.hintBtn.addEventListener('click', () => {
   if (G.busy) return;
+  if (!G.quota || G.quota.hint <= 0) {
+    toast('Maslahat: limit tugadi (har 10 darajada 1 marta)');
+    return;
+  }
   toast('O\'ylanmoqda…');
   setTimeout(() => {
     const mv = hintMove();
     if (mv) {
       G.hint = [mv[0], mv[1]];
-      toast('Maslahat: yorqin shishaga quying');
+      G.quota.hint = Math.max(0, G.quota.hint - 1);
+      saveQuota();
+      updateToolbar();
+      toast('Maslahat: yorqin shishaga quying · qoldi: ' + G.quota.hint);
       haptic('light');
     } else {
       toast('Maslahat topilmadi — boshqa yo\'lni sinab ko\'ring');
@@ -898,13 +961,18 @@ function hintMove() {
 
 el.bottleBtn.addEventListener('click', () => {
   if (G.busy || won()) return;
-  if (G.extra >= EXTRA_PER_LEVEL) { toast('Bu darajada qo\'shimcha shisha ishlatilgan'); return; }
+  if (!G.quota || G.quota.bottle <= 0) {
+    toast('Qo\'shimcha shisha: limit tugadi (har 10 darajada 1 marta)');
+    return;
+  }
+  G.quota.bottle--;
+  saveQuota();
   G.extra++;
   G.bottles.push([]);
   G.hiddenSet.push(new Set());
   resize(); draw();
   updateToolbar();
-  toast('➕ Bo\'sh shisha qo\'shildi (darajada 1 marta bepul)');
+  toast('➕ Bo\'sh shisha qo\'shildi · qoldi: ' + G.quota.bottle);
   haptic('success');
   sfx('select');
 });

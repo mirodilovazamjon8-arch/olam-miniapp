@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#170d07">
+<title>One Ranglar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800;900&display=swap" rel="stylesheet">
+<script src="/assets/tg.js"></script>
+<style>
+:root{
+  --bg:#170d07; --card:#241509; --line:#a0673a44; --line2:#c08a5666;
+  --gold1:#f8ddb8; --gold2:#d9a870; --tx:#fdf0de; --tx2:#b3937a; --tx3:#8c7057;
+  --ok:#7cf5c0; --bad:#ff9d8a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--tx);
+  font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;user-select:none}
+body{background:radial-gradient(120% 60% at 50% 0%, #331d10 0%, #1a0f08 45%, #100804 100%) fixed}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+
+#app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px)}
+
+/* ---------- sarlavha ---------- */
+.hd{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.back{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(160deg,var(--gold1),var(--gold2));color:#3a2110;font-size:21px;font-weight:900;
+  box-shadow:0 8px 18px #0000004d, inset 0 1px 0 #ffffff8c;text-decoration:none;line-height:1}
+.back:active{transform:scale(.95)}
+.hd h1{margin:0;font-size:18px;font-weight:900;letter-spacing:-.4px;flex:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{display:flex;align-items:center;gap:5px;height:32px;padding:0 10px;border-radius:11px;
+  background:#ffffff0a;border:1px solid var(--line2);font-size:13px;font-weight:900;color:var(--gold1);flex:0 0 auto}
+.chip img{width:17px;height:17px}
+.chip .stari{color:var(--gold1);font-size:15px;line-height:1}
+.winmeta{margin:10px 0 2px;font-size:13px;font-weight:900;color:var(--gold1)}
+.chip.lvl{color:var(--tx);border-color:var(--line)}
+
+/* ---------- stats qatori ---------- */
+.stats{display:flex;gap:6px;margin-bottom:6px}
+.stat{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:12px;
+  background:#ffffff08;border:1px solid #a0673a26}
+.stat b{font-size:14px;font-weight:900;color:var(--gold1);font-variant-numeric:tabular-nums}
+.stat span{font-size:8.5px;font-weight:800;letter-spacing:.5px;color:var(--tx3)}
+
+/* ---------- maydon ---------- */
+#stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#cv{display:block;width:100%;border-radius:20px;touch-action:manipulation}
+
+/* ---------- pastki tugmalar ---------- */
+.hud{display:flex;gap:6px;margin-top:8px;position:relative;z-index:1}
+.tool{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:14px;
+  background:linear-gradient(160deg,#2b1a10,#1a1009);border:1px solid var(--line);position:relative}
+.tool:active{transform:scale(.97)}
+.tool b{font-size:15px;line-height:1.1}
+.tool span{font-size:9px;font-weight:800;color:var(--tx2);letter-spacing:.2px}
+.tool i{position:absolute;top:2px;right:3px;font-size:10px;font-style:normal;font-weight:900;color:var(--gold1);
+  min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:99px;background:#ffffff1c;padding:0 3px}
+.tool:disabled{opacity:.4}
+.tool i.off{color:#8a7660;background:#ffffff0d}
+.tool.gold i{background:#3a211026;color:#3a2110}
+.tool.gold{background:linear-gradient(160deg,var(--gold1),var(--gold2));border-color:#f0cfa8}
+.tool.gold b,.tool.gold span{color:#3a2110}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);z-index:40;
+  padding:10px 16px;border-radius:14px;background:#2b1a10ee;border:1px solid var(--line2);
+  font-size:12.5px;font-weight:800;color:var(--tx);opacity:0;transition:.22s;pointer-events:none;max-width:88vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- pastki varaqlar ---------- */
+.sheet{position:fixed;inset:0;z-index:80;background:#0b0604d9;backdrop-filter:blur(7px);
+  display:flex;align-items:flex-end;justify-content:center;animation:fadein .18s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.panel{width:100%;max-width:520px;max-height:92dvh;overflow:auto;border-radius:26px 26px 0 0;
+  padding:18px 16px calc(env(safe-area-inset-bottom) + 16px);
+  background:#1d1108;background-image:linear-gradient(170deg,#3a2513,#1d1108 55%,#150c06);
+  border:1px solid #f0cfa855;border-top-color:#f0cfa888;
+  animation:up .28s cubic-bezier(.2,.9,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.ptitle{font-size:19px;font-weight:900;letter-spacing:-.3px;color:var(--gold1);margin-bottom:2px}
+.psub{font-size:12px;color:var(--tx2);line-height:1.5;margin-bottom:14px}
+.btn{width:100%;min-height:50px;border-radius:16px;font-size:15px;font-weight:900;color:#3a2110;
+  background:linear-gradient(160deg,var(--gold1),var(--gold2));box-shadow:0 12px 24px #00000059, inset 0 1px 0 #ffffff8c;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:#ffffff0d;color:var(--tx);border:1px solid var(--line2);box-shadow:none}
+.btn.mini{min-height:42px;font-size:13.5px;border-radius:13px}
+
+/* ---------- xarita ---------- */
+.mapgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0 14px}
+.mnode{position:relative;aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;background:#ffffff08;border:1px solid #a0673a33;
+  font-size:12px;font-weight:900;color:var(--tx2)}
+.mnode.done{background:linear-gradient(160deg,#3b2a16,#241708);border-color:#f0cfa866;color:var(--gold1)}
+.mnode.next{background:linear-gradient(160deg,var(--gold1),var(--gold2));border-color:#fff3dc;color:#3a2110;
+  box-shadow:0 0 0 2px #f8ddb859, 0 8px 18px #00000066}
+.mnode.boss{border-color:#e062b488}
+.mnode.boss::after{content:'👑';position:absolute;top:-5px;right:-3px;font-size:10px}
+.mnode .st{font-size:8px;letter-spacing:0;color:#ffd479;line-height:1;margin-top:1px}
+.mnode.next .st{color:#7a4a12}
+.bandlbl{grid-column:1/-1;font-size:10px;font-weight:900;letter-spacing:1.2px;color:var(--tx3);
+  text-transform:uppercase;margin:8px 0 2px}
+
+/* ---------- yutuq ---------- */
+.stars{display:flex;justify-content:center;gap:10px;margin:6px 0 10px;font-size:40px;line-height:1}
+.stars i{font-style:normal;opacity:.22;transform:scale(.85);transition:.3s}
+.stars i.on{opacity:1;transform:scale(1);filter:drop-shadow(0 0 14px #ffd47999)}
+.reward{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 14px;
+  font-size:22px;font-weight:900;color:#fff3dc;text-shadow:0 2px 0 #a86f22}
+.reward img{width:28px;height:28px}
+.mascot{width:96px;height:96px;margin:0 auto 4px;display:block}
+
+/* konfetti */
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:26px 26px 0 0}
+.confetti i{position:absolute;top:-14px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{0%{transform:translate3d(0,-20px,0) rotate(0)}100%{transform:translate3d(var(--dx,0),105vh,0) rotate(720deg)}}
+
+.rrow{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #a0673a26;font-size:13px}
+.rrow:last-child{border-bottom:0}
+.rrow .pos{width:22px;font-weight:900;color:var(--tx3);text-align:center}
+.rrow .pos.m1{color:#f5d17a}.rrow .pos.m2{color:#d8d8d8}.rrow .pos.m3{color:#d59c68}
+.rrow .nm{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .val{font-weight:900;color:var(--gold1);font-size:12px}
+
+/* ---------- sessiya boshi ---------- */
+.gate{padding:40px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.gate b{font-size:19px;font-weight:900}
+.gate p{margin:0;font-size:13px;line-height:1.5;color:var(--tx2);max-width:300px}
+.gate .btn{max-width:280px}
+.loading{padding:60px 0;text-align:center;color:var(--tx3);font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="hd">
+    <button class="back" id="backBtn" aria-label="Orqaga">&#8249;</button>
+    <h1 id="title">One Ranglar</h1>
+    <div class="chip" id="starChip"><span class="stari">★</span><b id="starVal">0</b></div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b id="stLevel">1</b><span>DARAJA</span></div>
+    <div class="stat"><b id="stMoves">0</b><span>YURISH</span></div>
+    <div class="stat"><b id="stPar">—</b><span>MAQSAD</span></div>
+    <div class="stat"><b id="stUndo">5</b><span>UNDO</span></div>
+  </div>
+
+  <div id="stage"><canvas id="cv"></canvas></div>
+
+  <div class="hud">
+    <button class="tool" id="undoBtn"><i id="qUndo">3</i><b>↩</b><span>Undo</span></button>
+    <button class="tool" id="restartBtn"><i id="qRestart">1</i><b>⟳</b><span>Qaytadan</span></button>
+    <button class="tool" id="hintBtn"><i id="qHint">1</i><b>💡</b><span>Maslahat</span></button>
+    <button class="tool gold" id="bottleBtn"><i id="qBottle">1</i><b>🍶</b><span>+1 shisha</span></button>
+  </div>
+</div>
+
+<!-- Telegram tashqarisida -->
+<div class="sheet" id="gateSheet" hidden>
+  <div class="panel">
+    <div class="gate">
+      <svg viewBox="0 0 120 120" style="width:88px;height:88px" aria-hidden="true">
+        <defs><linearGradient id="gg1" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stop-color="#FFF3CE"/><stop offset="0.5" stop-color="#F2C276"/><stop offset="1" stop-color="#B0762A"/>
+        </linearGradient></defs>
+        <path d="M60 10 C 84 44, 98 58, 98 76 a 38 38 0 0 1 -76 0 C 22 58, 36 44, 60 10 Z" fill="url(#gg1)" stroke="#8A5518" stroke-width="2.5"/>
+        <ellipse cx="47" cy="66" rx="7" ry="9" fill="#241509"/><ellipse cx="73" cy="66" rx="7" ry="9" fill="#241509"/>
+        <circle cx="49.5" cy="62.5" r="2.6" fill="#fff"/><circle cx="75.5" cy="62.5" r="2.6" fill="#fff"/>
+        <path d="M50 82 q10 9 20 0" stroke="#241509" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      </svg>
+      <b>Faqat Telegram ichida</b>
+      <p>Darajalar va yulduzlar Telegram hisobingizga bog'langan. O'yinni bot orqali oching.</p>
+      <a class="btn" style="text-decoration:none" href="https://t.me/onesuperapp">Botni ochish</a>
+    </div>
+  </div>
+</div>
+
+<!-- Darajalar xaritasi -->
+<div class="sheet" id="mapSheet" hidden>
+  <div class="panel">
+    <div class="ptitle" id="mapTitle">Darajalar</div>
+    <div class="psub" id="mapSub">—</div>
+    <div class="mapgrid" id="mapGrid"></div>
+    <button class="btn" id="mapPlay">Davom etish</button>
+    <button class="btn ghost mini" id="mapBoard" style="margin-top:8px">Reyting</button>
+  </div>
+</div>
+
+<!-- Bosqich tavsifi / tutorial -->
+<div class="sheet" id="introSheet" hidden>
+  <div class="panel">
+    <div id="introMascot"></div>
+    <div class="ptitle" id="introTitle">1-daraja</div>
+    <div class="psub" id="introText"></div>
+    <button class="btn" id="introStart">Boshlash</button>
+  </div>
+</div>
+
+<!-- Yutuq -->
+<div class="sheet" id="winSheet" hidden>
+  <div class="panel" style="position:relative;overflow:hidden">
+    <div class="confetti" id="winConfetti"></div>
+    <div class="ptitle" id="winTitle">Barakalla!</div>
+    <div class="stars" id="winStars"><i>★</i><i>★</i><i>★</i></div>
+    <div class="winmeta" id="winMeta">—</div>
+    <div class="psub" id="winSub">—</div>
+    <button class="btn" id="winNext">Keyingi daraja</button>
+    <button class="btn ghost mini" id="winMap" style="margin-top:8px">Darajalar xaritasi</button>
+  </div>
+</div>
+
+<!-- Hammasi tugadi -->
+<div class="sheet" id="finalSheet" hidden>
+  <div class="panel">
+    <div class="ptitle">Hammasi tugadi! 🏆</div>
+    <div class="psub" id="finalSub">—</div>
+    <button class="btn" id="finalMap">Darajalar xaritasi</button>
+  </div>
+</div>
+
+<!-- Reyting -->
+<div class="sheet" id="boardSheet" hidden>
+  <div class="panel">
+    <div class="ptitle">Reyting</div>
+    <div class="psub">Eng ko'p daraja tugatgan o'yinchilar</div>
+    <div id="boardList"></div>
+    <button class="btn ghost mini" id="boardClose" style="margin-top:12px">Yopish</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div class="loading" id="bootLoad" style="display:none">Yuklanmoqda…</div>
+
+<script id="levelsData" type="application/json">__LEVELS__</script>
+<script>__GAME__</script>
+</body>
+</html>
