@@ -1361,7 +1361,12 @@ function updateBall(dt) {
     ballBoundsLocal(h);
     const hits = resolveBallVsPlayers(ball, bodies, null, 'local');
     if (hits) {
-      if (hits.popped) sfx.head();
+      if (hits.head >= 0) {
+        sfx.head();
+        haptic('light');
+        burst(sparks, ball.x, ball.y, 6, 2.2, 2.0);
+      }
+      if (hits.popped) haptic('light');
     }
   }
   ballMesh.rotation.z -= ball.vx * dt * 1.3;

@@ -165,7 +165,7 @@ export function resolveBallVsPlayers(b, players, ev, tag) {
     if (headHit >= 0) ev.push({ e: 'head', s: headHit, x: headX, y: headY });
     if (popped) ev.push({ e: 'pop', x: b.x, y: b.y });
   }
-  return touched ? { side: lastBody, popped: popped } : null;
+  return touched ? { side: lastBody, head: headHit, popped: popped } : null;
 }
 
 /* debug uchun: shakllarni aylanalar bilan taqdim etish */
