@@ -99,7 +99,7 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
   box-shadow:0 0 0 2px #f8ddb859, 0 8px 18px #00000066}
 .mnode.boss{border-color:#e062b488}
 .mnode.boss::after{content:'👑';position:absolute;top:-5px;right:-3px;font-size:10px}
-.mnode .st{font-size:7px;letter-spacing:-.5px;color:#ffd479}
+.mnode .st{font-size:8px;letter-spacing:0;color:#ffd479;line-height:1;margin-top:1px}
 .mnode.next .st{color:#7a4a12}
 .bandlbl{grid-column:1/-1;font-size:10px;font-weight:900;letter-spacing:1.2px;color:var(--tx3);
   text-transform:uppercase;margin:8px 0 2px}
@@ -1070,7 +1070,7 @@ function openMap() {
       if (id === LEVELS[cur].id) cls.push('next');
       if (lv.boss) cls.push('boss');
       html += '<button class="' + cls.join(' ') + '" data-lv="' + id + '">' + id +
-        (st ? '<span class="st">' + '★'.repeat(st) + '</span>' : '') + '</button>';
+        (st ? '<span class="st">' + st + '★</span>' : '') + '</button>';
     }
   }
   el.mapGrid.innerHTML = html;
