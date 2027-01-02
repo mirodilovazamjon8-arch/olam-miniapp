@@ -1639,27 +1639,99 @@ window.addEventListener('keyup', (e) => {
 });
 
 /* ---------------------------------------------------------------- menyu */
-function thumbCanvas(canvas) {
-  const t = cv(256, 256), x = t.getContext('2d');
-  x.drawImage(canvas, 101, 140, 310, 310, 0, 0, 256, 256);
-  return t;
-}
+/* Qahramon avatari — 62×62 karta ichida to'liq ko'rinadigan katta bosh */
 function faceCanvas(def) {
-  const c = cv(256, 256), x = c.getContext('2d');
-  x.fillStyle = def.skin; x.fillRect(0, 0, 256, 256);
-  x.fillStyle = 'rgba(0,0,0,.10)'; x.beginPath(); x.ellipse(128, 250, 120, 60, 0, 0, TAU); x.fill();
-  x.fillStyle = def.hair; x.beginPath(); x.arc(128, 96, 92, Math.PI, 0); x.fill();
-  // ko'zlar
-  [-1, 1].forEach(s => {
-    x.fillStyle = '#fff'; x.beginPath(); x.ellipse(128 + s * 40, 128, 26, 30, 0, 0, TAU); x.fill();
-    x.fillStyle = '#241a10'; x.beginPath(); x.ellipse(128 + s * 40 + 3, 132, 13, 16, 0, 0, TAU); x.fill();
-    x.fillStyle = '#fff'; x.beginPath(); x.ellipse(128 + s * 40 + 8, 124, 5, 6, 0, 0, TAU); x.fill();
+  const S = 256, c = cv(S, S), x = c.getContext('2d');
+  /* fon */
+  const bg = x.createLinearGradient(0, 0, 0, S);
+  bg.addColorStop(0, '#3a2413'); bg.addColorStop(1, '#160d07');
+  x.fillStyle = bg; x.fillRect(0, 0, S, S);
+  const gl = x.createRadialGradient(128, 92, 6, 128, 112, 160);
+  gl.addColorStop(0, 'rgba(244,214,170,.30)'); gl.addColorStop(1, 'rgba(244,214,170,0)');
+  x.fillStyle = gl; x.fillRect(0, 0, S, S);
+
+  /* yelka (forma) */
+  x.fillStyle = def.kit;
+  x.beginPath(); x.ellipse(128, 272, 106, 58, 0, Math.PI, 0); x.fill();
+  x.fillStyle = def.kit2;
+  x.beginPath(); x.ellipse(128, 276, 34, 22, 0, Math.PI, 0); x.fill();
+
+  /* quloqlar */
+  x.fillStyle = def.skin;
+  [-1, 1].forEach((sd) => {
+    x.beginPath(); x.ellipse(128 + sd * 72, 136, 15, 19, 0, 0, TAU); x.fill();
   });
-  x.strokeStyle = def.hair; x.lineWidth = 7; x.lineCap = 'round';
-  [-1, 1].forEach(s => { x.beginPath(); x.moveTo(128 + s * 62, 92); x.lineTo(128 + s * 20, 86); x.stroke(); });
-  x.fillStyle = 'rgba(0,0,0,.2)'; x.beginPath(); x.ellipse(128, 154, 10, 8, 0, 0, TAU); x.fill();
-  x.fillStyle = '#83342f'; x.beginPath(); x.moveTo(104, 176); x.quadraticCurveTo(128, 200, 152, 176);
-  x.quadraticCurveTo(128, 186, 104, 176); x.closePath(); x.fill();
+
+  /* bosh */
+  x.fillStyle = def.skin;
+  x.beginPath(); x.arc(128, 124, 74, 0, TAU); x.fill();
+  x.fillStyle = 'rgba(0,0,0,.07)';
+  x.beginPath(); x.ellipse(128, 184, 50, 20, 0, 0, TAU); x.fill();
+
+  /* soch */
+  x.fillStyle = def.hair;
+  if (def.hairType === 'afro') {
+    x.beginPath(); x.arc(128, 108, 88, Math.PI * 1.02, Math.PI * 1.98); x.fill();
+    for (let i = 0; i < 7; i++) {
+      const a = Math.PI + (i * Math.PI) / 6;
+      x.beginPath(); x.arc(128 + Math.cos(a) * 76, 108 + Math.sin(a) * 76, 16, 0, TAU); x.fill();
+    }
+  } else if (def.hairType === 'curly') {
+    x.beginPath(); x.arc(128, 112, 78, Math.PI * 1.03, Math.PI * 1.97); x.fill();
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI * 1.03 + (i * (Math.PI * 0.94)) / 8;
+      x.beginPath(); x.arc(128 + Math.cos(a) * 74, 112 + Math.sin(a) * 74, 15, 0, TAU); x.fill();
+    }
+  } else {
+    x.beginPath(); x.arc(128, 118, 78, Math.PI * 1.02, Math.PI * 1.98); x.fill();
+    /* peshона chizig'i */
+    x.beginPath(); x.moveTo(52, 118); x.quadraticCurveTo(128, 62, 204, 118);
+    x.quadraticCurveTo(128, 92, 52, 118); x.fill();
+    if (def.hairType === 'spiky') {
+      for (let i = -2; i <= 2; i++) {
+        x.beginPath();
+        x.moveTo(128 + i * 30 - 17, 72);
+        x.lineTo(128 + i * 30, 30 + Math.abs(i) * 8);
+        x.lineTo(128 + i * 30 + 17, 72);
+        x.fill();
+      }
+    }
+    if (def.hairType === 'mohawk') {
+      x.beginPath(); x.ellipse(128, 56, 24, 44, 0, 0, TAU); x.fill();
+    }
+    if (def.hairType === 'bun') {
+      x.beginPath(); x.arc(128, 34, 28, 0, TAU); x.fill();
+    }
+  }
+
+  /* qoshlar */
+  x.strokeStyle = def.hair; x.lineWidth = 8; x.lineCap = 'round';
+  [-1, 1].forEach((sd) => {
+    x.beginPath(); x.moveTo(128 + sd * 48, 104); x.lineTo(128 + sd * 16, 98); x.stroke();
+  });
+
+  /* ko'zlar */
+  [-1, 1].forEach((sd) => {
+    x.fillStyle = '#fff';
+    x.beginPath(); x.ellipse(128 + sd * 30, 130, 21, 25, 0, 0, TAU); x.fill();
+    x.fillStyle = '#241a10';
+    x.beginPath(); x.arc(128 + sd * 30 + sd * 2, 133, 11, 0, TAU); x.fill();
+    x.fillStyle = '#fff';
+    x.beginPath(); x.arc(128 + sd * 30 + sd * 6, 126, 4.5, 0, TAU); x.fill();
+  });
+
+  /* yonoq */
+  x.fillStyle = 'rgba(214,90,70,.22)';
+  [-1, 1].forEach((sd) => {
+    x.beginPath(); x.ellipse(128 + sd * 52, 160, 15, 10, 0, 0, TAU); x.fill();
+  });
+
+  /* burun va og'iz */
+  x.fillStyle = 'rgba(0,0,0,.18)';
+  x.beginPath(); x.ellipse(128, 156, 9, 7, 0, 0, TAU); x.fill();
+  x.strokeStyle = '#8a3b34'; x.lineWidth = 7;
+  x.beginPath(); x.moveTo(108, 176); x.quadraticCurveTo(128, 194, 148, 176); x.stroke();
+
   return c;
 }
 
@@ -1668,7 +1740,7 @@ function faceCanvas(def) {
     const d = document.createElement('div');
     d.className = 'ch' + (i === 0 ? ' on' : '');
     d.dataset.i = i;
-    d.appendChild(thumbCanvas(faceCanvas(c)));
+    d.appendChild(faceCanvas(c));
     const b = document.createElement('b'); b.textContent = c.name; d.appendChild(b);
     const s = document.createElement('span'); s.textContent = c.sub; d.appendChild(s);
     d.addEventListener('click', () => {
